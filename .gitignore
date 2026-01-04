@@ -73,3 +73,25 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# ========================================= 
+# ========== Custom Ignore Rules ==========
+# =========================================
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# JetBrains Rider / VS Code
+.idea/
+.vscode/
+*.swp
+
+# Unity AutoSave / Backups
+/[Aa]ssets/[Aa]uto[Ss]ave/
+/[Aa]ssets/[Bb]ackups/
