@@ -4,10 +4,7 @@ using Utilities.Screen;
 public class PlayerInputHandler : MonoBehaviour
 {
     [SerializeField] private InputActionAsset inputActions;
-    private Vector2 mouseWorldPos;
-    private InputAction m_fireAction;
-
-    public Vector2 MouseWorldPos { get => mouseWorldPos; }
+    private InputAction shootAction;
 
     private void OnEnable()
     {
@@ -20,7 +17,7 @@ public class PlayerInputHandler : MonoBehaviour
 
     private void Awake()
     {
-        m_fireAction = inputActions.FindActionMap("Player").FindAction("Fire");
+        shootAction = inputActions.FindActionMap("Player").FindAction("Shoot");
     }
 
     public void Init(Player player)
@@ -28,13 +25,18 @@ public class PlayerInputHandler : MonoBehaviour
         // Currently no initialization needed, but method kept for consistency
     }
 
+    // Public API
+    public Vector2 MouseWorldPos { get; private set; }
+    public bool ShootPressed { get; private set; }
+
     public void Tick()
     {
-        mouseWorldPos = Utils.GetMouseWorldPosition();
+        MouseWorldPos = Utils.GetMouseWorldPosition();
+        ShootPressed = shootAction.WasPressedThisFrame();
     }
 
-    public bool IsFirePressed()
+    public void ClearFrameInput()
     {
-        return m_fireAction.WasPressedThisFrame();
+        ShootPressed = false;
     }
 }

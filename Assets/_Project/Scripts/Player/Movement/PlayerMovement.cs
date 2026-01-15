@@ -7,6 +7,8 @@ public class PlayerMovement : MonoBehaviour
     private Rigidbody2D rb;
     private PlayerStatsSO stats;
 
+    private Vector2 lookDir;
+
     public void Init(Player player)
     {
         this.player = player;
@@ -14,18 +16,23 @@ public class PlayerMovement : MonoBehaviour
         this.stats = player.stats;
     }
 
+    public void SetLookDirection(Vector3 direction)
+    {
+        if (direction.sqrMagnitude < 0.001f) return;
+        lookDir = direction.normalized;
+    }
+
     public void Tick()
     {
-        RotateToMouse();
+        Rotate();
     }
 
-    private void RotateToMouse()
+    private void Rotate()
     {
-        Vector3 direction = player.input.MouseWorldPos - rb.position;
-        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90;
-
+        float angle = Mathf.Atan2(lookDir.y, lookDir.x) * Mathf.Rad2Deg - 90f;
         rb.rotation = angle;
     }
+
 
     public void ApplyRecoil(Vector3 direction)
     {

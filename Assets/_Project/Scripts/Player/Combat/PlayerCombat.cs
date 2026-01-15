@@ -1,4 +1,5 @@
 using Sirenix.OdinInspector;
+using Unity.Netcode;
 using UnityEngine;
 
 public class PlayerCombat : MonoBehaviour
@@ -21,41 +22,39 @@ public class PlayerCombat : MonoBehaviour
         this.reloadTimer = 0f;
     }
 
+    // Server-side tick
     public void Tick()
     {
         HandleReload();
-
-        if (player.input.IsFirePressed())
-            TryFire();
     }
 
     private void HandleReload()
     {
-        if (ammo < stats.maxAmmo)
+        if (ammo >= stats.maxAmmo) return;
+
+        reloadTimer += Time.deltaTime;
+        if (reloadTimer >= stats.reloadPerBullet)
         {
-            reloadTimer += Time.deltaTime;
-            if (reloadTimer >= stats.reloadPerBullet)
-            {
-                ammo++;
-                reloadTimer = 0f;
-            }
-        }
-        else
-        {
+            ammo++;
             reloadTimer = 0f;
         }
     }
 
-    private void TryFire()
+    // Server-side shoot method
+    public void ServerShoot(Vector2 dir)
     {
         if (ammo <= 0) return;
         ammo--;
 
-        GameObject bulletGO = Instantiate(bulletPrefab, firePoint.position, Quaternion.identity);
+        GameObject bullet = Instantiate(
+            bulletPrefab,
+            firePoint.position,
+            Quaternion.identity
+        );
 
-        Vector3 direction = (player.input.MouseWorldPos - (Vector2)player.transform.position).normalized;
+        player.movement.ApplyRecoil(dir);
 
-        player.movement.ApplyRecoil(direction);
-        bulletGO.GetComponent<Bullet>().Init(direction);
+        bullet.GetComponent<BulletNetwork>().Init(dir);
+        bullet.GetComponent<NetworkObject>().Spawn();
     }
 }
