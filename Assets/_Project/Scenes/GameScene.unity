@@ -119,6 +119,120 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1001 &16569314
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -4.064945
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.3545475
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9170443866982072786, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_Name
+      value: WoodenCrate (1)
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+--- !u!1001 &501284930
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.831045
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.0468297
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9170443866982072786, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_Name
+      value: WoodenCrate (3)
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -340,6 +454,63 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &741705973
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.9442484
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.8145516
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9170443866982072786, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_Name
+      value: WoodenCrate (2)
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
 --- !u!1 &920209490
 GameObject:
   m_ObjectHideFlags: 0
@@ -463,6 +634,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19c514c2b23d4044d83d86fe07b53d33, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
+  firePoint: {fileID: 1633487529}
+  bulletPrefab: {fileID: 1899014174737598019, guid: e9e1352e17adb6e42aae844ff3490590, type: 3}
 --- !u!1 &1245465322
 GameObject:
   m_ObjectHideFlags: 0
@@ -696,7 +869,7 @@ GameObject:
   - component: {fileID: 1633487529}
   - component: {fileID: 1633487530}
   m_Layer: 0
-  m_Name: ShootPoint
+  m_Name: FirePoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -820,6 +993,63 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 81a9087dd133f164f976e7b9ed1b25f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
+--- !u!1001 &5112379166868658854
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -5.324
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.166
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8362278939674880302, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9170443866982072786, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
+      propertyPath: m_Name
+      value: WoodenCrate
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: d36aec148ed21e84480c519fd9ebc011, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -827,3 +1057,7 @@ SceneRoots:
   - {fileID: 519420032}
   - {fileID: 619394802}
   - {fileID: 1245465325}
+  - {fileID: 5112379166868658854}
+  - {fileID: 16569314}
+  - {fileID: 741705973}
+  - {fileID: 501284930}

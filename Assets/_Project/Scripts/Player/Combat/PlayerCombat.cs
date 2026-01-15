@@ -1,7 +1,12 @@
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 public class PlayerCombat : MonoBehaviour
 {
+    [Title("Combat Module")] // Odin Inspector attribute
+    [SerializeField] private Transform firePoint;
+    [SerializeField] private GameObject bulletPrefab;
+
     private Player player;
     private PlayerStatsSO stats;
 
@@ -46,7 +51,11 @@ public class PlayerCombat : MonoBehaviour
         if (ammo <= 0) return;
         ammo--;
 
+        GameObject bulletGO = Instantiate(bulletPrefab, firePoint.position, Quaternion.identity);
+
         Vector3 direction = (player.input.MouseWorldPos - (Vector2)player.transform.position).normalized;
+
         player.movement.ApplyRecoil(direction);
+        bulletGO.GetComponent<Bullet>().Init(direction);
     }
 }
