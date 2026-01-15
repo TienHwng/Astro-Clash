@@ -20,13 +20,6 @@ public class Player : MonoBehaviour, IDamageable
         combat.Init(this);
     }
 
-    private void Update()
-    {
-        input.Tick();
-        movement.Tick();
-        combat.Tick();
-    }
-
     public void TakeDamage(int amount)
     {
         Debug.Log($"Player took {amount} damage.");

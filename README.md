@@ -105,6 +105,7 @@ Assets/
 │   ├── Prefabs/
 │   │   ├── Environment/
 │   │   └── Projectiles/
+│   │
 │   ├── Scenes/
 │   ├── Scripts/
 │   │   ├── Core/
@@ -116,10 +117,17 @@ Assets/
 │   │   │   ├── Combat/
 │   │   │   ├── Input/
 │   │   │   └── Movement/
+│   │   │
 │   │   ├── Projectiles/
 │   │   ├── UI/
+│   │   │   └── Networking/
+│   │   │
 │   │   └── Utilities/
+│   │
 │   ├── Settings/
+│   │   ├── Input/
+│   │   ├── Rendering/
+│   │   └── Scenes/
 │   └── UI/                  # Atlas, Fonts
 ├── Plugins/                 # Third-party plugins
 └── Samples/                 # Sample assets (can be deleted after reference)

@@ -1,10 +1,11 @@
+using Unity.Netcode;
 using UnityEngine;
 
-public class WoodenCrate : MonoBehaviour, IDamageable
+public class WoodenCrate : NetworkBehaviour, IDamageable
 {
     public void TakeDamage(int damageAmount)
     {
-        Debug.Log($"Wooden crate destroyed");
-        Destroy(gameObject);
+        if (!IsServer) return;
+        GetComponent<NetworkObject>().Despawn();
     }
 }
