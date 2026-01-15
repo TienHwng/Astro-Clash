@@ -103,12 +103,20 @@ Assets/
 │   ├── Audio/               # Music, Sound Effects (SFX)
 │   ├── Data/                # ScriptableObjects
 │   ├── Prefabs/
+│   │   ├── Environment/
+│   │   └── Projectiles/
 │   ├── Scenes/
 │   ├── Scripts/
-│   │   ├── Characters/
 │   │   ├── Core/
+│   │   ├── Data/
+│   │   ├── Environment/
 │   │   ├── Interfaces/
-│   │   ├── Systems/
+│   │   ├── Networking/
+│   │   ├── Player/
+│   │   │   ├── Combat/
+│   │   │   ├── Input/
+│   │   │   └── Movement/
+│   │   ├── Projectiles/
 │   │   ├── UI/
 │   │   └── Utilities/
 │   ├── Settings/
