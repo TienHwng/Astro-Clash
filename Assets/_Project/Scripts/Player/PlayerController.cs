@@ -1,23 +1,25 @@
 using Sirenix.OdinInspector;
 using UnityEngine;
 
-public class Player : MonoBehaviour, IDamageable
+public class PlayerController : MonoBehaviour, IDamageable
 {
     [Title("Modules")]      // Odin Inspector attribute
     public PlayerInputHandler input;
     public PlayerMovement movement;
     public PlayerCombat combat;
+    public PlayerAbilities abilities;
 
     [Header("Data")]
     public PlayerStatsSO stats;
     [HideInInspector] public Rigidbody2D rb;
 
-    private void Awake()
+    public void Init()
     {
         rb = GetComponent<Rigidbody2D>();
         input.Init(this);
         movement.Init(this);
         combat.Init(this);
+        abilities.Init(this);
     }
 
     public void TakeDamage(int amount)

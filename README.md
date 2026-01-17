@@ -100,11 +100,17 @@ git mergetool
 Assets/
 ├── _Project/
 │   ├── Art/                 # Models, Textures, Materials, Animations
+│   │   └── Textures/
+│   │
 │   ├── Audio/               # Music, Sound Effects (SFX)
 │   ├── Data/                # ScriptableObjects
 │   ├── Prefabs/
 │   │   ├── Environment/
-│   │   └── Projectiles/
+│   │   ├── Player/
+│   │   ├── Projectiles/
+│   │   └── UI/
+│   │       ├── Common/
+│   │       └── Lobby/
 │   │
 │   ├── Scenes/
 │   ├── Scripts/
@@ -113,19 +119,25 @@ Assets/
 │   │   ├── Environment/
 │   │   ├── Interfaces/
 │   │   ├── Networking/
+│   │   │   └── Lobby/
+│   │   │
 │   │   ├── Player/
+│   │   │   ├── Abilities/
 │   │   │   ├── Combat/
 │   │   │   ├── Input/
 │   │   │   └── Movement/
 │   │   │
 │   │   ├── Projectiles/
 │   │   ├── UI/
+│   │   │   ├── Common/
+│   │   │   ├── Lobby/
 │   │   │   └── Networking/
 │   │   │
 │   │   └── Utilities/
 │   │
 │   ├── Settings/
 │   │   ├── Input/
+│   │   ├── Networking/
 │   │   ├── Rendering/
 │   │   └── Scenes/
 │   └── UI/                  # Atlas, Fonts
