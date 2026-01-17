@@ -2,23 +2,28 @@ using Sirenix.OdinInspector;
 using Unity.Netcode;
 using UnityEngine;
 
-public class PlayerCombat : MonoBehaviour
+public class PlayerCombat : NetworkBehaviour
 {
     [Title("Combat Module")] // Odin Inspector attribute
     [SerializeField] private Transform firePoint;
     [SerializeField] private GameObject bulletPrefab;
 
-    private Player player;
+    private PlayerController player;
     private PlayerStatsSO stats;
 
-    private int ammo;
+    public NetworkVariable<int> Ammo = new NetworkVariable<int>(
+        0,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server
+    );
+
     private float reloadTimer;
 
-    public void Init(Player player)
+    public void Init(PlayerController player)
     {
         this.player = player;
         this.stats = player.stats;
-        this.ammo = stats.maxAmmo;
+        this.Ammo.Value = stats.maxAmmo;
         this.reloadTimer = 0f;
     }
 
@@ -30,12 +35,12 @@ public class PlayerCombat : MonoBehaviour
 
     private void HandleReload()
     {
-        if (ammo >= stats.maxAmmo) return;
+        if (Ammo.Value >= stats.maxAmmo) return;
 
         reloadTimer += Time.deltaTime;
         if (reloadTimer >= stats.reloadPerBullet)
         {
-            ammo++;
+            Ammo.Value++;
             reloadTimer = 0f;
         }
     }
@@ -43,8 +48,8 @@ public class PlayerCombat : MonoBehaviour
     // Server-side shoot method
     public void ServerShoot(Vector2 dir)
     {
-        if (ammo <= 0) return;
-        ammo--;
+        if (Ammo.Value <= 0) return;
+        Ammo.Value--;
 
         GameObject bullet = Instantiate(
             bulletPrefab,

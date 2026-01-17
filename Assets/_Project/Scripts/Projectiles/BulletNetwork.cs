@@ -26,6 +26,12 @@ public class BulletNetwork : NetworkBehaviour
         rb.linearVelocity = direction * speed;
     }
 
+    private void FixedUpdate()
+    {
+        if (!IsServer) return;
+        rb.linearVelocity = direction * speed;
+    }
+
     public override void OnNetworkSpawn()
     {
         if (IsServer)

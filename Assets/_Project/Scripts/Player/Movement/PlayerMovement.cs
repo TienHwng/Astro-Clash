@@ -3,13 +3,13 @@ using Utilities.Screen;
 
 public class PlayerMovement : MonoBehaviour
 {
-    private Player player;
+    private PlayerController player;
     private Rigidbody2D rb;
     private PlayerStatsSO stats;
 
     private Vector2 lookDir;
 
-    public void Init(Player player)
+    public void Init(PlayerController player)
     {
         this.player = player;
         this.rb = player.rb;

@@ -5,6 +5,7 @@ public class PlayerInputHandler : MonoBehaviour
 {
     [SerializeField] private InputActionAsset inputActions;
     private InputAction shootAction;
+    private InputAction dashAction;
 
     private void OnEnable()
     {
@@ -18,9 +19,10 @@ public class PlayerInputHandler : MonoBehaviour
     private void Awake()
     {
         shootAction = inputActions.FindActionMap("Player").FindAction("Shoot");
+        dashAction = inputActions.FindActionMap("Player").FindAction("Dash");
     }
 
-    public void Init(Player player)
+    public void Init(PlayerController player)
     {
         // Currently no initialization needed, but method kept for consistency
     }
@@ -28,11 +30,15 @@ public class PlayerInputHandler : MonoBehaviour
     // Public API
     public Vector2 MouseWorldPos { get; private set; }
     public bool ShootPressed { get; private set; }
+    public bool dashPressed { get; private set; }
+    public bool dashReleased { get; private set; }
 
     public void Tick()
     {
         MouseWorldPos = Utils.GetMouseWorldPosition();
         ShootPressed = shootAction.WasPressedThisFrame();
+        dashPressed = dashAction.WasPressedThisFrame();
+        dashReleased = dashAction.WasReleasedThisFrame();
     }
 
     public void ClearFrameInput()

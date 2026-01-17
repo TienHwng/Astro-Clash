@@ -3,20 +3,16 @@ using UnityEngine;
 
 public class PlayerNetwork : NetworkBehaviour
 {
-    private Player player;
+    private PlayerController player;
 
     private void Awake()
     {
-        player = GetComponent<Player>();
+        player = GetComponent<PlayerController>();
     }
 
     public override void OnNetworkSpawn()
     {
-        //if (!IsOwner)
-        //{
-        //    player.input.enabled = false;
-        //    Debug.Log("PlayerNetwork: Disabled input for id " + OwnerClientId);
-        //}
+        player.Init();
     }
 
     private void Update()
@@ -30,6 +26,9 @@ public class PlayerNetwork : NetworkBehaviour
         SendLookServerRpc(lookDir);
 
         if (player.input.ShootPressed) ShootServerRpc(lookDir);
+        
+        if (player.input.dashPressed) DashStartServerRpc();
+        if (player.input.dashReleased) DashEndServerRpc();
 
         player.input.ClearFrameInput();
     }
@@ -52,5 +51,17 @@ public class PlayerNetwork : NetworkBehaviour
     private void ShootServerRpc(Vector2 shootDir)
     {
         player.combat.ServerShoot(shootDir);
+    }
+
+    [ServerRpc]
+    private void DashStartServerRpc()
+    {
+        player.abilities.arcDash.ServerTryActivate();
+    }
+
+    [ServerRpc]
+    private void DashEndServerRpc()
+    {
+        player.abilities.arcDash.Cancel();
     }
 }
