@@ -373,8 +373,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 541380745077166009}
-  - component: {fileID: 4370441015732623094}
   - component: {fileID: 5004437857463717714}
+  - component: {fileID: 4370441015732623094}
   m_Layer: 0
   m_Name: Abilities
   m_TagString: Untagged
@@ -397,22 +397,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5752391613772190480}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4370441015732623094
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4777900209070230249}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ad5326c1c4bc1574cb6932eed1fe6163, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerArcDash
-  ShowTopMostFoldoutHeaderGroup: 1
-  cooldown: 5
-  duration: 1.5
-  dashSpeed: 20
 --- !u!114 &5004437857463717714
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -426,6 +410,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAbilities
   arcDash: {fileID: 4370441015732623094}
+--- !u!114 &4370441015732623094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4777900209070230249}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad5326c1c4bc1574cb6932eed1fe6163, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerArcDash
+  ShowTopMostFoldoutHeaderGroup: 1
+  cooldown: 2
+  duration: 1.5
+  dashSpeed: 45
 --- !u!1 &5091748676337077369
 GameObject:
   m_ObjectHideFlags: 0
@@ -785,10 +785,10 @@ GameObject:
   - component: {fileID: 3536355130257974784}
   - component: {fileID: 562472589726848383}
   - component: {fileID: 132283861379111303}
-  - component: {fileID: 4117025802197752794}
   - component: {fileID: -161764801438232232}
   - component: {fileID: 182592996281250645}
   - component: {fileID: 7803288484205154317}
+  - component: {fileID: 8476638321139299163}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -903,7 +903,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1915435370
+  GlobalObjectIdHash: 3896498785
   InScenePlacedSourceGlobalObjectIdHash: 0
   DeferredDespawnTick: 0
   Ownership: 1
@@ -916,24 +916,6 @@ MonoBehaviour:
   AutoObjectParentSync: 1
   SyncOwnerTransformWhenParented: 1
   AllowOwnerToParent: 0
---- !u!114 &4117025802197752794
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8509821105940654329}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2d2a77d58c6900e4ea0c512498cf31cc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::player
-  input: {fileID: 6838367498151844139}
-  movement: {fileID: 3318348375717404231}
-  combat: {fileID: 3669307145290088809}
-  abilities: {fileID: 5004437857463717714}
-  stats: {fileID: 11400000, guid: 35569805369910941a30a394130a9bbd, type: 2}
-  rb: {fileID: 3536355130257974784}
 --- !u!114 &-161764801438232232
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -950,12 +932,12 @@ MonoBehaviour:
   NetworkTransformExpanded: 0
   AutoOwnerAuthorityTickOffset: 1
   PositionInterpolationType: 0
-  RotationInterpolationType: 0
+  RotationInterpolationType: 1
   ScaleInterpolationType: 0
   PositionLerpSmoothing: 1
   PositionMaxInterpolationTime: 0.1
   RotationLerpSmoothing: 1
-  RotationMaxInterpolationTime: 0.05
+  RotationMaxInterpolationTime: 0.01
   ScaleLerpSmoothing: 1
   ScaleMaxInterpolationTime: 0.1
   AuthorityMode: 0
@@ -1010,3 +992,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerNetwork
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &8476638321139299163
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8509821105940654329}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43e464b8279f93b408ba18164c01f258, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  input: {fileID: 6838367498151844139}
+  movement: {fileID: 3318348375717404231}
+  combat: {fileID: 3669307145290088809}
+  abilities: {fileID: 5004437857463717714}
+  stats: {fileID: 11400000, guid: 35569805369910941a30a394130a9bbd, type: 2}
+  rb: {fileID: 0}

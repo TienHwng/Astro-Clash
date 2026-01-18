@@ -12,7 +12,7 @@ public class LobbyUI : MonoBehaviour {
     [SerializeField] private TextMeshProUGUI lobbyNameText;
     [SerializeField] private TextMeshProUGUI playerCountText;
     [SerializeField] private Button leaveLobbyButton;
-
+    [SerializeField] private Button startGameButton;
 
     private void Awake() {
 
@@ -20,15 +20,31 @@ public class LobbyUI : MonoBehaviour {
         {
             LobbyManager.Instance.LeaveLobby();
         });
+
+        startGameButton.onClick.AddListener(() =>
+        {
+            //LobbyManager.Instance.StartGame();
+            GameSessionManager.Instance.HostStartGame();
+        });
     }
 
     private void Start() {
+        if (LobbyManager.Instance == null) return;
         LobbyManager.Instance.OnJoinedLobby += LobbyManager_OnJoinedLobbyUpdate;
         LobbyManager.Instance.OnJoinedLobbyUpdate += LobbyManager_OnJoinedLobbyUpdate;
         LobbyManager.Instance.OnLeftLobby += LobbyManager_OnLeftLobby;
         LobbyManager.Instance.OnKickedFromLobby += LobbyManager_OnLeftLobby;
 
         Hide();
+    }
+
+    private void OnDestroy()
+    {
+        if (LobbyManager.Instance == null) return;
+        LobbyManager.Instance.OnJoinedLobby -= LobbyManager_OnJoinedLobbyUpdate;
+        LobbyManager.Instance.OnJoinedLobbyUpdate -= LobbyManager_OnJoinedLobbyUpdate;
+        LobbyManager.Instance.OnLeftLobby -= LobbyManager_OnLeftLobby;
+        LobbyManager.Instance.OnKickedFromLobby -= LobbyManager_OnLeftLobby;
     }
 
     private void LobbyManager_OnLeftLobby(object sender, System.EventArgs e)

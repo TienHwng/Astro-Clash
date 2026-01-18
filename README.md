@@ -103,7 +103,7 @@ Assets/
 │   │   └── Textures/
 │   │
 │   ├── Audio/               # Music, Sound Effects (SFX)
-│   ├── Data/                # ScriptableObjects
+│   ├── Data/                # ScriptableObjects Assets
 │   ├── Prefabs/
 │   │   ├── Environment/
 │   │   ├── Player/
@@ -119,6 +119,7 @@ Assets/
 │   │   ├── Environment/
 │   │   ├── Interfaces/
 │   │   ├── Networking/
+│   │   │   ├── Relay/
 │   │   │   └── Lobby/
 │   │   │
 │   │   ├── Player/
@@ -140,6 +141,7 @@ Assets/
 │   │   ├── Networking/
 │   │   ├── Rendering/
 │   │   └── Scenes/
+│   │
 │   └── UI/                  # Atlas, Fonts
 ├── Plugins/                 # Third-party plugins
 └── Samples/                 # Sample assets (can be deleted after reference)
