@@ -11,7 +11,7 @@ public class PlayerCombat : NetworkBehaviour
     private PlayerController player;
     private PlayerStatsSO stats;
 
-    public NetworkVariable<int> Ammo = new NetworkVariable<int>(
+    [ReadOnly] public NetworkVariable<int> Ammo = new NetworkVariable<int>(
         0,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server

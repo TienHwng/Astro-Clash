@@ -7,14 +7,19 @@ using System.Collections.Generic;
 using System;
 using NUnit.Framework;
 using System.Threading.Tasks;
+using Unity.VisualScripting;
+using Unity.Netcode;
 
 public class LobbyManager : MonoBehaviour
 {
     public static LobbyManager Instance { get; private set; }
 
     public const string KEY_PLAYER_NAME = "PlayerName";
+    public const string KEY_STARTED_GAME = "StartedGame";
+    public const int MAX_PLAYERS = 8;
 
     public event EventHandler OnLeftLobby;
+    public event EventHandler OnGameStarted;
     public event EventHandler<LobbyEventArgs> OnJoinedLobby;
     public event EventHandler<LobbyEventArgs> OnJoinedLobbyUpdate;
     public event EventHandler<LobbyEventArgs> OnKickedFromLobby;
@@ -36,7 +41,6 @@ public class LobbyManager : MonoBehaviour
     private float lobbyPollTimer;
     private float refreshLobbyListTimer;
 
-    public const int MaxPlayers = 8;
 
     private void Awake()
     {
@@ -51,18 +55,9 @@ public class LobbyManager : MonoBehaviour
         }
     }
 
-    private async void Start()
+    private void Start()
     {
-        await UnityServices.InitializeAsync();
-
-        AuthenticationService.Instance.SignedIn += () =>
-        {
-            Debug.Log($"Player signed in anonymously with PlayerID: {AuthenticationService.Instance.PlayerId}");
-        };
-
         PlayerProfile.Instance.OnPlayerNameChanged += PlayerProfile_OnPlayerNameChanged;
-
-        await AuthenticationService.Instance.SignInAnonymouslyAsync();
     }
 
     private void Update()
@@ -70,27 +65,6 @@ public class LobbyManager : MonoBehaviour
         HandleLobbyHeartbeat();
         HandleLobbyPolling();
         HandleLobbyListRefresh();
-    }
-
-    public async void Authenticate()
-    {
-        InitializationOptions initializationOptions = new InitializationOptions();
-        initializationOptions.SetProfile(PlayerProfile.Instance.PlayerName);
-
-        await UnityServices.InitializeAsync(initializationOptions);
-
-        AuthenticationService.Instance.SignedIn += () =>
-        {
-            Debug.Log($"Player signed in anonymously with PlayerID: {AuthenticationService.Instance.PlayerId}");
-            //RefreshLobbyList();
-        };
-
-        await AuthenticationService.Instance.SignInAnonymouslyAsync();
-    }
-
-    public async void Reauthenticate()
-    {
-        await AuthenticationService.Instance.UpdatePlayerNameAsync(PlayerProfile.Instance.PlayerName);
     }
 
     private async void HandleLobbyHeartbeat()
@@ -129,9 +103,20 @@ public class LobbyManager : MonoBehaviour
 
                 if (!IsPlayerInLobby())
                 {
+                    // Player has been kicked from the lobby
                     OnKickedFromLobby?.Invoke(this, new LobbyEventArgs { lobby = joinedLobby });
                     hostLobby = null;
                     joinedLobby = null;
+                }
+
+                if (joinedLobby.Data.ContainsKey(KEY_STARTED_GAME) && joinedLobby.Data[KEY_STARTED_GAME].Value != "0")
+                {
+                    // Game has started
+                    if (!IsHost()) RelayManager.Instance.JoinRelay(joinedLobby.Data[KEY_STARTED_GAME].Value);
+
+                    joinedLobby = null;
+
+                    OnGameStarted?.Invoke(this, EventArgs.Empty);
                 }
             }
         }
@@ -181,14 +166,18 @@ public class LobbyManager : MonoBehaviour
     public async void CreateLobby(string lobbyName = "MyLobby", bool isPrivate = false, int maxPlayers = 8)
     {
         if (lobbyName == null) lobbyName = "MyLobby";
-        if (maxPlayers <= 0 || maxPlayers > MaxPlayers) maxPlayers = MaxPlayers;
+        if (maxPlayers <= 0 || maxPlayers > MAX_PLAYERS) maxPlayers = MAX_PLAYERS;
 
         try
         {
             CreateLobbyOptions createLobbyOptions = new CreateLobbyOptions
             {
+                Player = GetPlayer(),
                 IsPrivate = isPrivate,
-                Player = GetPlayer()
+                Data = new Dictionary<string, DataObject>
+                {
+                    { KEY_STARTED_GAME, new DataObject(DataObject.VisibilityOptions.Member, "0") }
+                }
             };
 
             Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(lobbyName, maxPlayers, createLobbyOptions);
@@ -333,6 +322,46 @@ public class LobbyManager : MonoBehaviour
             await LobbyService.Instance.DeleteLobbyAsync(hostLobby.Id);
             hostLobby = null;
             joinedLobby = null;
+        }
+        catch (LobbyServiceException e)
+        {
+            Debug.LogError(e);
+        }
+    }
+
+    //public async void StartGame()
+    //{
+    //    if (hostLobby == null || !IsHost()) return;
+    //    try
+    //    {
+    //        string joinCode = await RelayManager.Instance.CreateRelay();
+
+    //        await LobbyService.Instance.UpdateLobbyAsync(hostLobby.Id, new UpdateLobbyOptions
+    //        {
+    //            Data = new Dictionary<string, DataObject>
+    //            {
+    //                { KEY_STARTED_GAME, new DataObject(DataObject.VisibilityOptions.Member, joinCode) }
+    //            }
+    //        });
+    //    }
+    //    catch (LobbyServiceException e)
+    //    {
+    //        Debug.LogError(e);
+    //    }
+    //}
+
+    public async Task SetRelayCode(string joinCode)
+    {
+        if (hostLobby == null || !IsHost()) return;
+        try
+        {
+            await LobbyService.Instance.UpdateLobbyAsync(hostLobby.Id, new UpdateLobbyOptions
+            {
+                Data = new Dictionary<string, DataObject>
+                {
+                    { KEY_STARTED_GAME, new DataObject(DataObject.VisibilityOptions.Member, joinCode) }
+                }
+            });
         }
         catch (LobbyServiceException e)
         {
