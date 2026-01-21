@@ -32,7 +32,7 @@ public class GameSessionManager : MonoBehaviour
         await LobbyManager.Instance.SetRelayCode(joinCode);
         IsInGame = true;
 
-        NetworkManager.Singleton.SceneManager.LoadScene("GameScene", LoadSceneMode.Single);
+        NetworkManager.Singleton.SceneManager.LoadScene(SceneName.LoadingScene.ToString(), LoadSceneMode.Single);
     }
 
     public void HostStopGame()

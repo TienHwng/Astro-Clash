@@ -11,6 +11,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/GameScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
+  - enabled: 1
+    path: Assets/_Project/Scenes/TestLoaderScene.unity
+    guid: 27bfabdec5ff15443a1568876cb4dd5f
+  - enabled: 1
+    path: Assets/_Project/Scenes/LoadingScene.unity
+    guid: e091a641eb61d4e4a9b4a7943434fbde
+  - enabled: 1
+    path: Assets/_Project/Scenes/LobbyScene_Huy.unity
+    guid: 79e51b5c3a3d9864080699c0bc7286cb
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
