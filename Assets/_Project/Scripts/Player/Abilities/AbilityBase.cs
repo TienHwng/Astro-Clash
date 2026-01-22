@@ -50,7 +50,7 @@ namespace Abilities
             if (durationTimer <= 0f) DeactivateInternal();
         }
 
-        private void ActivateInternal()
+        protected void ActivateInternal()
         {
             isActive = true;
             cooldownTimer = cooldown;
@@ -58,7 +58,7 @@ namespace Abilities
             OnActivate();
         }
 
-        private void DeactivateInternal()
+        protected void DeactivateInternal()
         {
             isActive = false;
             OnDeactivate();

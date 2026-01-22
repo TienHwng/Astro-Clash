@@ -1,5 +1,7 @@
 ﻿using UnityEngine;
 using Abilities;
+using Unity.Netcode;
+using NUnit.Framework;
 
 public class PlayerArcDash : AbilityBase
 {
@@ -35,11 +37,18 @@ public class PlayerArcDash : AbilityBase
         currentAngle = Mathf.Atan2(fromPivot.y, fromPivot.x);
 
         direction = 1f;     // Clockwise
+        OnActivateClientRpc(pivot, radius, currentAngle, direction);
+    }
+    [ClientRpc]
+    private void OnActivateClientRpc(Vector2 pivot, float radius, float currentAngle, float direction)
+    {
+        if (IsServer) return;
+        ActivateInternal();
     }
 
     private void FixedUpdate()
     {
-        if (!IsServer || !isActive) return;
+        if (!isActive) return;
 
         float angularSpeed = dashSpeed / radius; // v = r * ω  =>  ω = v / r (rad/s)
         float deltaAngle = angularSpeed * Time.fixedDeltaTime * direction;
@@ -54,16 +63,24 @@ public class PlayerArcDash : AbilityBase
     protected override void OnDeactivate()
     {
         rb.linearVelocity = Vector2.zero;
+        OnDeactivateClientRpc();
     }
 
+    [ClientRpc]
+    private void OnDeactivateClientRpc()
+    {
+        if (IsServer) return;
+        DeactivateInternal();
+    }
     private void OnCollisionEnter2D(Collision2D collision)
     {
+        Debug.Log("ArcDash collided with " + collision.collider.name);
         if (!IsServer || !isActive) return;
         
         if (collision.collider.TryGetComponent<IDamageable>(out var damageable))
         {
             damageable.TakeDamage(1);
-            Cancel();
         }
+        Cancel();
     }
 }

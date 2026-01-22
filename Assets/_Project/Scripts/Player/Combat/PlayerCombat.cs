@@ -59,7 +59,8 @@ public class PlayerCombat : NetworkBehaviour
 
         player.movement.ApplyRecoil(dir);
 
-        bullet.GetComponent<BulletNetwork>().Init(dir);
+        Debug.Log("Bullet spawned on server.");
         bullet.GetComponent<NetworkObject>().Spawn();
+        bullet.GetComponent<BulletNetwork>().Init(dir);
     }
 }
