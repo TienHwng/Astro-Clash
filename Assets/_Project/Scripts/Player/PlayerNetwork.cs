@@ -27,19 +27,16 @@ public class PlayerNetwork : NetworkBehaviour
 
         if (player.input.ShootPressed) 
         {
-            SyncPlayerPositionServerRpc();
             ShootServerRpc(lookDir);
         }
-        if (player.input.dashPressed) 
-        {
-            SyncPlayerPositionServerRpc();
-            DashStartServerRpc(); 
-        }
-        if (player.input.dashReleased) 
-        {
-            DashEndServerRpc();
-            SyncPlayerPositionServerRpc();
-        }
+        //if (player.input.dashPressed) 
+        //{
+        //    DashStartServerRpc(); 
+        //}
+        //if (player.input.dashReleased) 
+        //{
+        //    DashEndServerRpc();
+        //}
 
         player.input.ClearFrameInput();
     }
@@ -62,6 +59,14 @@ public class PlayerNetwork : NetworkBehaviour
     private void ShootServerRpc(Vector2 shootDir)
     {
         player.combat.ServerShoot(shootDir);
+        ApplyRecoilClientRpc(shootDir, transform.position);
+    }
+
+    [ClientRpc]
+    private void ApplyRecoilClientRpc(Vector2 recoilDir, Vector3 playerPosition)
+    {
+        //transform.position = playerPosition;
+        player.movement.ApplyRecoil(recoilDir);
     }
 
     [ServerRpc]
@@ -74,18 +79,5 @@ public class PlayerNetwork : NetworkBehaviour
     private void DashEndServerRpc()
     {
         player.abilities.arcDash.Cancel();
-    }
-
-    [ServerRpc]
-    private void SyncPlayerPositionServerRpc()
-    {
-        SyncPlayerPositionClientRpc(transform.position);
-    }
-
-    [ClientRpc]
-    private void SyncPlayerPositionClientRpc(Vector3 position)
-    {
-        if (IsOwner) return;
-        transform.position = position;
     }
 }

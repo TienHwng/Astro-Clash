@@ -22,17 +22,12 @@ public class BulletNetwork : NetworkBehaviour
 
     public void Init(Vector2 dir)
     {
-        Debug.Log ("Bullet initialized on server with direction: " + direction);
         direction = dir.normalized;
-        // rb.linearVelocity = direction * speed;
-
-        InitClientRpc(dir);
     }
 
     [ClientRpc]
     public void InitClientRpc(Vector2 dir)
     {
-        Debug.Log ("Bullet initialized on client with direction: " + direction);
         direction = dir.normalized;
         rb.linearVelocity = direction * speed;
 
