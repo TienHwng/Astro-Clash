@@ -26,4 +26,18 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         Debug.Log($"Player took {amount} damage.");
     }
+
+    public PlayerSnapshot CaptureSnapshot()
+    {
+        return new PlayerSnapshot(
+            position: rb.position,
+            velocity: rb.linearVelocity
+        );
+    }
+
+    public void SyncPlayerSnapshot(PlayerSnapshot playerState)
+    {
+        rb.position = playerState.position;
+        rb.linearVelocity = playerState.velocity;
+    }
 }

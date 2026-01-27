@@ -33,10 +33,8 @@ public class PlayerMovement : MonoBehaviour
         rb.rotation = angle;
     }
 
-
     public void ApplyRecoil(Vector3 direction)
     {
-        Debug.Log("Applying recoil to player.");
         rb.AddForce(direction * -stats.moveSpeed, ForceMode2D.Impulse);
     }
 }

@@ -57,10 +57,17 @@ public class PlayerCombat : NetworkBehaviour
             Quaternion.identity
         );
 
-        //player.movement.ApplyRecoil(dir);
-
-        Debug.Log("Bullet spawned on server.");
         bullet.GetComponent<NetworkObject>().Spawn();
         bullet.GetComponent<BulletNetwork>().InitClientRpc(dir);
+
+        PlayerSnapshot snapshot = player.CaptureSnapshot();
+        ShootClientRpc(dir, snapshot);
+    }
+
+    [ClientRpc]
+    private void ShootClientRpc(Vector2 dir, PlayerSnapshot playerState)
+    {
+        player.SyncPlayerSnapshot(playerState);
+        player.movement.ApplyRecoil(dir);
     }
 }

@@ -100,6 +100,14 @@ git mergetool
 Assets/
 ├── _Project/
 │   ├── Art/                 # Models, Textures, Materials, Animations
+│   │   ├── Environment/
+│   │   │   └── Tilesets/
+│   │   │       ├── Palletes/
+│   │   │       ├── Textures/
+│   │   │       └── Tiles/
+│   │   │
+│   │   ├── Player/
+│   │   ├── Projectiles/
 │   │   └── Textures/
 │   │
 │   ├── Audio/               # Music, Sound Effects (SFX)
@@ -142,9 +150,14 @@ Assets/
 │   │   ├── Rendering/
 │   │   └── Scenes/
 │   │
-│   └── UI/                  # Atlas, Fonts
-├── Plugins/                 # Third-party plugins
-└── Samples/                 # Sample assets (can be deleted after reference)
+│   └── UI/                     # Atlas, Fonts
+│
+├── MyInspectorTools/               # Custom Inspector Attributes, Editor Extensions
+│   ├── Editor/
+│   └── Runtime/ 
+│
+├── Plugins/                    # Third-party plugins
+└── Samples/                    # Sample assets (can be deleted after reference)
 ```
 
 ---
