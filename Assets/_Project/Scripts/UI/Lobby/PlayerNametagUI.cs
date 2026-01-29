@@ -1,4 +1,3 @@
-using Sirenix.OdinInspector;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -9,7 +8,7 @@ using UnityEngine.UI;
 public class PlayerNametagUI : MonoBehaviour {
     [Title("References")]
     [SerializeField] private TextMeshProUGUI playerNameText;
-    [SerializeField, Required] InputWindowUI inputWindowUI;
+    [SerializeField] InputWindowUI inputWindowUI;
 
     private void Awake() {
         GetComponent<Button>().onClick.AddListener(() => {

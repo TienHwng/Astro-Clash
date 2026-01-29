@@ -1,4 +1,3 @@
-using Sirenix.OdinInspector;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "PlayerStatsSO", menuName = "Scriptable Object/Player Stats", order = 0)]
