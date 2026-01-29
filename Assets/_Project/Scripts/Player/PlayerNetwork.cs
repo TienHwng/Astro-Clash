@@ -4,7 +4,8 @@ using UnityEngine;
 public class PlayerNetwork : NetworkBehaviour
 {
     private PlayerController player;
-
+    [Title("Modules")]
+    [SerializeField] private Transform cameraPivot;
     private void Awake()
     {
         player = GetComponent<PlayerController>();
@@ -13,6 +14,10 @@ public class PlayerNetwork : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         player.Init();
+        if (IsOwner)
+        {
+            CameraHandler.Instance.SetTarget(cameraPivot);
+        }
     }
 
     private void Update()
@@ -21,6 +26,7 @@ public class PlayerNetwork : NetworkBehaviour
         if (!IsOwner) return;
 
         player.input.Tick();
+        player.cameraPivotHandler.Tick();
 
         Vector2 lookDir = (player.input.MouseWorldPos - (Vector2)transform.position).normalized;
         SendLookServerRpc(lookDir);

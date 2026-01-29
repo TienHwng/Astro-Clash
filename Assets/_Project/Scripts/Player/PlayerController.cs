@@ -7,6 +7,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     public PlayerMovement movement;
     public PlayerCombat combat;
     public PlayerAbilities abilities;
+    public PlayerCameraPivot cameraPivotHandler;
 
     [Header("Data")]
     public PlayerStatsSO stats;

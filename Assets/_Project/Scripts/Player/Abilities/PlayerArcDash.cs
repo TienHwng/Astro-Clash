@@ -78,6 +78,7 @@ public class PlayerArcDash : AbilityBase<ArcDashAbilityArgs>
         InitArgs(args);
         owner.SyncPlayerSnapshot(snapshot);
         ClientActivate();
+        owner.cameraPivotHandler.SetCameraPivot(pivot);
     }
 
     protected override bool ServerDeactivate()
@@ -96,6 +97,7 @@ public class PlayerArcDash : AbilityBase<ArcDashAbilityArgs>
         owner.SyncPlayerSnapshot(snapshot);
         rb.linearVelocity = Vector3.zero;
         ClientDeactivate();
+        owner.cameraPivotHandler.ResetCameraPivot();
     }
 
     public void FixedTick()
