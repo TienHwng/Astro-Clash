@@ -1,4 +1,3 @@
-using Sirenix.OdinInspector;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -14,7 +13,7 @@ public class LobbyListUI : MonoBehaviour {
     [SerializeField] private Button createLobbyButton;
 
     [Title("Other Windows")]
-    [SerializeField, Required] private LobbyCreateUI lobbyCreateUI;
+    [SerializeField] private LobbyCreateUI lobbyCreateUI;
 
     private void Awake() {
         refreshButton.onClick.AddListener(RefreshButtonClick);
