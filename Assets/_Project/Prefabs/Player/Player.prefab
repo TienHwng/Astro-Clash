@@ -91,6 +91,51 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &2133818575516798762
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8922438762687088488}
+  - component: {fileID: 8034918735811653761}
+  m_Layer: 0
+  m_Name: PivotHandler
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8922438762687088488
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2133818575516798762}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.54798, y: 0.14098, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5752391613772190480}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8034918735811653761
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2133818575516798762}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 227655353c7358a44bce6d11ae550ca3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCameraPivot
+  cameraPivot: {fileID: 7340826850527811666}
 --- !u!1 &2560245541896035512
 GameObject:
   m_ObjectHideFlags: 0
@@ -394,6 +439,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 455962765146762788}
+  - {fileID: 7340826850527811666}
   m_Father: {fileID: 8117419251056406603}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4777900209070230249
@@ -492,6 +538,7 @@ Transform:
   - {fileID: 9048009878712801176}
   - {fileID: 6794380771099268147}
   - {fileID: 541380745077166009}
+  - {fileID: 8922438762687088488}
   m_Father: {fileID: 8117419251056406603}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5143145663865135705
@@ -752,6 +799,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db6c165c6501f314a8e730901fd6d3d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TriggerForwarder2D
+--- !u!1 &7263975841845502675
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7340826850527811666}
+  m_Layer: 0
+  m_Name: CameraPivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7340826850527811666
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7263975841845502675}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4484595921579192958}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7456095564190735700
 GameObject:
   m_ObjectHideFlags: 0
@@ -1003,7 +1081,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1915435370
+  GlobalObjectIdHash: 3896498785
   InScenePlacedSourceGlobalObjectIdHash: 0
   DeferredDespawnTick: 0
   Ownership: 1
@@ -1075,6 +1153,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerNetwork
   ShowTopMostFoldoutHeaderGroup: 1
+  cameraPivot: {fileID: 7340826850527811666}
 --- !u!114 &8476638321139299163
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1091,5 +1170,6 @@ MonoBehaviour:
   movement: {fileID: 3318348375717404231}
   combat: {fileID: 3669307145290088809}
   abilities: {fileID: 5004437857463717714}
+  cameraPivotHandler: {fileID: 8034918735811653761}
   stats: {fileID: 11400000, guid: 35569805369910941a30a394130a9bbd, type: 2}
   rb: {fileID: 0}
