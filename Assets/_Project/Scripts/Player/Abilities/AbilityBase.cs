@@ -4,7 +4,14 @@ using UnityEngine;
 
 namespace Abilities
 {
-    public abstract class AbilityBase : NetworkBehaviour
+    public struct NoAbilityArgs : IAbilityArgs
+    {
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+        }
+    }
+
+    public abstract class AbilityBase<T> : NetworkBehaviour where T : struct, IAbilityArgs
     {
         [Header("Ability Settings")]
         [SerializeField] private float cooldown = 1f;
@@ -15,24 +22,24 @@ namespace Abilities
         protected float durationTimer;
 
         protected PlayerController owner;
+        protected PlayerNetwork network;
 
         public bool IsActive => isActive;
         public bool IsOnCooldown => cooldownTimer > 0f;
 
-        public virtual void Init(PlayerController player)
+        public virtual void Init(PlayerController player, PlayerNetwork network)
         {
             owner = player;
+            this.network = network;
         }
 
-        protected virtual void Update()
+        public void Tick()
         {
-            if (!IsServer) return;
-
             TickCooldown();
             TickDuration();
         }
 
-        protected void TickCooldown()
+        private void TickCooldown()
         {
             if (cooldownTimer > 0f && !isActive)
             {
@@ -41,50 +48,45 @@ namespace Abilities
             }
         }
 
-        protected void TickDuration()
+        private void TickDuration()
         {
             if (!isActive) return;
             if (duration <= 0f) return;
 
             durationTimer -= Time.deltaTime;
-            if (durationTimer <= 0f) DeactivateInternal();
+            if (durationTimer <= 0f) ServerDeactivate();
         }
 
-        private void ActivateInternal()
+        public bool ServerTryActivate(T args)
+        {
+            if (!network.IsServer) return false;
+            if (isActive || IsOnCooldown) return false;
+
+            return ServerActivate(args);
+        }
+
+        public bool ServerTryDeactivate()
+        {
+            if (!network.IsServer) return false;
+            if (!isActive) return false;
+
+            return ServerDeactivate();
+        }
+
+        public virtual void ClientActivate()
         {
             isActive = true;
-            cooldownTimer = cooldown;
             durationTimer = duration;
-            OnActivate();
+            cooldownTimer = cooldown;
+            Debug.Log($"Ability {GetType().Name} activated on client.");
         }
 
-        private void DeactivateInternal()
+        public virtual void ClientDeactivate()
         {
             isActive = false;
-            OnDeactivate();
         }
 
-        // Public API
-
-        public bool ServerTryActivate()
-        {
-            if (!IsServer) return false;
-            if (IsOnCooldown || isActive) return false;
-
-            ActivateInternal();
-            return true;
-        }
-
-        public virtual void Cancel()
-        {
-            if (!IsServer) return;
-            if (!isActive) return;
-
-            DeactivateInternal();
-        }
-
-        // ==== Abstract Methods ====
-        protected abstract void OnActivate();
-        protected abstract void OnDeactivate();
+        protected abstract bool ServerActivate(T args);
+        protected abstract bool ServerDeactivate();
     }
 }

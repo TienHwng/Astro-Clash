@@ -11,12 +11,17 @@ public class PlayerAbilities : MonoBehaviour
     public void Init(PlayerController owner)
     {
         this.player = owner;
-        arcDash?.Init(owner);
+        arcDash?.Init(owner, owner.GetComponent<PlayerNetwork>());
     }
 
     // Server-side tick
     public void Tick()
     {
-        // Tick for necessary abilities
+        arcDash?.Tick();
+    }
+
+    public void FixedTick()
+    {
+        arcDash?.FixedTick();
     }
 }

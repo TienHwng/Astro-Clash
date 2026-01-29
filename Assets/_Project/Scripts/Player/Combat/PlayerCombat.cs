@@ -23,14 +23,14 @@ public class PlayerCombat : NetworkBehaviour
     {
         this.player = player;
         this.stats = player.stats;
-        this.Ammo.Value = stats.maxAmmo;
+        if (IsServer) this.Ammo.Value = stats.maxAmmo;
         this.reloadTimer = 0f;
     }
 
     // Server-side tick
     public void Tick()
     {
-        HandleReload();
+        if (IsServer) HandleReload();
     }
 
     private void HandleReload()
@@ -57,9 +57,17 @@ public class PlayerCombat : NetworkBehaviour
             Quaternion.identity
         );
 
-        player.movement.ApplyRecoil(dir);
-
-        bullet.GetComponent<BulletNetwork>().Init(dir);
         bullet.GetComponent<NetworkObject>().Spawn();
+        bullet.GetComponent<BulletNetwork>().InitClientRpc(dir);
+
+        PlayerSnapshot snapshot = player.CaptureSnapshot();
+        ShootClientRpc(dir, snapshot);
+    }
+
+    [ClientRpc]
+    private void ShootClientRpc(Vector2 dir, PlayerSnapshot playerState)
+    {
+        player.SyncPlayerSnapshot(playerState);
+        player.movement.ApplyRecoil(dir);
     }
 }

@@ -23,7 +23,14 @@ public class BulletNetwork : NetworkBehaviour
     public void Init(Vector2 dir)
     {
         direction = dir.normalized;
+    }
+
+    [ClientRpc]
+    public void InitClientRpc(Vector2 dir)
+    {
+        direction = dir.normalized;
         rb.linearVelocity = direction * speed;
+
     }
 
     private void FixedUpdate()

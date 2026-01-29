@@ -17,28 +17,39 @@ public class PlayerNetwork : NetworkBehaviour
 
     private void Update()
     {
+        ServerTick();
         if (!IsOwner) return;
 
         player.input.Tick();
 
         Vector2 lookDir = (player.input.MouseWorldPos - (Vector2)transform.position).normalized;
-
         SendLookServerRpc(lookDir);
 
         if (player.input.ShootPressed) ShootServerRpc(lookDir);
-        
-        if (player.input.dashPressed) DashStartServerRpc();
-        if (player.input.dashReleased) DashEndServerRpc();
+        if (player.input.dashPressed)
+        {
+            ArcDashAbilityArgs args = new ArcDashAbilityArgs(player.input.MouseWorldPos, ArcDashDirection.CounterClockwise);
+            DashStartServerRpc(args);
+        }
+        if (player.input.dashReleased)
+        {
+            DashEndServerRpc();
+        }
 
         player.input.ClearFrameInput();
     }
 
     private void FixedUpdate()
     {
-        if (!IsServer) return;
+        player.abilities.FixedTick();
+    }
 
+    private void ServerTick()
+    {
+        if (!IsServer) return;
         player.movement.Tick();
         player.combat.Tick();
+        player.abilities.Tick();
     }
 
     [ServerRpc]
@@ -54,14 +65,14 @@ public class PlayerNetwork : NetworkBehaviour
     }
 
     [ServerRpc]
-    private void DashStartServerRpc()
+    private void DashStartServerRpc(ArcDashAbilityArgs args)
     {
-        player.abilities.arcDash.ServerTryActivate();
+        player.abilities.arcDash.ServerTryActivate(args);
     }
 
     [ServerRpc]
     private void DashEndServerRpc()
     {
-        player.abilities.arcDash.Cancel();
+        player.abilities.arcDash.ServerTryDeactivate();
     }
 }
