@@ -10,4 +10,5 @@ public class PlayerStatsSO : ScriptableObject
     [Title("Combat")]
     public int maxAmmo = 3;
     public float reloadPerBullet = 1.5f;
+    public int maxHealth = 1;
 }

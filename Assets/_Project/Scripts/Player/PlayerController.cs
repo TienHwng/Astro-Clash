@@ -1,12 +1,14 @@
 using UnityEngine;
 
-public class PlayerController : MonoBehaviour, IDamageable
+public class PlayerController : MonoBehaviour
 {
     [Title("Modules")]      // Odin Inspector attribute
     public PlayerInputHandler input;
     public PlayerMovement movement;
     public PlayerCombat combat;
     public PlayerAbilities abilities;
+    public Health health;
+
 
     [Header("Data")]
     public PlayerStatsSO stats;
@@ -19,11 +21,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         movement.Init(this);
         combat.Init(this);
         abilities.Init(this);
-    }
-
-    public void TakeDamage(int amount)
-    {
-        Debug.Log($"Player took {amount} damage.");
+        health.Init(stats.maxHealth);
     }
 
     public PlayerSnapshot CaptureSnapshot()

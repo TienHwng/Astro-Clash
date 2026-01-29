@@ -54,8 +54,8 @@ public class BulletNetwork : NetworkBehaviour
         if (other.TryGetComponent<IDamageable>(out var damageable))
         {
             damageable.TakeDamage(damageAmount);
-            Despawn();
         }
+        Despawn();
     }
 
     private void Despawn()
