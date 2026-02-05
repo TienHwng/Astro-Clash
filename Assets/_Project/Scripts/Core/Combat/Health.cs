@@ -3,9 +3,14 @@ using UnityEngine;
 
 public class Health : NetworkBehaviour, IDamageable
 {
-    public int CurrentHealth { get; private set; }
     public int MaxHealth { get; private set; }
-    public bool IsDead => CurrentHealth <= 0;
+    //public int CurrentHealth { get; private set; }
+    public NetworkVariable<int> CurrentHealth = new NetworkVariable<int>(
+        0,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server
+    );
+    public bool IsDead => CurrentHealth.Value <= 0;
 
     public delegate void HealthChangedDelegate(int currentHealth, int prevHealth);
     public delegate void DiedDelegate();
@@ -15,35 +20,43 @@ public class Health : NetworkBehaviour, IDamageable
 
     public void Init(int maxHealth)
     {
+        if (!IsServer) return;
+
         MaxHealth = maxHealth;
-        CurrentHealth = MaxHealth;
+        CurrentHealth.Value = MaxHealth;
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        CurrentHealth.OnValueChanged += HandleHealthChanged;
+    }
+
+    private void HandleHealthChanged(int prev, int current)
+    {
+        OnHealthChanged?.Invoke(current, prev);
+
+        if (current <= 0 && prev > 0) OnDied?.Invoke();
     }
 
     public void TakeDamage(int amount)
     {
-        int prevHealth = CurrentHealth;
-        CurrentHealth -= amount;
-        VerifyHealth();
-        if (CurrentHealth != prevHealth) OnHealthChanged?.Invoke(CurrentHealth, prevHealth);
+        if (!IsServer || IsDead) return;
 
-        if (CurrentHealth <= 0)
-        {
-            CurrentHealth = 0;
-            OnDied?.Invoke();
-        }
+        CurrentHealth.Value -= amount;
+        VerifyHealth();
     }
 
     public void Heal(int amount)
     {
-        int prevHealth = CurrentHealth;
-        if (!IsDead) CurrentHealth += amount;
+        if (!IsServer || IsDead) return;
+
+        CurrentHealth.Value += amount;
         VerifyHealth();
-        if (CurrentHealth != prevHealth) OnHealthChanged?.Invoke(CurrentHealth, prevHealth);
     }
 
     private void VerifyHealth()
     {
-        if (CurrentHealth < 0) CurrentHealth = 0;
-        if (CurrentHealth > MaxHealth) CurrentHealth = MaxHealth;
+        if (CurrentHealth.Value < 0) CurrentHealth.Value = 0;
+        if (CurrentHealth.Value > MaxHealth) CurrentHealth.Value = MaxHealth;
     }
 }

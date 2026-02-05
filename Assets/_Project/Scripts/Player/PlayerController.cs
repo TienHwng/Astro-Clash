@@ -2,13 +2,13 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
-    [Title("Modules")]      // Odin Inspector attribute
+    [Title("Modules")]
     public PlayerInputHandler input;
     public PlayerMovement movement;
     public PlayerCombat combat;
     public PlayerAbilities abilities;
+    public PlayerCameraPivot cameraPivotHandler;
     public Health health;
-
 
     [Header("Data")]
     public PlayerStatsSO stats;
@@ -17,6 +17,8 @@ public class PlayerController : MonoBehaviour
     public void Init()
     {
         rb = GetComponent<Rigidbody2D>();
+        health = GetComponent<Health>();
+
         input.Init(this);
         movement.Init(this);
         combat.Init(this);

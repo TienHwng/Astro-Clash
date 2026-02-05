@@ -26,7 +26,7 @@ public class PlayerCombat : NetworkBehaviour
         this.reloadTimer = 0f;
         player.health.OnDied += Health_OnDied;
     }
-    private void OnDestroy()
+    public override void OnDestroy()
     {
         if (player != null)
         {
@@ -55,7 +55,8 @@ public class PlayerCombat : NetworkBehaviour
 
     private void Health_OnDied()
     {
-        if (NetworkObject.IsSpawned) NetworkObject.Despawn();
+        //if (NetworkObject.IsSpawned) NetworkObject.Despawn();
+        Debug.Log("Player died, despawning bullets");
     }
 
     // Server-side shoot method
