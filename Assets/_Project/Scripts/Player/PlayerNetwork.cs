@@ -81,4 +81,20 @@ public class PlayerNetwork : NetworkBehaviour
     {
         player.abilities.arcDash.ServerTryDeactivate();
     }
+
+    public void ServerSyncPlayerSnapshot()
+    {
+        if (!IsServer) return;
+
+        PlayerSnapshot snapshot = player.CaptureSnapshot();
+        SyncPlayerSnapshotClientRpc(snapshot);
+    }
+
+    [ClientRpc]
+    private void SyncPlayerSnapshotClientRpc(PlayerSnapshot snapshot)
+    {
+        if (IsServer) return;
+        Debug.Log($"Client syncing snapshot: Pos {snapshot.position}, Vel {snapshot.velocity}");
+        player.SyncPlayerSnapshot(snapshot);
+    }
 }
