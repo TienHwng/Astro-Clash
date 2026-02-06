@@ -24,16 +24,18 @@ public class PlayerCombat : NetworkBehaviour
         this.stats = player.stats;
         if (IsServer) this.Ammo.Value = stats.maxAmmo;
         this.reloadTimer = 0f;
-        player.health.OnDied += Health_OnDied;
     }
-    public override void OnDestroy()
+    public override void OnNetworkSpawn()
     {
-        if (player != null)
-        {
-            player.health.OnDied -= Health_OnDied;
-        }
+        if (!IsServer) return;
+        if (player != null) player.health.OnDied += Health_OnDied;
     }
 
+    public override void OnNetworkDespawn()
+    {
+        if (!IsServer) return;
+        if (player != null) player.health.OnDied -= Health_OnDied;
+    }
 
     // Server-side tick
     public void Tick()
@@ -55,7 +57,6 @@ public class PlayerCombat : NetworkBehaviour
 
     private void Health_OnDied()
     {
-        //if (NetworkObject.IsSpawned) NetworkObject.Despawn();
         Debug.Log("Player died, despawning bullets");
     }
 

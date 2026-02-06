@@ -20,15 +20,21 @@ public class Health : NetworkBehaviour, IDamageable
 
     public void Init(int maxHealth)
     {
-        if (!IsServer) return;
-
         MaxHealth = maxHealth;
+
+        if (!IsServer) return;
         CurrentHealth.Value = MaxHealth;
     }
 
     public override void OnNetworkSpawn()
     {
         CurrentHealth.OnValueChanged += HandleHealthChanged;
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        base.OnNetworkDespawn();
+        CurrentHealth.OnValueChanged -= HandleHealthChanged;
     }
 
     private void HandleHealthChanged(int prev, int current)

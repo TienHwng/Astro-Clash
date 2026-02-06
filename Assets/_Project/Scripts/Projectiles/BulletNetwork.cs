@@ -41,10 +41,7 @@ public class BulletNetwork : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        if (IsServer)
-        {
-            Invoke(nameof(Despawn), lifetime);
-        }
+        if (IsServer) Invoke(nameof(Despawn), lifetime);
     }
 
     private void OnTriggerEnter2D(Collider2D other)
