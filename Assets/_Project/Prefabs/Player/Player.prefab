@@ -980,6 +980,7 @@ GameObject:
   - component: {fileID: -161764801438232232}
   - component: {fileID: 7803288484205154317}
   - component: {fileID: 8476638321139299163}
+  - component: {fileID: 6892388102513056427}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1171,5 +1172,21 @@ MonoBehaviour:
   combat: {fileID: 3669307145290088809}
   abilities: {fileID: 5004437857463717714}
   cameraPivotHandler: {fileID: 8034918735811653761}
+  health: {fileID: 6892388102513056427}
   stats: {fileID: 11400000, guid: 35569805369910941a30a394130a9bbd, type: 2}
   rb: {fileID: 0}
+--- !u!114 &6892388102513056427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8509821105940654329}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3fb60071b3f24249bf13c66f3acf8d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Health
+  ShowTopMostFoldoutHeaderGroup: 1
+  CurrentHealth:
+    m_InternalValue: 0
