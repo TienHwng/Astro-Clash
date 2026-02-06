@@ -1,3 +1,4 @@
+using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -42,11 +43,14 @@ public class BulletNetwork : NetworkBehaviour
     {
         if (!IsServer) return;
 
-        if (collision.collider.TryGetComponent<IDamageable>(out var damageable))
-        {
+        Collider2D collider = collision.collider;
+
+        if (collider.TryGetComponent<IDamageable>(out var damageable)) 
             damageable.TakeDamage(damageAmount);
-        }
-        Despawn();        
+
+        if (collider.TryGetComponent<PlayerNetwork>(out var network)) 
+            network.ServerSyncPlayerSnapshot();
+        Despawn();
     }
 
     private void Despawn()
