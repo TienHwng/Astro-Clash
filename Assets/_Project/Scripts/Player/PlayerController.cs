@@ -17,7 +17,6 @@ public class PlayerController : MonoBehaviour
     public void Init()
     {
         rb = GetComponent<Rigidbody2D>();
-        health = GetComponent<Health>();
 
         input.Init(this);
         movement.Init(this);

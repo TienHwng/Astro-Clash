@@ -4,7 +4,6 @@ using UnityEngine;
 public class Health : NetworkBehaviour, IDamageable
 {
     public int MaxHealth { get; private set; }
-    //public int CurrentHealth { get; private set; }
     public NetworkVariable<int> CurrentHealth = new NetworkVariable<int>(
         0,
         NetworkVariableReadPermission.Everyone,

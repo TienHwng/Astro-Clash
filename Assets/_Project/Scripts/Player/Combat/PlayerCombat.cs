@@ -33,6 +33,8 @@ public class PlayerCombat : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
+        base.OnNetworkDespawn();
+
         if (!IsServer) return;
         if (player != null) player.health.OnDied -= Health_OnDied;
     }

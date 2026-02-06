@@ -33,26 +33,20 @@ public class BulletNetwork : NetworkBehaviour
 
     }
 
-    private void FixedUpdate()
-    {
-        if (!IsServer) return;
-        rb.linearVelocity = direction * speed;
-    }
-
     public override void OnNetworkSpawn()
     {
         if (IsServer) Invoke(nameof(Despawn), lifetime);
     }
 
-    private void OnTriggerEnter2D(Collider2D other)
+    private void OnCollisionEnter2D(Collision2D collision)
     {
         if (!IsServer) return;
 
-        if (other.TryGetComponent<IDamageable>(out var damageable))
+        if (collision.collider.TryGetComponent<IDamageable>(out var damageable))
         {
             damageable.TakeDamage(damageAmount);
         }
-        Despawn();
+        Despawn();        
     }
 
     private void Despawn()
