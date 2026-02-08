@@ -28,7 +28,6 @@ public class PlayerCombat : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         if (!IsServer) return;
-        if (player != null) player.health.OnDied += Health_OnDied;
     }
 
     public override void OnNetworkDespawn()
@@ -36,7 +35,6 @@ public class PlayerCombat : NetworkBehaviour
         base.OnNetworkDespawn();
 
         if (!IsServer) return;
-        if (player != null) player.health.OnDied -= Health_OnDied;
     }
 
     // Server-side tick
@@ -57,14 +55,10 @@ public class PlayerCombat : NetworkBehaviour
         }
     }
 
-    private void Health_OnDied()
-    {
-        Debug.Log("Player died, despawning bullets");
-    }
-
     // Server-side shoot method
     public void ServerShoot(Vector2 dir)
     {
+        if (!IsServer) return;
         if (Ammo.Value <= 0) return;
         Ammo.Value--;
 
@@ -75,6 +69,7 @@ public class PlayerCombat : NetworkBehaviour
         );
 
         bullet.GetComponent<NetworkObject>().Spawn();
+        bullet.GetComponent<BulletNetwork>().InitOwner(OwnerClientId);
         bullet.GetComponent<BulletNetwork>().InitClientRpc(dir);
 
         PlayerSnapshot snapshot = player.CaptureSnapshot();

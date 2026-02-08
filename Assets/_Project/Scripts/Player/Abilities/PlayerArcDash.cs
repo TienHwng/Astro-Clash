@@ -121,7 +121,7 @@ public class PlayerArcDash : AbilityBase<ArcDashAbilityArgs>
 
         if (collider.TryGetComponent<IDamageable>(out var damageable))
         {
-            damageable.TakeDamage(1);
+            damageable.TakeDamage(1, OwnerClientId);
         }
 
         ServerDeactivate();
