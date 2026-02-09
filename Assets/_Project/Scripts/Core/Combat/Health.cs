@@ -12,7 +12,7 @@ public class Health : NetworkBehaviour, IDamageable
     public bool IsDead => CurrentHealth.Value <= 0;
 
     public delegate void HealthChangedDelegate(int currentHealth, int prevHealth);
-    public delegate void DiedDelegate();
+    public delegate void DiedDelegate(ulong killerId);
 
     public event HealthChangedDelegate OnHealthChanged;
     public event DiedDelegate OnDied;
@@ -39,29 +39,30 @@ public class Health : NetworkBehaviour, IDamageable
     private void HandleHealthChanged(int prev, int current)
     {
         OnHealthChanged?.Invoke(current, prev);
-
-        if (current <= 0 && prev > 0) OnDied?.Invoke();
     }
 
-    public void TakeDamage(int amount)
+    public void TakeDamage(int amount, ulong dealerId)
     {
         if (!IsServer || IsDead) return;
 
-        CurrentHealth.Value -= amount;
-        VerifyHealth();
+        int newHealth = VerifyHealth(CurrentHealth.Value - amount);
+        CurrentHealth.Value = newHealth;
+
+        if (IsDead) OnDied?.Invoke(dealerId);
     }
 
     public void Heal(int amount)
     {
         if (!IsServer || IsDead) return;
 
-        CurrentHealth.Value += amount;
-        VerifyHealth();
+        int newHealth = VerifyHealth(CurrentHealth.Value + amount);
+        CurrentHealth.Value = newHealth;
     }
 
-    private void VerifyHealth()
+    private int VerifyHealth(int health)
     {
-        if (CurrentHealth.Value < 0) CurrentHealth.Value = 0;
-        if (CurrentHealth.Value > MaxHealth) CurrentHealth.Value = MaxHealth;
+        if (health < 0) health = 0;
+        if (health > MaxHealth) health = MaxHealth;
+        return health;
     }
 }

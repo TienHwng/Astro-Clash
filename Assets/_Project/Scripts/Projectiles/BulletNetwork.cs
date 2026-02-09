@@ -1,3 +1,4 @@
+using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -14,15 +15,16 @@ public class BulletNetwork : NetworkBehaviour
 
     private Rigidbody2D rb;
     private Vector2 direction;
+    private ulong ownerId;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
     }
 
-    public void Init(Vector2 dir)
+    public void InitOwner(ulong ownerId)
     {
-        direction = dir.normalized;
+        this.ownerId = ownerId;
     }
 
     [ClientRpc]
@@ -30,7 +32,6 @@ public class BulletNetwork : NetworkBehaviour
     {
         direction = dir.normalized;
         rb.linearVelocity = direction * speed;
-
     }
 
     public override void OnNetworkSpawn()
@@ -42,11 +43,14 @@ public class BulletNetwork : NetworkBehaviour
     {
         if (!IsServer) return;
 
-        if (collision.collider.TryGetComponent<IDamageable>(out var damageable))
-        {
-            damageable.TakeDamage(damageAmount);
-        }
-        Despawn();        
+        Collider2D collider = collision.collider;
+
+        if (collider.TryGetComponent<IDamageable>(out var damageable)) 
+            damageable.TakeDamage(damageAmount, ownerId);
+
+        if (collider.TryGetComponent<PlayerNetwork>(out var network)) 
+            network.ServerSyncPlayerSnapshot();
+        Despawn();
     }
 
     private void Despawn()

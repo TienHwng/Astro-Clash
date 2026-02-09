@@ -14,10 +14,29 @@ public class PlayerNetwork : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         player.Init();
-        if (IsOwner)
+        if (IsOwner) CameraHandler.Instance.SetTarget(cameraPivot);
+        if (IsServer)
         {
-            CameraHandler.Instance.SetTarget(cameraPivot);
+            Debug.Log($"Player {OwnerClientId} spawned and registering to MatchManager");
+            //MatchManager.Instance.RegisterPlayer(this);
+            player.health.OnDied += HandleDeath;
         }
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        base.OnNetworkDespawn();
+        if (IsServer)
+        {
+            player.health.OnDied -= HandleDeath;
+        }
+    }
+
+    private void HandleDeath(ulong killerId)
+    {
+        if (!IsServer) return;
+
+        //MatchManager.Instance.OnPlayerDied(this, killerId);
     }
 
     private void Update()
@@ -80,5 +99,21 @@ public class PlayerNetwork : NetworkBehaviour
     private void DashEndServerRpc()
     {
         player.abilities.arcDash.ServerTryDeactivate();
+    }
+
+    public void ServerSyncPlayerSnapshot()
+    {
+        if (!IsServer) return;
+
+        PlayerSnapshot snapshot = player.CaptureSnapshot();
+        SyncPlayerSnapshotClientRpc(snapshot);
+    }
+
+    [ClientRpc]
+    private void SyncPlayerSnapshotClientRpc(PlayerSnapshot snapshot)
+    {
+        if (IsServer) return;
+        Debug.Log($"Client syncing snapshot: Pos {snapshot.position}, Vel {snapshot.velocity}");
+        player.SyncPlayerSnapshot(snapshot);
     }
 }

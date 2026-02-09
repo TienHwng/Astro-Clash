@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "PlayerStatsSO", menuName = "Scriptable Object/Player Stats", order = 0)]
+[CreateAssetMenu(fileName = "PlayerStatsSO", menuName = "Scriptable Objects/Player Stats", order = 0)]
 public class PlayerStatsSO : ScriptableObject
 {
     [Title("Movement")]

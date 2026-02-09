@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "ShipStatsSO", menuName = "Scriptable Object/Ship", order = 0)]
+[CreateAssetMenu(fileName = "ShipStatsSO", menuName = "Scriptable Objects/Ship", order = 0)]
 public class ShipStatsSO : ScriptableObject
 {
     [Header("Movement")]
