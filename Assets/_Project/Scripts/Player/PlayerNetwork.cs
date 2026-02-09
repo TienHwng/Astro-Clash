@@ -36,7 +36,7 @@ public class PlayerNetwork : NetworkBehaviour
     {
         if (!IsServer) return;
 
-        MatchManager.Instance.OnPlayerDied(this, killerId);
+        //MatchManager.Instance.OnPlayerDied(this, killerId);
     }
 
     private void Update()
