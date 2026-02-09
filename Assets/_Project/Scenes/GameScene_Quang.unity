@@ -4512,7 +4512,7 @@ MonoBehaviour:
   m_DisconnectTimeoutMS: 30000
   ConnectionData:
     Address: 127.0.0.1
-    Port: 7779
+    Port: 7778
     ServerListenAddress: 127.0.0.1
     ClientBindPort: 0
   DebugSimulator:
@@ -5249,7 +5249,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12ee8dc1e7e80dc43a5bfc896f9cdd47, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MatchManager
-  matchSettings: {fileID: 11400000, guid: 1e3610ada151a2c4989f77a92f069848, type: 2}
 --- !u!4 &1887980838
 Transform:
   m_ObjectHideFlags: 0
