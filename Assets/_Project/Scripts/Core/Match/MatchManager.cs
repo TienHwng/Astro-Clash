@@ -11,83 +11,85 @@ public class PlayerMatchData
     }
 }
 
-public class MatchManager : NetworkBehaviour
+public class MatchManager : MonoBehaviour
 {
-    public static MatchManager Instance { get; private set; }
+    //public static MatchManager Instance { get; private set; }
 
-    [SerializeField] private MatchSettings matchSettings;
+    //[SerializeField] private MatchSettings matchSettings;
 
-    private Dictionary<ulong, PlayerNetwork> players = new Dictionary<ulong, PlayerNetwork>();
-    private Dictionary<ulong, PlayerMatchData> playerMatchData = new Dictionary<ulong, PlayerMatchData>();
+    //private Dictionary<ulong, PlayerNetwork> players = new Dictionary<ulong, PlayerNetwork>();
+    //private Dictionary<ulong, PlayerMatchData> playerMatchData = new Dictionary<ulong, PlayerMatchData>();
 
-    private void Awake()
-    {
-        if (Instance == null)
-        {
-            Instance = this;
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
-    }
+    //private void Awake()
+    //{
+    //    if (Instance != null)
+    //    {
+    //        Destroy(this.gameObject);
+    //        return;
+    //    }
+    //    Instance = this;
+    //}
 
-    public override void OnNetworkSpawn()
-    {
-        if (!IsServer) return;
+    //private void Start()
+    //{
+    //    if (!NetworkManager.Singleton.IsServer) return;
 
-        foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
-        {
-            PlayerNetwork player = client.PlayerObject.GetComponent<PlayerNetwork>();
-            RegisterPlayer(player);
-        }
+    //    NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
+    //    NetworkManager.Singleton.OnClientDisconnectCallback += OnClientDisconnected;
 
-        NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
-    }
+    //    foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
+    //    {
+    //        PlayerNetwork player = client.PlayerObject.GetComponent<PlayerNetwork>();
+    //        RegisterPlayer(player);
+    //    }
+    //}
 
-    public override void OnNetworkDespawn()
-    {
-        base.OnNetworkDespawn();
-        if (!IsServer) return;
-        NetworkManager.Singleton.OnClientConnectedCallback -= OnClientConnected;
-    }
+    //private void OnDestroy()
+    //{
+    //    if (!NetworkManager.Singleton) return;
+    //    if (!NetworkManager.Singleton.IsServer) return;
+    //    NetworkManager.Singleton.OnClientConnectedCallback -= OnClientConnected;
+    //    NetworkManager.Singleton.OnClientDisconnectCallback -= OnClientDisconnected;
+    //}
 
-    private void OnClientConnected(ulong clientId)
-    {
-        var player = NetworkManager.Singleton
-            .ConnectedClients[clientId]
-            .PlayerObject
-            .GetComponent<PlayerNetwork>();
+    //private void OnClientConnected(ulong clientId)
+    //{
+    //    var player = NetworkManager.Singleton
+    //        .ConnectedClients[clientId]
+    //        .PlayerObject
+    //        .GetComponent<PlayerNetwork>();
 
-        RegisterPlayer(player);
-    }
+    //    RegisterPlayer(player);
+    //}
 
-    public void RegisterPlayer(PlayerNetwork player)
-    {
-        if (!IsSpawned)
-        {
-            Debug.LogWarning("MatchManager not spawned yet");
-            return;
-        }
+    //private void OnClientDisconnected(ulong clientId)
+    //{
+    //    if (!players.ContainsKey(clientId)) return;
+    //    players.Remove(clientId);
+    //    playerMatchData.Remove(clientId);
+    //}
 
-        if (!IsServer) return;
-        if (players.ContainsKey(player.OwnerClientId)) return;
-        //Debug.Log($"Registering player {player.OwnerClientId} to MatchManager");
+    //public void RegisterPlayer(PlayerNetwork player)
+    //{
+    //    if (!NetworkManager.Singleton.IsServer) return;
+        
+    //    ulong clientId = player.OwnerClientId;
+    //    if (players.ContainsKey(clientId)) return;
 
-        players.Add(player.OwnerClientId, player);
-        playerMatchData.Add(player.OwnerClientId, new PlayerMatchData());
-    }
+    //    players.Add(player.OwnerClientId, player);
+    //    playerMatchData.Add(player.OwnerClientId, new PlayerMatchData());
+    //}
 
-    public void OnPlayerDied(PlayerNetwork player, ulong killerId)
-    {
-        if (!IsServer) return;
-        if (!players.ContainsKey(player.OwnerClientId)) return;
+    //public void OnPlayerDied(PlayerNetwork player, ulong killerId)
+    //{
+    //    if (!NetworkManager.Singleton.IsServer) return;
+    //    if (!players.ContainsKey(player.OwnerClientId)) return;
 
-        playerMatchData[killerId].kills++;
-    }
+    //    playerMatchData[killerId].kills++;
+    //}
 
-    public void StartNextRound()
-    {
-        if (!IsServer) return;
-    }
+    //public void StartNextRound()
+    //{
+    //    if (!NetworkManager.Singleton.IsServer) return;
+    //}
 }
