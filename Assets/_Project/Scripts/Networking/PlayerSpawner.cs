@@ -11,13 +11,13 @@ public class PlayerSpawner : MonoBehaviour
 
     private void Start()
     {
-        NetworkManager.Singleton.OnServerStarted += OnServerStart;
-        Debug.Log("PlayerSpawner: Registered OnServerStarted callback");
         if (NetworkManager.Singleton.IsServer)
         {
             Debug.Log("PlayerSpawner: Server already started, invoking OnServerStart directly");
             OnServerStart();
+            return;
         }
+        NetworkManager.Singleton.OnServerStarted += OnServerStart;
     }
 
     private void OnDestroy()
@@ -32,23 +32,35 @@ public class PlayerSpawner : MonoBehaviour
     {
         if (!NetworkManager.Singleton.IsServer) return;
 
-        NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
-
         foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
         {
-            SpawnPlayer(client.ClientId);
+            Debug.Log($"PlayerSpawner: Spawning player for already connected client {client.ClientId}");
+            TrySpawnPlayer(client.ClientId);
         }
+
+        NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
     }
 
     private void OnClientConnected(ulong clientId)
     {
+        Debug.Log($"PlayerSpawner: Client connected with ID {clientId}, spawning player");
+        TrySpawnPlayer(clientId);
+    }
+
+    private void TrySpawnPlayer(ulong clientId)
+    {
+        if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
+            return;
+        if (client.PlayerObject != null)
+            return;
+
         SpawnPlayer(clientId);
     }
 
     private void SpawnPlayer(ulong clientId)
     {
+
         Transform spawnPoint = GetSpawnPoint(clientId);
-        Debug.Log($"Spawning player for client {clientId} at {spawnPoint.position}");
 
         GameObject player = Instantiate(
             playerPrefab, 
