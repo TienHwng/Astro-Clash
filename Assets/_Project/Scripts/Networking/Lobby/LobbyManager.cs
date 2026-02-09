@@ -78,8 +78,6 @@ public class LobbyManager : MonoBehaviour
                 float heartbeatInterval = 15f;
                 heartbeatTimer = heartbeatInterval;
 
-                Debug.Log("Sending lobby heartbeat ping...");
-
                 await LobbyService.Instance.SendHeartbeatPingAsync(hostLobby.Id);
             }
         }

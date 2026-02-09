@@ -78,7 +78,6 @@ namespace Abilities
             isActive = true;
             durationTimer = duration;
             cooldownTimer = cooldown;
-            Debug.Log($"Ability {GetType().Name} activated on client.");
         }
 
         public virtual void ClientDeactivate()

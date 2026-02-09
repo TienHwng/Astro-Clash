@@ -1,19 +1,32 @@
+using System.Collections;
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
 public class PlayerSpawner : MonoBehaviour
 {
+    public static PlayerSpawner Instance { get; private set; }
+
     [Title("Player Spawner Settings")]
     [SerializeField] private GameObject playerPrefab;
 
     [Title("Spawn Points")]
     [SerializeField] private Transform spawnPointsRoot;
 
+    private void Awake()
+    {
+        if (Instance != null)
+        {
+            Destroy(this.gameObject);
+            return;
+        }
+        Instance = this;
+    }
+
     private void Start()
     {
         if (NetworkManager.Singleton.IsServer)
         {
-            Debug.Log("PlayerSpawner: Server already started, invoking OnServerStart directly");
             OnServerStart();
             return;
         }
@@ -34,7 +47,6 @@ public class PlayerSpawner : MonoBehaviour
 
         foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
         {
-            Debug.Log($"PlayerSpawner: Spawning player for already connected client {client.ClientId}");
             TrySpawnPlayer(client.ClientId);
         }
 
@@ -43,7 +55,6 @@ public class PlayerSpawner : MonoBehaviour
 
     private void OnClientConnected(ulong clientId)
     {
-        Debug.Log($"PlayerSpawner: Client connected with ID {clientId}, spawning player");
         TrySpawnPlayer(clientId);
     }
 
@@ -72,9 +83,11 @@ public class PlayerSpawner : MonoBehaviour
         networkObject.SpawnAsPlayerObject(clientId);
     }
 
-    public void RespawnPlayer(ulong clientId)
+    public IEnumerator RespawnPlayer(ulong clientId)
     {
-        //SpawnPlayer(clientId);
+        if (!NetworkManager.Singleton.IsServer) yield break;
+        yield return new WaitForSeconds(3f);
+        TrySpawnPlayer(clientId);
     }
 
     private Transform GetSpawnPoint(ulong clientId)
