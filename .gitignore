@@ -91,6 +91,7 @@ Thumbs.db
 # JetBrains Rider / VS Code
 .idea/
 .vscode/
+.vsconfig
 *.swp
 
 # Unity AutoSave / Backups
