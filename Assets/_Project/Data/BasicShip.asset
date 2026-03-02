@@ -12,8 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e34510da8e438b4a920e1d5c88d2b33, type: 3}
   m_Name: BasicShip
   m_EditorClassIdentifier: Assembly-CSharp::ShipStatsSO
-  moveSpeed: 5
-  dashDistance: 2.5
+  recoilForce: 8
   maxHealth: 1
   maxAmmo: 3
-  reloadPerBullet: 1.5
+  reloadPerBullet: 1.2
+  arcDashSpeed: 40
+  arcDashDuration: 1
+  arcDashCooldown: 2.5

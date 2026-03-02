@@ -140,13 +140,12 @@ Assets/
 │   │   │   ├── Relay/
 │   │   │   └── Lobby/
 │   │   │
-│   │   ├── Player/
-│   │   │   ├── Abilities/
-│   │   │   ├── Combat/
-│   │   │   ├── Input/
-│   │   │   └── Movement/
-│   │   │
 │   │   ├── Projectiles/
+│   │   │
+│   │   ├── Ships/
+│   │   │   ├── ShipBase/
+│   │   │   └── Striker/
+│   │   │
 │   │   ├── UI/
 │   │   │   ├── Common/
 │   │   │   ├── Lobby/

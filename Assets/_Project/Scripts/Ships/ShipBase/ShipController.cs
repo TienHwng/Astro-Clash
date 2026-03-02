@@ -6,11 +6,11 @@ public class ShipController : MonoBehaviour {
 	public ShipMovement movement;
 	public ShipCombat combat;
 	public ShipAbilities abilities;
-	public PlayerCameraPivot cameraPivotHandler;
+	public ShipCameraPivot cameraPivotHandler;
 	public Health health;
 
 	[Header("Data")]
-	public PlayerStatsSO stats;
+	public ShipStatsSO stats;
 	[HideInInspector] public Rigidbody2D rb;
 
 	public void Init() {

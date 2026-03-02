@@ -100,7 +100,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8922438762687088488}
-  - component: {fileID: 8034918735811653761}
+  - component: {fileID: 5244151676405218339}
   m_Layer: 0
   m_Name: PivotHandler
   m_TagString: Untagged
@@ -123,7 +123,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5752391613772190480}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8034918735811653761
+--- !u!114 &5244151676405218339
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -132,9 +132,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 2133818575516798762}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 227655353c7358a44bce6d11ae550ca3, type: 3}
+  m_Script: {fileID: 11500000, guid: 43aa59fafd910e3439a5184ab2dc9f07, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerCameraPivot
+  m_EditorClassIdentifier: Assembly-CSharp::ShipCameraPivot
   cameraPivot: {fileID: 7340826850527811666}
 --- !u!1 &2560245541896035512
 GameObject:
@@ -452,7 +452,7 @@ GameObject:
   m_Component:
   - component: {fileID: 541380745077166009}
   - component: {fileID: 5004437857463717714}
-  - component: {fileID: 4370441015732623094}
+  - component: {fileID: 57947881992781986}
   m_Layer: 0
   m_Name: Abilities
   m_TagString: Untagged
@@ -487,8 +487,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 562c9013f807ebd4db51b5368d44cef7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAbilities
-  arcDash: {fileID: 4370441015732623094}
---- !u!114 &4370441015732623094
+  arcDash: {fileID: 57947881992781986}
+--- !u!114 &57947881992781986
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -497,13 +497,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 4777900209070230249}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ad5326c1c4bc1574cb6932eed1fe6163, type: 3}
+  m_Script: {fileID: 11500000, guid: 7100e73a21ce9774aafe3926e5fbbb2e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerArcDash
+  m_EditorClassIdentifier: Assembly-CSharp::ShipArcDash
   ShowTopMostFoldoutHeaderGroup: 1
-  cooldown: 2
-  duration: 1.5
-  dashSpeed: 45
+  cooldown: 2.5
+  duration: 0
   triggerForwarder: {fileID: 7533494191948156922}
 --- !u!1 &5091748676337077369
 GameObject:
@@ -633,7 +632,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9048009878712801176}
-  - component: {fileID: 6838367498151844139}
+  - component: {fileID: 1973487054158371102}
   m_Layer: 0
   m_Name: Input
   m_TagString: Untagged
@@ -656,7 +655,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5752391613772190480}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6838367498151844139
+--- !u!114 &1973487054158371102
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -665,9 +664,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 6163863899985203460}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e60665bf69b32664cb7d8392478eaea9, type: 3}
+  m_Script: {fileID: 11500000, guid: 7fc625f3e21f4a94ca78a0c889b12a34, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerInputHandler
+  m_EditorClassIdentifier: Assembly-CSharp::ShipInputHandler
+  ShowTopMostFoldoutHeaderGroup: 1
   inputActions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
 --- !u!1 &6406371400706967114
 GameObject:
@@ -746,7 +746,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.6, y: 0.6, z: 0.6}
+  m_LocalScale: {x: 0.9, y: 0.9, z: 0.9}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 4484595921579192958}
@@ -930,7 +930,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2327027605853003533}
-  - component: {fileID: 3318348375717404231}
+  - component: {fileID: 2564101652500021744}
   m_Layer: 0
   m_Name: Movement
   m_TagString: Untagged
@@ -953,7 +953,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5752391613772190480}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3318348375717404231
+--- !u!114 &2564101652500021744
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -962,9 +962,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 8161463798205072000}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 81a9087dd133f164f976e7b9ed1b25f2, type: 3}
+  m_Script: {fileID: 11500000, guid: bbbf8b7e2137a8747bc86c26a4c4ae2e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
+  m_EditorClassIdentifier: Assembly-CSharp::ShipMovement
 --- !u!1 &8509821105940654329
 GameObject:
   m_ObjectHideFlags: 0
@@ -978,11 +978,11 @@ GameObject:
   - component: {fileID: 7094966526844269590}
   - component: {fileID: 132283861379111303}
   - component: {fileID: -161764801438232232}
-  - component: {fileID: 7803288484205154317}
-  - component: {fileID: 8476638321139299163}
   - component: {fileID: 6892388102513056427}
+  - component: {fileID: 1360285881965915023}
+  - component: {fileID: 123819821359171655}
   m_Layer: 0
-  m_Name: Striiker
+  m_Name: Striker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1141,40 +1141,6 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
---- !u!114 &7803288484205154317
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8509821105940654329}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0847d3a115b504e44815df43c7b365b9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerNetwork
-  ShowTopMostFoldoutHeaderGroup: 1
-  cameraPivot: {fileID: 7340826850527811666}
---- !u!114 &8476638321139299163
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8509821105940654329}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 43e464b8279f93b408ba18164c01f258, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  input: {fileID: 6838367498151844139}
-  movement: {fileID: 3318348375717404231}
-  combat: {fileID: 3669307145290088809}
-  abilities: {fileID: 5004437857463717714}
-  cameraPivotHandler: {fileID: 8034918735811653761}
-  health: {fileID: 6892388102513056427}
-  stats: {fileID: 11400000, guid: 35569805369910941a30a394130a9bbd, type: 2}
-  rb: {fileID: 0}
 --- !u!114 &6892388102513056427
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1190,3 +1156,37 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   CurrentHealth:
     m_InternalValue: 0
+--- !u!114 &1360285881965915023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8509821105940654329}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7865f84f58135c240a36380ee9957d61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShipNetwork
+  ShowTopMostFoldoutHeaderGroup: 1
+  cameraPivot: {fileID: 7340826850527811666}
+--- !u!114 &123819821359171655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8509821105940654329}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77014c6f62b725940a4c034710c5e7bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShipController
+  input: {fileID: 1973487054158371102}
+  movement: {fileID: 2564101652500021744}
+  combat: {fileID: 3669307145290088809}
+  abilities: {fileID: 5004437857463717714}
+  cameraPivotHandler: {fileID: 5244151676405218339}
+  health: {fileID: 6892388102513056427}
+  stats: {fileID: 11400000, guid: 04797f491b6a80c46aa8fcc22ce12506, type: 2}
+  rb: {fileID: 0}

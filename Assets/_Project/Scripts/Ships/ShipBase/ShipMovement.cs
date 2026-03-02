@@ -4,7 +4,7 @@ using Utilities.Screen;
 public class ShipMovement : MonoBehaviour {
 	private ShipController player;
 	private Rigidbody2D rb;
-	private PlayerStatsSO stats;
+	private ShipStatsSO stats;
 
 	private Vector2 lookDir;
 
@@ -26,9 +26,11 @@ public class ShipMovement : MonoBehaviour {
 	private void Rotate() {
 		float angle = Mathf.Atan2(lookDir.y, lookDir.x) * Mathf.Rad2Deg - 90f;
 		rb.rotation = angle;
+		rb.angularVelocity = 0f;
 	}
 
 	public void ApplyRecoil(Vector3 direction) {
-		rb.AddForce(direction * -stats.moveSpeed, ForceMode2D.Impulse);
+		rb.AddForce(direction * -stats.recoilForce, ForceMode2D.Impulse);
+		rb.angularVelocity = 0f;
 	}
 }

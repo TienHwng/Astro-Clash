@@ -1,68 +1,61 @@
 using Unity.Netcode;
 using UnityEngine;
 
-public class Health : NetworkBehaviour, IDamageable
-{
-    public int MaxHealth { get; private set; }
-    public NetworkVariable<int> CurrentHealth = new NetworkVariable<int>(
-        0,
-        NetworkVariableReadPermission.Everyone,
-        NetworkVariableWritePermission.Server
-    );
-    public bool IsDead => CurrentHealth.Value <= 0;
+public class Health : NetworkBehaviour, IDamageable {
+	public int MaxHealth { get; private set; }
+	public NetworkVariable<int> CurrentHealth = new NetworkVariable<int>(
+		0,
+		NetworkVariableReadPermission.Everyone,
+		NetworkVariableWritePermission.Server
+	);
+	public bool IsDead => CurrentHealth.Value <= 0;
 
-    public delegate void HealthChangedDelegate(int currentHealth, int prevHealth);
-    public delegate void DiedDelegate(ulong killerId);
+	public delegate void HealthChangedDelegate(int currentHealth, int prevHealth);
+	public delegate void DiedDelegate(ulong killerId);
 
-    public event HealthChangedDelegate OnHealthChanged;
-    public event DiedDelegate OnDied;
+	public event HealthChangedDelegate OnHealthChanged;
+	public event DiedDelegate OnDied;
 
-    public void Init(int maxHealth)
-    {
-        MaxHealth = maxHealth;
+	public void Init(int maxHealth) {
+		MaxHealth = maxHealth;
 
-        if (!IsServer) return;
-        CurrentHealth.Value = MaxHealth;
-    }
+		if (!IsServer) return;
+		CurrentHealth.Value = MaxHealth;
+	}
 
-    public override void OnNetworkSpawn()
-    {
-        CurrentHealth.OnValueChanged += HandleHealthChanged;
-    }
+	public override void OnNetworkSpawn() {
+		CurrentHealth.OnValueChanged += HandleHealthChanged;
+	}
 
-    public override void OnNetworkDespawn()
-    {
-        base.OnNetworkDespawn();
-        CurrentHealth.OnValueChanged -= HandleHealthChanged;
-    }
+	public override void OnNetworkDespawn() {
+		base.OnNetworkDespawn();
+		CurrentHealth.OnValueChanged -= HandleHealthChanged;
+	}
 
-    private void HandleHealthChanged(int prev, int current)
-    {
-        OnHealthChanged?.Invoke(current, prev);
-    }
+	private void HandleHealthChanged(int prev, int current) {
+		OnHealthChanged?.Invoke(current, prev);
+	}
 
-    public void TakeDamage(int amount, ulong dealerId)
-    {
-        if (!IsServer || IsDead) return;
+	public void TakeDamage(int amount, ulong dealerId) {
+		if (!IsServer || IsDead) return;
 
-        int newHealth = VerifyHealth(CurrentHealth.Value - amount);
-        CurrentHealth.Value = newHealth;
+		Debug.Log($"Taking damage: {amount} from dealer {dealerId}");
+		int newHealth = VerifyHealth(CurrentHealth.Value - amount);
+		CurrentHealth.Value = newHealth;
 
-        if (IsDead) OnDied?.Invoke(dealerId);
-    }
+		if (IsDead) OnDied?.Invoke(dealerId);
+	}
 
-    public void Heal(int amount)
-    {
-        if (!IsServer || IsDead) return;
+	public void Heal(int amount) {
+		if (!IsServer || IsDead) return;
 
-        int newHealth = VerifyHealth(CurrentHealth.Value + amount);
-        CurrentHealth.Value = newHealth;
-    }
+		int newHealth = VerifyHealth(CurrentHealth.Value + amount);
+		CurrentHealth.Value = newHealth;
+	}
 
-    private int VerifyHealth(int health)
-    {
-        if (health < 0) health = 0;
-        if (health > MaxHealth) health = MaxHealth;
-        return health;
-    }
+	private int VerifyHealth(int health) {
+		if (health < 0) health = 0;
+		if (health > MaxHealth) health = MaxHealth;
+		return health;
+	}
 }

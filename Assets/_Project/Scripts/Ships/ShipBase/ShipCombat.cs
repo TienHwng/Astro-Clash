@@ -1,85 +1,77 @@
 using Unity.Netcode;
 using UnityEngine;
 
-public class ShipCombat : NetworkBehaviour
-{
-    [Title("Combat Module")] // Odin Inspector attribute
-    [SerializeField] private Transform firePoint;
-    [SerializeField] private GameObject bulletPrefab;
+public class ShipCombat : NetworkBehaviour {
+	[Title("Combat Module")] // Odin Inspector attribute
+	[SerializeField] private Transform firePoint;
+	[SerializeField] private GameObject bulletPrefab;
 
-    private ShipController player;
-    private PlayerStatsSO stats;
+	private ShipController player;
+	private ShipStatsSO stats;
 
-    [ReadOnly] public NetworkVariable<int> Ammo = new NetworkVariable<int>(
-        0,
-        NetworkVariableReadPermission.Everyone,
-        NetworkVariableWritePermission.Server
-    );
+	[ReadOnly]
+	public NetworkVariable<int> Ammo = new NetworkVariable<int>(
+		0,
+		NetworkVariableReadPermission.Everyone,
+		NetworkVariableWritePermission.Server
+	);
 
-    private float reloadTimer;
+	private float reloadTimer;
 
-    public void Init(ShipController player)
-    {
-        this.player = player;
-        this.stats = player.stats;
-        if (IsServer) this.Ammo.Value = stats.maxAmmo;
-        this.reloadTimer = 0f;
-    }
-    public override void OnNetworkSpawn()
-    {
-        if (!IsServer) return;
-    }
+	public void Init(ShipController player) {
+		this.player = player;
+		this.stats = player.stats;
+		if (IsServer) this.Ammo.Value = stats.maxAmmo;
+		this.reloadTimer = 0f;
+	}
+	public override void OnNetworkSpawn() {
+		if (!IsServer) return;
+	}
 
-    public override void OnNetworkDespawn()
-    {
-        base.OnNetworkDespawn();
+	public override void OnNetworkDespawn() {
+		base.OnNetworkDespawn();
 
-        if (!IsServer) return;
-    }
+		if (!IsServer) return;
+	}
 
-    // Server-side tick
-    public void Tick()
-    {
-        if (IsServer) HandleReload();
-    }
+	// Server-side tick
+	public void Tick() {
+		if (IsServer) HandleReload();
+	}
 
-    private void HandleReload()
-    {
-        if (Ammo.Value >= stats.maxAmmo) return;
+	private void HandleReload() {
+		if (Ammo.Value >= stats.maxAmmo) return;
 
-        reloadTimer += Time.deltaTime;
-        if (reloadTimer >= stats.reloadPerBullet)
-        {
-            Ammo.Value++;
-            reloadTimer = 0f;
-        }
-    }
+		reloadTimer += Time.deltaTime;
+		if (reloadTimer >= stats.reloadPerBullet) {
+			Ammo.Value++;
+			reloadTimer = 0f;
+		}
+	}
 
-    // Server-side shoot method
-    public void ServerShoot(Vector2 dir)
-    {
-        if (!IsServer) return;
-        if (Ammo.Value <= 0) return;
-        Ammo.Value--;
+	// Server-side shoot method
+	public void ServerShoot(Vector2 dir) {
+		if (!IsServer) return;
+		if (Ammo.Value <= 0) return;
+		Ammo.Value--;
 
-        GameObject bullet = Instantiate(
-            bulletPrefab,
-            firePoint.position,
-            Quaternion.identity
-        );
+		GameObject bullet = Instantiate(
+			bulletPrefab,
+			firePoint.position,
+			Quaternion.identity
+		);
 
-        bullet.GetComponent<NetworkObject>().Spawn();
-        bullet.GetComponent<BulletNetwork>().InitOwner(OwnerClientId);
-        bullet.GetComponent<BulletNetwork>().InitClientRpc(dir);
+		bullet.GetComponent<NetworkObject>().Spawn();
+		bullet.GetComponent<BulletNetwork>().InitOwner(OwnerClientId);
+		bullet.GetComponent<BulletNetwork>().InitClientRpc(dir);
 
-        PlayerSnapshot snapshot = player.CaptureSnapshot();
-        ShootClientRpc(dir, snapshot);
-    }
+		PlayerSnapshot snapshot = player.CaptureSnapshot();
+		ShootClientRpc(dir, snapshot);
+	}
 
-    [ClientRpc]
-    private void ShootClientRpc(Vector2 dir, PlayerSnapshot playerState)
-    {
-        player.SyncPlayerSnapshot(playerState);
-        player.movement.ApplyRecoil(dir);
-    }
+	[ClientRpc]
+	private void ShootClientRpc(Vector2 dir, PlayerSnapshot playerState) {
+		player.SyncPlayerSnapshot(playerState);
+		player.movement.ApplyRecoil(dir);
+	}
 }

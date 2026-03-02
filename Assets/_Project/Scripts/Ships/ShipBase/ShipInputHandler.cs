@@ -2,48 +2,42 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Utilities.Screen;
-public class ShipInputHandler : MonoBehaviour
-{
-    [SerializeField] private InputActionAsset inputActions;
-    private InputAction shootAction;
-    private InputAction dashAction;
+public class ShipInputHandler : NetworkBehaviour {
+	[SerializeField] private InputActionAsset inputActions;
+	private InputAction shootAction;
+	private InputAction dashAction;
 
-    private void OnEnable()
-    {
-        inputActions.FindActionMap("Player").Enable();
-    }
-    private void OnDisable()
-    {
-        inputActions.FindActionMap("Player").Disable();
-    }
+	public override void OnNetworkSpawn() {
+		if (IsOwner) inputActions.FindActionMap("Player").Enable();
+	}
 
-    private void Awake()
-    {
-        shootAction = inputActions.FindActionMap("Player").FindAction("Shoot");
-        dashAction = inputActions.FindActionMap("Player").FindAction("Dash");
-    }
+	public override void OnNetworkDespawn() {
+		if (IsOwner) inputActions.FindActionMap("Player").Disable();
+	}
 
-    public void Init(ShipController player)
-    {
-        // Currently no initialization needed, but method kept for consistency
-    }
+	private void Awake() {
+		shootAction = inputActions.FindActionMap("Player").FindAction("Shoot");
+		dashAction = inputActions.FindActionMap("Player").FindAction("Dash");
+	}
 
-    // Public API
-    public Vector2 MouseWorldPos { get; private set; }
-    public bool ShootPressed { get; private set; }
-    public bool dashPressed { get; private set; }
-    public bool dashReleased { get; private set; }
+	public void Init(ShipController player) {
+		// Currently no initialization needed, but method kept for consistency
+	}
 
-    public void Tick()
-    {
-        MouseWorldPos = Utils.GetMouseWorldPosition();
-        ShootPressed = shootAction.WasPressedThisFrame();
-        dashPressed = dashAction.WasPressedThisFrame();
-        dashReleased = dashAction.WasReleasedThisFrame();
-    }
+	// Public API
+	public Vector2 MouseWorldPos { get; private set; }
+	public bool ShootPressed { get; private set; }
+	public bool dashPressed { get; private set; }
+	public bool dashReleased { get; private set; }
 
-    public void ClearFrameInput()
-    {
-        ShootPressed = false;
-    }
+	public void Tick() {
+		MouseWorldPos = Utils.GetMouseWorldPosition();
+		ShootPressed = shootAction.WasPressedThisFrame();
+		dashPressed = dashAction.WasPressedThisFrame();
+		dashReleased = dashAction.WasReleasedThisFrame();
+	}
+
+	public void ClearFrameInput() {
+		ShootPressed = false;
+	}
 }
