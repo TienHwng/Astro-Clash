@@ -2,7 +2,7 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Utilities.Screen;
-public class PlayerInputHandler : MonoBehaviour
+public class ShipInputHandler : MonoBehaviour
 {
     [SerializeField] private InputActionAsset inputActions;
     private InputAction shootAction;
@@ -23,7 +23,7 @@ public class PlayerInputHandler : MonoBehaviour
         dashAction = inputActions.FindActionMap("Player").FindAction("Dash");
     }
 
-    public void Init(PlayerController player)
+    public void Init(ShipController player)
     {
         // Currently no initialization needed, but method kept for consistency
     }

@@ -31,6 +31,16 @@ cd Astro-Clash
 - Unity Version: **6000.3.10f1** (hoặc LTS tương đương)
 - Chọn **Add → Existing Project** → trỏ đến thư mục gốc (nơi có `Assets/`, `Packages/`, `ProjectSettings/`)
 
+### 🎨 Code Style & Formatting
+
+Để thống nhất format code cho toàn team, mọi thành viên cần tuân thủ cấu hình dựa theo file **`.editorconfig`** có sẵn trong dự án.
+
+**Đối với người dùng VS Code:**
+
+* **Cài đặt Extension:** Cài đặt extension **"EditorConfig for VS Code"** để IDE tự động nhận diện và áp dụng các quy tắc trực tiếp từ file `.editorconfig`.
+* **C# Dev Kit:** Đảm bảo đã cài đặt extension **C# Dev Kit** để hỗ trợ tốt nhất cho ngôn ngữ C#.
+* **Thiết lập Formatter mặc định:** Chuột phải vào code chọn **Format Document With...** -> **Configure Default Formatter...** -> chọn **C#** làm mặc định để đảm bảo IDE ưu tiên cấu hình của `.editorconfig` thay vì các trình format khác như Prettier.
+
 ### 💡 Branch Convention
 | Loại nhánh | Quy tắc đặt tên | Ví dụ |
 |-------------|------------------|--------|

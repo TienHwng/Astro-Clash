@@ -28,7 +28,7 @@ public enum ArcDashDirection
     Clockwise = -1
 }
 
-public class PlayerArcDash : AbilityBase<ArcDashAbilityArgs>
+public class ShipArcDash : AbilityBase<ArcDashAbilityArgs>
 {
     [Header("Dash Settings")]
     [SerializeField] private float dashSpeed = 20f;
@@ -41,7 +41,7 @@ public class PlayerArcDash : AbilityBase<ArcDashAbilityArgs>
     private float currentAngle;
     private ArcDashDirection direction;
 
-    public override void Init(PlayerController player, PlayerNetwork network)
+    public override void Init(ShipController player, ShipNetwork network)
     {
         base.Init(player, network);
         rb = player.rb;

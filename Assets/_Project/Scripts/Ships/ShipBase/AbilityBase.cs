@@ -21,13 +21,13 @@ namespace Abilities
         protected float cooldownTimer;
         protected float durationTimer;
 
-        protected PlayerController owner;
-        protected PlayerNetwork network;
+        protected ShipController owner;
+        protected ShipNetwork network;
 
         public bool IsActive => isActive;
         public bool IsOnCooldown => cooldownTimer > 0f;
 
-        public virtual void Init(PlayerController player, PlayerNetwork network)
+        public virtual void Init(ShipController player, ShipNetwork network)
         {
             owner = player;
             this.network = network;

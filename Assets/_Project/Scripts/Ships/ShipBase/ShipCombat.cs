@@ -1,13 +1,13 @@
 using Unity.Netcode;
 using UnityEngine;
 
-public class PlayerCombat : NetworkBehaviour
+public class ShipCombat : NetworkBehaviour
 {
     [Title("Combat Module")] // Odin Inspector attribute
     [SerializeField] private Transform firePoint;
     [SerializeField] private GameObject bulletPrefab;
 
-    private PlayerController player;
+    private ShipController player;
     private PlayerStatsSO stats;
 
     [ReadOnly] public NetworkVariable<int> Ammo = new NetworkVariable<int>(
@@ -18,7 +18,7 @@ public class PlayerCombat : NetworkBehaviour
 
     private float reloadTimer;
 
-    public void Init(PlayerController player)
+    public void Init(ShipController player)
     {
         this.player = player;
         this.stats = player.stats;

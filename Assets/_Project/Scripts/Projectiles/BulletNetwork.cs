@@ -48,7 +48,7 @@ public class BulletNetwork : NetworkBehaviour
         if (collider.TryGetComponent<IDamageable>(out var damageable)) 
             damageable.TakeDamage(damageAmount, ownerId);
 
-        if (collider.TryGetComponent<PlayerNetwork>(out var network)) 
+        if (collider.TryGetComponent<ShipNetwork>(out var network)) 
             network.ServerSyncPlayerSnapshot();
         Despawn();
     }

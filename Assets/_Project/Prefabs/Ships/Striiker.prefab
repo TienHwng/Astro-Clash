@@ -980,9 +980,9 @@ GameObject:
   - component: {fileID: -161764801438232232}
   - component: {fileID: 7803288484205154317}
   - component: {fileID: 8476638321139299163}
-  - component: {fileID: 7524708905676288657}
+  - component: {fileID: 6892388102513056427}
   m_Layer: 0
-  m_Name: Player_Quang
+  m_Name: Striiker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1069,7 +1069,7 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 0.46
+  m_Radius: 0.5
 --- !u!114 &132283861379111303
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1082,7 +1082,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1353738344
+  GlobalObjectIdHash: 3896498785
   InScenePlacedSourceGlobalObjectIdHash: 0
   DeferredDespawnTick: 0
   Ownership: 1
@@ -1172,10 +1172,10 @@ MonoBehaviour:
   combat: {fileID: 3669307145290088809}
   abilities: {fileID: 5004437857463717714}
   cameraPivotHandler: {fileID: 8034918735811653761}
-  health: {fileID: 7524708905676288657}
+  health: {fileID: 6892388102513056427}
   stats: {fileID: 11400000, guid: 35569805369910941a30a394130a9bbd, type: 2}
   rb: {fileID: 0}
---- !u!114 &7524708905676288657
+--- !u!114 &6892388102513056427
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

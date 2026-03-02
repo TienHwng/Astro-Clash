@@ -20,14 +20,14 @@ public class AmmoOrbitVisual : MonoBehaviour
         for (int i = 0; i < bullets.Length; i++)
             bullets[i] = transform.GetChild(i);
 
-        player.GetComponent<PlayerController>().combat.Ammo.OnValueChanged += OnAmmoChanged;
+        player.GetComponent<ShipController>().combat.Ammo.OnValueChanged += OnAmmoChanged;
     }
 
     private void Update()
     {
         currentAngle += rotateSpeed * Time.deltaTime;
 
-        int count = player.GetComponent<PlayerController>().combat.Ammo.Value;
+        int count = player.GetComponent<ShipController>().combat.Ammo.Value;
 
         for (int i = 0; i < bullets.Length; i++)
         {
