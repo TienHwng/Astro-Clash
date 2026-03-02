@@ -12,7 +12,7 @@
 ## ⚙️ Tech Stack
 | Thành phần | Mô tả |
 |-------------|-------|
-| 🎮 **Engine** | Unity 6.3 (6000.3.2f1 hoặc LTS tương đương) |
+| 🎮 **Engine** | Unity 6.3 (6000.3.10f1 hoặc LTS tương đương) |
 | 💻 **Ngôn ngữ** | C# |
 | 🔧 **IDE** | Visual Studio / Visual Studio Code |
 | 🔄 **Version Control** | Git + Git LFS (quản lý file nặng) |
@@ -28,7 +28,7 @@ cd Astro-Clash
 ```
 
 ### 2️⃣ Mở Project trong Unity Hub
-- Unity Version: **6000.3.2f1** (hoặc LTS tương đương)
+- Unity Version: **6000.3.10f1** (hoặc LTS tương đương)
 - Chọn **Add → Existing Project** → trỏ đến thư mục gốc (nơi có `Assets/`, `Packages/`, `ProjectSettings/`)
 
 ### 💡 Branch Convention
@@ -68,7 +68,7 @@ C:\Program Files\Unity\Hub\Editor\<Phiên_Bản_Unity>\Editor\Data\Tools\UnityYA
 ```
 
 > 🔸 Ví dụ:  
-> `C:\Program Files\Unity\Hub\Editor\6000.3.2f1\Editor\Data\Tools\UnityYAMLMerge.exe`
+> `C:\Program Files\Unity\Hub\Editor\6000.3.10f1\Editor\Data\Tools\UnityYAMLMerge.exe`
 
 ### ⚙️ Bước 2. Thiết lập Git
 
