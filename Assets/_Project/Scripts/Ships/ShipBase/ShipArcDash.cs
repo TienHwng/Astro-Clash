@@ -92,6 +92,16 @@ public class ShipArcDash : AbilityBase<ArcDashAbilityArgs> {
 		owner.cameraPivotHandler.ResetCameraPivot();
 	}
 
+	[ServerRpc]
+	public void ServerTryActivateServerRpc(ArcDashAbilityArgs args) {
+		ServerTryActivate(args);
+	}
+
+	[ServerRpc]
+	public void ServerTryDeactivateServerRpc() {
+		ServerTryDeactivate();
+	}
+
 	public void FixedTick() {
 		if (!isActive) return;
 

@@ -32,25 +32,26 @@ public class ShipNetwork : NetworkBehaviour {
 	}
 
 	private void Update() {
-		if (player.input.dashPressed) {
-			Debug.Log("Dash Pressed");
-		}
 		ServerTick();
+		HandleInput();
+	}
+
+	private void HandleInput() {
 		if (!IsOwner) return;
 
 		player.input.Tick();
 		player.cameraPivotHandler.Tick();
 
 		Vector2 lookDir = (player.input.MouseWorldPos - (Vector2)transform.position).normalized;
-		SendLookServerRpc(lookDir);
+		player.movement.SetLookDirectionServerRpc(lookDir);
 
-		if (player.input.ShootPressed) ShootServerRpc(lookDir);
+		if (player.input.ShootPressed) player.combat.ShootServerRpc(lookDir);
 		if (player.input.dashPressed) {
 			ArcDashAbilityArgs args = new ArcDashAbilityArgs(player.input.MouseWorldPos, ArcDashDirection.CounterClockwise);
-			DashStartServerRpc(args);
+			player.abilities.arcDash.ServerTryActivateServerRpc(args);
 		}
 		if (player.input.dashReleased) {
-			DashEndServerRpc();
+			player.abilities.arcDash.ServerTryDeactivateServerRpc();
 		}
 
 		player.input.ClearFrameInput();
@@ -65,26 +66,6 @@ public class ShipNetwork : NetworkBehaviour {
 		player.movement.Tick();
 		player.combat.Tick();
 		player.abilities.Tick();
-	}
-
-	[ServerRpc]
-	private void SendLookServerRpc(Vector2 lookDir) {
-		player.movement.SetLookDirection(lookDir);
-	}
-
-	[ServerRpc]
-	private void ShootServerRpc(Vector2 shootDir) {
-		player.combat.ServerShoot(shootDir);
-	}
-
-	[ServerRpc]
-	private void DashStartServerRpc(ArcDashAbilityArgs args) {
-		player.abilities.arcDash.ServerTryActivate(args);
-	}
-
-	[ServerRpc]
-	private void DashEndServerRpc() {
-		player.abilities.arcDash.ServerTryDeactivate();
 	}
 
 	public void ServerSyncPlayerSnapshot() {

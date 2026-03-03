@@ -16,6 +16,6 @@ MonoBehaviour:
   maxHealth: 1
   maxAmmo: 3
   reloadPerBullet: 1.2
-  arcDashSpeed: 40
+  arcDashSpeed: 45
   arcDashDuration: 1
   arcDashCooldown: 2.5

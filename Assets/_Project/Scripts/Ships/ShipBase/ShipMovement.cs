@@ -1,3 +1,4 @@
+using Unity.Netcode;
 using UnityEngine;
 using Utilities.Screen;
 
@@ -14,9 +15,11 @@ public class ShipMovement : MonoBehaviour {
 		this.stats = player.stats;
 	}
 
-	public void SetLookDirection(Vector3 direction) {
+	[ServerRpc]
+	public void SetLookDirectionServerRpc(Vector3 direction) {
 		if (direction.sqrMagnitude < 0.001f) return;
 		lookDir = direction.normalized;
+		rb.angularVelocity = 0f;
 	}
 
 	public void Tick() {

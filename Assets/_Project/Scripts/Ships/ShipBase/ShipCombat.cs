@@ -50,7 +50,8 @@ public class ShipCombat : NetworkBehaviour {
 	}
 
 	// Server-side shoot method
-	public void ServerShoot(Vector2 dir) {
+	[ServerRpc]
+	public void ShootServerRpc(Vector2 dir) {
 		if (!IsServer) return;
 		if (Ammo.Value <= 0) return;
 		Ammo.Value--;
