@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 8141025432352814302}
   - component: {fileID: 4278979426085642001}
   - component: {fileID: 5224344766134584214}
-  - component: {fileID: 1184967341233367654}
+  - component: {fileID: -3951672826481614330}
   m_Layer: 0
   m_Name: Bullet
   m_TagString: Untagged
@@ -183,7 +183,7 @@ MonoBehaviour:
   AutoObjectParentSync: 1
   SyncOwnerTransformWhenParented: 1
   AllowOwnerToParent: 0
---- !u!114 &1184967341233367654
+--- !u!114 &-3951672826481614330
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -192,7 +192,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1899014174737598019}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dd0a82e88a4a1ca4e92af73992003d86, type: 3}
+  m_Script: {fileID: 11500000, guid: be372b4d292cf4645bdfe188295017f5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BulletNetwork
   ShowTopMostFoldoutHeaderGroup: 1

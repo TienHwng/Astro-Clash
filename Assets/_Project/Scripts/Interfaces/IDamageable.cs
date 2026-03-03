@@ -1,4 +1,3 @@
-public interface IDamageable
-{
-    void TakeDamage(int amount, ulong ownerId);
+public interface IDamageable {
+	void TakeDamage(int amount, ulong ownerId);
 }

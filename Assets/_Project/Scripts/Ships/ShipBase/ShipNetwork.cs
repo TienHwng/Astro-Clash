@@ -2,25 +2,25 @@ using Unity.Netcode;
 using UnityEngine;
 
 public class ShipNetwork : NetworkBehaviour {
-	private ShipController player;
+	private ShipController ship;
 	[Title("Modules")]
 	[SerializeField] private Transform cameraPivot;
 	private void Awake() {
-		player = GetComponent<ShipController>();
+		ship = GetComponent<ShipController>();
 	}
 
 	public override void OnNetworkSpawn() {
-		player.Init();
+		ship.Init();
 		if (IsOwner) CameraHandler.Instance.SetTarget(cameraPivot);
 		if (IsServer) {
-			player.health.OnDied += HandleDeath;
+			ship.health.OnDied += HandleDeath;
 		}
 	}
 
 	public override void OnNetworkDespawn() {
 		base.OnNetworkDespawn();
 		if (IsServer) {
-			player.health.OnDied -= HandleDeath;
+			ship.health.OnDied -= HandleDeath;
 		}
 	}
 
@@ -39,45 +39,45 @@ public class ShipNetwork : NetworkBehaviour {
 	private void HandleInput() {
 		if (!IsOwner) return;
 
-		player.input.Tick();
-		player.cameraPivotHandler.Tick();
+		ship.input.Tick();
+		ship.cameraPivotHandler.Tick();
 
-		Vector2 lookDir = (player.input.MouseWorldPos - (Vector2)transform.position).normalized;
-		player.movement.SetLookDirectionServerRpc(lookDir);
+		Vector2 lookDir = (ship.input.MouseWorldPos - (Vector2)transform.position).normalized;
+		ship.movement.SetLookDirectionServerRpc(lookDir);
 
-		if (player.input.ShootPressed) player.combat.ShootServerRpc(lookDir);
-		if (player.input.dashPressed) {
-			ArcDashAbilityArgs args = new ArcDashAbilityArgs(player.input.MouseWorldPos, ArcDashDirection.CounterClockwise);
-			player.abilities.arcDash.ServerTryActivateServerRpc(args);
+		if (ship.input.ShootPressed) ship.combat.ShootServerRpc(lookDir);
+		if (ship.input.dashPressed) {
+			ArcDashAbilityArgs args = new ArcDashAbilityArgs(ship.input.MouseWorldPos, ArcDashDirection.CounterClockwise);
+			ship.abilities.arcDash.ServerTryActivateServerRpc(args);
 		}
-		if (player.input.dashReleased) {
-			player.abilities.arcDash.ServerTryDeactivateServerRpc();
+		if (ship.input.dashReleased) {
+			ship.abilities.arcDash.ServerTryDeactivateServerRpc();
 		}
 
-		player.input.ClearFrameInput();
+		ship.input.ClearFrameInput();
 	}
 
 	private void FixedUpdate() {
-		player.abilities.FixedTick();
+		ship.abilities.FixedTick();
 	}
 
 	private void ServerTick() {
 		if (!IsServer) return;
-		player.movement.Tick();
-		player.combat.Tick();
-		player.abilities.Tick();
+		ship.movement.Tick();
+		ship.combat.Tick();
+		ship.abilities.Tick();
 	}
 
 	public void ServerSyncPlayerSnapshot() {
 		if (!IsServer) return;
 
-		PlayerSnapshot snapshot = player.CaptureSnapshot();
+		PlayerSnapshot snapshot = ship.CaptureSnapshot();
 		SyncPlayerSnapshotClientRpc(snapshot);
 	}
 
 	[ClientRpc]
 	private void SyncPlayerSnapshotClientRpc(PlayerSnapshot snapshot) {
 		if (IsServer) return;
-		player.SyncPlayerSnapshot(snapshot);
+		ship.SyncPlayerSnapshot(snapshot);
 	}
 }

@@ -62,6 +62,7 @@ public class ShipCombat : NetworkBehaviour {
 			Quaternion.identity
 		);
 
+
 		bullet.GetComponent<NetworkObject>().Spawn();
 		bullet.GetComponent<BulletNetwork>().InitOwner(OwnerClientId);
 		bullet.GetComponent<BulletNetwork>().InitClientRpc(dir);
