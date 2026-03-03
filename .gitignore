@@ -93,6 +93,7 @@ Thumbs.db
 .vscode/
 .vsconfig
 *.swp
+*.zip
 
 # Unity AutoSave / Backups
 /[Aa]ssets/[Aa]uto[Ss]ave/

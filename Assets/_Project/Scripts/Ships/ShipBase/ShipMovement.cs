@@ -2,7 +2,7 @@ using Unity.Netcode;
 using UnityEngine;
 using Utilities.Screen;
 
-public class ShipMovement : MonoBehaviour {
+public class ShipMovement : NetworkBehaviour {
 	private ShipController player;
 	private Rigidbody2D rb;
 	private ShipStatsSO stats;
@@ -16,10 +16,8 @@ public class ShipMovement : MonoBehaviour {
 	}
 
 	[ServerRpc]
-	public void SetLookDirectionServerRpc(Vector3 direction) {
-		if (direction.sqrMagnitude < 0.001f) return;
+	public void SetLookDirectionServerRpc(Vector2 direction) {
 		lookDir = direction.normalized;
-		rb.angularVelocity = 0f;
 	}
 
 	public void Tick() {
