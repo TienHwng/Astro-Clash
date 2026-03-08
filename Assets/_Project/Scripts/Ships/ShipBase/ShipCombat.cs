@@ -64,8 +64,8 @@ public class ShipCombat : NetworkBehaviour {
 
 
 		bullet.GetComponent<NetworkObject>().Spawn();
-		bullet.GetComponent<BulletNetwork>().InitOwner(OwnerClientId);
-		bullet.GetComponent<BulletNetwork>().InitClientRpc(dir);
+		bullet.GetComponent<BulletNetwork>().Init(dir, OwnerClientId);
+		// bullet.GetComponent<BulletNetwork>().InitClientRpc(dir);
 
 		PlayerSnapshot snapshot = player.CaptureSnapshot();
 		ShootClientRpc(dir, snapshot);

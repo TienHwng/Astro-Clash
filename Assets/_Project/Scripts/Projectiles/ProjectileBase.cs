@@ -13,42 +13,60 @@ public class ProjectileBase : NetworkBehaviour, IProjectile {
 	protected Vector2 direction;
 	protected ulong ownerId;
 
-	protected void Awake() {
+	protected virtual void Awake() {
 		rb = GetComponent<Rigidbody2D>();
 	}
 
-	public void Init(Vector2 dir) {
-
-	}
-
-	public void InitOwner(ulong ownerId) {
+	public virtual void Init(Vector2 targetPosition, ulong ownerId) {
+		this.direction = (targetPosition - (Vector2)transform.position).normalized;
 		this.ownerId = ownerId;
+		InitClientRpc(this.direction, this.ownerId);
 	}
 
 	[ClientRpc]
-	public void InitClientRpc(Vector2 dir) {
-		direction = dir.normalized;
-		rb.linearVelocity = direction * speed;
+	public virtual void InitClientRpc(Vector2 dir, ulong ownerId) {
+		this.direction = dir;
+		this.ownerId = ownerId;
+		ApplyMovement();
 	}
 
 	public override void OnNetworkSpawn() {
 		if (IsServer) Invoke(nameof(Despawn), lifetime);
 	}
 
-	protected void OnCollisionEnter2D(Collision2D collision) {
+	protected virtual void ApplyMovement() {
+		if (rb != null) {
+			rb.linearVelocity = direction * speed;
+		}
+	}
+
+	protected virtual void OnCollisionEnter2D(Collision2D collision) {
 		if (!IsServer) return;
+		HandleHit(collision.collider);
+	}
 
-		Collider2D collider = collision.collider;
-
-		if (collider.TryGetComponent<IDamageable>(out var damageable))
+	protected virtual void OnTriggerEnter2D(Collider2D collider) {
+		if (!IsServer) return;
+		HandleHit(collider);
+	}
+	protected virtual void HandleHit(Collider2D collider) {
+		if (collider.TryGetComponent<IDamageable>(out var damageable)) {
 			damageable.TakeDamage(damageAmount, ownerId);
+		}
 
-		if (collider.TryGetComponent<ShipNetwork>(out var network))
+		if (collider.TryGetComponent<ShipNetwork>(out var network)) {
 			network.ServerSyncPlayerSnapshot();
+		}
+
+		OnHitEffects();
 		Despawn();
 	}
 
-	protected void Despawn() {
+	protected virtual void OnHitEffects() {
+
+	}
+
+	protected virtual void Despawn() {
 		if (NetworkObject.IsSpawned) NetworkObject.Despawn();
 	}
 }
