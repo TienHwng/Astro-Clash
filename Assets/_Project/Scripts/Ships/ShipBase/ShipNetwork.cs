@@ -45,7 +45,7 @@ public class ShipNetwork : NetworkBehaviour {
 		Vector2 lookDir = (ship.input.MouseWorldPos - (Vector2)transform.position).normalized;
 		ship.movement.SetLookDirectionServerRpc(lookDir);
 
-		if (ship.input.ShootPressed) ship.combat.ShootServerRpc(lookDir);
+		if (ship.input.ShootPressed) ship.combat.ShootServerRpc(ship.input.MouseWorldPos);
 		if (ship.input.dashPressed) {
 			ArcDashAbilityArgs args = new ArcDashAbilityArgs(ship.input.MouseWorldPos, ArcDashDirection.CounterClockwise);
 			ship.abilities.arcDash.ServerTryActivateServerRpc(args);

@@ -51,7 +51,7 @@ public class ShipCombat : NetworkBehaviour {
 
 	// Server-side shoot method
 	[ServerRpc]
-	public void ShootServerRpc(Vector2 dir) {
+	public void ShootServerRpc(Vector2 targetPosition) {
 		if (!IsServer) return;
 		if (Ammo.Value <= 0) return;
 		Ammo.Value--;
@@ -62,17 +62,20 @@ public class ShipCombat : NetworkBehaviour {
 			Quaternion.identity
 		);
 
-
+		float targetDistance = (targetPosition - player.rb.position).magnitude;
+		float minDistance = (new Vector2(firePoint.position.x, firePoint.position.y) - player.rb.position).magnitude;
+		targetPosition = targetDistance < minDistance ? (Vector2)firePoint.position + (((Vector2)firePoint.position - player.rb.position).normalized * 0.05f) : targetPosition;
 		bullet.GetComponent<NetworkObject>().Spawn();
-		bullet.GetComponent<BulletNetwork>().Init(dir, OwnerClientId);
+		bullet.GetComponent<BulletNetwork>().Init(targetPosition, OwnerClientId);
 		// bullet.GetComponent<BulletNetwork>().InitClientRpc(dir);
 
 		PlayerSnapshot snapshot = player.CaptureSnapshot();
-		ShootClientRpc(dir, snapshot);
+		ShootClientRpc(targetPosition, snapshot);
 	}
 
 	[ClientRpc]
-	private void ShootClientRpc(Vector2 dir, PlayerSnapshot playerState) {
+	private void ShootClientRpc(Vector2 targetPosition, PlayerSnapshot playerState) {
+		Vector2 dir = (targetPosition - player.rb.position).normalized;
 		player.SyncPlayerSnapshot(playerState);
 		player.movement.ApplyRecoil(dir);
 	}
