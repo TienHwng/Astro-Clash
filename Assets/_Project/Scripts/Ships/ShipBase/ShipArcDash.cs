@@ -119,7 +119,7 @@ public class ShipArcDash : AbilityBase<ArcDashAbilityArgs> {
 	private void OnDashCollision(Collider2D collider) {
 		if (!isActive) return;
 		if (!network.IsServer) return;
-		Debug.Log("Arc Dash Collision with " + collider.name);
+		//Debug.Log("Arc Dash Collision with " + collider.name);
 
 		if (collider.TryGetComponent<IDamageable>(out var damageable)) {
 			damageable.TakeDamage(1, OwnerClientId);

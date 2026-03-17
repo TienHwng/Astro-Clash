@@ -13,6 +13,7 @@ public class ShipNetwork : NetworkBehaviour {
 		ship.Init();
 		if (IsOwner) CameraHandler.Instance.SetTarget(cameraPivot);
 		if (IsServer) {
+			MatchManager.Instance.RegisterPlayer(OwnerClientId, this);
 			ship.health.OnDied += HandleDeath;
 		}
 	}
