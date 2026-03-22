@@ -4,7 +4,10 @@ using UnityEngine;
 public class ShipCombat : NetworkBehaviour {
 	[Title("Combat Module")] // Odin Inspector attribute
 	[SerializeField] private Transform firePoint;
-	[SerializeField] private GameObject bulletPrefab;
+	[SerializeField] private GameObject bulletProjectilePrefab;
+
+	private GameObject overheadProjectilePrefab = null;
+	private int overheadUses = 0;
 
 	private ShipController player;
 	private ShipStatsSO stats;
@@ -40,6 +43,7 @@ public class ShipCombat : NetworkBehaviour {
 	}
 
 	private void HandleReload() {
+		if (!IsServer) return;
 		if (Ammo.Value >= stats.maxAmmo) return;
 
 		reloadTimer += Time.deltaTime;
@@ -49,30 +53,51 @@ public class ShipCombat : NetworkBehaviour {
 		}
 	}
 
+	public void SetOverheadProjectile(GameObject projectilePrefab, int uses) {
+		if (!IsServer) return;
+		this.overheadProjectilePrefab = projectilePrefab;
+		this.overheadUses = uses;
+	}
+
+	private GameObject GetProjectile() {
+		if (!IsServer) return bulletProjectilePrefab;
+
+		if (overheadProjectilePrefab != null && overheadUses > 0) {
+			overheadUses--;
+			return overheadProjectilePrefab;
+		} else {
+			overheadProjectilePrefab = bulletProjectilePrefab;
+			return bulletProjectilePrefab;
+		}
+	}
+
 	// Server-side shoot method
 	[ServerRpc]
-	public void ShootServerRpc(Vector2 dir) {
+	public void ShootServerRpc(Vector2 targetPosition) {
 		if (!IsServer) return;
 		if (Ammo.Value <= 0) return;
 		Ammo.Value--;
 
 		GameObject bullet = Instantiate(
-			bulletPrefab,
+			GetProjectile(),
 			firePoint.position,
 			Quaternion.identity
 		);
 
-
+		float targetDistance = (targetPosition - player.rb.position).magnitude;
+		float minDistance = (new Vector2(firePoint.position.x, firePoint.position.y) - player.rb.position).magnitude;
+		targetPosition = targetDistance < minDistance ? (Vector2)firePoint.position + (((Vector2)firePoint.position - player.rb.position).normalized * 0.05f) : targetPosition;
 		bullet.GetComponent<NetworkObject>().Spawn();
-		bullet.GetComponent<BulletNetwork>().InitOwner(OwnerClientId);
-		bullet.GetComponent<BulletNetwork>().InitClientRpc(dir);
+		bullet.GetComponent<BulletNetwork>().Init(targetPosition, OwnerClientId);
+		// bullet.GetComponent<BulletNetwork>().InitClientRpc(dir);
 
 		PlayerSnapshot snapshot = player.CaptureSnapshot();
-		ShootClientRpc(dir, snapshot);
+		ShootClientRpc(targetPosition, snapshot);
 	}
 
 	[ClientRpc]
-	private void ShootClientRpc(Vector2 dir, PlayerSnapshot playerState) {
+	private void ShootClientRpc(Vector2 targetPosition, PlayerSnapshot playerState) {
+		Vector2 dir = (targetPosition - player.rb.position).normalized;
 		player.SyncPlayerSnapshot(playerState);
 		player.movement.ApplyRecoil(dir);
 	}

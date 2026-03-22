@@ -1,33 +1,44 @@
+using System;
 using UnityEditor;
 using UnityEngine;
 using System.Reflection;
 
 [CustomEditor(typeof(MonoBehaviour), true)]
-public class ButtonEditor : Editor
-{
-    public override void OnInspectorGUI()
-    {
-        DrawDefaultInspector();
+public class ButtonEditor : Editor {
+	public override void OnInspectorGUI() {
+		// Unity can briefly keep an editor alive while its target is being destroyed/reloaded.
+		if (target == null) {
+			return;
+		}
 
-        var methods = target.GetType()
-            .GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+		foreach (var inspectedTarget in targets) {
+			if (inspectedTarget == null) {
+				return;
+			}
+		}
 
-        foreach (var method in methods)
-        {
-            var attr = method.GetCustomAttribute<ButtonAttribute>();
-            if (attr != null)
-            {
-                string label = string.IsNullOrEmpty(attr.Label)
-                    ? method.Name
-                    : attr.Label;
+		try {
+			DrawDefaultInspector();
+		} catch (Exception ex) when (ex.GetType().Name == "SerializedObjectNotCreatableException") {
+			return;
+		}
 
-                GUILayout.Space(6);
+		var methods = target.GetType()
+			.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
 
-                if (GUILayout.Button(label))
-                {
-                    method.Invoke(target, null);
-                }
-            }
-        }
-    }
+		foreach (var method in methods) {
+			var attr = method.GetCustomAttribute<ButtonAttribute>();
+			if (attr != null) {
+				string label = string.IsNullOrEmpty(attr.Label)
+					? method.Name
+					: attr.Label;
+
+				GUILayout.Space(6);
+
+				if (GUILayout.Button(label)) {
+					method.Invoke(target, null);
+				}
+			}
+		}
+	}
 }

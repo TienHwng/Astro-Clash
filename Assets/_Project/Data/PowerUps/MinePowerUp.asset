@@ -9,8 +9,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8f633c379bf84494c8cf9d559729e241, type: 3}
-  m_Name: MatchSettings
-  m_EditorClassIdentifier: Assembly-CSharp::MatchSettings
-  maxPlayers: 6
-  scoreToWin: 5
+  m_Script: {fileID: 11500000, guid: 3628fa89a023f95458a1ea5157eda3d8, type: 3}
+  m_Name: MinePowerUp
+  m_EditorClassIdentifier: Assembly-CSharp::MinePowerUpSO
+  Icon: {fileID: 0}
+  Color: {r: 1, g: 1, b: 1, a: 1}
