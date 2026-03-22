@@ -3,10 +3,13 @@ using UnityEngine;
 
 public class ShipNetwork : NetworkBehaviour {
 	private ShipController ship;
+	private ShipPowerUpInventory powerUpInventory;
+
 	[Title("Modules")]
 	[SerializeField] private Transform cameraPivot;
 	private void Awake() {
 		ship = GetComponent<ShipController>();
+		powerUpInventory = GetComponent<ShipPowerUpInventory>();
 	}
 
 	public override void OnNetworkSpawn() {
@@ -46,14 +49,19 @@ public class ShipNetwork : NetworkBehaviour {
 		Vector2 lookDir = (ship.input.MouseWorldPos - (Vector2)transform.position).normalized;
 		ship.movement.SetLookDirectionServerRpc(lookDir);
 
-		if (ship.input.ShootPressed) ship.combat.ShootServerRpc(ship.input.MouseWorldPos);
-		if (ship.input.dashPressed) {
+		if (ship.input.ShootPressed)
+			ship.combat.ShootServerRpc(ship.input.MouseWorldPos);
+
+		if (ship.input.DashPressed) {
 			ArcDashAbilityArgs args = new ArcDashAbilityArgs(ship.input.MouseWorldPos, ArcDashDirection.CounterClockwise);
 			ship.abilities.arcDash.ServerTryActivateServerRpc(args);
 		}
-		if (ship.input.dashReleased) {
+		if (ship.input.DashReleased) {
 			ship.abilities.arcDash.ServerTryDeactivateServerRpc();
 		}
+
+		if (ship.input.TriggerPowerUpPressed)
+			powerUpInventory.TryConsumePowerUpServerRpc();
 
 		ship.input.ClearFrameInput();
 	}

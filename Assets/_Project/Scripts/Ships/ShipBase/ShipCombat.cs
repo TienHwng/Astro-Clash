@@ -4,7 +4,10 @@ using UnityEngine;
 public class ShipCombat : NetworkBehaviour {
 	[Title("Combat Module")] // Odin Inspector attribute
 	[SerializeField] private Transform firePoint;
-	[SerializeField] private GameObject bulletPrefab;
+	[SerializeField] private GameObject bulletProjectilePrefab;
+
+	private GameObject overheadProjectilePrefab = null;
+	private int overheadUses = 0;
 
 	private ShipController player;
 	private ShipStatsSO stats;
@@ -40,12 +43,31 @@ public class ShipCombat : NetworkBehaviour {
 	}
 
 	private void HandleReload() {
+		if (!IsServer) return;
 		if (Ammo.Value >= stats.maxAmmo) return;
 
 		reloadTimer += Time.deltaTime;
 		if (reloadTimer >= stats.reloadPerBullet) {
 			Ammo.Value++;
 			reloadTimer = 0f;
+		}
+	}
+
+	public void SetOverheadProjectile(GameObject projectilePrefab, int uses) {
+		if (!IsServer) return;
+		this.overheadProjectilePrefab = projectilePrefab;
+		this.overheadUses = uses;
+	}
+
+	private GameObject GetProjectile() {
+		if (!IsServer) return bulletProjectilePrefab;
+
+		if (overheadProjectilePrefab != null && overheadUses > 0) {
+			overheadUses--;
+			return overheadProjectilePrefab;
+		} else {
+			overheadProjectilePrefab = bulletProjectilePrefab;
+			return bulletProjectilePrefab;
 		}
 	}
 
@@ -57,7 +79,7 @@ public class ShipCombat : NetworkBehaviour {
 		Ammo.Value--;
 
 		GameObject bullet = Instantiate(
-			bulletPrefab,
+			GetProjectile(),
 			firePoint.position,
 			Quaternion.identity
 		);
