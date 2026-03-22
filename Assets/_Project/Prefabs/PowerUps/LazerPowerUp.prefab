@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4234875277751436631}
   - component: {fileID: 7187242317443305368}
   - component: {fileID: 6883456304958878020}
-  - component: {fileID: 5843478034112717261}
+  - component: {fileID: 649137474341651248}
   m_Layer: 0
   m_Name: LazerPowerUp
   m_TagString: Untagged
@@ -124,7 +124,7 @@ CircleCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -155,7 +155,7 @@ MonoBehaviour:
   AutoObjectParentSync: 1
   SyncOwnerTransformWhenParented: 1
   AllowOwnerToParent: 0
---- !u!114 &5843478034112717261
+--- !u!114 &649137474341651248
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -164,9 +164,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 3465764197225781917}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5b53eb154e1384445aea6af556bb034b, type: 3}
+  m_Script: {fileID: 11500000, guid: e0bc52d1b25102744878b8149cab6572, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LazerPowerUp
+  m_EditorClassIdentifier: Assembly-CSharp::PowerUpPickup
   ShowTopMostFoldoutHeaderGroup: 1
-  so: {fileID: 11400000, guid: d28c95a20cb09f84d9dfff56c0557f2c, type: 2}
-  duration: 5
+  powerUp: {fileID: 11400000, guid: d903016d5b948554f802fd802a210028, type: 2}

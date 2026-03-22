@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4234875277751436631}
   - component: {fileID: 8985135120038624862}
   - component: {fileID: -2021517999220383986}
-  - component: {fileID: -7721949008095142601}
+  - component: {fileID: 1004959101586732896}
   m_Layer: 0
   m_Name: ClonePowerUp
   m_TagString: Untagged
@@ -124,7 +124,7 @@ CircleCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -155,7 +155,7 @@ MonoBehaviour:
   AutoObjectParentSync: 1
   SyncOwnerTransformWhenParented: 1
   AllowOwnerToParent: 0
---- !u!114 &-7721949008095142601
+--- !u!114 &1004959101586732896
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -164,9 +164,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 3465764197225781917}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6b2280f940c46c140bb05a7678fe6087, type: 3}
+  m_Script: {fileID: 11500000, guid: e0bc52d1b25102744878b8149cab6572, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ClonePowerUp
+  m_EditorClassIdentifier: Assembly-CSharp::PowerUpPickup
   ShowTopMostFoldoutHeaderGroup: 1
-  so: {fileID: 11400000, guid: 67415e9863aa6744eb5c1167cf1ddaa1, type: 2}
-  duration: 5
+  powerUp: {fileID: 11400000, guid: 7ed2cdc2cce9fa54f866aa64116a63b3, type: 2}

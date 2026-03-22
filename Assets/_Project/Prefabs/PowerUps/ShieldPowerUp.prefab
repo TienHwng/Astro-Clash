@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4234875277751436631}
   - component: {fileID: 218584680464443881}
   - component: {fileID: 8792589097445679818}
-  - component: {fileID: 3499214676529250602}
+  - component: {fileID: -399862726304960571}
   m_Layer: 0
   m_Name: ShieldPowerUp
   m_TagString: Untagged
@@ -124,7 +124,7 @@ CircleCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -155,7 +155,7 @@ MonoBehaviour:
   AutoObjectParentSync: 1
   SyncOwnerTransformWhenParented: 1
   AllowOwnerToParent: 0
---- !u!114 &3499214676529250602
+--- !u!114 &-399862726304960571
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -164,9 +164,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 3465764197225781917}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7ac8bf6777bea94428972d46e40bf0ee, type: 3}
+  m_Script: {fileID: 11500000, guid: e0bc52d1b25102744878b8149cab6572, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ShieldPowerUp
+  m_EditorClassIdentifier: Assembly-CSharp::PowerUpPickup
   ShowTopMostFoldoutHeaderGroup: 1
-  so: {fileID: 11400000, guid: 5a535f9cd912d1348bf35e4a49e13c3b, type: 2}
-  duration: 5
+  powerUp: {fileID: 11400000, guid: ee38a9e934f492d41a02e56a30bd0464, type: 2}

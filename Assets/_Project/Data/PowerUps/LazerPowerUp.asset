@@ -9,7 +9,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f3e40e5f1522729498d1d5552200953d, type: 3}
-  m_Name: Shield
-  m_EditorClassIdentifier: Assembly-CSharp::PowerUpSO
-  prefab: {fileID: 3465764197225781917, guid: 0578af106887b0d46a6f8f292ed5dc0b, type: 3}
+  m_Script: {fileID: 11500000, guid: a91f24664db54db4498e09721b14c7fd, type: 3}
+  m_Name: LazerPowerUp
+  m_EditorClassIdentifier: Assembly-CSharp::LazerPowerUpSO
+  Icon: {fileID: 0}
+  Color: {r: 1, g: 1, b: 1, a: 1}

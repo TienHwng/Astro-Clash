@@ -9,7 +9,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f3e40e5f1522729498d1d5552200953d, type: 3}
-  m_Name: Clone
-  m_EditorClassIdentifier: Assembly-CSharp::PowerUpSO
-  prefab: {fileID: 3465764197225781917, guid: 977ae93df2c3af8499bdc7f43bbaa4ce, type: 3}
+  m_Script: {fileID: 11500000, guid: 63b2b4e4b93bfeb46943b694eb65ab3a, type: 3}
+  m_Name: MissilePowerUp
+  m_EditorClassIdentifier: Assembly-CSharp::MissilePowerUpSO
+  Icon: {fileID: 0}
+  Color: {r: 1, g: 1, b: 1, a: 1}

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4234875277751436631}
   - component: {fileID: 5054868194277627384}
   - component: {fileID: -9186363727475553768}
-  - component: {fileID: -2630513701903585666}
+  - component: {fileID: -7266950490753048631}
   m_Layer: 0
   m_Name: MinePowerUp
   m_TagString: Untagged
@@ -124,7 +124,7 @@ CircleCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -155,7 +155,7 @@ MonoBehaviour:
   AutoObjectParentSync: 1
   SyncOwnerTransformWhenParented: 1
   AllowOwnerToParent: 0
---- !u!114 &-2630513701903585666
+--- !u!114 &-7266950490753048631
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -164,9 +164,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 3465764197225781917}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5ca0949f263e09a40ae245b41ea75615, type: 3}
+  m_Script: {fileID: 11500000, guid: e0bc52d1b25102744878b8149cab6572, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MinePowerUp
+  m_EditorClassIdentifier: Assembly-CSharp::PowerUpPickup
   ShowTopMostFoldoutHeaderGroup: 1
-  so: {fileID: 11400000, guid: 44778a5f98e39594683821b5fd033769, type: 2}
-  duration: 5
+  powerUp: {fileID: 11400000, guid: bcc82f8d9248c4847ad8c74b5d83732b, type: 2}
