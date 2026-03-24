@@ -1,3 +1,4 @@
+using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -66,17 +67,31 @@ public class ShipCombat : NetworkBehaviour {
 		float minDistance = (new Vector2(firePoint.position.x, firePoint.position.y) - player.rb.position).magnitude;
 		targetPosition = targetDistance < minDistance ? (Vector2)firePoint.position + (((Vector2)firePoint.position - player.rb.position).normalized * 0.05f) : targetPosition;
 		bullet.GetComponent<NetworkObject>().Spawn();
-		bullet.GetComponent<BulletNetwork>().Init(targetPosition, OwnerClientId);
+		bullet.GetComponent<ProjectileBase>().Init(targetPosition, OwnerClientId);
 		// bullet.GetComponent<BulletNetwork>().InitClientRpc(dir);
 
+		//Delay specifically for LaserBulelt
+		float delay = 0f;
+		if (bullet.GetComponent<ProjectileBase>() is LaserNetwork laser)
+			delay = laser.GetDelay();
+
 		PlayerSnapshot snapshot = player.CaptureSnapshot();
-		ShootClientRpc(targetPosition, snapshot);
+		ShootClientRpc(targetPosition, snapshot, delay);
+
+		
 	}
 
 	[ClientRpc]
-	private void ShootClientRpc(Vector2 targetPosition, PlayerSnapshot playerState) {
+	private void ShootClientRpc(Vector2 targetPosition, PlayerSnapshot playerState, float delay) {
 		Vector2 dir = (targetPosition - player.rb.position).normalized;
 		player.SyncPlayerSnapshot(playerState);
 		player.movement.ApplyRecoil(dir);
+		//StartCoroutine(DelayedRecoil(dir, delay));
 	}
+
+	/*private IEnumerator DelayedRecoil(Vector2 dir, float delay) {
+		if (delay > 0f) yield return new WaitForSeconds(delay);
+		player.movement.ApplyRecoil(dir);
+	}*/
+	//Incase there is another delayed recoil bullet related
 }
