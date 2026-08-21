@@ -4,7 +4,8 @@ using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class NetworkManagerUI : MonoBehaviour {
+public class NetworkManagerUI : MonoBehaviour
+{
 	[Title("Modules")]
 	[SerializeField] private Button hostBtn;
 	[SerializeField] private Button clientBtn;
@@ -13,12 +14,27 @@ public class NetworkManagerUI : MonoBehaviour {
 	[SerializeField] private Button joinBtn;
 	[SerializeField] private Button exitBtn;
 
-	private void Awake() {
-		hostBtn.onClick.AddListener(() => { NetworkManager.Singleton.StartHost(); });
+	private void Awake()
+	{
+		// Host button click listener read ipInput and portInput and host the game with those values
+		hostBtn.onClick.AddListener(() =>
+		{
+			UnityTransport transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
+			if (transport == null) return;
+
+			string ip = ipInput.text;
+			if (!string.IsNullOrEmpty(ip))
+				transport.ConnectionData.Address = ip;
+			if (int.TryParse(portInput.text, out int port))
+				transport.ConnectionData.Port = (ushort)port;
+
+			NetworkManager.Singleton.StartHost();
+		});
 
 		clientBtn.onClick.AddListener(() => { NetworkManager.Singleton.StartClient(); });
 
-		joinBtn.onClick.AddListener(() => {
+		joinBtn.onClick.AddListener(() =>
+		{
 			UnityTransport transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
 			if (transport == null) return;
 
@@ -31,7 +47,8 @@ public class NetworkManagerUI : MonoBehaviour {
 			NetworkManager.Singleton.StartClient();
 		});
 
-		exitBtn.onClick.AddListener(() => {
+		exitBtn.onClick.AddListener(() =>
+		{
 			NetworkManager.Singleton.Shutdown();
 #if UNITY_EDITOR
 			UnityEditor.EditorApplication.isPlaying = false;
