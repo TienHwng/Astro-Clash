@@ -33,13 +33,44 @@ public class ShipInputHandler : NetworkBehaviour {
 	public bool DashReleased { get; private set; }
 	public bool TriggerPowerUpPressed { get; private set; }
 
-	public void Tick() {
-		MouseWorldPos = Utils.GetMouseWorldPosition();
-		ShootPressed = shootAction.WasPressedThisFrame();
-		DashPressed = dashAction.WasPressedThisFrame();
-		DashReleased = dashAction.WasReleasedThisFrame();
-		TriggerPowerUpPressed = triggerPowerUpAction.WasPressedThisFrame();
-	}
+public void Tick()
+{
+#if UNITY_ANDROID && !UNITY_EDITOR
+    // Android: cập nhật hướng ngắm khi ngón tay chạm màn hình
+    if (Touchscreen.current != null &&
+        Touchscreen.current.primaryTouch.press.isPressed)
+    {
+        Vector2 touchPosition =
+            Touchscreen.current.primaryTouch.position.ReadValue();
+
+        Camera cam = Camera.main;
+
+        if (cam != null)
+        {
+            Vector3 screenPoint = new Vector3(
+                touchPosition.x,
+                touchPosition.y,
+                -cam.transform.position.z
+            );
+
+            Vector3 worldPoint =
+                cam.ScreenToWorldPoint(screenPoint);
+
+            MouseWorldPos =
+                new Vector2(worldPoint.x, worldPoint.y);
+        }
+    }
+#else
+    // PC: giữ nguyên điều khiển chuột
+    MouseWorldPos = Utils.GetMouseWorldPosition();
+#endif
+
+    ShootPressed = shootAction.WasPressedThisFrame();
+    DashPressed = dashAction.WasPressedThisFrame();
+    DashReleased = dashAction.WasReleasedThisFrame();
+    TriggerPowerUpPressed =
+        triggerPowerUpAction.WasPressedThisFrame();
+}
 
 	public void ClearFrameInput() {
 		ShootPressed = false;
