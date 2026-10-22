@@ -35,8 +35,8 @@ public class ShipInputHandler : NetworkBehaviour {
 
 public void Tick()
 {
-#if UNITY_ANDROID && !UNITY_EDITOR
-    // Android: cập nhật hướng ngắm khi ngón tay chạm màn hình
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+    // Android/iOS: cập nhật hướng ngắm khi ngón tay chạm màn hình
     if (Touchscreen.current != null &&
         Touchscreen.current.primaryTouch.press.isPressed)
     {
