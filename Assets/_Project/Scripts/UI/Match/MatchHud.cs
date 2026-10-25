@@ -5,6 +5,7 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // Match timer, result screen and Play Again button. Built in code so no scene changes are needed;
@@ -22,12 +23,32 @@ public class MatchHud : MonoBehaviour {
 	private Button playAgainButton;
 	private TextMeshProUGUI playAgainLabel;
 
+	private GameObject connectionLostPanel;
+	private TextMeshProUGUI connectionLostMessage;
+	private TextMeshProUGUI toastText;
+	private float toastHideAt;
+	private bool leaving;
+	private NetworkManager subscribedNetworkManager;
+
 	private MatchSnapshot snapshot;
 	private float snapshotReceivedAt;
 
 	private void Awake() {
 		EnsureEventSystem();
 		BuildUi();
+	}
+
+	private void Start() {
+		subscribedNetworkManager = NetworkManager.Singleton;
+		if (subscribedNetworkManager != null) {
+			subscribedNetworkManager.OnClientDisconnectCallback += OnClientDisconnected;
+		}
+	}
+
+	private void OnDestroy() {
+		if (subscribedNetworkManager != null) {
+			subscribedNetworkManager.OnClientDisconnectCallback -= OnClientDisconnected;
+		}
 	}
 
 	private void OnEnable() {
@@ -45,6 +66,10 @@ public class MatchHud : MonoBehaviour {
 	}
 
 	private void Update() {
+		if (toastText.gameObject.activeSelf && Time.unscaledTime >= toastHideAt) {
+			toastText.gameObject.SetActive(false);
+		}
+
 		if (snapshot == null) {
 			timerText.text = string.Empty;
 			return;
@@ -106,12 +131,53 @@ public class MatchHud : MonoBehaviour {
 		return sb.ToString();
 	}
 
+	private void OnClientDisconnected(ulong clientId) {
+		if (leaving) return;
+
+		NetworkManager nm = NetworkManager.Singleton;
+		if (nm == null) return;
+
+		// Our own link to the host dropped (host quit, Wi-Fi lost, transport timeout).
+		if (!nm.IsServer && clientId == nm.LocalClientId) {
+			string reason = nm.DisconnectReason;
+			connectionLostMessage.text = string.IsNullOrEmpty(reason) ? "Lost connection to the host." : reason;
+			connectionLostPanel.SetActive(true);
+			return;
+		}
+
+		// Someone else left; the match carries on.
+		ShowToast($"Player {clientId} left the match");
+	}
+
+	private void ShowToast(string message) {
+		toastText.text = message;
+		toastText.gameObject.SetActive(true);
+		toastHideAt = Time.unscaledTime + 4f;
+	}
+
+	// Leave the dead session and go back to the lobby scene.
+	private void OnBackClicked() {
+		leaving = true;
+
+		if (GameSessionManager.Instance != null) GameSessionManager.Instance.QuitGame();
+		if (LobbyManager.Instance != null) LobbyManager.Instance.LeaveLobby();
+
+		NetworkManager nm = NetworkManager.Singleton;
+		if (nm != null && nm.IsListening) nm.Shutdown();
+
+		// Builds that ship without the lobby (it is disabled in Build Settings) return to the current scene's start screen.
+		string targetScene = Application.CanStreamedLevelBeLoaded(SceneName.LobbyScene.ToString())
+			? SceneName.LobbyScene.ToString()
+			: SceneManager.GetActiveScene().name;
+		SceneManager.LoadScene(targetScene);
+	}
+
 	private void OnPlayAgainClicked() {
 		if (MatchManager.Instance == null) return;
 		MatchManager.Instance.ServerRestartMatch();
 	}
 
-	private static void EnsureEventSystem() {
+	public static void EnsureEventSystem() {
 		if (FindFirstObjectByType<EventSystem>() != null) return;
 
 		GameObject go = new GameObject("EventSystem");
@@ -178,6 +244,44 @@ public class MatchHud : MonoBehaviour {
 		waiting.color = new Color(1f, 1f, 1f, 0.7f);
 
 		resultPanel.SetActive(false);
+
+		toastText = CreateText("Toast", canvasGo.transform, 40, TextAlignmentOptions.Center);
+		SetRect(toastText.rectTransform, new Vector2(0f, -150f), new Vector2(900f, 70f), 0.5f, 1f);
+		toastText.color = new Color(1f, 0.85f, 0.4f);
+		toastText.raycastTarget = false;
+		toastText.gameObject.SetActive(false);
+
+		// Built last so it draws above everything else.
+		connectionLostPanel = new GameObject("ConnectionLostPanel", typeof(RectTransform), typeof(Image));
+		connectionLostPanel.transform.SetParent(canvasGo.transform, false);
+		RectTransform lostRect = (RectTransform)connectionLostPanel.transform;
+		lostRect.anchorMin = Vector2.zero;
+		lostRect.anchorMax = Vector2.one;
+		lostRect.offsetMin = lostRect.offsetMax = Vector2.zero;
+		connectionLostPanel.GetComponent<Image>().color = new Color(0.04f, 0.05f, 0.1f, 0.97f);
+
+		TextMeshProUGUI lostTitle = CreateText("Title", connectionLostPanel.transform, 80, TextAlignmentOptions.Center);
+		SetRect(lostTitle.rectTransform, new Vector2(0f, 120f), new Vector2(1400f, 120f), 0.5f, 0.5f);
+		lostTitle.text = "CONNECTION LOST";
+		lostTitle.color = LoseColor;
+
+		connectionLostMessage = CreateText("Message", connectionLostPanel.transform, 44, TextAlignmentOptions.Center);
+		SetRect(connectionLostMessage.rectTransform, new Vector2(0f, 10f), new Vector2(1400f, 120f), 0.5f, 0.5f);
+
+		GameObject backGo = new GameObject("BackButton", typeof(RectTransform), typeof(Image), typeof(Button));
+		backGo.transform.SetParent(connectionLostPanel.transform, false);
+		SetRect((RectTransform)backGo.transform, new Vector2(0f, -140f), new Vector2(420f, 100f), 0.5f, 0.5f);
+		backGo.GetComponent<Image>().color = new Color(0.2f, 0.55f, 1f);
+		backGo.GetComponent<Button>().onClick.AddListener(OnBackClicked);
+
+		TextMeshProUGUI backLabel = CreateText("Label", backGo.transform, 48, TextAlignmentOptions.Center);
+		backLabel.rectTransform.anchorMin = Vector2.zero;
+		backLabel.rectTransform.anchorMax = Vector2.one;
+		backLabel.rectTransform.offsetMin = backLabel.rectTransform.offsetMax = Vector2.zero;
+		backLabel.text = "Back to Lobby";
+		backLabel.raycastTarget = false;
+
+		connectionLostPanel.SetActive(false);
 	}
 
 	private static TextMeshProUGUI CreateText(string name, Transform parent, float size, TextAlignmentOptions alignment) {
