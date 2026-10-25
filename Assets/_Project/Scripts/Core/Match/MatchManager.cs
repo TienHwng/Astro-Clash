@@ -58,6 +58,8 @@ public class MatchManager : MonoBehaviour {
 		}
 		Instance = this;
 		gameObject.AddComponent<MatchHud>();
+		gameObject.AddComponent<MobileControls>();
+		gameObject.AddComponent<ItemSystem>();
 	}
 
 	private void OnDestroy() {
@@ -162,6 +164,8 @@ public class MatchManager : MonoBehaviour {
 		winnerId = MatchSnapshot.NoWinner;
 		lastBroadcastSecond = Mathf.CeilToInt(timeLeft);
 		BroadcastState();
+
+		if (ItemSystem.Instance != null) ItemSystem.Instance.ServerResetItems();
 	}
 
 	private void EndMatch() {

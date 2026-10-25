@@ -32,50 +32,69 @@ public class ShipInputHandler : NetworkBehaviour {
 	public bool DashPressed { get; private set; }
 	public bool DashReleased { get; private set; }
 	public bool TriggerPowerUpPressed { get; private set; }
+	public Vector2 DashPivot { get; private set; }
 
-public void Tick()
-{
-#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
-    // Android/iOS: cập nhật hướng ngắm khi ngón tay chạm màn hình
-    if (Touchscreen.current != null &&
-        Touchscreen.current.primaryTouch.press.isPressed)
-    {
-        Vector2 touchPosition =
-            Touchscreen.current.primaryTouch.position.ReadValue();
+	// Orbit direction for ArcDash. Drag the DASH button up for clockwise, down for counter-clockwise.
+	public ArcDashDirection DashDirection { get; private set; } = ArcDashDirection.CounterClockwise;
+	public bool DashDirectionChanged { get; private set; }
 
-        Camera cam = Camera.main;
+	// How far ahead of the ship the joystick direction is projected to make an aim point.
+	private const float JoystickAimDistance = 10f;
 
-        if (cam != null)
-        {
-            Vector3 screenPoint = new Vector3(
-                touchPosition.x,
-                touchPosition.y,
-                -cam.transform.position.z
-            );
+	// How far ahead of the ship the ArcDash orbit centre is placed. Smaller means a tighter circle that hits fewer walls.
+	private const float JoystickDashRadius = 5f;
 
-            Vector3 worldPoint =
-                cam.ScreenToWorldPoint(screenPoint);
+	private Vector2 lastJoystickDir;
+	private bool hasJoystickDir;
 
-            MouseWorldPos =
-                new Vector2(worldPoint.x, worldPoint.y);
-        }
-    }
-#else
-    // PC: giữ nguyên điều khiển chuột
-    MouseWorldPos = Utils.GetMouseWorldPosition();
-#endif
+	public void Tick() {
+		// The on-screen joystick and FIRE button are used on every platform; WASD drives the joystick on PC.
+		bool useTouchControls = MobileControls.IsActive;
 
-    ShootPressed = shootAction.WasPressedThisFrame();
-    DashPressed = dashAction.WasPressedThisFrame();
-    DashReleased = dashAction.WasReleasedThisFrame();
-    TriggerPowerUpPressed =
-        triggerPowerUpAction.WasPressedThisFrame();
-}
+		if (useTouchControls) {
+			// The joystick only steers the aim; the ship keeps its last heading when released.
+			Vector2 joystick = MobileControls.AimInput;
+			if (joystick.sqrMagnitude > 0.0001f) {
+				lastJoystickDir = joystick.normalized;
+				hasJoystickDir = true;
+			}
+			Vector2 dir = hasJoystickDir ? lastJoystickDir : (Vector2)transform.up;
+			MouseWorldPos = (Vector2)transform.position + dir * JoystickAimDistance;
+			DashPivot = (Vector2)transform.position + dir * JoystickDashRadius;
+		} else {
+			MouseWorldPos = Utils.GetMouseWorldPosition();
+			DashPivot = MouseWorldPos;
+		}
+
+		if (useTouchControls) {
+			Keyboard keyboard = Keyboard.current;
+			ShootPressed = MobileControls.ConsumeFire() || (keyboard != null && keyboard.enterKey.wasPressedThisFrame);
+			DashPressed = MobileControls.ConsumeDashPressed() || dashAction.WasPressedThisFrame()
+				|| (keyboard != null && keyboard.spaceKey.wasPressedThisFrame);
+			DashReleased = MobileControls.ConsumeDashReleased() || dashAction.WasReleasedThisFrame()
+				|| (keyboard != null && keyboard.spaceKey.wasReleasedThisFrame);
+			TriggerPowerUpPressed = MobileControls.ConsumePowerUp() || triggerPowerUpAction.WasPressedThisFrame()
+				|| (keyboard != null && keyboard.quoteKey.wasPressedThisFrame);
+
+			// Every dash starts counter-clockwise until the button is dragged.
+			if (DashPressed) DashDirection = ArcDashDirection.CounterClockwise;
+			if (MobileControls.ConsumeDashDirection(out ArcDashDirection requested)) {
+				DashDirectionChanged = !DashPressed && requested != DashDirection;
+				DashDirection = requested;
+			}
+		} else {
+			ShootPressed = shootAction.WasPressedThisFrame();
+			DashPressed = dashAction.WasPressedThisFrame();
+			DashReleased = dashAction.WasReleasedThisFrame();
+			TriggerPowerUpPressed = triggerPowerUpAction.WasPressedThisFrame();
+		}
+	}
 
 	public void ClearFrameInput() {
 		ShootPressed = false;
 		DashPressed = false;
 		DashReleased = false;
 		TriggerPowerUpPressed = false;
+		DashDirectionChanged = false;
 	}
 }

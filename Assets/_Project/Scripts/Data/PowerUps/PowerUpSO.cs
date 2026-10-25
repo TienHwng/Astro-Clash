@@ -6,7 +6,8 @@ public enum PowerUpType {
 	Mine,
 	Lazer,
 	Missile,
-	Clone
+	Clone,
+	Repair
 }
 
 public enum PowerUpTriggerType {

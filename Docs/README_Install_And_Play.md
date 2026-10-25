@@ -28,7 +28,7 @@ Mở file build trong thư mục `Builds/`. Hoặc mở project bằng Unity 600
 
 ## 3. Cách chơi
 
-- Chạm vào màn hình để ngắm. Tàu bắn về hướng đó và bị đẩy ngược lại (recoil).
+- Dùng joystick để xoay tàu. Tàu bắn về hướng đó và bị đẩy ngược lại (recoil).
 - Dùng lực giật để di chuyển trong đấu trường không trọng lực.
 - Mỗi tàu có 3 HP. Trúng đạn mất 1 HP, về 0 thì tàu nổ và hồi sinh sau khoảng 3 giây.
 - Đạn có số lượng giới hạn và nạp lại dần.
@@ -39,13 +39,15 @@ Mở file build trong thư mục `Builds/`. Hoặc mở project bằng Unity 600
 - Hết giờ, ai nhiều kills hơn thì thắng. Bằng nhau hoặc không ai có kill thì hòa (DRAW). Chơi một mình sẽ hiện TIME UP.
 - Màn kết quả hiện số kills của từng người. **Host** bấm **Play Again** để bắt đầu trận mới (reset thời gian, kills và HP). Client chờ ở dòng *Waiting for host...*.
 
-### Điều khiển trên PC
-| Thao tác | Phím |
-| --- | --- |
-| Ngắm | Chuột |
-| Bắn | Chuột trái hoặc Enter |
-| Dash | Chuột phải |
-| Dùng Power-Up | Q |
+### Điều khiển
+Mọi nền tảng dùng cùng giao diện: joystick ở góc dưới trái; nút **FIRE**, **DASH** và **POWER** ở góc dưới phải.
+
+| Thao tác | Điện thoại | PC |
+| --- | --- | --- |
+| Xoay tàu và ngắm | Kéo joystick | **W A S D** hoặc phím mũi tên (hoặc kéo joystick bằng chuột) |
+| Bắn | Nút FIRE | **Enter** hoặc bấm nút FIRE bằng chuột |
+| Dash (giữ để quay, thả để dừng) | Nút DASH | **Space**, chuột phải hoặc nút DASH |
+| Dùng Power-Up | Nút POWER | phím **'** (dấu nháy đơn), **Q** hoặc nút POWER |
 
 ## 4. Chơi nhiều người
 
