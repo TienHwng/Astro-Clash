@@ -33,6 +33,9 @@ public class Health : NetworkBehaviour, IDamageable {
 	}
 
 	private void HandleHealthChanged(int prev, int current) {
+		// Chạy trên mọi client khi máu giảm, nên ai cũng nghe được tiếng trúng đạn
+		if (current < prev && AudioManager.Instance != null) AudioManager.Instance.PlayHit(transform.position);
+
 		OnHealthChanged?.Invoke(current, prev);
 	}
 

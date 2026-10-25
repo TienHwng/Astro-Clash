@@ -100,5 +100,7 @@ public class ShipCombat : NetworkBehaviour {
 		Vector2 dir = (targetPosition - player.rb.position).normalized;
 		player.SyncPlayerSnapshot(playerState);
 		player.movement.ApplyRecoil(dir);
+
+		if (AudioManager.Instance != null) AudioManager.Instance.PlayFire(firePoint.position);
 	}
 }
