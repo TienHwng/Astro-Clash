@@ -69,7 +69,7 @@ public class ShipSkinMenu : MonoBehaviour {
 
 		Canvas canvas = canvasGo.AddComponent<Canvas>();
 		canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-		canvas.sortingOrder = 50;
+		canvas.sortingOrder = 95; // above the on-screen controls (90), below the result screen (100)
 
 		CanvasScaler scaler = canvasGo.AddComponent<CanvasScaler>();
 		scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -140,7 +140,7 @@ public class ShipSkinMenu : MonoBehaviour {
 		panel.SetActive(false);
 	}
 
-	private static TextMeshProUGUI CreateText(Transform parent, string text, float size, Vector2 position, Vector2 boxSize) {
+	internal static TextMeshProUGUI CreateText(Transform parent, string text, float size, Vector2 position, Vector2 boxSize) {
 		TextMeshProUGUI label = new GameObject("Text", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
 		label.transform.SetParent(parent, false);
 		label.text = text;
@@ -154,7 +154,7 @@ public class ShipSkinMenu : MonoBehaviour {
 		return label;
 	}
 
-	private static GameObject CreateButton(Transform parent, string text, Vector2 size, Vector2 anchor, Vector2 pivot, Vector2 position,
+	internal static GameObject CreateButton(Transform parent, string text, Vector2 size, Vector2 anchor, Vector2 pivot, Vector2 position,
 		Color color, UnityEngine.Events.UnityAction onClick) {
 		GameObject go = new GameObject((text ?? "Slot") + "Button", typeof(RectTransform), typeof(Image), typeof(Button));
 		go.transform.SetParent(parent, false);
@@ -164,7 +164,13 @@ public class ShipSkinMenu : MonoBehaviour {
 		rect.sizeDelta = size;
 		rect.anchoredPosition = position;
 		go.GetComponent<Image>().color = color;
-		go.GetComponent<Button>().onClick.AddListener(onClick);
+		Button button = go.GetComponent<Button>();
+		button.onClick.AddListener(onClick);
+
+		// Without this a clicked button stays selected and Enter would press it again.
+		Navigation navigation = button.navigation;
+		navigation.mode = Navigation.Mode.None;
+		button.navigation = navigation;
 
 		if (!string.IsNullOrEmpty(text)) {
 			TextMeshProUGUI label = CreateText(rect, text, 44f, Vector2.zero, size);

@@ -111,7 +111,20 @@ public class MobileControls : MonoBehaviour {
 		firePressed = dashPressed = dashReleased = powerUpPressed = dashDirectionRequested = false;
 	}
 
+	// A clicked button stays "selected", and the next Enter press (the fire key) would click it again.
+	// Drop the selection every frame, except while the player is typing in an input field.
+	private static void ClearUiSelection() {
+		EventSystem eventSystem = EventSystem.current;
+		if (eventSystem == null) return;
+
+		GameObject selected = eventSystem.currentSelectedGameObject;
+		if (selected == null || selected.GetComponent<TMP_InputField>() != null) return;
+
+		eventSystem.SetSelectedGameObject(null);
+	}
+
 	private void Update() {
+		ClearUiSelection();
 		UpdateKeyboardAim();
 		UpdatePowerButton();
 
@@ -368,7 +381,11 @@ public class MobileControls : MonoBehaviour {
 		rect.sizeDelta = size;
 		rect.anchoredPosition = position;
 		go.GetComponent<Image>().color = color;
-		go.GetComponent<Button>().onClick.AddListener(onClick);
+		Button button = go.GetComponent<Button>();
+		button.onClick.AddListener(onClick);
+		Navigation navigation = button.navigation;
+		navigation.mode = Navigation.Mode.None;
+		button.navigation = navigation;
 
 		TextMeshProUGUI label = new GameObject("Label", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
 		label.transform.SetParent(rect, false);

@@ -21,19 +21,19 @@ public class ItemSystem : MonoBehaviour {
 	private const float MissileHitRadius = 0.6f;
 	private const float MissileWallRadius = 0.2f;
 	private const float MissileSearchRange = 25f;
-	private const int MissileDamage = 1;
+	public const int MissileDamage = 1;
 
 	private const float LaserRange = 30f;
 	private const float LaserHitRadius = 0.5f;
 	private const float LaserShowSeconds = 0.2f;
-	private const int LaserDamage = 1;
+	public const int LaserDamage = 1;
 
-	private const float MineArmSeconds = 1f;
+	public const float MineArmSeconds = 1f;
 	private const float MineLifetime = 25f;
 	private const float MineTriggerRadius = 0.9f;
-	private const int MineDamage = 1;
+	public const int MineDamage = 1;
 
-	private const float DecoyLifetime = 8f;
+	public const float DecoyLifetime = 8f;
 	private const float DecoyRadius = 0.4f;
 
 	private const float SendInterval = 1f / 15f;
@@ -544,6 +544,7 @@ public class ItemSystem : MonoBehaviour {
 			ShipNetwork victim = FindShipNear(mine.position, MineTriggerRadius, mine.ownerId);
 			if (victim == null) continue;
 
+			Debug.Log($"[Mine] mine {mine.id} placed by player {mine.ownerId} exploded on player {victim.OwnerClientId}");
 			ShipController controller = victim.GetComponent<ShipController>();
 			if (controller != null && controller.health != null) controller.health.TakeDamage(MineDamage, mine.ownerId);
 			victim.ServerSyncPlayerSnapshot();
