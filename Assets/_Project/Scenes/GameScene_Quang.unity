@@ -2103,10 +2103,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   sfxSource: {fileID: 574864870}
   musicSource: {fileID: 102514770}
-  backgroundMusic: {fileID: 8300000, guid: 770e1629ece396540a1664a42175eae8, type: 3}
+  backgroundMusic: {fileID: 8300000, guid: 0545b93a55c83c841846bdc51f9a5335, type: 3}
   fireClip: {fileID: 8300000, guid: 022deb607db094046a7a1c3683d7f0bf, type: 3}
   explosionClip: {fileID: 8300000, guid: 477e0e6c5db4ae94c872d476c736f2de, type: 3}
-  victoryClip: {fileID: 0}
+  victoryClip: {fileID: 8300000, guid: 68ed365b79f0f3c4385d47f2455b8bc5, type: 3}
+  defeatClip: {fileID: 8300000, guid: 0f3cafd30f5dec54ab3255eca0dbf0c0, type: 3}
+  missileClip: {fileID: 8300000, guid: a699c0d913800f84b93e14c8e9aeca01, type: 3}
+  healClip: {fileID: 8300000, guid: 61847d91ca240b1489f02108175a8972, type: 3}
+  shieldClip: {fileID: 8300000, guid: 5b22dec55bbced947b23227b9d569b82, type: 3}
+  laserClip: {fileID: 8300000, guid: ba731f37c7013af42964a50dbd93bbc9, type: 3}
+  cloneClip: {fileID: 8300000, guid: 3f86e799e177e4e479530b17a55cd5cb, type: 3}
+  pickUpClip: {fileID: 8300000, guid: 62e1b2ee4f850f344a1a94eb52946795, type: 3}
+  bombBeepClip: {fileID: 8300000, guid: 46a9f0ed1c0616a40bd515763da08953, type: 3}
+  bombExplodeClip: {fileID: 8300000, guid: 98e85e99052c43e459e5cefc3a85bc66, type: 3}
+  maxVoices: 16
+  minDistance: 12
+  maxDistance: 45
+  minVolume: 0.15
 --- !u!4 &1059844043
 Transform:
   m_ObjectHideFlags: 0

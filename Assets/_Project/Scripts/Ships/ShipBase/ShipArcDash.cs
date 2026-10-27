@@ -102,6 +102,18 @@ public class ShipArcDash : AbilityBase<ArcDashAbilityArgs> {
 		ServerTryDeactivate();
 	}
 
+	// Lets the owner flip the orbit direction while the dash is running.
+	[ServerRpc]
+	public void SetDirectionServerRpc(ArcDashDirection newDirection) {
+		if (!isActive) return;
+		SetDirectionClientRpc(newDirection);
+	}
+
+	[ClientRpc]
+	private void SetDirectionClientRpc(ArcDashDirection newDirection) {
+		direction = newDirection;
+	}
+
 	public void FixedTick() {
 		if (!isActive) return;
 

@@ -10,6 +10,13 @@ public class Health : NetworkBehaviour, IDamageable {
 	);
 	public bool IsDead => CurrentHealth.Value <= 0;
 
+	// A shield absorbs the next hit completely, then breaks.
+	public NetworkVariable<bool> HasShield = new NetworkVariable<bool>(
+		false,
+		NetworkVariableReadPermission.Everyone,
+		NetworkVariableWritePermission.Server
+	);
+
 	public delegate void HealthChangedDelegate(int currentHealth, int prevHealth);
 	public delegate void DiedDelegate(ulong killerId);
 
@@ -42,11 +49,21 @@ public class Health : NetworkBehaviour, IDamageable {
 	public void TakeDamage(int amount, ulong dealerId) {
 		if (!IsServer || IsDead) return;
 
+		if (HasShield.Value) {
+			HasShield.Value = false;
+			return;
+		}
+
 		Debug.Log($"Taking damage: {amount} from dealer {dealerId}");
 		int newHealth = VerifyHealth(CurrentHealth.Value - amount);
 		CurrentHealth.Value = newHealth;
 
 		if (IsDead) OnDied?.Invoke(dealerId);
+	}
+
+	public void GrantShield() {
+		if (!IsServer || IsDead) return;
+		HasShield.Value = true;
 	}
 
 	public void Heal(int amount) {

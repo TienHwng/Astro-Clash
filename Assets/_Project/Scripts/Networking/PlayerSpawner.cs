@@ -76,6 +76,12 @@ public class PlayerSpawner : MonoBehaviour {
 	public IEnumerator RespawnPlayer(ulong clientId) {
 		if (!NetworkManager.Singleton.IsServer) yield break;
 		yield return new WaitForSeconds(3f);
+		if (MatchManager.Instance != null && !MatchManager.Instance.IsPlaying) yield break;
+		TrySpawnPlayer(clientId);
+	}
+
+	public void EnsurePlayerSpawned(ulong clientId) {
+		if (!NetworkManager.Singleton.IsServer) return;
 		TrySpawnPlayer(clientId);
 	}
 

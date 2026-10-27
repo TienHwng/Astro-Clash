@@ -1,5 +1,17 @@
 using UnityEngine;
 
+// Các âm thanh của item. Host phát và gửi cho client để mọi người cùng nghe.
+public enum ItemSfx : byte
+{
+    Missile,
+    Heal,
+    Shield,
+    Laser,
+    Clone,
+    PickUp,
+    BombExplode
+}
+
 public class AudioManager : MonoBehaviour
 {
 public static AudioManager Instance;
@@ -14,12 +26,23 @@ public static AudioManager Instance;
     public AudioClip victoryClip;
     public AudioClip defeatClip; // File thua cuộc khi hết thời gian round (MỚI)
 
-    [Header("--- 3D SFX (tiếng bắn, tiếng nổ) ---")]
+    [Header("--- Item Clips ---")]
+    public AudioClip missileClip;
+    public AudioClip healClip;
+    public AudioClip shieldClip;
+    public AudioClip laserClip;
+    public AudioClip cloneClip;
+    public AudioClip pickUpClip;
+    public AudioClip bombBeepClip; // Tiếng beep lặp suốt thời gian bom tồn tại
+    public AudioClip bombExplodeClip;
+
+    [Header("--- 3D SFX (tiếng bắn, tiếng nổ, item) ---")]
     [SerializeField] private int maxVoices = 16; // Số tiếng 3D tối đa phát cùng lúc, tránh ồn ào khi nhiều người chơi
     [SerializeField] private float minDistance = 12f; // Trong khoảng này âm lượng tối đa (tính cả độ lệch Z của camera, thường là -10)
     [SerializeField] private float maxDistance = 45f; // Ngoài khoảng này âm lượng giữ ở mức minVolume
     [SerializeField, Range(0f, 1f)] private float minVolume = 0.15f; // Âm lượng tối thiểu để tiếng ở xa vẫn nghe được
 
+    private AnimationCurve rolloff;
     private AudioSource[] voices;
     private int nextVoice;
 
@@ -97,11 +120,44 @@ public static AudioManager Instance;
         PlaySFX(defeatClip);
     }
 
+    // Phát tiếng của item tại vị trí. Host gọi hàm này rồi gửi cho client.
+    public void PlayItemSound(ItemSfx sfx, Vector3 position)
+    {
+        PlaySFXAt(GetItemClip(sfx), position);
+    }
+
+    // Tiếng beep lặp suốt thời gian bom tồn tại. Gắn vào object của bom nên tự dừng khi object bị hủy.
+    public void StartBombBeep(Transform bomb)
+    {
+        if (bombBeepClip == null || bomb == null) return;
+
+        AudioSource beep = bomb.gameObject.AddComponent<AudioSource>();
+        ConfigureSpatial(beep);
+        beep.clip = bombBeepClip;
+        beep.loop = true;
+        beep.Play();
+    }
+
+    private AudioClip GetItemClip(ItemSfx sfx)
+    {
+        switch (sfx)
+        {
+            case ItemSfx.Missile: return missileClip;
+            case ItemSfx.Heal: return healClip;
+            case ItemSfx.Shield: return shieldClip;
+            case ItemSfx.Laser: return laserClip;
+            case ItemSfx.Clone: return cloneClip;
+            case ItemSfx.PickUp: return pickUpClip;
+            case ItemSfx.BombExplode: return bombExplodeClip;
+            default: return null;
+        }
+    }
+
     // Tạo sẵn các nguồn âm 3D, mỗi nguồn nằm ở GameObject riêng để đặt được vị trí
     private void CreateVoices()
     {
         // Đường cong giảm âm lượng: đầy đủ trong minDistance, giảm dần đến minVolume ở maxDistance
-        AnimationCurve rolloff = new AnimationCurve(
+        rolloff = new AnimationCurve(
             new Keyframe(0f, 1f),
             new Keyframe(minDistance / maxDistance, 1f),
             new Keyframe(1f, minVolume));
@@ -113,15 +169,21 @@ public static AudioManager Instance;
             voiceObject.transform.SetParent(transform);
 
             AudioSource voice = voiceObject.AddComponent<AudioSource>();
-            voice.playOnAwake = false;
-            voice.spatialBlend = 1f; // 3D
-            voice.dopplerLevel = 0f;
-            voice.rolloffMode = AudioRolloffMode.Custom;
-            voice.minDistance = minDistance;
-            voice.maxDistance = maxDistance;
-            voice.SetCustomCurve(AudioSourceCurveType.CustomRolloff, rolloff);
+            ConfigureSpatial(voice);
             voices[i] = voice;
         }
+    }
+
+    // Cấu hình nguồn âm 3D: âm lượng giảm theo khoảng cách
+    private void ConfigureSpatial(AudioSource source)
+    {
+        source.playOnAwake = false;
+        source.spatialBlend = 1f; // 3D
+        source.dopplerLevel = 0f;
+        source.rolloffMode = AudioRolloffMode.Custom;
+        source.minDistance = minDistance;
+        source.maxDistance = maxDistance;
+        source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, rolloff);
     }
 
     // Lấy một nguồn đang rảnh, nếu tất cả đều bận thì cắt tiếng cũ nhất
