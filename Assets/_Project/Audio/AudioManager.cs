@@ -9,7 +9,8 @@ public enum ItemSfx : byte
     Laser,
     Clone,
     PickUp,
-    BombExplode
+    BombExplode,
+    MissileExplode
 }
 
 public class AudioManager : MonoBehaviour
@@ -35,6 +36,7 @@ public static AudioManager Instance;
     public AudioClip pickUpClip;
     public AudioClip bombBeepClip; // Tiếng beep lặp suốt thời gian bom tồn tại
     public AudioClip bombExplodeClip;
+    public AudioClip missileExplodeClip; // Tiếng nổ của tên lửa (rocket) khi trúng mục tiêu
 
     [Header("--- 3D SFX (tiếng bắn, tiếng nổ, item) ---")]
     [SerializeField] private int maxVoices = 16; // Số tiếng 3D tối đa phát cùng lúc, tránh ồn ào khi nhiều người chơi
@@ -149,6 +151,7 @@ public static AudioManager Instance;
             case ItemSfx.Clone: return cloneClip;
             case ItemSfx.PickUp: return pickUpClip;
             case ItemSfx.BombExplode: return bombExplodeClip;
+            case ItemSfx.MissileExplode: return missileExplodeClip;
             default: return null;
         }
     }

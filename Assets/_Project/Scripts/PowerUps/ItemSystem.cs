@@ -467,7 +467,10 @@ public class ItemSystem : MonoBehaviour {
 			}
 			missile.position += missile.direction * (MissileSpeed * deltaTime);
 
-			if (missile.age >= MissileLifetime || MissileHitSomething(missile)) {
+			if (missile.age >= MissileLifetime) {
+				missiles.RemoveAt(i);
+			} else if (MissileHitSomething(missile)) {
+				ServerPlayItemSound(ItemSfx.MissileExplode, missile.position);
 				missiles.RemoveAt(i);
 			}
 		}
