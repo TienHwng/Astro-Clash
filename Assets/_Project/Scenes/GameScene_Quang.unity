@@ -2116,6 +2116,7 @@ MonoBehaviour:
   pickUpClip: {fileID: 8300000, guid: 62e1b2ee4f850f344a1a94eb52946795, type: 3}
   bombBeepClip: {fileID: 8300000, guid: 46a9f0ed1c0616a40bd515763da08953, type: 3}
   bombExplodeClip: {fileID: 8300000, guid: 98e85e99052c43e459e5cefc3a85bc66, type: 3}
+  missileExplodeClip: {fileID: 8300000, guid: 18eb6d8c08cb7a84e9bebcd990364b27, type: 3}
   maxVoices: 16
   minDistance: 12
   maxDistance: 45

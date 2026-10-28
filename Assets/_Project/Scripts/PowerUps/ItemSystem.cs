@@ -545,6 +545,7 @@ public class ItemSystem : MonoBehaviour {
 		for (int i = mines.Count - 1; i >= 0; i--) {
 			Mine mine = mines[i];
 			if (Time.time >= mine.expireAt) {
+				ServerPlayItemSound(ItemSfx.BombExplode, mine.position);
 				mines.RemoveAt(i);
 				dirty = true;
 				continue;
