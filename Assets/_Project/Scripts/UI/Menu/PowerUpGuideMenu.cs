@@ -34,8 +34,8 @@ public class PowerUpGuideMenu : MonoBehaviour {
 		new Entry {
 			type = PowerUpType.Shockwave,
 			name = "Shockwave",
-			description = $"A blast of force around your ship: knocks enemies away and wipes out their bullets and missiles nearby. Enemies right next to you take {ItemSystem.ShockwaveDamage} damage, so dash in first.",
-			descriptionVi = $"Một luồng lực quanh tàu: hất văng kẻ địch và xoá đạn, tên lửa của chúng ở gần. Kẻ địch sát bên bạn mất {ItemSystem.ShockwaveDamage} máu, nên hãy lướt tới gần trước."
+			description = $"A blast of force around your ship: every enemy it reaches is knocked away and takes {ItemSystem.ShockwaveDamage} damage, and their bullets and missiles nearby are wiped out.",
+			descriptionVi = $"Một luồng lực quanh tàu: mọi kẻ địch trong vùng bị hất văng và mất {ItemSystem.ShockwaveDamage} máu, đạn và tên lửa của chúng ở gần bị xoá."
 		},
 		new Entry {
 			type = PowerUpType.SpreadShot,

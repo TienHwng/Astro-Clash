@@ -45,10 +45,9 @@ public class ItemSystem : MonoBehaviour {
 	private const float MineExplosionScale = 2f;
 	public const int MineDamage = 1;
 
-	// Shockwave: knocks enemy ships away and wipes out their bullets and missiles nearby; ships right next to you
-	// (reachable with a dash) also take damage.
+	// Shockwave: every enemy ship it reaches is knocked away and takes damage; their bullets and missiles in it are wiped out.
 	public const float ShockwaveRadius = 5f;
-	public const float ShockwaveDamageRadius = 2.2f;
+	public const float ShockwaveDamageRadius = ShockwaveRadius;
 	public const int ShockwaveDamage = 1;
 	private const float ShockwavePush = 16f;
 
@@ -488,7 +487,7 @@ public class ItemSystem : MonoBehaviour {
 		dirty = true;
 	}
 
-	// A ring of force around the ship: enemy ships are knocked away (those right next to it are hurt too), and
+	// A ring of force around the ship: enemy ships in it are knocked away and hurt, and
 	// enemy bullets and missiles inside it are destroyed. Pushes are sent as snapshots, like a bullet hit.
 	private void FireShockwave(ShipNetwork ship) {
 		Vector2 centre = ship.transform.position;
@@ -1127,7 +1126,7 @@ public class ItemSystem : MonoBehaviour {
 		switch (sfx) {
 			case ItemSfx.Shockwave:
 				GameEffects.Ring(position, new Color(0.45f, 0.85f, 1f, 0.95f), 1f, ShockwaveRadius * 2f, 0.35f);
-				GameEffects.Ring(position, new Color(1f, 0.55f, 0.55f, 0.9f), 0.6f, ShockwaveDamageRadius * 2f, 0.25f);
+				GameEffects.Ring(position, new Color(1f, 0.55f, 0.55f, 0.7f), 0.6f, ShockwaveRadius * 1.6f, 0.3f);
 				GameEffects.HitSparks(position);
 				break;
 			case ItemSfx.SpreadShot:

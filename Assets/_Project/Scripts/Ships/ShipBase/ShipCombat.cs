@@ -117,10 +117,18 @@ public class ShipCombat : NetworkBehaviour {
 		if (!IsServer) return;
 		ShipNetwork shooter = GetComponentInParent<ShipNetwork>();
 		ulong ownerId = shooter != null ? shooter.PlayerId : OwnerClientId;
+		// All bullets start at the same point: without this they hit each other at once and vanish (a bullet is
+		// removed on any collision), so none of the fan was ever seen.
+		var fan = new System.Collections.Generic.List<Collider2D>();
 		for (int i = 0; i < count; i++) {
 			float angle = count == 1 ? 0f : Mathf.Lerp(-fanDegrees / 2f, fanDegrees / 2f, i / (count - 1f));
 			Vector2 dir = Quaternion.Euler(0f, 0f, angle) * direction;
 			GameObject bullet = Instantiate(bulletProjectilePrefab, firePoint.position, Quaternion.identity);
+			Collider2D[] colliders = bullet.GetComponents<Collider2D>();
+			foreach (Collider2D mine in colliders) {
+				foreach (Collider2D other in fan) Physics2D.IgnoreCollision(mine, other);
+			}
+			fan.AddRange(colliders);
 			bullet.GetComponent<NetworkObject>().Spawn();
 			bullet.GetComponent<BulletNetwork>().Init((Vector2)firePoint.position + dir * 10f, ownerId);
 		}
