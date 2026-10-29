@@ -147,6 +147,9 @@ public class BotBrain : MonoBehaviour {
 			PowerUpType.Lazer => aimed && distance < 28f,
 			PowerUpType.Mine => enemy != null && distance < 8f,
 			PowerUpType.Clone => enemy != null && distance < 14f && ship.health.CurrentHealth.Value <= 1,
+			PowerUpType.Shockwave => enemy != null && distance < ItemSystem.ShockwaveDamageRadius + 0.5f,
+			PowerUpType.SpreadShot => aimed && distance < 12f,
+			PowerUpType.BlackHole => aimed && distance < 12f,
 			_ => true // unknown items: just use them so the hand frees up
 		};
 		if (!use) return;
@@ -155,24 +158,14 @@ public class BotBrain : MonoBehaviour {
 		nextItemAt = Time.time + profile.itemDelay;
 	}
 
-	// An ArcDash whose circle passes through the enemy. The circle is as big as a player's (centre halfway
-	// between the ships was at most DashRange / 2 across, so bots spun in tiny loops): the centre sits on the
-	// line halfway between the two ships, off to the side the orbit turns towards, so the bot sweeps into the enemy.
-	private const float DashRadius = 5f; // the same as a player's joystick dash (ShipInputHandler.JoystickDashRadius)
-
+	// A straight dash at the enemy, to ram it.
 	private void TryDash(ShipNetwork enemy, float distance, bool canSee, Vector2 position) {
 		ShipArcDash arcDash = ship.abilities.arcDash;
 		if (dashing || !canSee || distance > DashRange || arcDash.IsActive || !arcDash.CanStart) return;
 		if (Random.value > profile.dashChance) return;
 
-		ArcDashDirection direction = Random.value < 0.5f ? ArcDashDirection.Clockwise : ArcDashDirection.CounterClockwise;
-		Vector2 toEnemy = (Vector2)enemy.transform.position - position;
-		Vector2 forward = toEnemy.sqrMagnitude > 0.0001f ? toEnemy.normalized : (Vector2)transform.up;
-		Vector2 left = new Vector2(-forward.y, forward.x);
-		float half = distance / 2f;
-		float offset = Mathf.Sqrt(Mathf.Max(0f, DashRadius * DashRadius - half * half));
-		// Counter-clockwise orbits turn left, so their centre is on the left; clockwise ones on the right.
-		Vector2 pivot = position + forward * half + left * offset * (direction == ArcDashDirection.CounterClockwise ? 1f : -1f);
+		Vector2 pivot = enemy.transform.position;
+		ArcDashDirection direction = ArcDashDirection.CounterClockwise; // unused by straight dashes
 		arcDash.ServerTryActivateServerRpc(new ArcDashAbilityArgs(pivot, direction));
 		dashing = true;
 		dashEndsAt = Time.time + 0.8f;

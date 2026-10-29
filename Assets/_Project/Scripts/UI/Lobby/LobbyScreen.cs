@@ -87,7 +87,7 @@ public class LobbyScreen : MonoBehaviour {
 		("Shoot behind you to fly forward. Every shot is also your engine.", "Bắn ra sau để bay tới. Mỗi phát bắn cũng là động cơ của bạn."),
 		("Shoot at a wall just before you hit it to brake.", "Bắn vào tường ngay trước khi đâm để hãm lại."),
 		("The pips over FIRE show your bullets. Wait for them to refill before a big fight.", "Các chấm trên nút BẮN là số đạn. Chờ nạp đầy trước khi lao vào đánh."),
-		("Drag DASH toward a side to curve that way; a quick tap is a short dodge.", "Kéo LƯỚT về một phía để vòng sang đó; chạm nhanh để né ngắn."),
+		("Drag DASH to aim, let go to dash. Ram an enemy to hurt it, then hit Shockwave up close.", "Kéo LƯỚT để ngắm, thả để lướt. Lao trúng địch sẽ gây sát thương, rồi dùng Sóng xung kích ở cự ly gần."),
 		("A hit while dashing stops the dash, so dash when the enemy has just fired.", "Bị trúng khi đang lướt sẽ mất cú lướt, nên hãy lướt ngay sau khi địch vừa bắn."),
 		("Missiles turn slowly. Turn hard or get behind them.", "Tên lửa rẽ chậm. Rẽ gắt hoặc vòng ra sau nó."),
 		("A shield blocks one hit of anything, even a laser.", "Khiên chặn được một đòn bất kỳ, kể cả laser."),

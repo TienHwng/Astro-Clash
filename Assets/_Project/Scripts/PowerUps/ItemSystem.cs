@@ -4,7 +4,8 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-// Pickups scattered over the map and everything the items create: homing missiles, laser beams, mines and decoys.
+// Pickups scattered over the map and everything the items create: homing missiles, laser beams, black holes,
+// shockwaves, spread shots (and the older mines and decoys, no longer placed on the map).
 // The host owns all of the logic: it places pickups, notices when a ship touches one, and runs the items.
 // Everything is sent to the other players as one small "ItemState" message, and every machine draws it with
 // plain sprites, so there are no extra network prefabs to set up.
@@ -28,18 +29,43 @@ public class ItemSystem : MonoBehaviour {
 	public const float MissileSearchRange = 18f;
 	public const int MissileDamage = 1;
 
-	public const float LaserRange = 30f;
+	public const float LaserRange = 200f; // across the whole map; the beam still stops at the first wall
 	// A little wider than the ship, so a beam that grazes a ship still counts.
-	public const float LaserHitRadius = 0.75f;
+	public const float LaserHitRadius = 1.1f;
 	private const float LaserShowSeconds = 0.2f;
 	public const int LaserDamage = 1;
 
 	public const float MineArmSeconds = 1f;
 	private const float MineLifetime = 25f;
-	// Mines are drawn about the size of a ship, and go off when a ship's centre gets this close.
-	private const float MineViewScale = 1.25f;
-	private const float MineTriggerRadius = 1.3f;
+	// Mines are big and easy to see (five times their old size). A ship touching one sets it off, and the blast
+	// hurts every enemy ship within MineBlastRadius; the explosion is drawn twice the size of a missile's.
+	private const float MineViewScale = 6.25f;
+	private const float MineTriggerRadius = 2.6f;
+	private const float MineBlastRadius = 2.6f;
+	private const float MineExplosionScale = 2f;
 	public const int MineDamage = 1;
+
+	// Shockwave: knocks enemy ships away and wipes out their bullets and missiles nearby; ships right next to you
+	// (reachable with a dash) also take damage.
+	public const float ShockwaveRadius = 5f;
+	public const float ShockwaveDamageRadius = 2.2f;
+	public const int ShockwaveDamage = 1;
+	private const float ShockwavePush = 16f;
+
+	// Spread shot: a fan of bullets (no ammo used) with a big kick backwards.
+	public const int SpreadBullets = 5;
+	private const float SpreadFanDegrees = 48f;
+	private const float SpreadRecoil = 3f;   // times a normal shot's recoil
+	private const float SpreadAimRange = 12f;
+
+	// Black hole: thrown ahead, it pulls enemy ships in for a few seconds and hurts each one that reaches the core.
+	public const float BlackHoleSeconds = 3f;
+	public const float BlackHolePullRadius = 7f;
+	public const float BlackHolePull = 26f;     // speed gained per second at the centre
+	public const float BlackHoleCoreRadius = 1f;
+	public const int BlackHoleDamage = 1;
+	private const float BlackHoleThrowDistance = 7f;
+	private const float BlackHoleSyncSeconds = 0.3f;
 
 	public const float DecoyLifetime = 8f;
 	private const float DecoyRadius = 0.4f;
@@ -51,7 +77,16 @@ public class ItemSystem : MonoBehaviour {
 	public static ItemSystem Instance { get; private set; }
 
 	// Items fired the way the ship faces; the POWER button aims these like a joystick.
-	public static bool IsAimed(PowerUpType type) => type == PowerUpType.Lazer || type == PowerUpType.Missile;
+	public static bool IsAimed(PowerUpType type) =>
+		type == PowerUpType.Lazer || type == PowerUpType.Missile || type == PowerUpType.SpreadShot || type == PowerUpType.BlackHole;
+
+	// How long the POWER aim line is for an aimed item.
+	public static float AimRange(PowerUpType type) => type switch {
+		PowerUpType.Lazer => LaserRange,
+		PowerUpType.SpreadShot => SpreadAimRange,
+		PowerUpType.BlackHole => BlackHoleThrowDistance,
+		_ => MissileSearchRange
+	};
 
 	// The item in the local player's hand, for the POWER button.
 	public static PowerUpType GetLocalHeld() {
@@ -97,6 +132,15 @@ public class ItemSystem : MonoBehaviour {
 		public GameObject body;
 	}
 
+	private class BlackHole {
+		public ushort id;
+		public ulong ownerId;
+		public Vector2 position;
+		public float expireAt;
+		public float nextSyncAt;
+		public readonly HashSet<ulong> hurt = new HashSet<ulong>();
+	}
+
 	private class Beam {
 		public ushort id;
 		public Vector2 start;
@@ -109,6 +153,8 @@ public class ItemSystem : MonoBehaviour {
 	private readonly List<Mine> mines = new List<Mine>();
 	private readonly List<Decoy> decoys = new List<Decoy>();
 	private readonly List<Beam> beams = new List<Beam>();
+	private readonly List<BlackHole> blackHoles = new List<BlackHole>();
+	private readonly Dictionary<ushort, BlackHoleView> blackHoleViews = new Dictionary<ushort, BlackHoleView>();
 	private readonly Collider2D[] overlapBuffer = new Collider2D[8];
 	private readonly RaycastHit2D[] rayBuffer = new RaycastHit2D[16];
 	private ContactFilter2D solidFilter;
@@ -192,7 +238,7 @@ public class ItemSystem : MonoBehaviour {
 	// Spots 0 and 1 are the two nearest the middle of the map (the hard ones): missile and laser.
 	// The rest hold the defensive and utility items.
 	private static readonly PowerUpType[] EasySpotTypes = {
-		PowerUpType.Shield, PowerUpType.Mine, PowerUpType.Clone, PowerUpType.Repair, PowerUpType.Shield, PowerUpType.Mine
+		PowerUpType.Shield, PowerUpType.Shockwave, PowerUpType.SpreadShot, PowerUpType.Repair, PowerUpType.BlackHole, PowerUpType.Shockwave
 	};
 
 	private static PowerUpType TypeForSpot(int index) {
@@ -210,6 +256,7 @@ public class ItemSystem : MonoBehaviour {
 		missiles.Clear();
 		mines.Clear();
 		beams.Clear();
+		blackHoles.Clear();
 		DestroyDecoyBodies();
 		decoys.Clear();
 		dirty = true;
@@ -413,6 +460,18 @@ public class ItemSystem : MonoBehaviour {
 				CreateDecoy(ship);
 				ServerPlayItemSound(ItemSfx.Clone, ship.transform.position);
 				return true;
+			case PowerUpType.Shockwave:
+				FireShockwave(ship);
+				ServerPlayItemSound(ItemSfx.Shockwave, ship.transform.position);
+				return true;
+			case PowerUpType.SpreadShot:
+				FireSpreadShot(ship, controller);
+				ServerPlayItemSound(ItemSfx.SpreadShot, ship.transform.position);
+				return true;
+			case PowerUpType.BlackHole:
+				Vector2 holeAt = ThrowBlackHole(ship);
+				ServerPlayItemSound(ItemSfx.BlackHole, holeAt);
+				return true;
 			default:
 				return false;
 		}
@@ -427,6 +486,110 @@ public class ItemSystem : MonoBehaviour {
 			ownerId = ship.PlayerId
 		});
 		dirty = true;
+	}
+
+	// A ring of force around the ship: enemy ships are knocked away (those right next to it are hurt too), and
+	// enemy bullets and missiles inside it are destroyed. Pushes are sent as snapshots, like a bullet hit.
+	private void FireShockwave(ShipNetwork ship) {
+		Vector2 centre = ship.transform.position;
+		ulong ownerId = ship.PlayerId;
+
+		List<(ShipController controller, ShipNetwork network, bool hurt)> struck = new List<(ShipController, ShipNetwork, bool)>();
+		foreach (ulong playerId in MatchManager.Instance.GetPlayerIds()) {
+			if (playerId == ownerId) continue;
+			ShipNetwork other = MatchManager.Instance.GetPlayer(playerId);
+			if (other == null || !other.IsSpawned) continue;
+
+			Vector2 offset = (Vector2)other.transform.position - centre;
+			float distance = offset.magnitude;
+			if (distance > ShockwaveRadius) continue;
+
+			ShipController controller = other.GetComponent<ShipController>();
+			if (controller == null || controller.rb == null) continue;
+			Vector2 away = distance > 0.01f ? offset / distance : Random.insideUnitCircle.normalized;
+			controller.rb.linearVelocity += away * ShockwavePush * (1f - 0.5f * distance / ShockwaveRadius);
+			struck.Add((controller, other, distance <= ShockwaveDamageRadius));
+		}
+		// Push first, then hurt: a ship destroyed by the damage is despawned and cannot be synced any more.
+		foreach (var hit in struck) hit.network.ServerSyncPlayerSnapshot();
+		foreach (var hit in struck) {
+			if (hit.hurt && hit.controller.health != null) hit.controller.health.TakeDamage(ShockwaveDamage, ownerId);
+		}
+
+		List<ProjectileBase> caught = new List<ProjectileBase>();
+		foreach (ProjectileBase projectile in ProjectileBase.Active) {
+			if (projectile == null || !projectile.IsSpawned || projectile.OwnerId == ownerId) continue;
+			if (Vector2.Distance(projectile.transform.position, centre) <= ShockwaveRadius) caught.Add(projectile);
+		}
+		foreach (ProjectileBase projectile in caught) projectile.NetworkObject.Despawn();
+		if (missiles.RemoveAll(m => m.ownerId != ownerId && Vector2.Distance(m.position, centre) <= ShockwaveRadius) > 0) dirty = true;
+	}
+
+	// A fan of bullets from the nose (no ammo used) and a big kick backwards.
+	private void FireSpreadShot(ShipNetwork ship, ShipController controller) {
+		Vector2 direction = ship.transform.up;
+		controller.combat.ServerFireSpread(direction, SpreadBullets, SpreadFanDegrees);
+		if (controller.rb != null && controller.stats != null) {
+			controller.rb.AddForce(-direction * controller.stats.recoilForce * SpreadRecoil, ForceMode2D.Impulse);
+		}
+		ship.ServerSyncPlayerSnapshot();
+	}
+
+	// Thrown straight ahead, stopping short of a wall. Returns where it landed.
+	private Vector2 ThrowBlackHole(ShipNetwork ship) {
+		Vector2 direction = ship.transform.up;
+		Vector2 origin = (Vector2)ship.transform.position + direction * 0.8f;
+		float distance = BlackHoleThrowDistance;
+		int count = Physics2D.Raycast(origin, direction, solidFilter, rayBuffer, BlackHoleThrowDistance);
+		for (int i = 0; i < count; i++) {
+			Collider2D collider = rayBuffer[i].collider;
+			if (collider == null || IsShipOrProjectile(collider)) continue;
+			distance = Mathf.Min(distance, Mathf.Max(0f, rayBuffer[i].distance - BlackHoleCoreRadius));
+		}
+
+		Vector2 position = origin + direction * distance;
+		blackHoles.Add(new BlackHole {
+			id = nextEntityId++,
+			ownerId = ship.PlayerId,
+			position = position,
+			expireAt = Time.time + BlackHoleSeconds
+		});
+		dirty = true;
+		return position;
+	}
+
+	// Every machine pulls the ships (BlackHoleView); the host hurts ships that reach the core and re-syncs
+	// the ships it pulls now and then, so everyone agrees where they are.
+	private void ServerTickBlackHoles() {
+		for (int i = blackHoles.Count - 1; i >= 0; i--) {
+			BlackHole hole = blackHoles[i];
+			bool expired = Time.time >= hole.expireAt;
+			bool sync = expired || Time.time >= hole.nextSyncAt;
+			if (sync) hole.nextSyncAt = Time.time + BlackHoleSyncSeconds;
+
+			List<ShipController> toHurt = null;
+			foreach (ulong playerId in MatchManager.Instance.GetPlayerIds()) {
+				if (playerId == hole.ownerId) continue;
+				ShipNetwork other = MatchManager.Instance.GetPlayer(playerId);
+				if (other == null || !other.IsSpawned) continue;
+
+				float distance = Vector2.Distance(other.transform.position, hole.position);
+				if (distance > BlackHolePullRadius) continue;
+				if (sync) other.ServerSyncPlayerSnapshot();
+				if (distance <= BlackHoleCoreRadius && hole.hurt.Add(playerId)) {
+					ShipController controller = other.GetComponent<ShipController>();
+					if (controller != null && controller.health != null) (toHurt ??= new List<ShipController>()).Add(controller);
+				}
+			}
+			if (toHurt != null) {
+				foreach (ShipController controller in toHurt) controller.health.TakeDamage(BlackHoleDamage, hole.ownerId);
+			}
+
+			if (expired) {
+				blackHoles.RemoveAt(i);
+				dirty = true;
+			}
+		}
 	}
 
 	// An instant beam straight ahead. It stops at the first wall and hurts the first enemy ship or decoy on the way.
@@ -658,14 +821,20 @@ public class ItemSystem : MonoBehaviour {
 			}
 			if (Time.time < mine.armedAt) continue;
 
-			ShipNetwork victim = FindShipNear(mine.position, MineTriggerRadius, mine.ownerId);
-			if (victim == null) continue;
+			ShipNetwork trigger = FindShipNear(mine.position, MineTriggerRadius, mine.ownerId);
+			if (trigger == null) continue;
 
 			ServerPlayItemSound(ItemSfx.BombExplode, mine.position);
-			Debug.Log($"[Mine] mine {mine.id} placed by player {mine.ownerId} exploded on player {victim.PlayerId}");
-			ShipController controller = victim.GetComponent<ShipController>();
-			if (controller != null && controller.health != null) controller.health.TakeDamage(MineDamage, mine.ownerId);
-			victim.ServerSyncPlayerSnapshot();
+			foreach (ulong playerId in MatchManager.Instance.GetPlayerIds()) {
+				if (playerId == mine.ownerId) continue;
+				ShipNetwork victim = MatchManager.Instance.GetPlayer(playerId);
+				if (victim == null || !victim.IsSpawned) continue;
+				if (Vector2.Distance(mine.position, victim.transform.position) > MineBlastRadius) continue;
+
+				ShipController controller = victim.GetComponent<ShipController>();
+				if (controller != null && controller.health != null) controller.health.TakeDamage(MineDamage, mine.ownerId);
+				victim.ServerSyncPlayerSnapshot();
+			}
 			mines.RemoveAt(i);
 			dirty = true;
 		}
@@ -731,9 +900,10 @@ public class ItemSystem : MonoBehaviour {
 			ServerCollectPickups();
 			ServerRespawnPickups();
 			ServerTickMines();
+			if (blackHoles.Count > 0) ServerTickBlackHoles();
 			ServerExpireTimedItems();
 			if (missiles.Count > 0) ServerTickMissiles(Time.deltaTime);
-		} else if (missiles.Count + mines.Count + decoys.Count + beams.Count > 0) {
+		} else if (missiles.Count + mines.Count + decoys.Count + beams.Count + blackHoles.Count > 0) {
 			ClearEntities();
 		}
 
@@ -754,6 +924,7 @@ public class ItemSystem : MonoBehaviour {
 		public readonly List<(ushort id, Vector2 position, bool armed)> mines = new List<(ushort, Vector2, bool)>();
 		public readonly List<(ushort id, Vector2 position, float angle, byte skin)> decoys = new List<(ushort, Vector2, float, byte)>();
 		public readonly List<(ushort id, Vector2 start, Vector2 end)> beams = new List<(ushort, Vector2, Vector2)>();
+		public readonly List<(ushort id, Vector2 position, ulong ownerId)> blackHoles = new List<(ushort, Vector2, ulong)>();
 	}
 
 	private void Broadcast(NetworkManager nm) {
@@ -774,6 +945,9 @@ public class ItemSystem : MonoBehaviour {
 		foreach (Beam beam in beams) {
 			snapshot.beams.Add((beam.id, beam.start, beam.end));
 		}
+		foreach (BlackHole hole in blackHoles) {
+			snapshot.blackHoles.Add((hole.id, hole.position, hole.ownerId));
+		}
 
 		// The host never receives its own message, so draw its view directly.
 		ApplySnapshot(snapshot);
@@ -781,7 +955,7 @@ public class ItemSystem : MonoBehaviour {
 		if (nm.CustomMessagingManager == null) return;
 
 		int capacity = 8 + snapshot.pickups.Count * 15 + snapshot.missiles.Count * 14 + snapshot.mines.Count * 11
-			+ snapshot.decoys.Count * 15 + snapshot.beams.Count * 18;
+			+ snapshot.decoys.Count * 15 + snapshot.beams.Count * 18 + 1 + snapshot.blackHoles.Count * 18;
 		using FastBufferWriter writer = new FastBufferWriter(capacity, Allocator.Temp);
 
 		writer.WriteValueSafe((byte)snapshot.pickups.Count);
@@ -821,6 +995,13 @@ public class ItemSystem : MonoBehaviour {
 			writer.WriteValueSafe(beam.start.y);
 			writer.WriteValueSafe(beam.end.x);
 			writer.WriteValueSafe(beam.end.y);
+		}
+		writer.WriteValueSafe((byte)snapshot.blackHoles.Count);
+		foreach (var hole in snapshot.blackHoles) {
+			writer.WriteValueSafe(hole.id);
+			writer.WriteValueSafe(hole.position.x);
+			writer.WriteValueSafe(hole.position.y);
+			writer.WriteValueSafe(hole.ownerId);
 		}
 		nm.CustomMessagingManager.SendNamedMessageToAll(StateMessageName, writer);
 	}
@@ -883,12 +1064,23 @@ public class ItemSystem : MonoBehaviour {
 			snapshot.beams.Add((id, new Vector2(fromX, fromY), new Vector2(toX, toY)));
 		}
 
+		reader.ReadValueSafe(out byte holeCount);
+		if (holeCount > MaxEntries) return;
+		for (int i = 0; i < holeCount; i++) {
+			reader.ReadValueSafe(out ushort id);
+			reader.ReadValueSafe(out float x);
+			reader.ReadValueSafe(out float y);
+			reader.ReadValueSafe(out ulong owner);
+			snapshot.blackHoles.Add((id, new Vector2(x, y), owner));
+		}
+
 		ApplySnapshot(snapshot);
 	}
 
 	// Plays an item sound on the host, then sends it to the other players so everyone hears the same event.
 	private void ServerPlayItemSound(ItemSfx sfx, Vector3 position) {
 		if (AudioManager.Instance != null) AudioManager.Instance.PlayItemSound(sfx, position);
+		PlayItemVisual(sfx, position);
 
 		NetworkManager nm = NetworkManager.Singleton;
 		if (nm == null || nm.CustomMessagingManager == null) return;
@@ -927,6 +1119,22 @@ public class ItemSystem : MonoBehaviour {
 		reader.ReadValueSafe(out float y);
 
 		if (AudioManager.Instance != null) AudioManager.Instance.PlayItemSound((ItemSfx)sfx, new Vector3(x, y, 0f));
+		PlayItemVisual((ItemSfx)sfx, new Vector3(x, y, 0f));
+	}
+
+	// Every machine: the flash that goes with an item sound (the sound message already says where).
+	private static void PlayItemVisual(ItemSfx sfx, Vector3 position) {
+		switch (sfx) {
+			case ItemSfx.Shockwave:
+				GameEffects.Ring(position, new Color(0.45f, 0.85f, 1f, 0.95f), 1f, ShockwaveRadius * 2f, 0.35f);
+				GameEffects.Ring(position, new Color(1f, 0.55f, 0.55f, 0.9f), 0.6f, ShockwaveDamageRadius * 2f, 0.25f);
+				GameEffects.HitSparks(position);
+				break;
+			case ItemSfx.SpreadShot:
+				GameEffects.HitSparks(position);
+				GameEffects.ShakeCamera(0.12f, 0.12f);
+				break;
+		}
 	}
 
 	private void EnsureHandlerRegistered(NetworkManager nm) {
@@ -972,7 +1180,7 @@ public class ItemSystem : MonoBehaviour {
 			if (view.ring == null) view.ring = CreateRing(view.go.transform);
 			view.ring.enabled = waiting;
 		}
-		RemoveViews(pickupViews, seen, false);
+		RemoveViews(pickupViews, seen, 0f);
 
 		// Missiles leave a small puff where they disappear.
 		seen.Clear();
@@ -986,7 +1194,7 @@ public class ItemSystem : MonoBehaviour {
 			view.target = missile.position;
 			view.go.transform.rotation = Quaternion.Euler(0f, 0f, missile.angle);
 		}
-		RemoveViews(missileViews, seen, true);
+		RemoveViews(missileViews, seen, 1f);
 
 		// Mines: dim until armed, then they blink.
 		seen.Clear();
@@ -1002,7 +1210,7 @@ public class ItemSystem : MonoBehaviour {
 			view.target = mine.position;
 			view.baseY = mine.armed ? 1f : 0f; // reused as the "armed" flag
 		}
-		RemoveViews(mineViews, seen, true);
+		RemoveViews(mineViews, seen, MineExplosionScale);
 
 		// Decoys wear the owner's ship look as a pale ghost.
 		seen.Clear();
@@ -1016,7 +1224,7 @@ public class ItemSystem : MonoBehaviour {
 			view.go.transform.position = decoy.position;
 			view.go.transform.rotation = Quaternion.Euler(0f, 0f, decoy.angle);
 		}
-		RemoveViews(decoyViews, seen, true);
+		RemoveViews(decoyViews, seen, 1f);
 
 		// Laser beams: a thin stretched strip between the two points.
 		seen.Clear();
@@ -1035,7 +1243,28 @@ public class ItemSystem : MonoBehaviour {
 			view.go.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
 			view.go.transform.localScale = new Vector3(delta.magnitude, 0.18f, 1f);
 		}
-		RemoveViews(beamViews, seen, false);
+		RemoveViews(beamViews, seen, 0f);
+
+		// Black holes: the view also pulls the ships on this machine.
+		seen.Clear();
+		foreach (var hole in snapshot.blackHoles) {
+			seen.Add(hole.id);
+			if (blackHoleViews.ContainsKey(hole.id)) continue;
+			BlackHoleView view = BlackHoleView.Create(hole.position, hole.ownerId);
+			view.transform.SetParent(transform, true);
+			blackHoleViews[hole.id] = view;
+		}
+		staleIds.Clear();
+		foreach (var pair in blackHoleViews) {
+			if (!seen.Contains(pair.Key)) staleIds.Add(pair.Key);
+		}
+		foreach (ushort id in staleIds) {
+			if (blackHoleViews[id] != null) {
+				SpawnPuff(blackHoleViews[id].transform.position, 1.5f);
+				Destroy(blackHoleViews[id].gameObject);
+			}
+			blackHoleViews.Remove(id);
+		}
 	}
 
 	private static SpriteRenderer CreateRing(Transform parent) {
@@ -1095,20 +1324,21 @@ public class ItemSystem : MonoBehaviour {
 		return new View { go = go };
 	}
 
-	private void RemoveViews(Dictionary<ushort, View> views, HashSet<ushort> keep, bool puff) {
+	// `puff` is the size of the explosion left where each removed view was (0 for none).
+	private void RemoveViews(Dictionary<ushort, View> views, HashSet<ushort> keep, float puff) {
 		staleIds.Clear();
 		foreach (var pair in views) {
 			if (!keep.Contains(pair.Key)) staleIds.Add(pair.Key);
 		}
 
 		foreach (ushort id in staleIds) {
-			if (puff) SpawnPuff(views[id].go.transform.position);
+			if (puff > 0f) SpawnPuff(views[id].go.transform.position, puff);
 			Destroy(views[id].go);
 			views.Remove(id);
 		}
 	}
 
-	private void SpawnPuff(Vector3 position) {
+	private void SpawnPuff(Vector3 position, float size) {
 		if (puffSprite == null) puffSprite = CreatePuffSprite();
 
 		GameObject go = new GameObject("Puff");
@@ -1117,7 +1347,9 @@ public class ItemSystem : MonoBehaviour {
 		SpriteRenderer spriteRenderer = go.AddComponent<SpriteRenderer>();
 		spriteRenderer.sprite = puffSprite;
 		spriteRenderer.sortingOrder = 6;
-		go.AddComponent<PuffEffect>();
+		go.AddComponent<PuffEffect>().size = size;
+		// Big blasts (mines) also get a shockwave ring as wide as the blast.
+		if (size > 1f) GameEffects.Ring(position, new Color(1f, 0.6f, 0.25f, 0.9f), 1f, MineBlastRadius * 2f, 0.4f);
 	}
 
 	private static Sprite CreatePixelSprite() {
@@ -1200,6 +1432,8 @@ public class DecoyBody : MonoBehaviour, IDamageable {
 public class PuffEffect : MonoBehaviour {
 	private const float Duration = 0.25f;
 
+	public float size = 1f;
+
 	private SpriteRenderer spriteRenderer;
 	private float age;
 
@@ -1215,7 +1449,7 @@ public class PuffEffect : MonoBehaviour {
 			return;
 		}
 
-		transform.localScale = Vector3.one * (0.6f + t * 1.4f);
+		transform.localScale = Vector3.one * (0.6f + t * 1.4f) * size;
 		Color color = spriteRenderer.color;
 		color.a = 1f - t;
 		spriteRenderer.color = color;

@@ -8,7 +8,7 @@ public static class ItemIcons {
 
 	private static readonly Dictionary<PowerUpType, Sprite> cache = new Dictionary<PowerUpType, Sprite>();
 
-	// D outline, W white, G grey, R red, O orange, Y yellow, C cyan, g green. A dot is transparent.
+	// D outline, W white, G grey, R red, O orange, Y yellow, C cyan, g green, P purple, K black. A dot is transparent.
 	private static readonly string[] Missile = {
 		".......DD.......",
 		"......DRRD......",
@@ -123,6 +123,63 @@ public static class ItemIcons {
 		"................",
 	};
 
+	private static readonly string[] Shockwave = {
+		"................",
+		"....CCCCCCCC....",
+		"..CC........CC..",
+		".C...CCCCCC...C.",
+		".C..C......C..C.",
+		"C..C..CCCC..C..C",
+		"C..C.C....C.C..C",
+		"C..C.C.WW.C.C..C",
+		"C..C.C.WW.C.C..C",
+		"C..C.C....C.C..C",
+		"C..C..CCCC..C..C",
+		".C..C......C..C.",
+		".C...CCCCCC...C.",
+		"..CC........CC..",
+		"....CCCCCCCC....",
+		"................",
+	};
+
+	private static readonly string[] SpreadShot = {
+		"..DD...DD...DD..",
+		".DYYD.DYYD.DYYD.",
+		".DYYD.DYYD.DYYD.",
+		"..DD...DD...DD..",
+		"...O....O....O..",
+		"....O...O...O...",
+		".....O..O..O....",
+		"......O.O.O.....",
+		".......OOO......",
+		"......DGGGD.....",
+		".....DGWGGGD....",
+		".....DGWGGGD....",
+		".....DGGGGGD....",
+		"....DRRDGDRRD...",
+		"....DRRD.DRRD...",
+		"......DDDDD.....",
+	};
+
+	private static readonly string[] BlackHole = {
+		"................",
+		".....PPPPPP.....",
+		"...PP......PP...",
+		"..P...PPPP...P..",
+		".P..PP....P...P.",
+		".P.P...KK..P..P.",
+		"P..P..KKKK.P..P.",
+		"P.P..KKKKKK.P.P.",
+		"P.P..KKKKKK.P.P.",
+		"P..P..KKKK..P..P",
+		".P..P..KK..P..P.",
+		".P...P....PP..P.",
+		"..P...PPPP...P..",
+		"...PP......PP...",
+		".....PPPPPP.....",
+		"................",
+	};
+
 	// The sprite for an item, or null when the type has no icon (None and the unused types).
 	public static Sprite Get(PowerUpType type) {
 		if (cache.TryGetValue(type, out Sprite cached)) return cached;
@@ -134,6 +191,9 @@ public static class ItemIcons {
 			PowerUpType.Lazer => Laser,
 			PowerUpType.Mine => Mine,
 			PowerUpType.Clone => Clone,
+			PowerUpType.Shockwave => Shockwave,
+			PowerUpType.SpreadShot => SpreadShot,
+			PowerUpType.BlackHole => BlackHole,
 			_ => null
 		};
 		if (rows == null) return null;
@@ -172,6 +232,8 @@ public static class ItemIcons {
 			case 'Y': return new Color32(0xff, 0xe0, 0x60, 255);
 			case 'C': return new Color32(0x4f, 0xc3, 0xe6, 255);
 			case 'g': return new Color32(0x3f, 0xd0, 0x6a, 255);
+			case 'P': return new Color32(0x9b, 0x6b, 0xff, 255);
+			case 'K': return new Color32(0x05, 0x03, 0x0c, 255);
 			default: return new Color32(0, 0, 0, 0);
 		}
 	}

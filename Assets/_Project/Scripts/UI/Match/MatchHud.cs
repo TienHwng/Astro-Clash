@@ -54,7 +54,7 @@ public class MatchHud : MonoBehaviour {
 	private const float TipSeconds = 4f;
 	private static readonly string[] Tips = {
 		"Shoot behind you to fly forward - every shot pushes your ship back.",
-		"Drag DASH toward a side to curve that way; let go to stop.",
+		"Drag DASH to aim, let go to dash; tap it to dash straight ahead.",
 		"Fly over items to pick them up, then press POWER to use them.",
 	};
 	private TextMeshProUGUI tipText;

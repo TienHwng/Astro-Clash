@@ -10,7 +10,10 @@ public enum ItemSfx : byte
     Clone,
     PickUp,
     BombExplode,
-    MissileExplode
+    MissileExplode,
+    Shockwave,
+    SpreadShot,
+    BlackHole
 }
 
 public class AudioManager : MonoBehaviour
@@ -195,6 +198,10 @@ public static AudioManager Instance;
             case ItemSfx.PickUp: return pickUpClip;
             case ItemSfx.BombExplode: return bombExplodeClip;
             case ItemSfx.MissileExplode: return missileExplodeClip;
+            // Các vật phẩm mới tạm dùng lại âm thanh có sẵn.
+            case ItemSfx.Shockwave: return bombExplodeClip;
+            case ItemSfx.SpreadShot: return fireClip;
+            case ItemSfx.BlackHole: return missileExplodeClip;
             default: return null;
         }
     }

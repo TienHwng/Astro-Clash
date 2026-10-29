@@ -7,7 +7,10 @@ public enum PowerUpType {
 	Lazer,
 	Missile,
 	Clone,
-	Repair
+	Repair,
+	Shockwave,
+	SpreadShot,
+	BlackHole
 }
 
 public enum PowerUpTriggerType {

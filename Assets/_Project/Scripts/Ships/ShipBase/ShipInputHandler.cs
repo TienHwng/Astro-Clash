@@ -46,7 +46,8 @@ public class ShipInputHandler : NetworkBehaviour {
 	// How far ahead of the ship the joystick direction is projected to make an aim point.
 	private const float JoystickAimDistance = 10f;
 
-	// How far ahead of the ship the ArcDash orbit centre is placed. Smaller means a tighter circle that hits fewer walls.
+	// The dash target sent to the host is this far out in the dash direction; only its direction matters
+	// (a dash always covers ShipArcDash.DashDistance).
 	private const float JoystickDashRadius = 5f;
 
 	private Vector2 lastJoystickDir;
@@ -57,6 +58,7 @@ public class ShipInputHandler : NetworkBehaviour {
 	private const float AssistRange = 16f;
 	private const float AssistAngle = 12f;
 	private const float AssistPull = 0.75f;
+	private const float PowerAssistRange = 40f; // lasers and missiles reach much further than bullets
 
 	// The ship aim assist is currently pulling towards, or null. Shown by ShipAimGuide.
 	public ShipNetwork AimTarget { get; private set; }
@@ -78,7 +80,7 @@ public class ShipInputHandler : NetworkBehaviour {
 			Vector2 aim = hasJoystickDir ? ApplyAimAssist(dir) : dir;
 			if (!hasJoystickDir) AimTarget = null;
 			// Aiming a laser or missile with POWER: the ship turns to the POWER direction instead.
-			if (MobileControls.TryGetPowerAim(out Vector2 powerAim)) aim = ApplyAimAssist(powerAim);
+			if (MobileControls.TryGetPowerAim(out Vector2 powerAim)) aim = ApplyAimAssist(powerAim, PowerAssistRange);
 			MouseWorldPos = (Vector2)transform.position + aim * JoystickAimDistance;
 			DashPivot = (Vector2)transform.position + dir * JoystickDashRadius;
 		} else {
@@ -97,16 +99,10 @@ public class ShipInputHandler : NetworkBehaviour {
 			TriggerPowerUpPressed = MobileControls.ConsumePowerUp() || triggerPowerUpAction.WasPressedThisFrame()
 				|| (keyboard != null && keyboard.quoteKey.wasPressedThisFrame);
 
-			// DASH dragged toward a side orbits around a point on that side, turning the way that keeps the ship
-			// moving where its nose points (so dragging left curves left). A plain press orbits ahead, as before.
+			// A flick of DASH dashes that way; a tap (or Space) dashes the way the ship faces.
 			if (DashPressed) {
-				DashDirection = ArcDashDirection.CounterClockwise;
-				if (MobileControls.ConsumeDashAim(out Vector2 aim)) {
-					DashPivot = (Vector2)transform.position + aim * JoystickDashRadius;
-					Vector2 nose = transform.up;
-					bool left = nose.x * aim.y - nose.y * aim.x >= 0f;
-					DashDirection = left ? ArcDashDirection.CounterClockwise : ArcDashDirection.Clockwise;
-				}
+				Vector2 dashWay = MobileControls.ConsumeDashAim(out Vector2 aim) ? aim : (Vector2)transform.up;
+				DashPivot = (Vector2)transform.position + dashWay * JoystickDashRadius;
 			}
 		} else {
 			ShootPressed = shootAction.WasPressedThisFrame();
@@ -119,7 +115,7 @@ public class ShipInputHandler : NetworkBehaviour {
 		if (Time.timeScale <= 0f) ClearFrameInput();
 	}
 
-	private Vector2 ApplyAimAssist(Vector2 dir) {
+	private Vector2 ApplyAimAssist(Vector2 dir, float range = AssistRange) {
 		AimTarget = null;
 		if (!GameSettings.AimAssist) return dir;
 		if (self == null) self = GetComponentInParent<ShipNetwork>();
@@ -134,7 +130,7 @@ public class ShipInputHandler : NetworkBehaviour {
 
 			Vector2 toOther = (Vector2)other.transform.position - origin;
 			float distance = toOther.magnitude;
-			if (distance < 0.01f || distance > AssistRange) continue;
+			if (distance < 0.01f || distance > range) continue;
 			float angle = Vector2.Angle(dir, toOther);
 			if (angle > AssistAngle) continue;
 

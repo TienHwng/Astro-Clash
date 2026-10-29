@@ -269,6 +269,20 @@ public class PlayerStatusHud : MonoBehaviour {
 		dashFill = dashFillRect.gameObject.AddComponent<Image>();
 		dashFill.raycastTarget = false;
 
+		// Dividers split the bar into one segment per dash, so you can see how many dashes are left.
+		for (int i = 1; i < ShipArcDash.DashesInFullBar; i++) {
+			Image divider = PixelUI.NewRect(dashTrack.rectTransform, "DashDivider").gameObject.AddComponent<Image>();
+			divider.color = PixelUI.Edge;
+			divider.raycastTarget = false;
+			RectTransform rect = divider.rectTransform;
+			rect.anchorMin = new Vector2(0f, 0f);
+			rect.anchorMax = new Vector2(0f, 1f);
+			rect.pivot = new Vector2(0.5f, 0.5f);
+			float x = 12f + dashInnerWidth * i / ShipArcDash.DashesInFullBar;
+			rect.offsetMin = new Vector2(x - 3f, 6f);
+			rect.offsetMax = new Vector2(x + 3f, -6f);
+		}
+
 		// Shown instead of the bars while there is no ship (respawning or out of the round).
 		stateText = PixelUI.PixelText(statusPanel, "RESPAWNING", 5f, PixelUI.Yellow, PixelUI.Orange);
 		PixelUI.Place(stateText.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, stateText.rectTransform.sizeDelta);

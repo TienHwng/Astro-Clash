@@ -111,6 +111,21 @@ public class ShipCombat : NetworkBehaviour {
 		ShootClientRpc(targetPosition, snapshot);
 	}
 
+	// Spread Shot (an item, called on the host): a fan of normal bullets from the nose, without using ammo.
+	// The item system applies the kick and syncs it.
+	public void ServerFireSpread(Vector2 direction, int count, float fanDegrees) {
+		if (!IsServer) return;
+		ShipNetwork shooter = GetComponentInParent<ShipNetwork>();
+		ulong ownerId = shooter != null ? shooter.PlayerId : OwnerClientId;
+		for (int i = 0; i < count; i++) {
+			float angle = count == 1 ? 0f : Mathf.Lerp(-fanDegrees / 2f, fanDegrees / 2f, i / (count - 1f));
+			Vector2 dir = Quaternion.Euler(0f, 0f, angle) * direction;
+			GameObject bullet = Instantiate(bulletProjectilePrefab, firePoint.position, Quaternion.identity);
+			bullet.GetComponent<NetworkObject>().Spawn();
+			bullet.GetComponent<BulletNetwork>().Init((Vector2)firePoint.position + dir * 10f, ownerId);
+		}
+	}
+
 	[ClientRpc]
 	private void PilotThrustClientRpc(Vector2 direction, PlayerSnapshot playerState) {
 		player.SyncPlayerSnapshot(playerState);

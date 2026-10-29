@@ -24,6 +24,9 @@ public enum ArcDashDirection {
 	Clockwise = -1
 }
 
+// The DASH ability: a short, straight burst toward the point in the args (only its direction is used), then a stop.
+// It used to orbit around that point, which was hard to steer; the class, its RPCs and their arguments keep their
+// old names so nothing in the prefabs or the network messages has to change.
 public class ShipArcDash : AbilityBase<ArcDashAbilityArgs> {
 	[Header("Dash Settings")]
 	[SerializeField] private TriggerForwarder2D triggerForwarder;
@@ -31,21 +34,22 @@ public class ShipArcDash : AbilityBase<ArcDashAbilityArgs> {
 	private Rigidbody2D rb;
 	private ShipStatsSO stats;
 
-	private Vector2 pivot;
-	private float radius;
-	private SpriteRenderer orbitRing;
+	// Every dash covers DashDistance at stats.arcDashSpeed (about a quarter of a second), unless a wall or an
+	// enemy stops it first.
+	public const float DashDistance = 6f;
+
+	private Vector2 dashStart;
+	private Vector2 dashDirection;
+	private float travelled;
 
 	private const float InterruptKnockback = 6f;
-	private float currentAngle;
-	private ArcDashDirection direction;
 
-	// Dash stamina instead of a fixed cooldown: a short dash uses a little of the bar, a long one most of it.
-	// Starting costs a small chunk (so tapping cannot chain endless dashes), holding drains the rest, and a full
-	// bar lasts exactly arcDashDuration. The bar refills from empty in arcDashCooldown seconds.
-	// Every machine runs the same numbers from the start/stop RPCs, so the HUD needs nothing extra over the network;
-	// only the host's value decides whether a dash may start.
-	public const float MinEnergyToStart = 0.2f;
-	private const float StartCost = 0.1f;
+	// Dash stamina: every dash costs one third of the bar (three in a row from full), and the bar refills from
+	// empty in arcDashCooldown seconds. Every machine runs the same numbers from the start RPC, so the HUD needs
+	// nothing extra over the network; only the host's value decides whether a dash may start.
+	public const int DashesInFullBar = 3;
+	public const float DashCost = 1f / DashesInFullBar;
+	public const float MinEnergyToStart = DashCost - 0.001f; // so float rounding never costs the third dash
 
 	// 0 = empty, 1 = full.
 	public float Energy { get; private set; } = 1f;
@@ -54,11 +58,6 @@ public class ShipArcDash : AbilityBase<ArcDashAbilityArgs> {
 	private bool endSent;
 	private CircleCollider2D hull;
 
-	// Each dash eases in: RampStartSpeed of full speed at the start, full speed after RampSeconds.
-	private const float RampSeconds = 0.25f;
-	private const float RampStartSpeed = 0.4f;
-	private float activatedAt;
-
 	public override void Init(ShipController player, ShipNetwork network) {
 		base.Init(player, network);
 		rb = player.rb;
@@ -66,62 +65,21 @@ public class ShipArcDash : AbilityBase<ArcDashAbilityArgs> {
 			if (!circle.isTrigger) hull = circle;
 		}
 		stats = player.stats;
-		duration = stats.arcDashDuration;
+		duration = stats.arcDashDuration; // a safety limit; a dash normally ends after DashDistance
 		cooldown = 0f; // the stamina bar decides when a dash may start
 
 		triggerForwarder.OnTriggerEnter2DEvent += OnDashCollision;
-		CreateOrbitRing();
-	}
-
-	// A faint dashed circle showing the orbit while the dash runs, so both players can read where it goes.
-	private void CreateOrbitRing() {
-		if (orbitRing != null) return;
-		GameObject go = new GameObject("ArcDashOrbit");
-		orbitRing = go.AddComponent<SpriteRenderer>();
-		orbitRing.sprite = OrbitRingSprite.Get();
-		orbitRing.sortingOrder = -30;
-		orbitRing.enabled = false;
-	}
-
-	public override void OnDestroy() {
-		base.OnDestroy();
-		if (orbitRing != null) Destroy(orbitRing.gameObject);
 	}
 
 	private void Update() {
-		if (stats == null) return;
-
-		if (isActive) {
-			Energy = Mathf.Max(0f, Energy - (1f - StartCost) / Mathf.Max(0.05f, stats.arcDashDuration) * Time.deltaTime);
-			// Out of stamina: the host ends the dash, once.
-			if (Energy <= 0f && network != null && network.IsServer && !endSent) {
-				endSent = true;
-				ServerDeactivate();
-			}
-		} else {
-			Energy = Mathf.Min(1f, Energy + Time.deltaTime / Mathf.Max(0.05f, stats.arcDashCooldown));
-		}
+		if (stats == null || isActive) return;
+		Energy = Mathf.Min(1f, Energy + Time.deltaTime / Mathf.Max(0.05f, stats.arcDashCooldown));
 	}
 
 	public override void ClientActivate() {
 		base.ClientActivate();
-		Energy = Mathf.Max(0f, Energy - StartCost);
+		Energy = Mathf.Max(0f, Energy - DashCost);
 		endSent = false;
-		activatedAt = Time.time;
-	}
-
-	private void LateUpdate() {
-		if (orbitRing == null) return;
-		orbitRing.enabled = isActive && radius > 0.2f;
-		if (!orbitRing.enabled) return;
-
-		orbitRing.transform.position = new Vector3(pivot.x, pivot.y, 0f);
-		orbitRing.transform.localScale = Vector3.one * (radius * 2f / OrbitRingSprite.WorldDiameter);
-		// Yours in cyan, everyone else's in red, a little transparent so it does not hide the arena.
-		bool mine = network != null && network.IsOwner && !network.IsBot;
-		Color color = mine ? PixelUI.Cyan : PixelUI.Red;
-		color.a = 0.55f;
-		orbitRing.color = color;
 	}
 
 	// Server only: a hit while dashing stops the dash and knocks the ship back, so a dash can be answered.
@@ -139,13 +97,12 @@ public class ShipArcDash : AbilityBase<ArcDashAbilityArgs> {
 		GameEffects.HitSparks(rb.position);
 	}
 
+	// The dash heads from where the ship is toward `args.pivot`.
 	private void InitArgs(ArcDashAbilityArgs args) {
-		pivot = args.pivot;
-		Vector2 serverPos = rb.position;
-		radius = Vector2.Distance(serverPos, pivot);
-		Vector2 fromPivot = (serverPos - pivot).normalized;
-		currentAngle = Mathf.Atan2(fromPivot.y, fromPivot.x);
-		direction = args.direction;
+		dashStart = rb.position;
+		Vector2 toward = args.pivot - dashStart;
+		dashDirection = toward.sqrMagnitude > 0.0001f ? toward.normalized : (Vector2)transform.up;
+		travelled = 0f;
 	}
 
 	protected override bool ServerActivate(ArcDashAbilityArgs args) {
@@ -154,8 +111,6 @@ public class ShipArcDash : AbilityBase<ArcDashAbilityArgs> {
 		if (MatchManager.Instance != null && MatchManager.Instance.IsCountingDown) return false;
 		if (owner.health != null && owner.health.IsPilot.Value) return false; // pilots cannot dash
 		if (!CanStart) return false;
-		InitArgs(args);
-		if (radius <= 0.2f) return false;
 
 		PlayerSnapshot snapshot = owner.CaptureSnapshot();
 		ArcDashActivateClientRpc(args, snapshot);
@@ -165,10 +120,10 @@ public class ShipArcDash : AbilityBase<ArcDashAbilityArgs> {
 
 	[ClientRpc]
 	public void ArcDashActivateClientRpc(ArcDashAbilityArgs args, PlayerSnapshot snapshot) {
-		InitArgs(args);
 		owner.SyncPlayerSnapshot(snapshot);
+		InitArgs(args);
 		ClientActivate();
-		owner.cameraPivotHandler.SetCameraPivot(pivot);
+		owner.cameraPivotHandler.SetCameraPivot(dashStart + dashDirection * DashDistance);
 		if (network != null && network.IsOwner && !network.IsBot) Haptics.Play(Haptics.Strength.Light);
 	}
 
@@ -194,49 +149,35 @@ public class ShipArcDash : AbilityBase<ArcDashAbilityArgs> {
 		ServerTryActivate(args);
 	}
 
+	// Kept for the network protocol. A straight dash always runs its course, so letting go of DASH does nothing.
 	[ServerRpc]
 	public void ServerTryDeactivateServerRpc() {
-		ServerTryDeactivate();
 	}
 
-	// Lets the owner flip the orbit direction while the dash is running.
+	// Kept for the network protocol; straight dashes have no orbit direction.
 	[ServerRpc]
 	public void SetDirectionServerRpc(ArcDashDirection newDirection) {
-		if (!isActive) return;
-		SetDirectionClientRpc(newDirection);
-	}
-
-	[ClientRpc]
-	private void SetDirectionClientRpc(ArcDashDirection newDirection) {
-		direction = newDirection;
 	}
 
 	public void FixedTick() {
 		if (!isActive) return;
 
-		// Starts slower and builds up to full speed, so the player sees where the dash is going and can let go.
-		float ramp = Mathf.Clamp01((Time.time - activatedAt) / RampSeconds);
-		float speed = stats.arcDashSpeed * Mathf.Lerp(RampStartSpeed, 1f, ramp);
-		float angularSpeed = speed / radius; // v = r * ω  =>  ω = v / r (rad/s)
-		float deltaAngle = angularSpeed * Time.fixedDeltaTime * (int)direction;
+		float step = Mathf.Min(stats.arcDashSpeed * Time.fixedDeltaTime, DashDistance - travelled);
+		Vector2 next = dashStart + dashDirection * (travelled + step);
 
-		currentAngle += deltaAngle;
-
-		Vector2 newPos = pivot + new Vector2(Mathf.Cos(currentAngle), Mathf.Sin(currentAngle)) * radius;
-
-		// MovePosition places the ship without asking physics, so a circle through a wall block would put the
-		// ship inside it. Stop at the wall instead; the host ends the dash and every screen keeps the ship outside.
-		if (HitsWall(rb.position, newPos)) {
-			currentAngle -= deltaAngle;
-			if (network != null && network.IsServer && !endSent) {
-				endSent = true;
-				ServerDeactivate();
-			}
-			return;
+		// MovePosition places the ship without asking physics, so check for walls on the way and stop short of them.
+		bool blocked = step <= 0f || HitsWall(rb.position, next);
+		if (!blocked) {
+			travelled += step;
+			rb.MovePosition(next);
+			rb.angularVelocity = 0f;
 		}
 
-		rb.MovePosition(newPos);
-		rb.angularVelocity = 0f;
+		// The host ends the dash (once) when it has gone the full distance or hit a wall.
+		if ((blocked || travelled >= DashDistance - 0.001f) && network != null && network.IsServer && !endSent) {
+			endSent = true;
+			ServerDeactivate();
+		}
 	}
 
 	// Walls, pillars and arena fences (solid, not moving) between two points, for a ship of this hull size.

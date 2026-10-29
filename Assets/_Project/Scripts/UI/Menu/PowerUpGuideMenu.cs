@@ -32,10 +32,22 @@ public class PowerUpGuideMenu : MonoBehaviour {
 			descriptionVi = $"Bắn tia laser tức thì ra phía trước. Tia dừng ở tường và trúng kẻ địch đầu tiên, gây {ItemSystem.LaserDamage} sát thương."
 		},
 		new Entry {
-			type = PowerUpType.Mine,
-			name = "Mine",
-			description = $"Drops a mine behind your ship. It arms after {ItemSystem.MineArmSeconds:0} second and explodes for {ItemSystem.MineDamage} damage when an enemy gets close. It never hurts you.",
-			descriptionVi = $"Thả một quả mìn sau tàu. Mìn kích hoạt sau {ItemSystem.MineArmSeconds:0} giây và nổ gây {ItemSystem.MineDamage} sát thương khi kẻ địch tới gần. Mìn không bao giờ làm bạn bị thương."
+			type = PowerUpType.Shockwave,
+			name = "Shockwave",
+			description = $"A blast of force around your ship: knocks enemies away and wipes out their bullets and missiles nearby. Enemies right next to you take {ItemSystem.ShockwaveDamage} damage, so dash in first.",
+			descriptionVi = $"Một luồng lực quanh tàu: hất văng kẻ địch và xoá đạn, tên lửa của chúng ở gần. Kẻ địch sát bên bạn mất {ItemSystem.ShockwaveDamage} máu, nên hãy lướt tới gần trước."
+		},
+		new Entry {
+			type = PowerUpType.SpreadShot,
+			name = "Spread Shot",
+			description = $"Fires {ItemSystem.SpreadBullets} bullets in a fan without using ammo. The huge recoil throws your ship backwards. Drag POWER to aim.",
+			descriptionVi = $"Bắn {ItemSystem.SpreadBullets} viên đạn hình quạt, không tốn đạn. Lực giật cực mạnh hất tàu bạn bay lùi. Kéo DÙNG để ngắm."
+		},
+		new Entry {
+			type = PowerUpType.BlackHole,
+			name = "Black Hole",
+			description = $"Throws a black hole ahead that pulls enemies in for {ItemSystem.BlackHoleSeconds:0} seconds. Each one that reaches the core takes {ItemSystem.BlackHoleDamage} damage. Drag POWER to aim.",
+			descriptionVi = $"Ném một hố đen ra trước, hút kẻ địch trong {ItemSystem.BlackHoleSeconds:0} giây. Ai bị hút vào lõi mất {ItemSystem.BlackHoleDamage} máu. Kéo DÙNG để ngắm."
 		},
 		new Entry {
 			type = PowerUpType.Shield,
@@ -48,12 +60,6 @@ public class PowerUpGuideMenu : MonoBehaviour {
 			name = "Repair Kit",
 			description = "Restores 1 health. At full health, pressing POWER throws it away. Not found in Rounds mode (1 hull only).",
 			descriptionVi = "Hồi 1 máu. Khi đầy máu, bấm DÙNG sẽ vứt nó đi. Không có trong chế độ Theo vòng (chỉ 1 vỏ)."
-		},
-		new Entry {
-			type = PowerUpType.Clone,
-			name = "Clone",
-			description = $"Creates a ghost copy of your ship for {ItemSystem.DecoyLifetime:0} seconds. It absorbs one hit and draws enemy missiles away from you.",
-			descriptionVi = $"Tạo một bản sao ảo của tàu trong {ItemSystem.DecoyLifetime:0} giây. Bản sao đỡ một đòn và kéo tên lửa địch ra xa bạn."
 		},
 	};
 
@@ -89,7 +95,7 @@ public class PowerUpGuideMenu : MonoBehaviour {
 		}
 
 		TextMeshProUGUI hint = PixelUI.Label(panel,
-			"Pick items up on the map. You can hold one at a time. Press the POWER button (or ' on PC) to use it.",
+			"Pick items up on the map. You can hold one at a time. Press POWER to use it; drag it to aim the ones that fly.",
 			26f, PixelUI.Yellow, TextAlignmentOptions.Center);
 		PixelUI.Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 130f), new Vector2(1200f, 40f));
 

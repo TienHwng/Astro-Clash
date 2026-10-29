@@ -19,6 +19,7 @@ public class MobileControls : MonoBehaviour {
 	private const float SmallButtonSize = 170f;
 	private const float Margin = 80f;
 	private const float ActionKnobSize = 56f; // the dot that follows the finger on DASH and POWER
+	private const float CancelMarkSize = 72f; // the X in the middle of DASH and POWER while aiming
 
 	// Bumped when the default layout changes, so everyone starts from the new one.
 	private const string LayoutPrefix = "MobileLayout.v2.";
@@ -40,19 +41,32 @@ public class MobileControls : MonoBehaviour {
 	private static bool dashAimSet;
 	private static Vector2 dashAim;
 
-	// The way the DASH button was dragged to start this dash (screen space, unit length). False for a plain
-	// press, which orbits around a point ahead of the ship as before.
+	// The way DASH was dragged for this dash (screen space, unit length). False for a tap, which dashes the
+	// way the ship faces.
 	public static bool ConsumeDashAim(out Vector2 aim) {
 		aim = dashAim;
 		return Consume(ref dashAimSet);
 	}
 
-	// DASH works like a small joystick: the dash starts when the finger leaves the middle of the button
-	// (aimed that way) or after a short hold without dragging (not aimed).
+	// DASH works like a small joystick: hold and drag to aim (the ship shows an arrow), let go to dash.
 	internal static void StartDash(Vector2 aim) {
 		dashAim = aim;
 		dashAimSet = aim != Vector2.zero;
 		dashPressed = true;
+	}
+
+	// While DASH is held: the way it is dragged (zero while the finger is still in the middle: straight ahead).
+	private static bool dashPreviewShown;
+	private static Vector2 dashPreview;
+
+	public static bool TryGetDashPreview(out Vector2 aim) {
+		aim = dashPreview;
+		return dashPreviewShown;
+	}
+
+	internal static void PreviewDash(bool shown, Vector2 aim) {
+		dashPreviewShown = shown;
+		dashPreview = aim;
 	}
 
 	public static bool ConsumeFire() => Consume(ref firePressed);
@@ -154,7 +168,7 @@ public class MobileControls : MonoBehaviour {
 		IsActive = false;
 		IsEditing = false;
 		AimInput = Vector2.zero;
-		firePressed = dashPressed = dashReleased = powerUpPressed = dashAimSet = false;
+		firePressed = dashPressed = dashReleased = powerUpPressed = dashAimSet = dashPreviewShown = false;
 		CancelPowerAim();
 	}
 
@@ -342,7 +356,7 @@ public class MobileControls : MonoBehaviour {
 			},
 			new ControlHintOverlay.Target {
 				rect = (RectTransform)safeAreaRoot.Find("DASHButton"), title = "DASH",
-				text = "Drag toward a side to curve that way. Hold to keep dashing."
+				text = "Drag to aim the arrow, let go to dash. Tap to dash straight ahead."
 			},
 			new ControlHintOverlay.Target {
 				rect = (RectTransform)safeAreaRoot.Find("POWERButton"), title = "POWER",
@@ -366,7 +380,10 @@ public class MobileControls : MonoBehaviour {
 			ButtonSprite(new Color32(0x1f, 0x6f, 0xb0, 235), SmallButtonSize), // shield
 			ButtonSprite(new Color32(0xb0, 0x30, 0x80, 235), SmallButtonSize), // laser
 			ButtonSprite(new Color32(0x80, 0x5a, 0x1c, 235), SmallButtonSize), // mine
-			ButtonSprite(new Color32(0x1f, 0x86, 0x86, 235), SmallButtonSize)  // clone
+			ButtonSprite(new Color32(0x1f, 0x86, 0x86, 235), SmallButtonSize), // clone
+			ButtonSprite(new Color32(0x1f, 0x8a, 0xc0, 235), SmallButtonSize), // shockwave
+			ButtonSprite(new Color32(0xc0, 0x8a, 0x1c, 235), SmallButtonSize), // spread shot
+			ButtonSprite(new Color32(0x4a, 0x2a, 0x90, 235), SmallButtonSize)  // black hole
 		};
 
 		GameObject iconGo = new GameObject("ItemIcon", typeof(RectTransform), typeof(Image));
@@ -399,6 +416,9 @@ public class MobileControls : MonoBehaviour {
 			PowerUpType.Lazer => 4,
 			PowerUpType.Mine => 5,
 			PowerUpType.Clone => 6,
+			PowerUpType.Shockwave => 7,
+			PowerUpType.SpreadShot => 8,
+			PowerUpType.BlackHole => 9,
 			_ => 0
 		};
 		powerBackground.sprite = powerBackgrounds[index];
@@ -552,7 +572,52 @@ public class MobileControls : MonoBehaviour {
 			MobileActionButton action = buttonGo.GetComponent<MobileActionButton>();
 			action.knob = knob;
 			action.knobTravel = size / 2f - ActionKnobSize / 2f;
+
+			// An X in the middle while aiming: bring the finger back onto it and let go to cancel.
+			GameObject cancelGo = new GameObject("CancelMark", typeof(RectTransform), typeof(Image));
+			cancelGo.transform.SetParent(rect, false);
+			RectTransform cancel = (RectTransform)cancelGo.transform;
+			cancel.anchorMin = cancel.anchorMax = new Vector2(0.5f, 0.5f);
+			cancel.pivot = new Vector2(0.5f, 0.5f);
+			cancel.sizeDelta = new Vector2(CancelMarkSize, CancelMarkSize);
+			Image cancelImage = cancelGo.GetComponent<Image>();
+			cancelImage.sprite = CreateCancelSprite();
+			cancelImage.raycastTarget = false;
+			cancelGo.SetActive(false);
+			action.cancelMark = cancelImage;
 		}
+	}
+
+	// A chunky pixel X with a dark outline (white, so it can be tinted).
+	private static Sprite CreateCancelSprite() {
+		string[] rows = {
+			"DDD.....DDD",
+			"DWWD...DWWD",
+			"DWWWD.DWWWD",
+			".DWWWDWWWD.",
+			"..DWWWWWD..",
+			"...DWWWD...",
+			"..DWWWWWD..",
+			".DWWWDWWWD.",
+			"DWWWD.DWWWD",
+			"DWWD...DWWD",
+			"DDD.....DDD",
+		};
+		int size = rows.Length;
+		Color32[] pixels = new Color32[size * size];
+		for (int row = 0; row < size; row++) {
+			for (int x = 0; x < size; x++) {
+				char c = rows[row][x];
+				pixels[(size - 1 - row) * size + x] = c == 'D' ? (Color32)PixelUI.Edge : c == 'W' ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 0);
+			}
+		}
+		Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false) {
+			filterMode = FilterMode.Point,
+			wrapMode = TextureWrapMode.Clamp
+		};
+		texture.SetPixels32(pixels);
+		texture.Apply();
+		return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
 	}
 
 	private static Sprite ButtonSprite(Color fill, float uiSize) {
@@ -663,23 +728,24 @@ public enum MobileButtonKind {
 // One on-screen button. Presses are queued in MobileControls and consumed by ShipInputHandler on its next tick.
 public class MobileActionButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IDragHandler {
 	private static readonly Color PressedTint = new Color(0.75f, 0.75f, 0.75f, 1f);
+	private static readonly Color CancelIdle = new Color(1f, 1f, 1f, 0.55f);
+	private static readonly Color CancelArmed = new Color(1f, 0.3f, 0.3f, 1f);
 
 	// How far the finger must move from where it touched (UI units, the same on every screen) to aim DASH or
-	// POWER that way. DASH held still this long starts without aiming (orbiting ahead of the ship).
+	// POWER that way. Both go when the finger lets go; a tap uses them straight ahead. After aiming, bringing the
+	// finger back inside this distance (onto the X) and letting go cancels.
 	private const float AimDistance = 26f;
-	private const float DashHoldSeconds = 0.15f;
 
 	public MobileButtonKind kind;
 	public RectTransform knob;
 	public float knobTravel;
+	public Image cancelMark;
 
 	private Image image;
 	private Canvas canvas;
 	private bool held;
-	private bool dashStarted;
-	private bool aimingPower;   // this press is aiming a laser or missile
-	private bool powerAimed;    // ...and the finger has left the middle at least once
-	private float pressedAt;
+	private bool aiming;        // this press aims: DASH always, POWER with a laser, missile, spread shot or black hole
+	private bool aimed;         // ...and the finger has left the middle at least once
 	private Vector2 pressPosition;
 	private Vector2 offset;
 
@@ -689,36 +755,30 @@ public class MobileActionButton : MonoBehaviour, IPointerDownHandler, IPointerUp
 	}
 
 	private void OnDisable() {
-		if (aimingPower) MobileControls.CancelPowerAim();
+		if (aiming && kind == MobileButtonKind.PowerUp) MobileControls.CancelPowerAim();
 		if (held) ReleaseButton();
-	}
-
-	private void Update() {
-		if (held && kind == MobileButtonKind.Dash && !dashStarted && Time.unscaledTime - pressedAt >= DashHoldSeconds) {
-			StartDash(Vector2.zero);
-		}
 	}
 
 	public void OnPointerDown(PointerEventData eventData) {
 		if (held || MobileControls.IsEditing) return;
 		held = true;
 		image.color = PressedTint;
-		pressedAt = Time.unscaledTime;
 		pressPosition = eventData.position;
 		offset = Vector2.zero;
+		aimed = false;
 
-		aimingPower = kind == MobileButtonKind.PowerUp && ItemSystem.IsAimed(ItemSystem.GetLocalHeld());
-		powerAimed = false;
-		if (kind == MobileButtonKind.Dash || aimingPower) {
-			dashStarted = false;
-			ShowKnob(true);
+		aiming = kind == MobileButtonKind.Dash
+			|| (kind == MobileButtonKind.PowerUp && ItemSystem.IsAimed(ItemSystem.GetLocalHeld()));
+		if (!aiming) {
+			MobileControls.Press(kind);
 			return;
 		}
-		MobileControls.Press(kind);
+		ShowKnob(true);
+		if (kind == MobileButtonKind.Dash) MobileControls.PreviewDash(true, Vector2.zero);
 	}
 
 	public void OnDrag(PointerEventData eventData) {
-		if (!held || (kind != MobileButtonKind.Dash && !aimingPower)) return;
+		if (!held || !aiming) return;
 
 		// Finger travel in the button's own units (screen pixels / canvas scale / control size).
 		float canvasScale = canvas != null ? canvas.scaleFactor : 1f;
@@ -727,49 +787,62 @@ public class MobileActionButton : MonoBehaviour, IPointerDownHandler, IPointerUp
 		if (knob != null) knob.anchoredPosition = Vector2.ClampMagnitude(offset, knobTravel);
 
 		bool outside = offset.magnitude >= AimDistance;
-		if (aimingPower) {
-			if (outside) {
-				powerAimed = true;
-				MobileControls.AimPower(offset.normalized);
-			}
-			return;
+		if (outside) aimed = true;
+		bool cancelling = aimed && !outside;
+		ShowCancel(aimed, cancelling);
+
+		if (kind == MobileButtonKind.Dash) {
+			// On the X: no arrow, so it is clear that letting go does nothing.
+			if (cancelling) MobileControls.PreviewDash(false, Vector2.zero);
+			else MobileControls.PreviewDash(true, outside ? offset.normalized : Vector2.zero);
+		} else if (outside) {
+			MobileControls.AimPower(offset.normalized);
+		} else if (cancelling) {
+			MobileControls.CancelPowerAim(); // hides the aim line and lets the ship turn back to the joystick
 		}
-		if (!dashStarted && outside) StartDash(offset.normalized);
 	}
 
 	public void OnPointerUp(PointerEventData eventData) {
 		if (!held) return;
 
-		if (aimingPower) {
-			// Let go while aiming: fire. A quick tap: use it straight ahead, as before.
-			// Dragged and then brought back to the middle: cancelled, the item is kept.
-			if (offset.magnitude >= AimDistance) MobileControls.FirePowerAim();
-			else if (!powerAimed) MobileControls.Press(kind);
-			else MobileControls.CancelPowerAim();
-			aimingPower = false;
-		} else if (kind == MobileButtonKind.Dash && !dashStarted) {
-			StartDash(Vector2.zero); // a quick tap still makes a short dash
+		if (aiming) {
+			bool outside = offset.magnitude >= AimDistance;
+			// Let go while aimed: go that way. A tap: straight ahead. Aimed, then back on the X: cancelled.
+			if (kind == MobileButtonKind.Dash) {
+				if (outside) MobileControls.StartDash(offset.normalized);
+				else if (!aimed) MobileControls.StartDash(Vector2.zero);
+			} else {
+				if (outside) MobileControls.FirePowerAim();
+				else if (!aimed) MobileControls.Press(kind);
+				else MobileControls.CancelPowerAim();
+			}
 		}
+		aiming = false;
 		ReleaseButton();
-	}
-
-	private void StartDash(Vector2 aim) {
-		dashStarted = true;
-		MobileControls.StartDash(aim);
 	}
 
 	private void ShowKnob(bool show) {
 		if (knob == null) return;
 		knob.anchoredPosition = Vector2.zero;
 		knob.gameObject.SetActive(show);
-		if (show) knob.SetAsLastSibling(); // above the item icon on POWER
+		if (show) knob.SetAsLastSibling(); // above the item icon and the X
+	}
+
+	private void ShowCancel(bool show, bool armed) {
+		if (cancelMark == null) return;
+		cancelMark.gameObject.SetActive(show);
+		if (!show) return;
+		cancelMark.color = armed ? CancelArmed : CancelIdle;
+		cancelMark.rectTransform.localScale = Vector3.one * (armed ? 1.25f : 1f);
 	}
 
 	private void ReleaseButton() {
 		held = false;
+		if (kind == MobileButtonKind.Dash) MobileControls.PreviewDash(false, Vector2.zero);
 		MobileControls.Release(kind);
 		image.color = Color.white;
 		ShowKnob(false);
+		ShowCancel(false, false);
 	}
 }
 

@@ -33,17 +33,17 @@ public class TutorialPanel : MonoBehaviour {
 				"Bạn mang <color=#ffd166>5 viên đạn</color>; cứ 0,8 giây hồi một viên. MENU > BỐ CỤC NÚT để di chuyển các nút."
 		},
 		new Page {
-			title = "ARC DASH",
-			body = "Hold DASH to orbit around a point in front of you. Drag the button <color=#ffd166>up</color> to spin clockwise, " +
-				"<color=#ffd166>down</color> for counter-clockwise.\n\n" +
-				"Dashing into an enemy hurts them. Touching a wall ends the dash. The bar under your health shows when it is ready.",
-			bodyVi = "Giữ LƯỚT để bay vòng quanh một điểm trước mặt. Kéo nút <color=#ffd166>lên</color> để quay theo chiều kim đồng hồ, " +
-				"<color=#ffd166>xuống</color> để quay ngược chiều.\n\n" +
-				"Lướt trúng kẻ địch sẽ gây sát thương. Chạm tường thì cú lướt kết thúc. Thanh dưới máu cho biết khi nào lướt được."
+			title = "DASH",
+			body = "<color=#ffd166>Hold and drag</color> DASH: an arrow shows where you will go. Let go to shoot straight there. " +
+				"A <color=#ffd166>tap</color> dashes the way you face.\n\n" +
+				"Dashing into an enemy hurts them. Walls stop the dash. Each dash uses a third of the bar under your health.",
+			bodyVi = "<color=#ffd166>Giữ và kéo</color> nút LƯỚT: mũi tên cho biết bạn sẽ lao tới đâu. Thả tay để lao thẳng tới đó. " +
+				"<color=#ffd166>Chạm</color> để lao theo hướng mũi tàu.\n\n" +
+				"Lao trúng kẻ địch sẽ gây sát thương. Tường làm cú lướt dừng lại. Mỗi lần lướt tốn một phần ba thanh dưới máu."
 		},
 		new Page {
 			title = "ITEMS",
-			icons = new[] { PowerUpType.Missile, PowerUpType.Lazer, PowerUpType.Mine, PowerUpType.Shield, PowerUpType.Repair, PowerUpType.Clone },
+			icons = new[] { PowerUpType.Missile, PowerUpType.Lazer, PowerUpType.SpreadShot, PowerUpType.BlackHole, PowerUpType.Shockwave, PowerUpType.Shield, PowerUpType.Repair },
 			body = "Fly over an item to pick it up. You hold one at a time, and the POWER button shows which.\n\n" +
 				"Press POWER to use it. Open POWER-UPS in the lobby to see what each one does.",
 			bodyVi = "Bay qua vật phẩm để nhặt. Mỗi lúc chỉ giữ một món, nút DÙNG cho biết đó là món gì.\n\n" +
