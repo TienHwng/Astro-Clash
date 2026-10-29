@@ -54,7 +54,7 @@ public class MatchHud : MonoBehaviour {
 	private const float TipSeconds = 4f;
 	private static readonly string[] Tips = {
 		"Shoot behind you to fly forward - every shot pushes your ship back.",
-		"Hold DASH to orbit; drag it up or down to change direction.",
+		"Drag DASH toward a side to curve that way; let go to stop.",
 		"Fly over items to pick them up, then press POWER to use them.",
 	};
 	private TextMeshProUGUI tipText;
@@ -189,6 +189,16 @@ public class MatchHud : MonoBehaviour {
 		PixelUI.SetPixelText(streakText, label, 7f, PixelUI.Yellow, PixelUI.Red);
 		streakText.gameObject.SetActive(true);
 		streakHideAt = Time.unscaledTime + 2.2f;
+	}
+
+	// The big countdown and streak banners sit in the middle of the screen, where the in-match MENU opens.
+	// They get their own canvas layer under the menu (95) and above the on-screen controls (90).
+	private const int BannerSortingOrder = 92;
+
+	private static void DrawBelowGameMenu(GameObject banner) {
+		Canvas canvas = banner.AddComponent<Canvas>();
+		canvas.overrideSorting = true;
+		canvas.sortingOrder = BannerSortingOrder;
 	}
 
 	private static bool IsPixelFriendly(string text) {
@@ -491,11 +501,13 @@ public class MatchHud : MonoBehaviour {
 		bigText = PixelUI.PixelText(screen, "3", 22f, PixelUI.Text, PixelUI.Cyan);
 		PixelUI.Place(bigText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 120f), bigText.rectTransform.sizeDelta);
 		bigText.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+		DrawBelowGameMenu(bigText.gameObject);
 		bigText.gameObject.SetActive(false);
 
 		streakText = PixelUI.PixelText(screen, "DOUBLE KILL", 7f, PixelUI.Yellow, PixelUI.Red);
 		PixelUI.Place(streakText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -170f), streakText.rectTransform.sizeDelta);
 		streakText.rectTransform.pivot = new Vector2(0.5f, 1f);
+		DrawBelowGameMenu(streakText.gameObject);
 		streakText.gameObject.SetActive(false);
 
 		tipText = PixelUI.Label(screen, string.Empty, 32f, PixelUI.Yellow, TextAlignmentOptions.Center);

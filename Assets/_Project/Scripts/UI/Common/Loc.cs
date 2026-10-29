@@ -185,6 +185,8 @@ public static class Loc {
 		{ "SOUND FX", "HIỆU ỨNG" },
 		{ "FPS", "FPS" },
 		{ "VIBRATE", "RUNG" },
+		{ "MASTER", "ÂM LƯỢNG" },
+		{ "AIM HELP", "TRỢ NGẮM" },
 		{ "ON", "BẬT" },
 		{ "OFF", "TẮT" },
 		{ "GUIDE", "HƯỚNG DẪN" },
@@ -218,8 +220,8 @@ public static class Loc {
 		{ "TAP ANYWHERE TO PLAY", "CHẠM ĐỂ CHƠI" },
 		{ "Drag to turn your ship.", "Kéo để xoay tàu." },
 		{ "Shoot. The recoil pushes your ship back!", "Bắn. Lực giật đẩy tàu lùi lại!" },
-		{ "Hold to dash in a circle. Drag up or down to flip the way.", "Giữ để lướt vòng tròn. Kéo lên hoặc xuống để đổi chiều." },
-		{ "Use the item you picked up.", "Dùng vật phẩm vừa nhặt." },
+		{ "Drag toward a side to curve that way. Hold to keep dashing.", "Kéo về một phía để lướt vòng sang phía đó. Giữ để lướt tiếp." },
+		{ "Use the item you picked up. Laser and missile: drag to aim, let go to fire.", "Dùng vật phẩm vừa nhặt. Laser và tên lửa: kéo để ngắm, thả để bắn." },
 
 		// Match HUD
 		{ "SUDDEN DEATH", "SINH TỬ" },
@@ -261,7 +263,7 @@ public static class Loc {
 		{ "{0}:  {1} kills   {2} deaths   {3} accuracy   {4}", "{0}:  hạ {1}   chết {2}   chính xác {3}   {4}" },
 		{ "no items", "không dùng vật phẩm" },
 		{ "Shoot behind you to fly forward - every shot pushes your ship back.", "Bắn ra sau để bay tới - mỗi phát bắn đẩy tàu lùi lại." },
-		{ "Hold DASH to orbit; drag it up or down to change direction.", "Giữ LƯỚT để bay vòng; kéo lên hoặc xuống để đổi chiều." },
+		{ "Drag DASH toward a side to curve that way; let go to stop.", "Kéo LƯỚT về một phía để vòng sang đó; thả tay để dừng." },
 		{ "Fly over items to pick them up, then press POWER to use them.", "Bay qua vật phẩm để nhặt, rồi bấm DÙNG để sử dụng." },
 		{ "SHOT DOWN", "BẮN HẠ" },
 		{ "SELF-DESTRUCTED", "TỰ NỔ" },

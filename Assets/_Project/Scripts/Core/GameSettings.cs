@@ -16,18 +16,28 @@ public static class GameSettings {
 	public const float MaxControlScale = 1.3f;
 
 	private const string OldVolumeKey = "Settings.Volume"; // the single volume slider of earlier versions
+	private const string MasterKey = "Settings.Master";
 	private const string MusicKey = "Settings.Music";
 	private const string SfxKey = "Settings.Sfx";
 	private const string FrameRateKey = "Settings.FrameRate";
 	private const string VibrationKey = "Settings.Vibration";
-	private const string ControlScaleKey = "Settings.ControlScale";
+	// ".v3": button size starts again from 100% for everyone. Earlier builds saved the 80% minimum by mistake
+	// whenever the Settings window was built (see SettingsPanel.AddSliderRow).
+	private const string ControlScaleKey = "Settings.ControlScale.v3";
 	private const string LeftHandedKey = "Settings.LeftHanded";
 	private const string LanguageKey = "Settings.Language";
+	private const string AimAssistKey = "Settings.AimAssist";
 	private const float DefaultVolume = 0.8f;
 	private const int DefaultFrameRate = 60;
 
 	// Raised after any setting changes, so open screens (audio, on-screen controls) can follow.
 	public static event Action Changed;
+
+	// Everything the game plays, on top of the music and sound sliders.
+	public static float MasterVolume {
+		get => Mathf.Clamp01(PlayerPrefs.GetFloat(MasterKey, 1f));
+		set => SaveFloat(MasterKey, Mathf.Clamp01(value));
+	}
 
 	public static float MusicVolume {
 		get => Mathf.Clamp01(PlayerPrefs.GetFloat(MusicKey, PlayerPrefs.GetFloat(OldVolumeKey, DefaultVolume)));
@@ -64,6 +74,12 @@ public static class GameSettings {
 		set => SaveInt(LeftHandedKey, value ? 1 : 0);
 	}
 
+	// Pulls the joystick aim onto an enemy close to the aim line (on-screen controls only).
+	public static bool AimAssist {
+		get => PlayerPrefs.GetInt(AimAssistKey, 1) == 1;
+		set => SaveInt(AimAssistKey, value ? 1 : 0);
+	}
+
 	public static GameLanguage Language {
 		get => PlayerPrefs.GetInt(LanguageKey, 0) == 1 ? GameLanguage.Vietnamese : GameLanguage.English;
 		set => SaveInt(LanguageKey, value == GameLanguage.Vietnamese ? 1 : 0);
@@ -82,8 +98,8 @@ public static class GameSettings {
 	}
 
 	public static void Apply() {
-		// Volumes are applied per sound source (AudioManager, ScreenFx); the listener stays at full.
-		AudioListener.volume = 1f;
+		// Music and sound are set per source (AudioManager, ScreenFx); the master volume scales them all.
+		AudioListener.volume = MasterVolume;
 
 		// vSync would ignore targetFrameRate on desktop; phones always cap at the screen's refresh rate anyway.
 		QualitySettings.vSyncCount = 0;

@@ -101,8 +101,10 @@ public class ShipNetwork : NetworkBehaviour {
 		spawnedAt = Time.time;
 		gameObject.AddComponent<ShipNameTag>();
 		gameObject.AddComponent<ShipFx>();
+		if (IsOwner && !IsBot) gameObject.AddComponent<ShipAimGuide>();
 		if (!All.Contains(this)) All.Add(this);
 		ApplySkin(skinIndex.Value);
+		GameEffects.WarpIn(transform.position, ShipSkins.TintFor(skinIndex.Value));
 
 		// The host owns bots too, so check for them before taking the camera or reading local input.
 		if (IsOwner && !IsBot) CameraHandler.Instance.SetTarget(cameraPivot);
@@ -140,6 +142,7 @@ public class ShipNetwork : NetworkBehaviour {
 			if (IsOwner && !IsBot) GameEffects.ShakeCamera(0.4f, 0.3f);
 		} else {
 			spawnedAt = Time.time; // rebuilt: blink through the short protection again
+			GameEffects.WarpIn(transform.position, ShipSkins.TintFor(skinIndex.Value));
 		}
 	}
 
@@ -213,9 +216,6 @@ public class ShipNetwork : NetworkBehaviour {
 		if (ship.input.DashPressed) {
 			ArcDashAbilityArgs args = new ArcDashAbilityArgs(ship.input.DashPivot, ship.input.DashDirection);
 			ship.abilities.arcDash.ServerTryActivateServerRpc(args);
-		}
-		if (ship.input.DashDirectionChanged) {
-			ship.abilities.arcDash.SetDirectionServerRpc(ship.input.DashDirection);
 		}
 		if (ship.input.DashReleased) {
 			ship.abilities.arcDash.ServerTryDeactivateServerRpc();

@@ -9,6 +9,9 @@ using UnityEngine.UI;
 public class MainMenu : MonoBehaviour {
 	private const int SortingOrder = 200;
 	private const float FadeSeconds = 0.25f;
+	private const float ColumnWidth = 660f;
+	private const float RowGap = 20f;
+	private const float HalfWidth = (ColumnWidth - RowGap) / 2f;
 
 	private static MainMenu instance;
 	private static bool shownThisSession;
@@ -133,10 +136,10 @@ public class MainMenu : MonoBehaviour {
 			TextAlignmentOptions.Center);
 		PixelUI.Place(tip.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -330f), new Vector2(960f, 80f));
 
-		PixelButton practice = PixelUI.Button(window, "PRACTICE FIRST", new Vector2(440f, 100f), PixelUI.Orange, () => CloseWelcome(true), 5f);
-		PixelUI.Place(practice.Rect, new Vector2(0.5f, 0f), new Vector2(-240f, 40f), new Vector2(440f, 100f));
+		PixelButton practice = PixelUI.Button(window, "PRACTICE FIRST", new Vector2(500f, 100f), PixelUI.Orange, () => CloseWelcome(true), 5f);
+		PixelUI.Place(practice.Rect, new Vector2(0.5f, 0f), new Vector2(-230f, 40f), new Vector2(500f, 100f));
 		PixelButton later = PixelUI.Button(window, "LATER", new Vector2(320f, 100f), PixelUI.PanelLight, () => CloseWelcome(false), 5f);
-		PixelUI.Place(later.Rect, new Vector2(0.5f, 0f), new Vector2(260f, 40f), new Vector2(320f, 100f));
+		PixelUI.Place(later.Rect, new Vector2(0.5f, 0f), new Vector2(290f, 40f), new Vector2(320f, 100f));
 
 		welcome.SetActive(false);
 	}
@@ -197,27 +200,28 @@ public class MainMenu : MonoBehaviour {
 		nameInput.onEndEdit.AddListener(CommitName);
 
 		// Buttons
-		PixelButton play = PixelUI.Button(screen, "PLAY", new Vector2(520f, 110f), PixelUI.Green, Play, 8f);
-		PixelUI.Place(play.Rect, new Vector2(0.5f, 0.5f), new Vector2(0f, -95f), new Vector2(520f, 110f));
+		PixelButton play = PixelUI.Button(screen, "PLAY", new Vector2(ColumnWidth, 110f), PixelUI.Green, Play, 8f);
+		PixelUI.Place(play.Rect, new Vector2(0.5f, 0.5f), new Vector2(0f, -95f), new Vector2(ColumnWidth, 110f));
 		play.Rect.pivot = new Vector2(0.5f, 0.5f);
 
-		PixelButton practice = PixelUI.Button(screen, "PRACTICE", new Vector2(520f, 88f), PixelUI.Orange, Practice, 6f);
-		PixelUI.Place(practice.Rect, new Vector2(0.5f, 0.5f), new Vector2(0f, -210f), new Vector2(520f, 88f));
+		PixelButton practice = PixelUI.Button(screen, "PRACTICE", new Vector2(ColumnWidth, 88f), PixelUI.Orange, Practice, 6f);
+		PixelUI.Place(practice.Rect, new Vector2(0.5f, 0.5f), new Vector2(0f, -210f), new Vector2(ColumnWidth, 88f));
 		practice.Rect.pivot = new Vector2(0.5f, 0.5f);
 
-		// TUTORIAL and SETTINGS share a row to leave room for QUIT on desktop.
-		PixelButton tutorial = PixelUI.Button(screen, "TUTORIAL", new Vector2(250f, 88f), PixelUI.Purple, TutorialPanel.Show, 5f);
-		PixelUI.Place(tutorial.Rect, new Vector2(0.5f, 0.5f), new Vector2(-135f, -310f), new Vector2(250f, 88f));
+		// TUTORIAL and SETTINGS share a row to leave room for QUIT on desktop. Each half is wide enough for
+		// "HƯỚNG DẪN" at full size; narrower, the button shrank the label to fit.
+		PixelButton tutorial = PixelUI.Button(screen, "TUTORIAL", new Vector2(HalfWidth, 88f), PixelUI.Purple, TutorialPanel.Show, 5f);
+		PixelUI.Place(tutorial.Rect, new Vector2(0.5f, 0.5f), new Vector2(-(HalfWidth + RowGap) / 2f, -310f), new Vector2(HalfWidth, 88f));
 		tutorial.Rect.pivot = new Vector2(0.5f, 0.5f);
 
-		PixelButton settings = PixelUI.Button(screen, "SETTINGS", new Vector2(250f, 88f), PixelUI.Blue, SettingsPanel.Show, 5f);
-		PixelUI.Place(settings.Rect, new Vector2(0.5f, 0.5f), new Vector2(135f, -310f), new Vector2(250f, 88f));
+		PixelButton settings = PixelUI.Button(screen, "SETTINGS", new Vector2(HalfWidth, 88f), PixelUI.Blue, SettingsPanel.Show, 5f);
+		PixelUI.Place(settings.Rect, new Vector2(0.5f, 0.5f), new Vector2((HalfWidth + RowGap) / 2f, -310f), new Vector2(HalfWidth, 88f));
 		settings.Rect.pivot = new Vector2(0.5f, 0.5f);
 
 		// Phones close apps from the system; only desktop builds get a QUIT button.
 		if (!Application.isMobilePlatform) {
-			PixelButton quit = PixelUI.Button(screen, "QUIT", new Vector2(520f, 88f), PixelUI.Red, Quit, 6f);
-			PixelUI.Place(quit.Rect, new Vector2(0.5f, 0.5f), new Vector2(0f, -410f), new Vector2(520f, 88f));
+			PixelButton quit = PixelUI.Button(screen, "QUIT", new Vector2(ColumnWidth, 88f), PixelUI.Red, Quit, 6f);
+			PixelUI.Place(quit.Rect, new Vector2(0.5f, 0.5f), new Vector2(0f, -410f), new Vector2(ColumnWidth, 88f));
 			quit.Rect.pivot = new Vector2(0.5f, 0.5f);
 		}
 

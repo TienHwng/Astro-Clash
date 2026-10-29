@@ -46,6 +46,7 @@ public class LobbyScreen : MonoBehaviour {
 	private Image shipPreview;
 	private Image mapPreview;
 	private Image mapName;
+	private float mapNameRoom = 260f;
 	private TextMeshProUGUI mapNote;
 	private PixelButton mapButton;
 
@@ -86,7 +87,7 @@ public class LobbyScreen : MonoBehaviour {
 		("Shoot behind you to fly forward. Every shot is also your engine.", "Bắn ra sau để bay tới. Mỗi phát bắn cũng là động cơ của bạn."),
 		("Shoot at a wall just before you hit it to brake.", "Bắn vào tường ngay trước khi đâm để hãm lại."),
 		("The pips over FIRE show your bullets. Wait for them to refill before a big fight.", "Các chấm trên nút BẮN là số đạn. Chờ nạp đầy trước khi lao vào đánh."),
-		("Hold DASH to circle around a point; drag it up or down to switch direction.", "Giữ LƯỚT để bay vòng quanh một điểm; kéo lên hoặc xuống để đổi chiều."),
+		("Drag DASH toward a side to curve that way; a quick tap is a short dodge.", "Kéo LƯỚT về một phía để vòng sang đó; chạm nhanh để né ngắn."),
 		("A hit while dashing stops the dash, so dash when the enemy has just fired.", "Bị trúng khi đang lướt sẽ mất cú lướt, nên hãy lướt ngay sau khi địch vừa bắn."),
 		("Missiles turn slowly. Turn hard or get behind them.", "Tên lửa rẽ chậm. Rẽ gắt hoặc vòng ra sau nó."),
 		("A shield blocks one hit of anything, even a laser.", "Khiên chặn được một đòn bất kỳ, kể cả laser."),
@@ -257,6 +258,8 @@ public class LobbyScreen : MonoBehaviour {
 		PixelUI.Place(mapCard.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -395f), new Vector2(500f, 330f));
 		Image mapLabel = PixelUI.PixelText(mapCard.rectTransform, "MAP", 5f, PixelUI.Text);
 		PixelUI.Place(mapLabel.rectTransform, new Vector2(0f, 1f), new Vector2(24f, -24f), mapLabel.rectTransform.sizeDelta);
+		// The map name is right-aligned on the same line; it gets what the label leaves ("BẢN ĐỒ" is long).
+		mapNameRoom = 500f - 24f - 24f - mapLabel.rectTransform.sizeDelta.x - 16f;
 		mapName = PixelUI.PixelText(mapCard.rectTransform, "OPEN ARENA", 4f, PixelUI.Orange);
 		PixelUI.Place(mapName.rectTransform, new Vector2(1f, 1f), new Vector2(-24f, -30f), mapName.rectTransform.sizeDelta);
 		Image mapPad = PixelUI.Frame(mapCard.rectTransform, "MapPad", PixelUI.Edge, PixelUI.Border);
@@ -717,7 +720,7 @@ public class LobbyScreen : MonoBehaviour {
 			mapPreviews[map.sceneName] = preview;
 		}
 		mapPreview.sprite = preview;
-		PixelUI.SetPixelText(mapName, map.displayName, 4f, map.accent, Color.Lerp(map.accent, Color.white, 0.4f));
+		PixelUI.SetPixelTextFit(mapName, map.displayName, 4f, mapNameRoom, map.accent, Color.Lerp(map.accent, Color.white, 0.4f));
 
 		bool canChange = !inLobby || isHost;
 		mapButton.gameObject.SetActive(canChange);

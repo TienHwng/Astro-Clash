@@ -177,6 +177,22 @@ public static class PixelUI {
 		image.rectTransform.sizeDelta = new Vector2(sprite.rect.width, sprite.rect.height) * pixelSize;
 	}
 
+	// How far to move a centred pixel label up so its letters line up with labels without accents
+	// (see PixelFont.AccentShift). Text goes through Loc, like SetPixelText.
+	public static float AccentShift(string text, float pixelSize) {
+		return PixelFont.AccentShift(Loc.T(text)) * pixelSize;
+	}
+
+	// The same, but steps the size down (as buttons do) until the text is at most `maxWidth` wide. For labels
+	// with something beside them, where a longer translation would otherwise run into it.
+	public static void SetPixelTextFit(Image image, string text, float pixelSize, float maxWidth, Color top, Color bottom) {
+		SetPixelText(image, text, pixelSize, top, bottom);
+		while (pixelSize > 2f && image.rectTransform.sizeDelta.x > maxWidth) {
+			pixelSize -= 0.5f;
+			SetPixelText(image, text, pixelSize, top, bottom);
+		}
+	}
+
 	// Regular text (names, descriptions, scoreboards) uses VT323, a free pixel-style font that has every
 	// Vietnamese letter (Resources/Fonts, SIL Open Font License). It is drawn a little larger than the size
 	// asked for, since its letters are small for their size, and shrinks to fit its box when needed.
@@ -526,6 +542,7 @@ public class PixelButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	private Color fill;
 	private float labelPixel;
 	private string labelText;
+	private float labelShift; // lifts labels with accents so all button words sit on the same line
 	private bool hovered;
 	private bool pressed;
 
@@ -549,6 +566,7 @@ public class PixelButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		labelText = text;
 		PixelUI.SetPixelText(label, text, labelPixel, PixelUI.Text, PixelUI.Text);
 		FitLabel();
+		Refresh();
 	}
 
 	// A label wider than the button (often a translation) is drawn with smaller pixels until it fits.
@@ -559,6 +577,7 @@ public class PixelButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			pixel -= 0.5f;
 			PixelUI.SetPixelText(label, labelText, pixel, PixelUI.Text, PixelUI.Text);
 		}
+		labelShift = PixelUI.AccentShift(labelText, pixel);
 	}
 
 	public void SetFill(Color color) {
@@ -608,7 +627,7 @@ public class PixelButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 		PixelUI.ApplyFrame(image, color, Color.Lerp(color, Color.white, 0.35f), !pressed);
 		if (label != null) {
-			label.rectTransform.anchoredPosition = new Vector2(0f, pressed ? 2f - PressOffset : 2f);
+			label.rectTransform.anchoredPosition = new Vector2(0f, (pressed ? 2f - PressOffset : 2f) + labelShift);
 			label.color = enabledState ? Color.white : new Color(1f, 1f, 1f, 0.45f);
 		}
 	}

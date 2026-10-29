@@ -8,6 +8,8 @@ using UnityEngine;
 public static class GameEffects {
 	private static Sprite square;
 	private static Sprite flash;
+	private static Sprite cross;
+	private static Sprite ring;
 
 	// ---- Public effects ---------------------------------------------------------------------------------------
 
@@ -25,12 +27,49 @@ public static class GameEffects {
 		SpawnFlash(position, 2.2f, new Color(1f, 0.9f, 0.55f, 1f), 0.18f);
 		SpawnSparks(position, Vector2.up, 18, 180f, 4f, 11f, new Color(1f, 0.55f, 0.2f, 1f), 0.6f, 0.12f);
 		SpawnSparks(position, Vector2.up, 10, 180f, 2f, 6f, new Color(0.85f, 0.85f, 0.9f, 1f), 0.9f, 0.1f); // debris
+		Ring(position, new Color(1f, 0.7f, 0.35f, 0.9f), 0.6f, 4.5f, 0.35f); // shockwave
+	}
+
+	// A ship arriving: a ring in its colour closes in, then a small flash where it lands.
+	public static void WarpIn(Vector2 position, Color tint) {
+		tint.a = 0.9f;
+		Ring(position, tint, 3.2f, 0.6f, 0.3f);
+		SpawnFlash(position, 1.2f, Color.Lerp(tint, Color.white, 0.6f), 0.12f);
+		SpawnSparks(position, Vector2.up, 8, 180f, 2f, 4f, Color.Lerp(tint, Color.white, 0.3f), 0.3f, 0.07f);
+	}
+
+	// A pixel ring that grows (or shrinks) from one size to another while it fades.
+	public static void Ring(Vector2 position, Color color, float fromSize, float toSize, float life) {
+		Spawn(position, RingSprite(), color, 5).Begin(Vector2.zero, life, fromSize, toSize);
+	}
+
+	// A fading copy of a ship sprite, left behind while it dashes.
+	public static void Afterimage(SpriteRenderer source, Color tint) {
+		if (source == null || source.sprite == null) return;
+		EffectParticle ghost = Spawn(source.transform.position, source.sprite, tint, source.sortingOrder - 1);
+		ghost.Renderer.sortingLayerID = source.sortingLayerID;
+		ghost.transform.rotation = source.transform.rotation;
+		float size = source.transform.lossyScale.x;
+		ghost.Begin(Vector2.zero, 0.22f, size, size * 0.9f);
+	}
+
+	// Pixel text that drifts up and fades, e.g. "+1" over a ship you destroyed.
+	public static void FloatingText(Vector2 position, string text, Color color) {
+		Spawn(position, PixelFont.Render(text, color), Color.white, 9).Begin(new Vector2(0f, 2.2f), 0.9f, 7f, 6f);
 	}
 
 	// One fading pixel, used for trails and smoke.
 	public static void Pixel(Vector2 position, Vector2 velocity, Color color, float life, float size) {
 		Spawn(position, SquareSprite(), color, -2).Begin(velocity, life, size, size * 0.3f);
 	}
+
+	// An X where your own bullet hit a ship, so a hit reads differently from a near miss.
+	public static void HitMarker(Vector2 position) {
+		Spawn(position, CrossSprite(), Color.white, 8).Begin(Vector2.zero, 0.22f, 1.1f, 0.7f);
+	}
+
+	// The shared single-pixel sprite, for other scripts that draw with pixels.
+	public static Sprite PixelSprite() => SquareSprite();
 
 	// Briefly turns a ship white so the hit reads clearly.
 	public static void FlashSprite(SpriteRenderer renderer) {
@@ -62,9 +101,11 @@ public static class GameEffects {
 		}
 
 		particle.transform.position = new Vector3(position.x, position.y, 0f);
+		particle.transform.rotation = Quaternion.identity; // pooled afterimages may have been rotated
 		SpriteRenderer renderer = particle.Renderer;
 		renderer.sprite = sprite;
 		renderer.color = color;
+		renderer.sortingLayerID = 0; // the Default layer
 		renderer.sortingOrder = sortingOrder;
 		particle.gameObject.SetActive(true);
 		return particle;
@@ -108,8 +149,7 @@ public static class GameEffects {
 	// A chunky pixel star used for flashes.
 	private static Sprite FlashSprite() {
 		if (flash != null) return flash;
-
-		string[] rows = {
+		flash = SpriteFromRows(new[] {
 			"....#....",
 			"....#....",
 			"...###...",
@@ -119,7 +159,53 @@ public static class GameEffects {
 			"...###...",
 			"....#....",
 			"....#....",
+		});
+		return flash;
+	}
+
+	// A hollow-centred pixel X used for hit markers.
+	private static Sprite CrossSprite() {
+		if (cross != null) return cross;
+		cross = SpriteFromRows(new[] {
+			"##.....##",
+			"###...###",
+			".##...##.",
+			".........",
+			".........",
+			".........",
+			".##...##.",
+			"###...###",
+			"##.....##",
+		});
+		return cross;
+	}
+
+	// A thin pixel circle, one world unit across at scale 1.
+	private static Sprite RingSprite() {
+		if (ring != null) return ring;
+
+		const int size = 24;
+		Color32[] pixels = new Color32[size * size];
+		float centre = (size - 1) / 2f;
+		for (int y = 0; y < size; y++) {
+			for (int x = 0; x < size; x++) {
+				float distance = Vector2.Distance(new Vector2(x, y), new Vector2(centre, centre));
+				bool onRing = distance >= centre - 1.6f && distance <= centre;
+				pixels[y * size + x] = onRing ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 0);
+			}
+		}
+		Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false) {
+			filterMode = FilterMode.Point,
+			wrapMode = TextureWrapMode.Clamp
 		};
+		texture.SetPixels32(pixels);
+		texture.Apply();
+		ring = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+		return ring;
+	}
+
+	// Builds a square sprite from rows of '#' (white) and '.' (clear), top row first.
+	private static Sprite SpriteFromRows(string[] rows) {
 		int size = rows.Length;
 		Color32[] pixels = new Color32[size * size];
 		for (int row = 0; row < size; row++) {
@@ -133,8 +219,7 @@ public static class GameEffects {
 		};
 		texture.SetPixels32(pixels);
 		texture.Apply();
-		flash = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
-		return flash;
+		return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
 	}
 }
 

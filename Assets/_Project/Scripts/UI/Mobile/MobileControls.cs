@@ -18,7 +18,7 @@ public class MobileControls : MonoBehaviour {
 	private const float FireSize = 240f;
 	private const float SmallButtonSize = 170f;
 	private const float Margin = 80f;
-	private const float ArrowSize = 36f;
+	private const float ActionKnobSize = 56f; // the dot that follows the finger on DASH and POWER
 
 	// Bumped when the default layout changes, so everyone starts from the new one.
 	private const string LayoutPrefix = "MobileLayout.v2.";
@@ -37,24 +37,62 @@ public class MobileControls : MonoBehaviour {
 	private static bool dashReleased;
 	private static bool powerUpPressed;
 
-	private static bool dashDirectionRequested;
-	private static ArcDashDirection requestedDashDirection;
+	private static bool dashAimSet;
+	private static Vector2 dashAim;
 
-	// True once per change of the dash direction made by dragging the DASH button.
-	public static bool ConsumeDashDirection(out ArcDashDirection direction) {
-		direction = requestedDashDirection;
-		return Consume(ref dashDirectionRequested);
+	// The way the DASH button was dragged to start this dash (screen space, unit length). False for a plain
+	// press, which orbits around a point ahead of the ship as before.
+	public static bool ConsumeDashAim(out Vector2 aim) {
+		aim = dashAim;
+		return Consume(ref dashAimSet);
 	}
 
-	internal static void RequestDashDirection(ArcDashDirection direction) {
-		requestedDashDirection = direction;
-		dashDirectionRequested = true;
+	// DASH works like a small joystick: the dash starts when the finger leaves the middle of the button
+	// (aimed that way) or after a short hold without dragging (not aimed).
+	internal static void StartDash(Vector2 aim) {
+		dashAim = aim;
+		dashAimSet = aim != Vector2.zero;
+		dashPressed = true;
 	}
 
 	public static bool ConsumeFire() => Consume(ref firePressed);
 	public static bool ConsumeDashPressed() => Consume(ref dashPressed);
 	public static bool ConsumeDashReleased() => Consume(ref dashReleased);
-	public static bool ConsumePowerUp() => Consume(ref powerUpPressed);
+	// POWER while holding a laser or missile: drag to aim (the ship turns to follow), let go to fire.
+	// The item is used a moment after letting go, once the host has turned the ship the same way.
+	private const float PowerFireDelay = 0.12f;
+	private static bool powerAimSet;
+	private static Vector2 powerAim;
+	private static float powerFireAt = -1f;
+
+	public static bool ConsumePowerUp() {
+		if (powerFireAt >= 0f && Time.unscaledTime >= powerFireAt) {
+			powerFireAt = -1f;
+			powerAimSet = false;
+			return true;
+		}
+		return Consume(ref powerUpPressed);
+	}
+
+	// The way POWER is being dragged (screen space, unit length), while aiming and until the shot goes.
+	public static bool TryGetPowerAim(out Vector2 aim) {
+		aim = powerAim;
+		return powerAimSet;
+	}
+
+	internal static void AimPower(Vector2 aim) {
+		powerAim = aim;
+		powerAimSet = true;
+	}
+
+	internal static void FirePowerAim() {
+		if (powerAimSet) powerFireAt = Time.unscaledTime + PowerFireDelay;
+	}
+
+	internal static void CancelPowerAim() {
+		powerAimSet = false;
+		powerFireAt = -1f;
+	}
 
 	private static bool Consume(ref bool flag) {
 		bool value = flag;
@@ -116,7 +154,8 @@ public class MobileControls : MonoBehaviour {
 		IsActive = false;
 		IsEditing = false;
 		AimInput = Vector2.zero;
-		firePressed = dashPressed = dashReleased = powerUpPressed = dashDirectionRequested = false;
+		firePressed = dashPressed = dashReleased = powerUpPressed = dashAimSet = false;
+		CancelPowerAim();
 	}
 
 	// A clicked button stays "selected", and the next Enter press (the fire key) would click it again.
@@ -147,7 +186,10 @@ public class MobileControls : MonoBehaviour {
 	private void LateUpdate() {
 		NetworkManager nm = NetworkManager.Singleton;
 		bool hasShip = nm != null && nm.IsListening && nm.LocalClient != null && nm.LocalClient.PlayerObject != null;
-		if (!hasShip) firePressed = dashPressed = dashReleased = powerUpPressed = dashDirectionRequested = false;
+		if (!hasShip) {
+			firePressed = dashPressed = dashReleased = powerUpPressed = dashAimSet = false;
+			CancelPowerAim();
+		}
 	}
 
 	// WASD / arrow keys push the joystick like a finger would. A finger or mouse drag on the pad wins.
@@ -201,6 +243,10 @@ public class MobileControls : MonoBehaviour {
 		canvasGo.AddComponent<AdaptiveScaler>();
 		canvasGo.AddComponent<GraphicRaycaster>();
 
+		// A preview opened from a menu covers that menu with its own starfield, so the title, buttons and name
+		// field behind it do not show around the guide (and cannot be clicked through it).
+		if (buildingPreview) PixelUI.Starfield(canvasGo.transform, 7, 3f, new Vector2(0.004f, 0.001f), true).raycastTarget = true;
+
 		GameObject safeGo = new GameObject("SafeArea", typeof(RectTransform));
 		safeGo.transform.SetParent(canvasGo.transform, false);
 		safeAreaRoot = (RectTransform)safeGo.transform;
@@ -231,16 +277,13 @@ public class MobileControls : MonoBehaviour {
 		joystickPad = pad;
 
 		// Action buttons: FIRE, the one pressed all the time, sits right under the thumb in the corner;
-		// DASH above and POWER below sit to its left.
-		bool showKeyHints = !Application.isMobilePlatform;
-		CreateButton(MobileButtonKind.Fire, "FIRE", showKeyHints ? "ENTER" : null, FireSize, new Vector2(-200f, 210f),
-			new Color32(0x1f, 0x7f, 0x9c, 235), 7f);
-		CreateButton(MobileButtonKind.Dash, "DASH", showKeyHints ? "SPACE" : null, SmallButtonSize, new Vector2(-440f, 370f),
-			new Color32(0xc0, 0x72, 0x1c, 235), 4f);
-		CreateButton(MobileButtonKind.PowerUp, "POWER", showKeyHints ? "'" : null, SmallButtonSize, new Vector2(-460f, 145f),
-			new Color32(0x6a, 0x44, 0xb8, 235), 4f);
+		// DASH above and POWER below sit to its left. The game is made for phones, so no keyboard keys are
+		// printed on them; Enter, Space and Q (or ') still work for testing on a PC.
+		CreateButton(MobileButtonKind.Fire, "FIRE", FireSize, new Vector2(-200f, 210f), new Color32(0x1f, 0x7f, 0x9c, 235), 7f);
+		CreateButton(MobileButtonKind.Dash, "DASH", SmallButtonSize, new Vector2(-440f, 370f), new Color32(0xc0, 0x72, 0x1c, 235), 4f);
+		CreateButton(MobileButtonKind.PowerUp, "POWER", SmallButtonSize, new Vector2(-460f, 145f), new Color32(0x6a, 0x44, 0xb8, 235), 4f);
 
-		BuildPowerButtonDisplay(showKeyHints);
+		BuildPowerButtonDisplay();
 		Transform fire = safeAreaRoot.Find("FIREButton");
 		if (fire != null) fire.gameObject.AddComponent<FireAmmoRing>();
 
@@ -290,26 +333,26 @@ public class MobileControls : MonoBehaviour {
 	private ControlHintOverlay.Target[] HintTargets(RectTransform joystick) {
 		return new[] {
 			new ControlHintOverlay.Target {
-				rect = joystick, title = "AIM", key = "WASD",
+				rect = joystick, title = "AIM",
 				text = "Drag to turn your ship."
 			},
 			new ControlHintOverlay.Target {
-				rect = (RectTransform)safeAreaRoot.Find("FIREButton"), title = "FIRE", key = "ENTER",
+				rect = (RectTransform)safeAreaRoot.Find("FIREButton"), title = "FIRE",
 				text = "Shoot. The recoil pushes your ship back!"
 			},
 			new ControlHintOverlay.Target {
-				rect = (RectTransform)safeAreaRoot.Find("DASHButton"), title = "DASH", key = "SPACE",
-				text = "Hold to dash in a circle. Drag up or down to flip the way."
+				rect = (RectTransform)safeAreaRoot.Find("DASHButton"), title = "DASH",
+				text = "Drag toward a side to curve that way. Hold to keep dashing."
 			},
 			new ControlHintOverlay.Target {
-				rect = (RectTransform)safeAreaRoot.Find("POWERButton"), title = "POWER", key = "'",
-				text = "Use the item you picked up."
+				rect = (RectTransform)safeAreaRoot.Find("POWERButton"), title = "POWER",
+				text = "Use the item you picked up. Laser and missile: drag to aim, let go to fire."
 			}
 		};
 	}
 
 	// The POWER button shows whatever item the player is holding, in that item's colour.
-	private void BuildPowerButtonDisplay(bool showKeyHints) {
+	private void BuildPowerButtonDisplay() {
 		Transform power = safeAreaRoot.Find("POWERButton");
 		if (power == null) return;
 
@@ -331,14 +374,11 @@ public class MobileControls : MonoBehaviour {
 		RectTransform iconRect = (RectTransform)iconGo.transform;
 		iconRect.anchorMin = iconRect.anchorMax = new Vector2(0.5f, 0.5f);
 		iconRect.sizeDelta = new Vector2(84f, 84f);
-		iconRect.anchoredPosition = new Vector2(0f, showKeyHints ? 18f : 0f);
+		iconRect.anchoredPosition = Vector2.zero;
 		powerIcon = iconGo.GetComponent<Image>();
 		powerIcon.preserveAspect = true;
 		powerIcon.raycastTarget = false;
 		powerIcon.enabled = false;
-		// Keep the key hint above the icon so it stays readable.
-		Transform hint = power.Find("Hint");
-		if (hint != null) hint.SetAsLastSibling();
 	}
 
 	private void UpdatePowerButton() {
@@ -395,14 +435,6 @@ public class MobileControls : MonoBehaviour {
 		if (mirror == mirrored) return;
 		mirrored = mirror;
 		foreach (LayoutItem item in layoutItems) MirrorRect(item.rect);
-
-		// The DASH direction arrows sit on the side of the button that faces the middle of the screen.
-		Transform dash = safeAreaRoot.Find("DASHButton");
-		if (dash == null) return;
-		foreach (string arrow in new[] { "ClockwiseArrow", "CounterClockwiseArrow" }) {
-			RectTransform rect = dash.Find(arrow) as RectTransform;
-			if (rect != null) rect.anchoredPosition = new Vector2(-rect.anchoredPosition.x, rect.anchoredPosition.y);
-		}
 	}
 
 	private static void MirrorRect(RectTransform rect) {
@@ -486,7 +518,7 @@ public class MobileControls : MonoBehaviour {
 	}
 
 	// A round button anchored to the bottom-right corner; position is the button centre relative to that corner.
-	private void CreateButton(MobileButtonKind kind, string text, string keyHint, float size, Vector2 position, Color fill, float fontSize) {
+	private void CreateButton(MobileButtonKind kind, string text, float size, Vector2 position, Color fill, float fontSize) {
 		GameObject buttonGo = new GameObject(text + "Button", typeof(RectTransform), typeof(Image), typeof(MobileActionButton));
 		buttonGo.transform.SetParent(safeAreaRoot, false);
 		RectTransform rect = (RectTransform)buttonGo.transform;
@@ -498,74 +530,29 @@ public class MobileControls : MonoBehaviour {
 		buttonGo.GetComponent<MobileActionButton>().kind = kind;
 		RegisterLayoutItem(kind.ToString(), rect);
 
-		// Pixel-font label, with the keyboard key underneath on PC. `fontSize` is the label's pixel size.
-		bool hasHint = !string.IsNullOrEmpty(keyHint);
+		// Pixel-font label in the middle. `fontSize` is the label's pixel size.
 		Image label = PixelUI.PixelText(rect, text, fontSize, PixelUI.Text, Color.Lerp(PixelUI.Text, PixelUI.Cyan, 0.35f));
 		label.gameObject.name = "Label";
-		PixelUI.Place(label.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, hasHint ? fontSize * 4.25f : 0f), label.rectTransform.sizeDelta);
+		PixelUI.Place(label.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, PixelUI.AccentShift(text, fontSize)), label.rectTransform.sizeDelta);
 		label.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-		if (hasHint) {
-			Image hint = PixelUI.PixelText(rect, keyHint, Mathf.Max(3f, fontSize * 0.5f), PixelUI.Yellow);
-			hint.gameObject.name = "Hint";
-			PixelUI.Place(hint.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -fontSize * 4.25f), hint.rectTransform.sizeDelta);
-			hint.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-		}
 
-		// Arrows beside DASH show the drag directions: up = clockwise, down = counter-clockwise.
-		if (kind == MobileButtonKind.Dash) {
+		// DASH (always) and POWER (with a laser or missile) are small joysticks: a dot follows the finger.
+		if (kind == MobileButtonKind.Dash || kind == MobileButtonKind.PowerUp) {
+			GameObject knobGo = new GameObject("Knob", typeof(RectTransform), typeof(Image));
+			knobGo.transform.SetParent(rect, false);
+			RectTransform knob = (RectTransform)knobGo.transform;
+			knob.anchorMin = knob.anchorMax = new Vector2(0.5f, 0.5f);
+			knob.pivot = new Vector2(0.5f, 0.5f);
+			knob.sizeDelta = new Vector2(ActionKnobSize, ActionKnobSize);
+			Image knobImage = knobGo.GetComponent<Image>();
+			knobImage.sprite = CreateCircleSprite(new Color32(0xff, 0xd1, 0x66, 230), PixelUI.Edge, ActionKnobSize, false);
+			knobImage.raycastTarget = false;
+			knobGo.SetActive(false);
+
 			MobileActionButton action = buttonGo.GetComponent<MobileActionButton>();
-			action.clockwiseArrow = CreateArrow(rect, "ClockwiseArrow", new Vector2(-(size / 2f + 35f), 32f), false);
-			action.counterClockwiseArrow = CreateArrow(rect, "CounterClockwiseArrow", new Vector2(-(size / 2f + 35f), -32f), true);
-			action.ShowArrows(null);
+			action.knob = knob;
+			action.knobTravel = size / 2f - ActionKnobSize / 2f;
 		}
-	}
-
-	private static Image CreateArrow(RectTransform parent, string name, Vector2 position, bool pointDown) {
-		GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
-		go.transform.SetParent(parent, false);
-		RectTransform rect = (RectTransform)go.transform;
-		rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-		rect.pivot = new Vector2(0.5f, 0.5f);
-		rect.sizeDelta = new Vector2(ArrowSize, ArrowSize);
-		rect.anchoredPosition = position;
-		if (pointDown) rect.localEulerAngles = new Vector3(0f, 0f, 180f);
-
-		Image image = go.GetComponent<Image>();
-		image.sprite = CreateTriangleSprite();
-		image.raycastTarget = false;
-		return image;
-	}
-
-	// An upward-pointing pixel triangle with a dark outline.
-	private static Sprite CreateTriangleSprite() {
-		string[] rows = {
-			"....##....",
-			"...#WW#...",
-			"...#WW#...",
-			"..#WWWW#..",
-			"..#WWWW#..",
-			".#WWWWWW#.",
-			".#WWWWWW#.",
-			"##########",
-		};
-		int width = rows[0].Length;
-		int height = rows.Length;
-		Color32 outline = PixelUI.Edge;
-		Color32[] pixels = new Color32[width * height];
-		for (int row = 0; row < height; row++) {
-			for (int x = 0; x < width; x++) {
-				char c = rows[row][x];
-				pixels[(height - 1 - row) * width + x] = c == '#' ? outline : c == 'W' ? (Color32)Color.white : new Color32(0, 0, 0, 0);
-			}
-		}
-
-		Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false) {
-			wrapMode = TextureWrapMode.Clamp,
-			filterMode = FilterMode.Point
-		};
-		texture.SetPixels32(pixels);
-		texture.Apply();
-		return Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 100f);
 	}
 
 	private static Sprite ButtonSprite(Color fill, float uiSize) {
@@ -677,69 +664,112 @@ public enum MobileButtonKind {
 public class MobileActionButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IDragHandler {
 	private static readonly Color PressedTint = new Color(0.75f, 0.75f, 0.75f, 1f);
 
-	// Screen pixels the finger must travel up or down from where it touched to pick a dash direction.
-	private const float DashDragThreshold = 40f;
-
-	private static readonly Color ArrowIdle = new Color(1f, 1f, 1f, 0.5f);
-	private static readonly Color ArrowActive = new Color(1f, 0.85f, 0.3f, 1f);
-	private static readonly Color ArrowInactive = new Color(1f, 1f, 1f, 0.25f);
+	// How far the finger must move from where it touched (UI units, the same on every screen) to aim DASH or
+	// POWER that way. DASH held still this long starts without aiming (orbiting ahead of the ship).
+	private const float AimDistance = 26f;
+	private const float DashHoldSeconds = 0.15f;
 
 	public MobileButtonKind kind;
-	public Image clockwiseArrow;
-	public Image counterClockwiseArrow;
+	public RectTransform knob;
+	public float knobTravel;
 
 	private Image image;
+	private Canvas canvas;
 	private bool held;
-	private float pressY;
+	private bool dashStarted;
+	private bool aimingPower;   // this press is aiming a laser or missile
+	private bool powerAimed;    // ...and the finger has left the middle at least once
+	private float pressedAt;
+	private Vector2 pressPosition;
+	private Vector2 offset;
 
 	private void Awake() {
 		image = GetComponent<Image>();
+		canvas = GetComponentInParent<Canvas>();
 	}
 
 	private void OnDisable() {
+		if (aimingPower) MobileControls.CancelPowerAim();
 		if (held) ReleaseButton();
+	}
+
+	private void Update() {
+		if (held && kind == MobileButtonKind.Dash && !dashStarted && Time.unscaledTime - pressedAt >= DashHoldSeconds) {
+			StartDash(Vector2.zero);
+		}
 	}
 
 	public void OnPointerDown(PointerEventData eventData) {
 		if (held || MobileControls.IsEditing) return;
 		held = true;
-		MobileControls.Press(kind);
 		image.color = PressedTint;
-		pressY = eventData.position.y;
-		ShowArrows(ArcDashDirection.CounterClockwise);
-	}
+		pressedAt = Time.unscaledTime;
+		pressPosition = eventData.position;
+		offset = Vector2.zero;
 
-	// Dash only: hold and drag up to orbit clockwise, drag down to orbit counter-clockwise.
-	public void OnDrag(PointerEventData eventData) {
-		if (kind != MobileButtonKind.Dash || !held) return;
-
-		float offset = eventData.position.y - pressY;
-		if (offset > DashDragThreshold) {
-			MobileControls.RequestDashDirection(ArcDashDirection.Clockwise);
-			ShowArrows(ArcDashDirection.Clockwise);
-		} else if (offset < -DashDragThreshold) {
-			MobileControls.RequestDashDirection(ArcDashDirection.CounterClockwise);
-			ShowArrows(ArcDashDirection.CounterClockwise);
+		aimingPower = kind == MobileButtonKind.PowerUp && ItemSystem.IsAimed(ItemSystem.GetLocalHeld());
+		powerAimed = false;
+		if (kind == MobileButtonKind.Dash || aimingPower) {
+			dashStarted = false;
+			ShowKnob(true);
+			return;
 		}
+		MobileControls.Press(kind);
 	}
 
-	// Highlights the arrow for the direction in use, or shows both dimmed while the button is idle.
-	public void ShowArrows(ArcDashDirection? active) {
-		if (clockwiseArrow == null || counterClockwiseArrow == null) return;
+	public void OnDrag(PointerEventData eventData) {
+		if (!held || (kind != MobileButtonKind.Dash && !aimingPower)) return;
 
-		clockwiseArrow.color = active == null ? ArrowIdle : active == ArcDashDirection.Clockwise ? ArrowActive : ArrowInactive;
-		counterClockwiseArrow.color = active == null ? ArrowIdle : active == ArcDashDirection.CounterClockwise ? ArrowActive : ArrowInactive;
+		// Finger travel in the button's own units (screen pixels / canvas scale / control size).
+		float canvasScale = canvas != null ? canvas.scaleFactor : 1f;
+		float controlScale = Mathf.Max(0.01f, transform.lossyScale.x / (canvas != null ? canvas.transform.lossyScale.x : 1f));
+		offset = (eventData.position - pressPosition) / (canvasScale * controlScale);
+		if (knob != null) knob.anchoredPosition = Vector2.ClampMagnitude(offset, knobTravel);
+
+		bool outside = offset.magnitude >= AimDistance;
+		if (aimingPower) {
+			if (outside) {
+				powerAimed = true;
+				MobileControls.AimPower(offset.normalized);
+			}
+			return;
+		}
+		if (!dashStarted && outside) StartDash(offset.normalized);
 	}
 
 	public void OnPointerUp(PointerEventData eventData) {
-		if (held) ReleaseButton();
+		if (!held) return;
+
+		if (aimingPower) {
+			// Let go while aiming: fire. A quick tap: use it straight ahead, as before.
+			// Dragged and then brought back to the middle: cancelled, the item is kept.
+			if (offset.magnitude >= AimDistance) MobileControls.FirePowerAim();
+			else if (!powerAimed) MobileControls.Press(kind);
+			else MobileControls.CancelPowerAim();
+			aimingPower = false;
+		} else if (kind == MobileButtonKind.Dash && !dashStarted) {
+			StartDash(Vector2.zero); // a quick tap still makes a short dash
+		}
+		ReleaseButton();
+	}
+
+	private void StartDash(Vector2 aim) {
+		dashStarted = true;
+		MobileControls.StartDash(aim);
+	}
+
+	private void ShowKnob(bool show) {
+		if (knob == null) return;
+		knob.anchoredPosition = Vector2.zero;
+		knob.gameObject.SetActive(show);
+		if (show) knob.SetAsLastSibling(); // above the item icon on POWER
 	}
 
 	private void ReleaseButton() {
 		held = false;
 		MobileControls.Release(kind);
 		image.color = Color.white;
-		ShowArrows(null);
+		ShowKnob(false);
 	}
 }
 

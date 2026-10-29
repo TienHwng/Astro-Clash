@@ -25,12 +25,12 @@ public class ItemSystem : MonoBehaviour {
 	private const float MissileSeekAngle = 60f;   // degrees either side of the nose
 	private const float MissileHitRadius = 0.6f;
 	private const float MissileWallRadius = 0.2f;
-	private const float MissileSearchRange = 18f;
+	public const float MissileSearchRange = 18f;
 	public const int MissileDamage = 1;
 
-	private const float LaserRange = 30f;
+	public const float LaserRange = 30f;
 	// A little wider than the ship, so a beam that grazes a ship still counts.
-	private const float LaserHitRadius = 0.75f;
+	public const float LaserHitRadius = 0.75f;
 	private const float LaserShowSeconds = 0.2f;
 	public const int LaserDamage = 1;
 
@@ -49,6 +49,9 @@ public class ItemSystem : MonoBehaviour {
 	private const int MaxEntries = 64;
 
 	public static ItemSystem Instance { get; private set; }
+
+	// Items fired the way the ship faces; the POWER button aims these like a joystick.
+	public static bool IsAimed(PowerUpType type) => type == PowerUpType.Lazer || type == PowerUpType.Missile;
 
 	// The item in the local player's hand, for the POWER button.
 	public static PowerUpType GetLocalHeld() {
@@ -1024,6 +1027,8 @@ public class ItemSystem : MonoBehaviour {
 				view = CreateView($"Beam_{beam.id}", pixelSprite, 3, 1f);
 				view.go.GetComponent<SpriteRenderer>().color = new Color(0.6f, 0.95f, 1f, 1f);
 				beamViews[beam.id] = view;
+				// The host keeps a beam for a fifth of a second; every screen adds its own longer flash.
+				LaserFlash.Play(beam.start, beam.end);
 			}
 			Vector2 delta = beam.end - beam.start;
 			view.go.transform.position = (beam.start + beam.end) / 2f;

@@ -101,10 +101,10 @@ public class TutorialPanel : MonoBehaviour {
 		body = PixelUI.Label(panel, string.Empty, 34f, PixelUI.Text, TextAlignmentOptions.Top);
 		PixelUI.Place(body.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -390f), new Vector2(1080f, 260f));
 
-		previous = PixelUI.Button(panel, "BACK", new Vector2(240f, 90f), PixelUI.PanelLight, () => ShowPage(page - 1), 5f);
-		PixelUI.Place(previous.Rect, new Vector2(0f, 0f), new Vector2(40f, 36f), new Vector2(240f, 90f));
-		next = PixelUI.Button(panel, "NEXT", new Vector2(240f, 90f), PixelUI.Green, NextOrClose, 5f);
-		PixelUI.Place(next.Rect, new Vector2(1f, 0f), new Vector2(-40f, 36f), new Vector2(240f, 90f));
+		previous = PixelUI.Button(panel, "BACK", new Vector2(260f, 90f), PixelUI.PanelLight, () => ShowPage(page - 1), 5f);
+		PixelUI.Place(previous.Rect, new Vector2(0f, 0f), new Vector2(40f, 36f), new Vector2(260f, 90f));
+		next = PixelUI.Button(panel, "NEXT", new Vector2(260f, 90f), PixelUI.Green, NextOrClose, 5f);
+		PixelUI.Place(next.Rect, new Vector2(1f, 0f), new Vector2(-40f, 36f), new Vector2(260f, 90f));
 
 		pageLabel = PixelUI.PixelText(panel, "1/5", 5f, PixelUI.Muted);
 		PixelUI.Place(pageLabel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 56f), pageLabel.rectTransform.sizeDelta);

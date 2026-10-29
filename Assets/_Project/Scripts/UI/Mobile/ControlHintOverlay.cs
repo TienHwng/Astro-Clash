@@ -1,11 +1,13 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // A one-time guide over the on-screen controls for a new player. The screen dims, each control gets a blinking
-// yellow box with a number, and one panel in the middle explains the numbers. Nothing is placed next to the
-// controls themselves, so moved controls (LAYOUT) and small screens cannot make the text overlap.
+// yellow box with a number on the same corner for every control on its side, and one panel explains the numbers.
+// The panel goes in the free space between the controls (a little smaller if it has to), so moved controls
+// (LAYOUT), bigger buttons and narrow screens do not end up underneath it.
 // Shown when the first match starts (during the countdown); a tap, any key, or a few seconds close it.
 public class ControlHintOverlay : MonoBehaviour {
 	private const string ShownKey = "Hints.ControlsShown";
@@ -16,17 +18,30 @@ public class ControlHintOverlay : MonoBehaviour {
 	private const float PanelWidth = 820f;
 	private const float RowHeight = 104f;
 	private const float BadgeSize = 80f;
+	private const float RowTextLeft = 300f;
+
+	private const float BoxPadding = 10f;      // the blinking box is this much bigger than the control
+	private const float BadgeTolerance = 8f;   // a number may touch another control's box by this much
+	private const float PanelGap = 16f;        // kept clear between the panel and anything marked
+	private const float ScreenMargin = 24f;
+	private const float MinPanelScale = 0.75f;
+	private const float PlacementStep = 10f;
+	private static readonly Vector2 PreferredPanelCentre = new Vector2(0f, 40f);
 
 	public struct Target {
 		public RectTransform rect;
 		public string title;
 		public string text;
-		public string key; // keyboard key on PC, null on phones
 	}
 
 	private RectTransform root;
 	private Target[] targets;
 	private GameObject overlay;
+	private RectTransform space;
+	private RectTransform panel;
+	private Vector2 panelSize;
+	private readonly List<(Image box, Image badge)> marks = new List<(Image, Image)>();
+	private int appliedLayout;
 	private float openedAt;
 	private bool done;
 
@@ -73,6 +88,10 @@ public class ControlHintOverlay : MonoBehaviour {
 			return;
 		}
 
+		// A phone often settles its screen size and safe area a moment after the guide opens, and the controls
+		// move with them; follow, so the boxes stay on the controls.
+		if (LayoutKey() != appliedLayout) Layout();
+
 		float open = Time.unscaledTime - openedAt;
 		bool pressed = open > IgnoreInputSeconds && Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame;
 		if (pressed || open > AutoCloseSeconds) Close();
@@ -82,7 +101,6 @@ public class ControlHintOverlay : MonoBehaviour {
 		openedAt = Time.unscaledTime;
 		IsOpen = true;
 		BackButton.Register(this, 400, () => overlay != null && !done, Close);
-		bool pc = !Application.isMobilePlatform;
 
 		RectTransform rect = PixelUI.NewRect(root, "ControlHints");
 		PixelUI.Stretch(rect);
@@ -105,31 +123,81 @@ public class ControlHintOverlay : MonoBehaviour {
 			if (Time.unscaledTime - openedAt > IgnoreInputSeconds) Close();
 		});
 
-		// Numbered boxes on the controls.
-		int number = 0;
-		foreach (Target target in targets) {
-			number++;
-			if (target.rect == null || !target.rect.gameObject.activeInHierarchy) continue;
-			MarkControl(rect, target.rect, number);
+		// Numbered boxes on the controls, and the panel that explains the numbers. Where they go is worked
+		// out in Layout.
+		space = rect;
+		for (int i = 0; i < targets.Length; i++) {
+			marks.Add(MarkControl(rect, i + 1));
 		}
-
-		// The panel that explains the numbers.
 		float height = 110f + targets.Length * RowHeight + 80f;
-		RectTransform panel = PixelUI.Window(rect, "HintPanel", "CONTROLS", new Vector2(PanelWidth, height), PixelUI.Yellow);
-		panel.anchoredPosition = new Vector2(0f, 60f);
+		panelSize = new Vector2(PanelWidth, height);
+		panel = PixelUI.Window(rect, "HintPanel", "CONTROLS", panelSize, PixelUI.Yellow);
 		panel.GetComponent<Image>().raycastTarget = false;
 
 		for (int i = 0; i < targets.Length; i++) {
-			AddRow(panel, i, targets[i], pc);
+			AddRow(panel, i, targets[i]);
 		}
 
-		Image footer = PixelUI.PixelText(panel, pc ? "CLICK OR PRESS ANY KEY" : preview ? "TAP ANYWHERE TO CLOSE" : "TAP ANYWHERE TO PLAY", 3f, PixelUI.Muted);
+		Image footer = PixelUI.PixelText(panel, preview ? "TAP ANYWHERE TO CLOSE" : "TAP ANYWHERE TO PLAY", 3f, PixelUI.Muted);
 		PixelUI.Place(footer.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 26f), footer.rectTransform.sizeDelta);
 		footer.rectTransform.pivot = new Vector2(0.5f, 0f);
+
+		Layout();
 	}
 
-	// One line of the panel: number badge, name, what it does, and the key on PC.
-	private static void AddRow(RectTransform panel, int index, Target target, bool pc) {
+	// Puts each box around its control, its number on a corner, and the panel in the free space between them.
+	// Everything the boxes and numbers cover, plus parts sticking out of a control (the DASH arrows), is kept
+	// clear for the panel.
+	private void Layout() {
+		appliedLayout = LayoutKey();
+		Rect area = space.rect;
+		List<int> shown = new List<int>();
+		List<Rect> boxes = new List<Rect>();
+		List<Rect> taken = new List<Rect>();
+		for (int i = 0; i < targets.Length; i++) {
+			RectTransform control = targets[i].rect;
+			bool visible = control != null && control.gameObject.activeInHierarchy;
+			marks[i].box.gameObject.SetActive(visible);
+			marks[i].badge.gameObject.SetActive(visible);
+			if (!visible) continue;
+			shown.Add(i);
+			boxes.Add(Grow(LocalRect(space, control), BoxPadding));
+			taken.Add(LocalBounds(space, control));
+		}
+
+		Rect[] badges = BadgeSpots(boxes, area);
+		for (int k = 0; k < shown.Count; k++) {
+			PlaceCentred(marks[shown[k]].box.rectTransform, boxes[k]);
+			PlaceCentred(marks[shown[k]].badge.rectTransform, badges[k]);
+		}
+		taken.AddRange(boxes);
+		taken.AddRange(badges);
+
+		PlacePanel(panelSize, area, taken, out Vector2 panelCentre, out float panelScale);
+		panel.anchoredPosition = panelCentre;
+		panel.localScale = Vector3.one * panelScale;
+	}
+
+	// Changes whenever the screen, the safe area or any control's place or size does.
+	private int LayoutKey() {
+		unchecked {
+			int key = Screen.width * 31 + Screen.height;
+			Rect safe = Screen.safeArea;
+			key = key * 31 + Mathf.RoundToInt(safe.x) * 7 + Mathf.RoundToInt(safe.y) * 13 + Mathf.RoundToInt(safe.width) * 17 + Mathf.RoundToInt(safe.height);
+			foreach (Target target in targets) {
+				if (target.rect == null || !target.rect.gameObject.activeInHierarchy) {
+					key = key * 31 + 1;
+					continue;
+				}
+				Rect area = LocalRect(space, target.rect);
+				key = key * 31 + Mathf.RoundToInt(area.xMin) * 7 + Mathf.RoundToInt(area.yMin) * 13 + Mathf.RoundToInt(area.width) * 17 + Mathf.RoundToInt(area.height);
+			}
+			return key;
+		}
+	}
+
+	// One line of the panel: number badge, name, and what it does.
+	private static void AddRow(RectTransform panel, int index, Target target) {
 		float y = -116f - index * RowHeight;
 
 		Image badge = Badge(panel, index + 1);
@@ -139,35 +207,134 @@ public class ControlHintOverlay : MonoBehaviour {
 		PixelUI.Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(140f, y - (RowHeight - title.rectTransform.sizeDelta.y) / 2f),
 			title.rectTransform.sizeDelta);
 
-		bool showKey = pc && !string.IsNullOrEmpty(target.key);
-		float textWidth = PanelWidth - 320f - (showKey ? 150f : 40f);
+		float textWidth = PanelWidth - RowTextLeft - 36f;
 		TextMeshProUGUI text = PixelUI.Label(panel, target.text, 26f, PixelUI.Text, TextAlignmentOptions.Left);
-		PixelUI.Place(text.rectTransform, new Vector2(0f, 1f), new Vector2(320f, y - 8f), new Vector2(textWidth, RowHeight - 16f));
+		PixelUI.Place(text.rectTransform, new Vector2(0f, 1f), new Vector2(RowTextLeft, y - 8f), new Vector2(textWidth, RowHeight - 16f));
 
-		if (showKey) {
-			Image key = PixelUI.Frame(panel, "Key", PixelUI.PanelLight, PixelUI.Border);
-			PixelUI.Place(key.rectTransform, new Vector2(1f, 1f), new Vector2(-36f, y - 22f), new Vector2(120f, 60f));
-			key.raycastTarget = false;
-			Image label = PixelUI.PixelText(key.rectTransform, target.key, 3f, PixelUI.Cyan);
-			PixelUI.Place(label.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, label.rectTransform.sizeDelta);
-			label.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-		}
 	}
 
-	// A blinking box around a control with its number in the top-left corner.
-	private static void MarkControl(RectTransform space, RectTransform control, int number) {
-		Rect area = LocalRect(space, control);
-		area = Rect.MinMaxRect(area.xMin - 10f, area.yMin - 10f, area.xMax + 10f, area.yMax + 10f);
-
+	// A blinking box for a control and its number; Layout puts them in place.
+	private static (Image box, Image badge) MarkControl(RectTransform space, int number) {
 		Image box = PixelUI.Frame(space, "HintBox", Color.clear, PixelUI.Yellow);
-		PixelUI.Place(box.rectTransform, new Vector2(0.5f, 0.5f), area.center, area.size);
-		box.rectTransform.pivot = new Vector2(0.5f, 0.5f);
 		box.raycastTarget = false;
 		box.gameObject.AddComponent<HintBlink>();
-
 		Image badge = Badge(space, number);
-		PixelUI.Place(badge.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(area.xMin, area.yMax), new Vector2(BadgeSize, BadgeSize));
-		badge.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+		return (box, badge);
+	}
+
+	private static void PlaceCentred(RectTransform rect, Rect area) {
+		PixelUI.Place(rect, new Vector2(0.5f, 0.5f), area.center, area.size);
+	}
+
+	// The numbers sit on a corner of their boxes, the same corner for every control on one side of the screen so
+	// the guide looks tidy: the outer top corner (top-left on the left side, top-right on the right) when that
+	// covers nothing, otherwise the corner that covers the least of the other controls, numbers and screen edge.
+	private static Rect[] BadgeSpots(List<Rect> boxes, Rect space) {
+		Rect[] result = new Rect[boxes.Count];
+		List<Rect> placed = new List<Rect>();
+		foreach (bool rightSide in new[] { false, true }) {
+			List<int> group = new List<int>();
+			for (int i = 0; i < boxes.Count; i++) {
+				if (boxes[i].center.x > space.center.x == rightSide) group.Add(i);
+			}
+			if (group.Count == 0) continue;
+
+			Rect[] best = null;
+			float bestCovered = float.MaxValue;
+			for (int corner = 0; corner < 4; corner++) {
+				Rect[] spots = new Rect[group.Count];
+				List<Rect> others = new List<Rect>(placed);
+				float covered = 0f;
+				for (int k = 0; k < group.Count; k++) {
+					spots[k] = CornerSpot(boxes[group[k]], corner, rightSide);
+					covered += Covered(spots[k], group[k], boxes, others, space);
+					others.Add(spots[k]);
+				}
+				if (covered < bestCovered) {
+					best = spots;
+					bestCovered = covered;
+					if (covered <= 0f) break;
+				}
+			}
+			for (int k = 0; k < group.Count; k++) {
+				result[group[k]] = best[k];
+				placed.Add(best[k]);
+			}
+		}
+		return result;
+	}
+
+	// 0 outer top, 1 inner top, 2 outer bottom, 3 inner bottom.
+	private static Rect CornerSpot(Rect box, int corner, bool rightSide) {
+		bool outer = corner % 2 == 0;
+		float x = outer == rightSide ? box.xMax : box.xMin;
+		float y = corner < 2 ? box.yMax : box.yMin;
+		return new Rect(new Vector2(x, y) - Vector2.one * (BadgeSize / 2f), Vector2.one * BadgeSize);
+	}
+
+	// How much of the other controls, other numbers and the area off screen a number would cover.
+	private static float Covered(Rect badge, int index, List<Rect> boxes, List<Rect> numbers, Rect space) {
+		float covered = BadgeSize * BadgeSize - OverlapArea(badge, space);
+		for (int i = 0; i < boxes.Count; i++) {
+			if (i != index) covered += OverlapArea(badge, Grow(boxes[i], -BadgeTolerance));
+		}
+		foreach (Rect other in numbers) covered += OverlapArea(badge, other);
+		return covered;
+	}
+
+	// The biggest size (down to MinPanelScale) and the spot closest to the preferred one where the panel covers
+	// nothing in `taken`. If nothing fits, the preferred spot at the smallest size.
+	private static void PlacePanel(Vector2 size, Rect space, List<Rect> taken, out Vector2 centre, out float scale) {
+		for (scale = 1f; scale > MinPanelScale - 0.01f; scale -= 0.05f) {
+			Vector2 half = size * scale / 2f;
+			Vector2 min = space.min + Vector2.one * ScreenMargin + half;
+			Vector2 max = space.max - Vector2.one * ScreenMargin - half;
+			if (min.x > max.x || min.y > max.y) continue;
+
+			bool found = false;
+			float bestDistance = float.MaxValue;
+			centre = PreferredPanelCentre;
+			foreach (float x in Steps(min.x, max.x, PreferredPanelCentre.x)) {
+				foreach (float y in Steps(min.y, max.y, PreferredPanelCentre.y)) {
+					Vector2 candidate = new Vector2(x, y);
+					float distance = (candidate - PreferredPanelCentre).sqrMagnitude;
+					if (distance >= bestDistance) continue;
+
+					Rect area = Grow(new Rect(candidate - half, half * 2f), PanelGap);
+					if (OverlapsAny(area, taken)) continue;
+					centre = candidate;
+					bestDistance = distance;
+					found = true;
+				}
+			}
+			if (found) return;
+		}
+
+		scale = MinPanelScale;
+		centre = PreferredPanelCentre;
+	}
+
+	// Evenly spaced values from `from` to `to`, plus `preferred` when it is in range so it can be picked exactly.
+	private static IEnumerable<float> Steps(float from, float to, float preferred) {
+		if (preferred >= from && preferred <= to) yield return preferred;
+		for (float value = from; value <= to; value += PlacementStep) yield return value;
+	}
+
+	private static bool OverlapsAny(Rect area, List<Rect> rects) {
+		foreach (Rect other in rects) {
+			if (area.Overlaps(other)) return true;
+		}
+		return false;
+	}
+
+	private static float OverlapArea(Rect a, Rect b) {
+		float width = Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin);
+		float height = Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin);
+		return width > 0f && height > 0f ? width * height : 0f;
+	}
+
+	private static Rect Grow(Rect rect, float amount) {
+		return Rect.MinMaxRect(rect.xMin - amount, rect.yMin - amount, rect.xMax + amount, rect.yMax + amount);
 	}
 
 	// A dark square with a big bright number, readable on top of any control colour.
@@ -181,12 +348,30 @@ public class ControlHintOverlay : MonoBehaviour {
 	}
 
 	// A rect's area in `space`'s local coordinates (centre origin, since `space` is pivoted in the middle).
+	// All four corners count, so rotated parts (the down arrow beside DASH is turned 180 degrees) come out right.
 	private static Rect LocalRect(RectTransform space, RectTransform rect) {
 		Vector3[] corners = new Vector3[4];
 		rect.GetWorldCorners(corners);
-		Vector2 min = space.InverseTransformPoint(corners[0]);
-		Vector2 max = space.InverseTransformPoint(corners[2]);
+		Vector2 min = Vector2.positiveInfinity;
+		Vector2 max = Vector2.negativeInfinity;
+		foreach (Vector3 corner in corners) {
+			Vector2 local = space.InverseTransformPoint(corner);
+			min = Vector2.Min(min, local);
+			max = Vector2.Max(max, local);
+		}
 		return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+	}
+
+	// The area of a control and everything shown inside or beside it, in `space`'s local coordinates.
+	private static Rect LocalBounds(RectTransform space, RectTransform control) {
+		Rect bounds = LocalRect(space, control);
+		foreach (RectTransform part in control.GetComponentsInChildren<RectTransform>()) {
+			Rect area = LocalRect(space, part);
+			if (area.width <= 0f || area.height <= 0f) continue; // empty holders such as the ammo pip root
+			bounds = Rect.MinMaxRect(Mathf.Min(bounds.xMin, area.xMin), Mathf.Min(bounds.yMin, area.yMin),
+				Mathf.Max(bounds.xMax, area.xMax), Mathf.Max(bounds.yMax, area.yMax));
+		}
+		return bounds;
 	}
 
 	private void OnDestroy() {

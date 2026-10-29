@@ -65,12 +65,24 @@ public class MapDecorator : MonoBehaviour {
 
 	private void Decorate(Tilemap walls) {
 		instance = this;
+		MakeWallsSolid(walls);
 		if (!TryGetWallBounds(walls, out BoundsInt bounds)) return;
 
 		DecorateWalls(walls, bounds);
 		CreateFloor(walls, bounds);
 		CreateStarfield(walls, bounds);
 		CreateSpawnPads();
+	}
+
+	// The scenes build the wall collider as outlines only: a ship pushed inside a block (an ArcDash moves the
+	// ship straight to each point of its circle) was then held in by the outline from the inside and stuck for good,
+	// and overlap checks such as ArenaBounds.IsClear did not see the inside of a block. Solid polygons fix both:
+	// physics pushes an overlapping ship back out. Done on every machine, so collisions stay the same everywhere.
+	private static void MakeWallsSolid(Tilemap walls) {
+		CompositeCollider2D composite = walls.GetComponent<CompositeCollider2D>();
+		if (composite == null || composite.geometryType == CompositeCollider2D.GeometryType.Polygons) return;
+		composite.geometryType = CompositeCollider2D.GeometryType.Polygons;
+		composite.GenerateGeometry();
 	}
 
 	// The serialized bounds can be stale, so measure the cells that really hold a tile.

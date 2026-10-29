@@ -172,8 +172,8 @@ public class GameMenu : MonoBehaviour {
 
 		// Small row: loadout and settings, plus EXIT on desktop.
 		bool showExit = !Application.isMobilePlatform;
-		float rowWidth = showExit ? 4 * 200f + 3 * 16f : 3 * 240f + 2 * 16f;
-		float buttonWidth = showExit ? 200f : 240f;
+		float rowWidth = showExit ? 4 * 220f + 3 * 16f : 3 * 240f + 2 * 16f;
+		float buttonWidth = showExit ? 220f : 240f;
 		float x = -rowWidth / 2f + buttonWidth / 2f;
 		AddRowButton(window, "SHIP", PixelUI.Blue, ref x, buttonWidth, ShipSkinMenu.Show);
 		AddRowButton(window, "ITEMS", PixelUI.Purple, ref x, buttonWidth, PowerUpGuideMenu.Show);

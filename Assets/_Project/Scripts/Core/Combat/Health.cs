@@ -71,6 +71,7 @@ public class Health : NetworkBehaviour, IDamageable {
 		if (network.IsOwner && !network.IsBot) {
 			GameEffects.ShakeCamera(0.25f, 0.18f);
 			Haptics.Play(Haptics.Strength.Medium);
+			HitDirectionIndicator.LocalShipHit(transform.position);
 		}
 	}
 

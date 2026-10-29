@@ -159,6 +159,29 @@ public static class PixelFont {
 		return run.glyph.GetLength(0) + (run.marks.Contains(Horn) ? 2 : 0);
 	}
 
+	// Render leaves room above the letters for stacked accents and below them for the dot, so in a centred
+	// label the letters of "HƯỚNG DẪN" sit lower than those of "CÀI ĐẶT". This is how far (in font pixels)
+	// the letters are below the middle of the sprite, compared with text without accents; move a centred
+	// label up by it and words with and without accents line up.
+	public static float AccentShift(string text) {
+		int above = 0;
+		int below = 0;
+		int stacked = 0;
+		bool letter = false;
+		foreach (char raw in (text ?? string.Empty).Normalize(NormalizationForm.FormD).ToUpperInvariant()) {
+			if (CharUnicodeInfo.GetUnicodeCategory(raw) != UnicodeCategory.NonSpacingMark) {
+				letter = raw != ' ';
+				stacked = 0;
+				continue;
+			}
+			if (!letter) continue; // Render drops marks that follow a space
+			if (raw == DotBelow) below = 2;
+			else if (raw == Horn) above = Mathf.Max(above, 1);
+			else if (AboveMarks.ContainsKey(raw)) above = Mathf.Max(above, ++stacked * 3);
+		}
+		return (above - below) / 2f;
+	}
+
 	public static Sprite Render(string text, Color color) {
 		return Render(text, color, color, DefaultOutline, DefaultShadow);
 	}

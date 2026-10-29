@@ -10,11 +10,13 @@ public class BulletNetwork : ProjectileBase {
 	private const float VisualScale = 1.7f;
 	private const float HaloScale = 2.6f;   // relative to the bullet sprite
 	private const float HaloAlpha = 0.35f;
+	private const float TrailInterval = 0.02f; // a short trail of fading pixels shows which way a bullet flies
 
 	private static Sprite haloSprite;
 
 	private SpriteRenderer body;
 	private SpriteRenderer halo;
+	private float nextTrailAt;
 
 	protected override void Awake() {
 		base.Awake();
@@ -41,6 +43,12 @@ public class BulletNetwork : ProjectileBase {
 		Color color = body.color;
 		color.a *= HaloAlpha;
 		halo.color = color;
+
+		if (!IsSpawned || Time.time < nextTrailAt || rb == null || rb.linearVelocity.sqrMagnitude < 1f) return;
+		nextTrailAt = Time.time + TrailInterval;
+		Color trail = Color.Lerp(body.color, Color.white, 0.25f);
+		trail.a = 0.7f;
+		GameEffects.Pixel(rb.position, Vector2.zero, trail, 0.16f, 0.14f);
 	}
 
 	// A soft round glow, one world unit across at scale 1 (matching a 1-unit bullet sprite).

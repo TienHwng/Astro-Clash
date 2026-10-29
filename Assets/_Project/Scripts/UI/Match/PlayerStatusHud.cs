@@ -12,6 +12,12 @@ public class PlayerStatusHud : MonoBehaviour {
 	private const int SortingOrder = 92; // above the on-screen controls (90), below the menus and result screen
 	private const float MiniMapPixel = 4f; // UI units per arena tile on the mini map
 	private const int MaxSegments = 6;
+	// Labels (HP / PILOT, DASH) get a column of their own and the bars start after it, so a longer
+	// translation ("LƯỚT", "PHI CÔNG") shrinks to fit instead of running into the bars.
+	private const float LabelLeft = 24f;
+	private const float LabelColumn = 140f;
+	private const float BarsLeft = LabelLeft + LabelColumn + 12f;
+	private const float PanelWidth = 500f; // three health blocks plus a shield block
 	private const float ShipRefreshSeconds = 0.5f;
 
 	private static readonly Color HealthColor = new Color32(0x4f, 0xd0, 0x7a, 255);
@@ -33,9 +39,6 @@ public class PlayerStatusHud : MonoBehaviour {
 	private string shownState;
 
 	private MatchMode mode = MatchMode.Deathmatch;
-	private bool wasDashing;
-	private float dashStartedAt = -100f;
-	private float cooldownStartedAt = -100f;
 	private bool wasPilot;
 	private float pilotStartedAt;
 
@@ -55,6 +58,7 @@ public class PlayerStatusHud : MonoBehaviour {
 	private readonly List<bool> mineArmed = new List<bool>();
 	private Sprite arrowSprite;
 	private Image arenaOutline;
+	private Image shotLine; // the laser / missile aim line while aiming with POWER
 
 	// Kill feed
 	private const int FeedLines = 5;
@@ -231,28 +235,30 @@ public class PlayerStatusHud : MonoBehaviour {
 	private void BuildStatusPanel(RectTransform screen) {
 		Image panel = PixelUI.Frame(screen, "StatusPanel", new Color(0.09f, 0.12f, 0.2f, 0.85f), PixelUI.Border);
 		statusPanel = panel.rectTransform;
-		PixelUI.Place(statusPanel, new Vector2(0f, 1f), new Vector2(30f, -30f), new Vector2(470f, 160f));
+		PixelUI.Place(statusPanel, new Vector2(0f, 1f), new Vector2(30f, -30f), new Vector2(PanelWidth, 160f));
 		panel.raycastTarget = false;
 
 		healthLabel = PixelUI.PixelText(statusPanel, "HP", 4f, PixelUI.Text);
-		PixelUI.Place(healthLabel.rectTransform, new Vector2(0f, 1f), new Vector2(24f, -30f), healthLabel.rectTransform.sizeDelta);
+		PixelUI.Place(healthLabel.rectTransform, new Vector2(0f, 1f), new Vector2(LabelLeft, -30f), healthLabel.rectTransform.sizeDelta);
 
 		segments = new Image[MaxSegments];
 		for (int i = 0; i < MaxSegments; i++) {
 			segments[i] = PixelUI.Frame(statusPanel, $"Life{i}", HealthColor, PixelUI.Edge);
 			segments[i].raycastTarget = false;
-			PixelUI.Place(segments[i].rectTransform, new Vector2(0f, 1f), new Vector2(110f + i * 86f, -24f), new Vector2(76f, 44f));
+			PixelUI.Place(segments[i].rectTransform, new Vector2(0f, 1f), new Vector2(BarsLeft + i * 86f, -24f), new Vector2(76f, 44f));
 		}
 		shieldSegment = PixelUI.Frame(statusPanel, "Shield", PixelUI.Cyan, PixelUI.Edge);
 		shieldSegment.raycastTarget = false;
 
 		Image dashLabel = PixelUI.PixelText(statusPanel, "DASH", 4f, PixelUI.Text);
-		PixelUI.Place(dashLabel.rectTransform, new Vector2(0f, 1f), new Vector2(24f, -100f), dashLabel.rectTransform.sizeDelta);
+		PixelUI.SetPixelTextFit(dashLabel, "DASH", 4f, LabelColumn, PixelUI.Text, PixelUI.Text);
+		PixelUI.Place(dashLabel.rectTransform, new Vector2(0f, 1f), new Vector2(LabelLeft, -100f), dashLabel.rectTransform.sizeDelta);
 
 		Image dashTrack = PixelUI.Frame(statusPanel, "DashTrack", PixelUI.Edge, PixelUI.Border);
 		dashTrack.raycastTarget = false;
-		PixelUI.Place(dashTrack.rectTransform, new Vector2(0f, 1f), new Vector2(130f, -96f), new Vector2(316f, 40f));
-		dashInnerWidth = 316f - 24f;
+		float dashWidth = PanelWidth - BarsLeft - 24f;
+		PixelUI.Place(dashTrack.rectTransform, new Vector2(0f, 1f), new Vector2(BarsLeft, -96f), new Vector2(dashWidth, 40f));
+		dashInnerWidth = dashWidth - 24f;
 
 		dashFillRect = PixelUI.NewRect(dashTrack.rectTransform, "DashFill");
 		dashFillRect.anchorMin = new Vector2(0f, 0f);
@@ -281,9 +287,7 @@ public class PlayerStatusHud : MonoBehaviour {
 		if (!hasShip) {
 			bool watching = CameraHandler.Instance != null && CameraHandler.Instance.SpectatingName != null;
 			SetState(mode == MatchMode.Rounds ? (watching ? "SPECTATING" : "ELIMINATED") : "RESPAWNING");
-			wasDashing = false;
 			wasPilot = false;
-			dashStartedAt = cooldownStartedAt = -100f;
 			return;
 		}
 		SetState(null);
@@ -337,32 +341,21 @@ public class PlayerStatusHud : MonoBehaviour {
 		bool shielded = health.HasShield.Value;
 		shieldSegment.gameObject.SetActive(shielded);
 		if (shielded) {
-			PixelUI.Place(shieldSegment.rectTransform, new Vector2(0f, 1f), new Vector2(110f + lives * 86f, -24f), new Vector2(44f, 44f));
+			PixelUI.Place(shieldSegment.rectTransform, new Vector2(0f, 1f), new Vector2(BarsLeft + lives * 86f, -24f), new Vector2(44f, 44f));
 		}
 
-		PixelUI.SetPixelText(healthLabel, pilot ? "PILOT" : "HP", 4f, pilot ? PilotColor : PixelUI.Text, pilot ? PilotColor : PixelUI.Text);
+		PixelUI.SetPixelTextFit(healthLabel, pilot ? "PILOT" : "HP", 4f, LabelColumn, pilot ? PilotColor : PixelUI.Text, pilot ? PilotColor : PixelUI.Text);
 	}
 
-	// Full when ArcDash is ready, drains while dashing, refills over the cooldown.
+	// The ArcDash stamina bar: yellow when full, cyan while it can start a dash, grey when too low to start one.
 	private void UpdateDash(ShipController local) {
 		ShipArcDash arcDash = local.abilities != null ? local.abilities.arcDash : null;
-		if (arcDash == null || local.stats == null) return;
+		if (arcDash == null) return;
 
-		bool dashing = arcDash.IsActive;
-		if (dashing && !wasDashing) dashStartedAt = Time.time;
-		if (!dashing && wasDashing) cooldownStartedAt = Time.time;
-		wasDashing = dashing;
-
-		float stamina;
-		if (dashing) {
-			stamina = 1f - Mathf.Clamp01((Time.time - dashStartedAt) / Mathf.Max(0.01f, local.stats.arcDashDuration));
-		} else {
-			stamina = Mathf.Clamp01((Time.time - cooldownStartedAt) / Mathf.Max(0.01f, local.stats.arcDashCooldown));
-		}
-
+		float stamina = arcDash.Energy;
 		bool pilot = local.health != null && local.health.IsPilot.Value;
 		dashFillRect.offsetMax = new Vector2(12f + dashInnerWidth * stamina, -12f);
-		dashFill.color = pilot ? PixelUI.Muted : stamina >= 1f ? PixelUI.Yellow : PixelUI.Cyan;
+		dashFill.color = pilot || !arcDash.CanStart ? PixelUI.Muted : stamina >= 1f ? PixelUI.Yellow : PixelUI.Cyan;
 	}
 
 	// ---- Mini map ---------------------------------------------------------------------------------------------
@@ -481,6 +474,8 @@ public class PlayerStatusHud : MonoBehaviour {
 		}
 		HideFrom(shipDots, used);
 
+		UpdateShotLine();
+
 		// Mines in red: dim while arming, blinking once armed, so players can steer around them.
 		used = 0;
 		if (ItemSystem.Instance != null) {
@@ -503,6 +498,31 @@ public class PlayerStatusHud : MonoBehaviour {
 			}
 		}
 		HideFrom(pickupDots, used);
+	}
+
+	// The aim line for a laser or missile, the same one drawn in the arena (it stops at walls and turns red on a
+	// ship), so you can line up a shot at someone off screen.
+	private void UpdateShotLine() {
+		if (shotLine == null) {
+			shotLine = PixelUI.NewRect(mapArea, "ShotLine").gameObject.AddComponent<Image>();
+			shotLine.raycastTarget = false;
+		}
+		shotLine.gameObject.SetActive(ShipAimGuide.ShotShown);
+		if (!ShipAimGuide.ShotShown) return;
+
+		Vector2 scale = new Vector2(mapArea.rect.width / worldSize.x, mapArea.rect.height / worldSize.y);
+		Vector2 delta = Vector2.Scale(ShipAimGuide.ShotTo - ShipAimGuide.ShotFrom, scale);
+		RectTransform rect = shotLine.rectTransform;
+		rect.anchorMin = rect.anchorMax = new Vector2(
+			Mathf.Clamp01((ShipAimGuide.ShotFrom.x - worldMin.x) / worldSize.x),
+			Mathf.Clamp01((ShipAimGuide.ShotFrom.y - worldMin.y) / worldSize.y));
+		rect.pivot = new Vector2(0f, 0.5f);
+		rect.anchoredPosition = Vector2.zero;
+		rect.sizeDelta = new Vector2(delta.magnitude, 3f);
+		rect.localEulerAngles = new Vector3(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
+		shotLine.color = ShipAimGuide.ShotOnTarget ? PixelUI.Red : PixelUI.Yellow;
+		// Under the ship arrows, so your own arrow still shows where the line starts.
+		rect.SetSiblingIndex(Mathf.Max(0, mapArea.childCount - shipDots.Count - 1));
 	}
 
 	private void PlaceDot(List<Image> pool, int index, Vector3 worldPosition, float size, Color color, Sprite sprite, float rotation) {

@@ -5,17 +5,21 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Settings window in two columns. Left: music and sound volume, frame-rate cap (30 / 60 / 120), vibration.
-// Right: language, on-screen button size, which hand holds the joystick, and bringing back the control guide.
+// Settings window in two columns. Left: master, music and sound volume, frame-rate cap (30 / 60 / 120), vibration.
+// Right: language, on-screen button size, which hand holds the joystick, aim assist, and bringing back the control guide.
 // Opened from the main menu, the lobby and the in-match menu.
 public class SettingsPanel : MonoBehaviour {
 	private const int SortingOrder = 300;
-	private const float ColumnWidth = 720f;
-	private const float LabelWidth = 230f;
-	private static readonly float[] RowY = { 220f, 90f, -40f, -170f };
+	// Sized for the longest labels: "HƯỚNG DẪN" (232 wide) and "TIẾNG VIỆT" on a two-choice button.
+	private const float ColumnWidth = 800f;
+	private const float LabelWidth = 270f;
+	private const float ChoiceGap = 10f;
+	private static readonly float[] RowY = { 250f, 140f, 30f, -80f, -190f };
 
 	private static SettingsPanel instance;
 
+	private Slider masterSlider;
+	private Image masterValue;
 	private Slider musicSlider;
 	private Image musicValue;
 	private Slider sfxSlider;
@@ -23,6 +27,8 @@ public class SettingsPanel : MonoBehaviour {
 	private PixelButton[] frameRateButtons;
 	private PixelButton vibrationOn;
 	private PixelButton vibrationOff;
+	private PixelButton aimAssistOn;
+	private PixelButton aimAssistOff;
 
 	private PixelButton english;
 	private PixelButton vietnamese;
@@ -53,35 +59,39 @@ public class SettingsPanel : MonoBehaviour {
 		RectTransform screen = PixelUI.CreateScreen(transform, "SettingsCanvas", SortingOrder);
 		PixelUI.Fill(screen.parent, "Dim", PixelUI.Dim).transform.SetAsFirstSibling();
 
-		RectTransform window = PixelUI.Window(screen, "SettingsWindow", "SETTINGS", new Vector2(2f * ColumnWidth + 120f, 820f), PixelUI.Cyan);
+		RectTransform window = PixelUI.Window(screen, "SettingsWindow", "SETTINGS", new Vector2(2f * ColumnWidth + 80f, 900f), PixelUI.Cyan);
 		const float left = -ColumnWidth / 2f - 20f;
 		const float right = ColumnWidth / 2f + 20f;
 
 		// ---- Left column: sound, frame rate, vibration
-		musicSlider = AddSliderRow(window, left, RowY[0], "MUSIC", out musicValue, value => {
+		masterSlider = AddSliderRow(window, left, RowY[0], "MASTER", out masterValue, value => {
+			GameSettings.MasterVolume = value;
+			ShowPercent(masterValue, value);
+		});
+		musicSlider = AddSliderRow(window, left, RowY[1], "MUSIC", out musicValue, value => {
 			GameSettings.MusicVolume = value;
 			ShowPercent(musicValue, value);
 		});
-		sfxSlider = AddSliderRow(window, left, RowY[1], "SOUND FX", out sfxValue, value => {
+		sfxSlider = AddSliderRow(window, left, RowY[2], "SOUND FX", out sfxValue, value => {
 			GameSettings.SfxVolume = value;
 			ShowPercent(sfxValue, value);
 		});
 
-		AddLabel(window, left, RowY[2], "FPS");
+		AddLabel(window, left, RowY[3], "FPS");
 		frameRateButtons = new PixelButton[GameSettings.FrameRateOptions.Length];
 		for (int i = 0; i < frameRateButtons.Length; i++) {
 			int frameRate = GameSettings.FrameRateOptions[i];
-			frameRateButtons[i] = AddChoice(window, left, RowY[2], i, frameRateButtons.Length, frameRate.ToString(), () => {
+			frameRateButtons[i] = AddChoice(window, left, RowY[3], i, frameRateButtons.Length, frameRate.ToString(), () => {
 				GameSettings.FrameRate = frameRate;
 				Refresh();
 			});
 		}
 
-		AddLabel(window, left, RowY[3], "VIBRATE");
-		vibrationOn = AddChoice(window, left, RowY[3], 0, 2, "ON", () => SetVibration(true));
-		vibrationOff = AddChoice(window, left, RowY[3], 1, 2, "OFF", () => SetVibration(false));
+		AddLabel(window, left, RowY[4], "VIBRATE");
+		vibrationOn = AddChoice(window, left, RowY[4], 0, 2, "ON", () => SetVibration(true));
+		vibrationOff = AddChoice(window, left, RowY[4], 1, 2, "OFF", () => SetVibration(false));
 
-		// ---- Right column: language, controls, guide
+		// ---- Right column: language, controls, aim help, guide
 		AddLabel(window, right, RowY[0], "LANGUAGE");
 		english = AddChoice(window, right, RowY[0], 0, 2, "ENGLISH", () => SetLanguage(GameLanguage.English));
 		vietnamese = AddChoice(window, right, RowY[0], 1, 2, "TIẾNG VIỆT", () => SetLanguage(GameLanguage.Vietnamese));
@@ -89,16 +99,18 @@ public class SettingsPanel : MonoBehaviour {
 		sizeSlider = AddSliderRow(window, right, RowY[1], "BUTTONS", out sizeValue, value => {
 			GameSettings.ControlScale = value;
 			ShowPercent(sizeValue, GameSettings.ControlScale);
-		});
-		sizeSlider.minValue = GameSettings.MinControlScale;
-		sizeSlider.maxValue = GameSettings.MaxControlScale;
+		}, GameSettings.MinControlScale, GameSettings.MaxControlScale);
 
 		AddLabel(window, right, RowY[2], "HAND");
 		rightHand = AddChoice(window, right, RowY[2], 0, 2, "RIGHT", () => SetLeftHanded(false));
 		leftHand = AddChoice(window, right, RowY[2], 1, 2, "LEFT", () => SetLeftHanded(true));
 
-		AddLabel(window, right, RowY[3], "GUIDE");
-		hintsButton = AddChoice(window, right, RowY[3], 0, 1, "SHOW CONTROL HINTS", () => {
+		AddLabel(window, right, RowY[3], "AIM HELP");
+		aimAssistOn = AddChoice(window, right, RowY[3], 0, 2, "ON", () => SetAimAssist(true));
+		aimAssistOff = AddChoice(window, right, RowY[3], 1, 2, "OFF", () => SetAimAssist(false));
+
+		AddLabel(window, right, RowY[4], "GUIDE");
+		hintsButton = AddChoice(window, right, RowY[4], 0, 1, "SHOW CONTROL HINTS", () => {
 			// In a match it marks the real controls; in the menus it shows over a set of sample controls.
 			ControlHintOverlay.ResetShown();
 			if (!MobileControls.ShowControlHintsNow()) MobileControls.ShowControlHintsPreview();
@@ -126,18 +138,20 @@ public class SettingsPanel : MonoBehaviour {
 
 	// One of `count` equal buttons filling the space right of the label.
 	private static PixelButton AddChoice(RectTransform window, float columnX, float y, int index, int count, string text, Action onClick) {
-		const float gap = 16f;
 		float areaLeft = columnX - ColumnWidth / 2f + LabelWidth;
 		float areaWidth = ColumnWidth - LabelWidth - 20f;
-		float width = (areaWidth - gap * (count - 1)) / count;
-		float x = areaLeft + index * (width + gap) + width / 2f;
+		float width = (areaWidth - ChoiceGap * (count - 1)) / count;
+		float x = areaLeft + index * (width + ChoiceGap) + width / 2f;
 
 		PixelButton button = PixelUI.Button(window, text, new Vector2(width, 80f), PixelUI.PanelLight, () => onClick(), 4f);
 		PixelUI.Place(button.Rect, new Vector2(0.5f, 0.5f), new Vector2(x, y), new Vector2(width, 80f));
 		return button;
 	}
 
-	private static Slider AddSliderRow(RectTransform window, float columnX, float y, string text, out Image value, Action<float> onChange) {
+	// The range is set before the slider reports changes: setting a minimum above the starting value of 0 moves
+	// the value, and a listener already attached would save that as the player's choice (this kept button size at 80%).
+	private static Slider AddSliderRow(RectTransform window, float columnX, float y, string text, out Image value, Action<float> onChange,
+		float min = 0f, float max = 1f) {
 		AddLabel(window, columnX, y, text);
 		float areaLeft = columnX - ColumnWidth / 2f + LabelWidth;
 		const float valueWidth = 120f;
@@ -146,6 +160,8 @@ public class SettingsPanel : MonoBehaviour {
 		Slider slider = PixelUI.Slider(window, new Vector2(sliderWidth, 60f), PixelUI.Cyan);
 		RectTransform rect = (RectTransform)slider.transform;
 		PixelUI.Place(rect, new Vector2(0.5f, 0.5f), new Vector2(areaLeft + sliderWidth / 2f, y), new Vector2(sliderWidth, 60f));
+		slider.minValue = min;
+		slider.maxValue = max;
 		slider.onValueChanged.AddListener(v => onChange(v));
 
 		value = PixelUI.PixelText(window, "100%", 4f, PixelUI.Yellow);
@@ -160,6 +176,11 @@ public class SettingsPanel : MonoBehaviour {
 		GameSettings.Vibration = on;
 		Refresh();
 		if (on) Haptics.Play(Haptics.Strength.Medium); // a sample
+	}
+
+	private void SetAimAssist(bool on) {
+		GameSettings.AimAssist = on;
+		Refresh();
 	}
 
 	private void SetLeftHanded(bool left) {
@@ -186,6 +207,8 @@ public class SettingsPanel : MonoBehaviour {
 	}
 
 	private void Refresh() {
+		masterSlider.SetValueWithoutNotify(GameSettings.MasterVolume);
+		ShowPercent(masterValue, GameSettings.MasterVolume);
 		musicSlider.SetValueWithoutNotify(GameSettings.MusicVolume);
 		ShowPercent(musicValue, GameSettings.MusicVolume);
 		sfxSlider.SetValueWithoutNotify(GameSettings.SfxVolume);
@@ -198,6 +221,8 @@ public class SettingsPanel : MonoBehaviour {
 		}
 		Select(vibrationOn, GameSettings.Vibration);
 		Select(vibrationOff, !GameSettings.Vibration);
+		Select(aimAssistOn, GameSettings.AimAssist);
+		Select(aimAssistOff, !GameSettings.AimAssist);
 		Select(english, GameSettings.Language == GameLanguage.English);
 		Select(vietnamese, GameSettings.Language == GameLanguage.Vietnamese);
 		Select(rightHand, !GameSettings.LeftHanded);

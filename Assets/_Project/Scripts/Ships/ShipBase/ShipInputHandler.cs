@@ -40,9 +40,8 @@ public class ShipInputHandler : NetworkBehaviour {
 	public bool TriggerPowerUpPressed { get; private set; }
 	public Vector2 DashPivot { get; private set; }
 
-	// Orbit direction for ArcDash. Drag the DASH button up for clockwise, down for counter-clockwise.
+	// Orbit direction for ArcDash, worked out from the way the DASH button was dragged.
 	public ArcDashDirection DashDirection { get; private set; } = ArcDashDirection.CounterClockwise;
-	public bool DashDirectionChanged { get; private set; }
 
 	// How far ahead of the ship the joystick direction is projected to make an aim point.
 	private const float JoystickAimDistance = 10f;
@@ -52,6 +51,17 @@ public class ShipInputHandler : NetworkBehaviour {
 
 	private Vector2 lastJoystickDir;
 	private bool hasJoystickDir;
+
+	// Aim assist for the joystick, which is much coarser than a mouse: an enemy within a narrow cone of the
+	// aim line pulls the aim most of the way onto it. Only the aim point changes; the server still decides hits.
+	private const float AssistRange = 16f;
+	private const float AssistAngle = 12f;
+	private const float AssistPull = 0.75f;
+
+	// The ship aim assist is currently pulling towards, or null. Shown by ShipAimGuide.
+	public ShipNetwork AimTarget { get; private set; }
+
+	private ShipNetwork self;
 
 	public void Tick() {
 		// The on-screen joystick and FIRE button are used on every platform; WASD drives the joystick on PC.
@@ -65,9 +75,14 @@ public class ShipInputHandler : NetworkBehaviour {
 				hasJoystickDir = true;
 			}
 			Vector2 dir = hasJoystickDir ? lastJoystickDir : (Vector2)transform.up;
-			MouseWorldPos = (Vector2)transform.position + dir * JoystickAimDistance;
+			Vector2 aim = hasJoystickDir ? ApplyAimAssist(dir) : dir;
+			if (!hasJoystickDir) AimTarget = null;
+			// Aiming a laser or missile with POWER: the ship turns to the POWER direction instead.
+			if (MobileControls.TryGetPowerAim(out Vector2 powerAim)) aim = ApplyAimAssist(powerAim);
+			MouseWorldPos = (Vector2)transform.position + aim * JoystickAimDistance;
 			DashPivot = (Vector2)transform.position + dir * JoystickDashRadius;
 		} else {
+			AimTarget = null;
 			MouseWorldPos = Utils.GetMouseWorldPosition();
 			DashPivot = MouseWorldPos;
 		}
@@ -82,11 +97,16 @@ public class ShipInputHandler : NetworkBehaviour {
 			TriggerPowerUpPressed = MobileControls.ConsumePowerUp() || triggerPowerUpAction.WasPressedThisFrame()
 				|| (keyboard != null && keyboard.quoteKey.wasPressedThisFrame);
 
-			// Every dash starts counter-clockwise until the button is dragged.
-			if (DashPressed) DashDirection = ArcDashDirection.CounterClockwise;
-			if (MobileControls.ConsumeDashDirection(out ArcDashDirection requested)) {
-				DashDirectionChanged = !DashPressed && requested != DashDirection;
-				DashDirection = requested;
+			// DASH dragged toward a side orbits around a point on that side, turning the way that keeps the ship
+			// moving where its nose points (so dragging left curves left). A plain press orbits ahead, as before.
+			if (DashPressed) {
+				DashDirection = ArcDashDirection.CounterClockwise;
+				if (MobileControls.ConsumeDashAim(out Vector2 aim)) {
+					DashPivot = (Vector2)transform.position + aim * JoystickDashRadius;
+					Vector2 nose = transform.up;
+					bool left = nose.x * aim.y - nose.y * aim.x >= 0f;
+					DashDirection = left ? ArcDashDirection.CounterClockwise : ArcDashDirection.Clockwise;
+				}
 			}
 		} else {
 			ShootPressed = shootAction.WasPressedThisFrame();
@@ -99,11 +119,41 @@ public class ShipInputHandler : NetworkBehaviour {
 		if (Time.timeScale <= 0f) ClearFrameInput();
 	}
 
+	private Vector2 ApplyAimAssist(Vector2 dir) {
+		AimTarget = null;
+		if (!GameSettings.AimAssist) return dir;
+		if (self == null) self = GetComponentInParent<ShipNetwork>();
+
+		Vector2 origin = transform.position;
+		float bestScore = float.MaxValue;
+		Vector2 bestDir = dir;
+		foreach (ShipNetwork other in ShipNetwork.All) {
+			if (other == null || other == self || !other.IsSpawned || !other.isActiveAndEnabled) continue;
+			ShipController controller = other.GetComponent<ShipController>();
+			if (controller != null && controller.health != null && controller.health.IsDead) continue;
+
+			Vector2 toOther = (Vector2)other.transform.position - origin;
+			float distance = toOther.magnitude;
+			if (distance < 0.01f || distance > AssistRange) continue;
+			float angle = Vector2.Angle(dir, toOther);
+			if (angle > AssistAngle) continue;
+
+			// Prefer the ship closest to the aim line, then the nearer one.
+			float score = angle + distance * 0.5f;
+			if (score < bestScore) {
+				bestScore = score;
+				bestDir = toOther / distance;
+				AimTarget = other;
+			}
+		}
+
+		return AimTarget == null ? dir : ((Vector2)Vector3.Slerp(dir, bestDir, AssistPull)).normalized;
+	}
+
 	public void ClearFrameInput() {
 		ShootPressed = false;
 		DashPressed = false;
 		DashReleased = false;
 		TriggerPowerUpPressed = false;
-		DashDirectionChanged = false;
 	}
 }

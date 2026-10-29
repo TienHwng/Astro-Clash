@@ -44,6 +44,8 @@ public static class MatchStats {
 			if (ship == null || ship.PlayerId == ownerId) continue;
 			if (Vector2.Distance(ship.transform.position, position) <= HitDistance) {
 				Hits = Mathf.Min(Shots, Hits + 1);
+				GameEffects.HitMarker(position);
+				Haptics.Play(Haptics.Strength.Light);
 				return;
 			}
 		}
@@ -54,6 +56,9 @@ public static class MatchStats {
 		if (kind == KillKind.Kill && killerId == me && victimId != me) {
 			Kills++;
 			Haptics.Play(Haptics.Strength.Heavy);
+			// The victim's ship is still there when the kill is announced (the despawn comes after it).
+			ShipNetwork victim = ShipNetwork.Find(victimId);
+			if (victim != null) GameEffects.FloatingText((Vector2)victim.transform.position + Vector2.up * 0.8f, "+1", PixelUI.Yellow);
 		}
 		// In Rounds a destroyed hull only ejects the pilot; that is not a death yet.
 		if (victimId == me && kind != KillKind.ShipDown) {

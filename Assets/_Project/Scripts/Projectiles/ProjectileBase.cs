@@ -17,6 +17,9 @@ public class ProjectileBase : NetworkBehaviour, IProjectile {
 	// Every projectile flying right now, so the HUD does not have to search the scene each frame.
 	public static readonly List<ProjectileBase> Active = new List<ProjectileBase>();
 
+	// The player id of whoever fired it (a client id, or a Bots id).
+	public ulong OwnerId => ownerId;
+
 	protected virtual void Awake() {
 		rb = GetComponent<Rigidbody2D>();
 	}
@@ -47,6 +50,7 @@ public class ProjectileBase : NetworkBehaviour, IProjectile {
 	public override void OnNetworkDespawn() {
 		Active.Remove(this);
 		MatchStats.BulletGone(ownerId, transform.position);
+		HitDirectionIndicator.ProjectileGone(ownerId, transform.position, rb != null ? rb.linearVelocity : Vector2.zero);
 		base.OnNetworkDespawn();
 	}
 
