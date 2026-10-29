@@ -11,24 +11,63 @@ using UnityEngine.UI;
 // Match timer, result screen and Play Again button. Built in code so no scene changes are needed;
 // MatchManager adds this component to itself.
 public class MatchHud : MonoBehaviour {
-	private static readonly Color WinColor = new Color(0.4f, 1f, 0.5f);
-	private static readonly Color LoseColor = new Color(1f, 0.4f, 0.4f);
 	private static readonly Color NeutralColor = Color.white;
-	private static readonly Color UrgentColor = new Color(1f, 0.35f, 0.35f);
+	private const float TimerPixel = 7f;
 
-	private TextMeshProUGUI timerText;
+	private Image timerText;
+	private Image timerPlate;
+	private string shownTimer;
+	private bool shownUrgent;
 	private GameObject resultPanel;
-	private TextMeshProUGUI resultTitle;
+	private Image resultTitle;
 	private TextMeshProUGUI scoreboardText;
-	private Button playAgainButton;
-	private TextMeshProUGUI playAgainLabel;
+	private PixelButton playAgainButton;
+	private PixelButton nextRoundButton;
+	private PixelButton leaveButton;
+	private TextMeshProUGUI resultSubtitle;
+	private Image winnerShipLeft;
+	private Image winnerShipRight;
+	private UiFireworks fireworks;
+	private GameObject waitingLabel;
+	private TextMeshProUGUI waitingText;
+	private PixelButton readyButton;
+	private bool shownReady;
+	private string shownRematch;
+	private Image statsTitle;
+	private TextMeshProUGUI statsReason;
+	private TextMeshProUGUI statsLine;
 
 	private GameObject connectionLostPanel;
 	private TextMeshProUGUI connectionLostMessage;
+	private TextMeshProUGUI connectionLostCountdown;
+	private string connectionLostReason;
+	private float autoLeaveAt;
+	private const float HostLeftSeconds = 6f;
 	private TextMeshProUGUI toastText;
 	private float toastHideAt;
 	private bool leaving;
 	private NetworkManager subscribedNetworkManager;
+
+	// Tips shown at the start of the first few matches on this device.
+	private const string TipsShownKey = "Tips.MatchesShown";
+	private const int TipsForMatches = 3;
+	private const float TipSeconds = 4f;
+	private static readonly string[] Tips = {
+		"Shoot behind you to fly forward - every shot pushes your ship back.",
+		"Hold DASH to orbit; drag it up or down to change direction.",
+		"Fly over items to pick them up, then press POWER to use them.",
+	};
+	private TextMeshProUGUI tipText;
+	private int tipIndex = -1;
+	private float nextTipAt;
+	private bool tipsChecked;
+
+	// Start countdown (3, 2, 1, FIGHT!) and kill-streak banners, big in the middle of the screen.
+	private Image bigText;
+	private string shownBigText;
+	private float fightHideAt;
+	private Image streakText;
+	private float streakHideAt;
 
 	private MatchSnapshot snapshot;
 	private float snapshotReceivedAt;
@@ -53,15 +92,29 @@ public class MatchHud : MonoBehaviour {
 
 	private void OnEnable() {
 		MatchManager.StateChanged += OnStateChanged;
+		MatchManager.StreakHappened += OnStreak;
 	}
 
 	private void OnDisable() {
 		MatchManager.StateChanged -= OnStateChanged;
+		MatchManager.StreakHappened -= OnStreak;
 	}
 
 	private void OnStateChanged(MatchSnapshot newSnapshot) {
 		snapshot = newSnapshot;
-		snapshotReceivedAt = Time.unscaledTime;
+
+		// The first time a match starts here, decide whether this player still gets beginner tips.
+		if (!tipsChecked && newSnapshot.phase == MatchPhase.Playing) {
+			tipsChecked = true;
+			int shown = PlayerPrefs.GetInt(TipsShownKey, 0);
+			if (shown < TipsForMatches) {
+				PlayerPrefs.SetInt(TipsShownKey, shown + 1);
+				PlayerPrefs.Save();
+				tipIndex = 0;
+				nextTipAt = Time.unscaledTime + 1f; // a moment after the match starts
+			}
+		}
+		snapshotReceivedAt = Time.time; // game time, so a paused practice match does not tick down
 		RefreshResultPanel();
 	}
 
@@ -69,20 +122,101 @@ public class MatchHud : MonoBehaviour {
 		if (toastText.gameObject.activeSelf && Time.unscaledTime >= toastHideAt) {
 			toastText.gameObject.SetActive(false);
 		}
+		UpdateConnectionLost();
+		if (resultPanel.activeSelf) UpdateRematch();
+		UpdateTips();
+		UpdateCountdown();
+		if (streakText.gameObject.activeSelf && Time.unscaledTime >= streakHideAt) streakText.gameObject.SetActive(false);
 
 		if (snapshot == null) {
-			timerText.text = string.Empty;
+			timerPlate.gameObject.SetActive(false);
 			return;
 		}
+		timerPlate.gameObject.SetActive(true);
 
-		float timeLeft = snapshot.timeLeft;
-		if (snapshot.phase == MatchPhase.Playing) {
-			timeLeft = Mathf.Max(0f, timeLeft - (Time.unscaledTime - snapshotReceivedAt));
+		string text;
+		bool urgent;
+		if (snapshot.mode == MatchMode.Rounds) {
+			// Rounds have no clock; show which round this is instead.
+			text = snapshot.suddenDeath && snapshot.phase == MatchPhase.Playing ? "SUDDEN DEATH" : Loc.F("ROUND {0}", Mathf.Max(1, snapshot.round));
+			urgent = snapshot.suddenDeath;
+		} else {
+			float timeLeft = snapshot.timeLeft;
+			if (snapshot.phase == MatchPhase.Playing) {
+				timeLeft = Mathf.Max(0f, timeLeft - (Time.time - snapshotReceivedAt));
+			}
+
+			int totalSeconds = Mathf.CeilToInt(timeLeft);
+			text = $"{totalSeconds / 60}:{totalSeconds % 60:00}";
+			urgent = snapshot.phase == MatchPhase.Playing && totalSeconds <= 10;
+		}
+		if (text != shownTimer || urgent != shownUrgent) {
+			shownTimer = text;
+			shownUrgent = urgent;
+			Color top = urgent ? PixelUI.Red : PixelUI.Text;
+			Color bottom = urgent ? Color.Lerp(PixelUI.Red, PixelUI.Orange, 0.5f) : PixelUI.Cyan;
+			float pixel = snapshot.mode == MatchMode.Rounds ? TimerPixel * 0.7f : TimerPixel;
+			PixelUI.SetPixelText(timerText, text, pixel, top, bottom);
+			timerPlate.rectTransform.sizeDelta = new Vector2(Mathf.Max(300f, timerText.rectTransform.sizeDelta.x + 60f), 110f);
+		}
+	}
+
+	// 3, 2, 1 while ships are held, then FIGHT! for a moment once they are let go.
+	private void UpdateCountdown() {
+		string text = null;
+		if (snapshot != null && snapshot.phase == MatchPhase.Playing) {
+			float left = snapshot.countdown - (Time.time - snapshotReceivedAt);
+			if (left > 0f) {
+				text = Mathf.CeilToInt(left).ToString();
+				fightHideAt = Time.time + 0.8f + left;
+			} else if (Time.time < fightHideAt) {
+				text = "FIGHT!";
+			}
 		}
 
-		int totalSeconds = Mathf.CeilToInt(timeLeft);
-		timerText.text = $"{totalSeconds / 60}:{totalSeconds % 60:00}";
-		timerText.color = snapshot.phase == MatchPhase.Playing && totalSeconds <= 10 ? UrgentColor : NeutralColor;
+		bigText.gameObject.SetActive(text != null);
+		if (text == null || text == shownBigText) return;
+		shownBigText = text;
+		bool fight = text == "FIGHT!";
+		PixelUI.SetPixelText(bigText, text, fight ? 16f : 22f, fight ? PixelUI.Yellow : PixelUI.Text, fight ? PixelUI.Orange : PixelUI.Cyan);
+	}
+
+	private void OnStreak(ulong playerId, int count) {
+		string name = MatchManager.LatestSnapshot != null ? MatchManager.LatestSnapshot.NameOf(playerId) : Bots.DisplayName(playerId);
+		string call = Loc.T(count == 2 ? "DOUBLE KILL" : count == 3 ? "TRIPLE KILL" : Loc.F("{0} IN A ROW", count));
+		// The pixel font only has plain letters, so show the name in it only when it fits that set.
+		string label = IsPixelFriendly(name) ? $"{name}: {call}" : call;
+		PixelUI.SetPixelText(streakText, label, 7f, PixelUI.Yellow, PixelUI.Red);
+		streakText.gameObject.SetActive(true);
+		streakHideAt = Time.unscaledTime + 2.2f;
+	}
+
+	private static bool IsPixelFriendly(string text) {
+		foreach (char c in text) {
+			if (!(c >= 'a' && c <= 'z') && !(c >= 'A' && c <= 'Z') && !(c >= '0' && c <= '9') && c != ' ' && c != '-' && c != '.') return false;
+		}
+		return text.Length <= 16;
+	}
+
+	private void UpdateTips() {
+		if (tipIndex < 0) return;
+		if (ControlHintOverlay.IsOpen) {
+			// Wait for the control guide to close, then start the tips a moment later.
+			nextTipAt = Time.unscaledTime + 1f;
+			tipText.gameObject.SetActive(false);
+			return;
+		}
+		if (Time.unscaledTime < nextTipAt) return;
+
+		if (tipIndex >= Tips.Length || (snapshot != null && snapshot.phase == MatchPhase.Ended)) {
+			tipText.gameObject.SetActive(false);
+			tipIndex = -1;
+			return;
+		}
+		tipText.text = Loc.T(Tips[tipIndex]);
+		tipText.gameObject.SetActive(true);
+		tipIndex++;
+		nextTipAt = Time.unscaledTime + TipSeconds;
 	}
 
 	private void RefreshResultPanel() {
@@ -93,29 +227,111 @@ public class MatchHud : MonoBehaviour {
 		NetworkManager nm = NetworkManager.Singleton;
 		ulong localId = nm != null ? nm.LocalClientId : ulong.MaxValue;
 
-		if (snapshot.playerIds.Length <= 1) {
-			resultTitle.text = "TIME UP";
-			resultTitle.color = NeutralColor;
+		bool rounds = snapshot.mode == MatchMode.Rounds;
+		bool roundOnly = rounds && !snapshot.matchOver;
+
+		if (!rounds && snapshot.playerIds.Length <= 1) {
+			PixelUI.SetPixelText(resultTitle, "TIME UP", 11f, PixelUI.Text, PixelUI.Cyan);
 		} else if (snapshot.winnerId == MatchSnapshot.NoWinner) {
-			resultTitle.text = "DRAW";
-			resultTitle.color = NeutralColor;
+			PixelUI.SetPixelText(resultTitle, roundOnly ? "NO SURVIVOR" : "DRAW", 11f, PixelUI.Text, PixelUI.Muted);
 		} else if (snapshot.winnerId == localId) {
-			resultTitle.text = "YOU WIN!";
-			resultTitle.color = WinColor;
+			PixelUI.SetPixelText(resultTitle, roundOnly ? "ROUND WON!" : "YOU WIN!", 11f, PixelUI.Yellow, PixelUI.Green);
 		} else {
-			resultTitle.text = "YOU LOSE";
-			resultTitle.color = LoseColor;
+			PixelUI.SetPixelText(resultTitle, roundOnly ? "ROUND LOST" : "YOU LOSE", 11f, PixelUI.Red, PixelUI.Purple);
 		}
 
-		scoreboardText.text = BuildScoreboard(localId);
+		resultSubtitle.text = rounds
+			? (snapshot.matchOver ? Loc.F("Match won after {0} rounds", snapshot.round)
+				: snapshot.suddenDeath ? Loc.F("Tied at {0} points  -  SUDDEN DEATH next round, only the tied players fly", MatchRules.TargetScore)
+				: Loc.F("Round {0} over  -  first to {1} points wins", snapshot.round, MatchRules.TargetScore))
+			: Loc.T("Deathmatch  -  most kills wins");
+		scoreboardText.text = BuildScoreboard(localId, rounds ? "pts" : "kills");
+		RefreshStats(rounds);
 
+		// The winner's ship beside the title, and fireworks when somebody actually won.
+		ShipNetwork winnerShip = snapshot.winnerId != MatchSnapshot.NoWinner ? ShipNetwork.Find(snapshot.winnerId) : null;
+		bool showWinner = winnerShip != null;
+		winnerShipLeft.gameObject.SetActive(showWinner);
+		winnerShipRight.gameObject.SetActive(showWinner);
+		if (showWinner) {
+			Sprite sprite = ShipSkins.Get(winnerShip.SkinIndex);
+			winnerShipLeft.sprite = sprite;
+			winnerShipRight.sprite = sprite;
+		}
+		fireworks.enabled = snapshot.winnerId != MatchSnapshot.NoWinner;
+
+		// Host: PLAY AGAIN, NEXT ROUND (Rounds, while nobody has won yet), LEAVE. Others: READY and LEAVE.
 		bool isHost = nm != null && nm.IsServer;
 		playAgainButton.gameObject.SetActive(isHost);
-		playAgainLabel.text = "Play Again";
-		resultPanel.transform.Find("WaitingLabel").gameObject.SetActive(!isHost);
+		nextRoundButton.gameObject.SetActive(isHost && roundOnly);
+		readyButton.gameObject.SetActive(!isHost);
+		shownRematch = null;
+		UpdateRematch();
+		LayoutResultButtons();
 	}
 
-	private string BuildScoreboard(ulong localId) {
+	// The line above the buttons: for the host, how many players asked for a rematch; for everyone else,
+	// whether they have pressed READY yet.
+	private void UpdateRematch() {
+		NetworkManager nm = NetworkManager.Singleton;
+		bool isHost = nm != null && nm.IsServer;
+
+		string text;
+		if (isHost) {
+			text = RematchVotes.Total > 0 && RematchVotes.ReadyCount > 0
+				? Loc.F("{0} of {1} players want a rematch", RematchVotes.ReadyCount, RematchVotes.Total)
+				: null;
+		} else {
+			text = Loc.T(RematchVotes.LocalReady ? "You are ready. Waiting for the host..." : "Waiting for host...");
+		}
+
+		waitingLabel.SetActive(text != null);
+		if (text != null && text != shownRematch) {
+			shownRematch = text;
+			waitingText.text = text;
+			waitingText.color = isHost ? PixelUI.Green : PixelUI.Muted;
+		}
+
+		if (!isHost && RematchVotes.LocalReady != shownReady) {
+			shownReady = RematchVotes.LocalReady;
+			readyButton.SetInteractable(!shownReady);
+		}
+	}
+
+	// Centres whichever of PLAY AGAIN / NEXT ROUND / LEAVE are visible along the bottom of the result window.
+	private void LayoutResultButtons() {
+		PixelButton[] buttons = { playAgainButton, nextRoundButton, readyButton, leaveButton };
+		const float width = 290f;
+		const float gap = 20f;
+
+		int visible = 0;
+		foreach (PixelButton button in buttons) {
+			if (button.gameObject.activeSelf) visible++;
+		}
+
+		float x = -(visible * width + (visible - 1) * gap) / 2f + width / 2f;
+		foreach (PixelButton button in buttons) {
+			if (!button.gameObject.activeSelf) continue;
+			PixelUI.Place(button.Rect, new Vector2(0.5f, 0f), new Vector2(x, 40f), new Vector2(width, 96f));
+			button.Rect.pivot = new Vector2(0.5f, 0f);
+			x += width + gap;
+		}
+	}
+
+	// This player's own numbers and a title, so there is something to beat next time.
+	private void RefreshStats(bool rounds) {
+		string title = MatchStats.Title(out string reason);
+		PixelUI.SetPixelText(statsTitle, title, 5f, PixelUI.Yellow, PixelUI.Orange);
+		statsReason.text = Loc.T(reason);
+
+		PowerUpType favourite = MatchStats.FavouriteItem(out int uses);
+		string item = favourite == PowerUpType.None ? Loc.T("no items") : $"{Loc.T(MatchStats.ItemName(favourite))} x{uses}";
+		string accuracy = MatchStats.Shots > 0 ? $"{Mathf.RoundToInt(MatchStats.Accuracy * 100f)}%" : "-";
+		string scope = Loc.T(rounds ? "This match" : "You");
+		statsLine.text = Loc.F("{0}:  {1} kills   {2} deaths   {3} accuracy   {4}", scope, MatchStats.Kills, MatchStats.Deaths, accuracy, item);
+	}
+
+	private string BuildScoreboard(ulong localId, string unit) {
 		int count = snapshot.playerIds.Length;
 		ulong[] ids = (ulong[])snapshot.playerIds.Clone();
 		int[] kills = (int[])snapshot.kills.Clone();
@@ -123,16 +339,22 @@ public class MatchHud : MonoBehaviour {
 		Array.Reverse(kills);
 		Array.Reverse(ids);
 
+		// Rank, name, and the score in its own column: the leader in gold, you in cyan. Equal scores share a rank.
+		string unitLabel = Loc.T(unit);
 		StringBuilder sb = new StringBuilder();
+		int rank = 0;
 		for (int i = 0; i < count; i++) {
-			string name = ids[i] == localId ? "You" : $"Player {ids[i]}";
-			sb.AppendLine($"{name}: {kills[i]} kills");
+			if (i == 0 || kills[i] != kills[i - 1]) rank = i + 1;
+			bool you = ids[i] == localId;
+			string name = you ? Loc.F("{0} (you)", snapshot.NameOf(ids[i])) : snapshot.NameOf(ids[i]);
+			string color = you ? "#4fc3e6" : rank == 1 && kills[i] > 0 ? "#ffd166" : "#e8eef7";
+			sb.AppendLine($"<color={color}>{rank}.  {name}<pos=72%>{kills[i]} {unitLabel}</color>");
 		}
 		return sb.ToString();
 	}
 
 	private void OnClientDisconnected(ulong clientId) {
-		if (leaving) return;
+		if (leaving || SessionExit.IsLeaving) return;
 
 		NetworkManager nm = NetworkManager.Singleton;
 		if (nm == null) return;
@@ -140,13 +362,27 @@ public class MatchHud : MonoBehaviour {
 		// Our own link to the host dropped (host quit, Wi-Fi lost, transport timeout).
 		if (!nm.IsServer && clientId == nm.LocalClientId) {
 			string reason = nm.DisconnectReason;
-			connectionLostMessage.text = string.IsNullOrEmpty(reason) ? "Lost connection to the host." : reason;
+			connectionLostReason = string.IsNullOrEmpty(reason) ? "The host left the match, or the connection dropped." : reason;
+			connectionLostMessage.text = Loc.T(connectionLostReason);
+			autoLeaveAt = Time.unscaledTime + HostLeftSeconds;
 			connectionLostPanel.SetActive(true);
 			return;
 		}
 
 		// Someone else left; the match carries on.
-		ShowToast($"Player {clientId} left the match");
+		string name = snapshot != null ? snapshot.NameOf(clientId) : $"Player {clientId}";
+		ShowToast(Loc.F("{0} left the match", name));
+	}
+
+	// Nobody has to tap anything: after a few seconds everyone is taken back to the lobby.
+	private void UpdateConnectionLost() {
+		if (!connectionLostPanel.activeSelf || leaving) return;
+		float left = autoLeaveAt - Time.unscaledTime;
+		if (left <= 0f) {
+			OnBackClicked();
+			return;
+		}
+		connectionLostCountdown.text = Loc.F("Back to the lobby in {0}...", Mathf.CeilToInt(left));
 	}
 
 	private void ShowToast(string message) {
@@ -162,14 +398,12 @@ public class MatchHud : MonoBehaviour {
 		if (GameSessionManager.Instance != null) GameSessionManager.Instance.QuitGame();
 		if (LobbyManager.Instance != null) LobbyManager.Instance.LeaveLobby();
 
-		NetworkManager nm = NetworkManager.Singleton;
-		if (nm != null && nm.IsListening) nm.Shutdown();
+		SessionExit.Leave();
+	}
 
-		// Builds that ship without the lobby (it is disabled in Build Settings) return to the current scene's start screen.
-		string targetScene = Application.CanStreamedLevelBeLoaded(SceneName.LobbyScene.ToString())
-			? SceneName.LobbyScene.ToString()
-			: SceneManager.GetActiveScene().name;
-		SceneManager.LoadScene(targetScene);
+	private void OnNextRoundClicked() {
+		if (MatchManager.Instance == null) return;
+		MatchManager.Instance.ServerNextRound();
 	}
 
 	private void OnPlayAgainClicked() {
@@ -186,100 +420,110 @@ public class MatchHud : MonoBehaviour {
 	}
 
 	private void BuildUi() {
-		GameObject canvasGo = new GameObject("MatchHudCanvas");
-		canvasGo.transform.SetParent(transform, false);
+		RectTransform screen = PixelUI.CreateScreen(transform, "MatchHudCanvas", 100);
+		Transform canvas = screen.parent;
 
-		Canvas canvas = canvasGo.AddComponent<Canvas>();
-		canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-		canvas.sortingOrder = 100;
+		// Timer on a small plate at the top centre.
+		timerPlate = PixelUI.Frame(screen, "TimerPlate", new Color(0.09f, 0.12f, 0.2f, 0.85f), PixelUI.Border);
+		PixelUI.Place(timerPlate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(300f, 110f));
+		timerPlate.raycastTarget = false;
+		timerText = PixelUI.PixelText(timerPlate.rectTransform, "2:00", TimerPixel, PixelUI.Text, PixelUI.Cyan);
+		PixelUI.Place(timerText.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, timerText.rectTransform.sizeDelta);
+		timerPlate.gameObject.SetActive(false);
 
-		CanvasScaler scaler = canvasGo.AddComponent<CanvasScaler>();
-		scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-		scaler.referenceResolution = new Vector2(1920f, 1080f);
-		scaler.matchWidthOrHeight = 0.5f;
-		canvasGo.AddComponent<GraphicRaycaster>();
+		// Result screen
+		RectTransform result = PixelUI.NewRect(canvas, "ResultPanel");
+		PixelUI.Stretch(result);
+		PixelUI.Fill(result, "Dim", new Color(0f, 0f, 0f, 0.55f));
+		resultPanel = result.gameObject;
 
-		timerText = CreateText("Timer", canvasGo.transform, 72, TextAlignmentOptions.Center);
-		RectTransform timerRect = timerText.rectTransform;
-		timerRect.anchorMin = timerRect.anchorMax = new Vector2(0.5f, 1f);
-		timerRect.pivot = new Vector2(0.5f, 1f);
-		timerRect.anchoredPosition = new Vector2(0f, -30f);
-		timerRect.sizeDelta = new Vector2(400f, 100f);
-		timerText.raycastTarget = false;
+		RectTransform window = PixelUI.Window(result, "ResultWindow", "RESULTS", new Vector2(1000f, 950f), PixelUI.Yellow);
+		resultTitle = PixelUI.PixelText(window, "DRAW", 11f, PixelUI.Text, PixelUI.Muted);
+		PixelUI.Place(resultTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -130f), resultTitle.rectTransform.sizeDelta);
 
-		resultPanel = new GameObject("ResultPanel", typeof(RectTransform), typeof(Image));
-		resultPanel.transform.SetParent(canvasGo.transform, false);
-		RectTransform panelRect = (RectTransform)resultPanel.transform;
-		panelRect.anchorMin = panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-		panelRect.sizeDelta = new Vector2(700f, 600f);
-		resultPanel.GetComponent<Image>().color = new Color(0.04f, 0.05f, 0.1f, 0.96f);
+		winnerShipLeft = PixelUI.NewRect(window, "WinnerShipLeft").gameObject.AddComponent<Image>();
+		winnerShipRight = PixelUI.NewRect(window, "WinnerShipRight").gameObject.AddComponent<Image>();
+		foreach (Image ship in new[] { winnerShipLeft, winnerShipRight }) {
+			ship.preserveAspect = true;
+			ship.raycastTarget = false;
+			ship.gameObject.SetActive(false);
+		}
+		PixelUI.Place(winnerShipLeft.rectTransform, new Vector2(0.5f, 1f), new Vector2(-400f, -115f), new Vector2(140f, 140f));
+		PixelUI.Place(winnerShipRight.rectTransform, new Vector2(0.5f, 1f), new Vector2(400f, -115f), new Vector2(140f, 140f));
+		winnerShipLeft.rectTransform.localEulerAngles = new Vector3(0f, 0f, -20f);
+		winnerShipRight.rectTransform.localEulerAngles = new Vector3(0f, 0f, 20f);
 
-		resultTitle = CreateText("Title", resultPanel.transform, 96, TextAlignmentOptions.Center);
-		SetRect(resultTitle.rectTransform, new Vector2(0f, 120f), new Vector2(660f, 140f), 0.5f, 1f);
-		resultTitle.rectTransform.anchoredPosition = new Vector2(0f, -30f);
+		fireworks = window.gameObject.AddComponent<UiFireworks>();
+		fireworks.enabled = false;
 
-		scoreboardText = CreateText("Scoreboard", resultPanel.transform, 44, TextAlignmentOptions.Center);
-		SetRect(scoreboardText.rectTransform, Vector2.zero, new Vector2(660f, 260f), 0.5f, 0.5f);
-		scoreboardText.rectTransform.anchoredPosition = new Vector2(0f, 10f);
+		resultSubtitle = PixelUI.Label(window, string.Empty, 30f, PixelUI.Muted, TextAlignmentOptions.Center);
+		PixelUI.Place(resultSubtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -255f), new Vector2(900f, 44f));
 
-		GameObject buttonGo = new GameObject("PlayAgainButton", typeof(RectTransform), typeof(Image), typeof(Button));
-		buttonGo.transform.SetParent(resultPanel.transform, false);
-		RectTransform buttonRect = (RectTransform)buttonGo.transform;
-		SetRect(buttonRect, Vector2.zero, new Vector2(360f, 100f), 0.5f, 0f);
-		buttonRect.anchoredPosition = new Vector2(0f, 60f);
-		buttonGo.GetComponent<Image>().color = new Color(0.2f, 0.55f, 1f);
-		playAgainButton = buttonGo.GetComponent<Button>();
-		playAgainButton.onClick.AddListener(OnPlayAgainClicked);
+		Image board = PixelUI.Frame(window, "Scoreboard", PixelUI.Edge, PixelUI.Border);
+		PixelUI.Place(board.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -310f), new Vector2(760f, 260f));
+		scoreboardText = PixelUI.Label(board.rectTransform, string.Empty, 38f, PixelUI.Text, TextAlignmentOptions.MidlineLeft);
+		PixelUI.Stretch(scoreboardText.rectTransform, 20f);
+		scoreboardText.margin = new Vector4(50f, 0f, 30f, 0f);
 
-		playAgainLabel = CreateText("Label", buttonGo.transform, 48, TextAlignmentOptions.Center);
-		playAgainLabel.rectTransform.anchorMin = Vector2.zero;
-		playAgainLabel.rectTransform.anchorMax = Vector2.one;
-		playAgainLabel.rectTransform.offsetMin = playAgainLabel.rectTransform.offsetMax = Vector2.zero;
-		playAgainLabel.raycastTarget = false;
+		// Your own numbers under the scoreboard.
+		Image stats = PixelUI.Frame(window, "Stats", PixelUI.PanelLight, PixelUI.Border);
+		PixelUI.Place(stats.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -585f), new Vector2(900f, 150f));
+		statsTitle = PixelUI.PixelText(stats.rectTransform, "ROOKIE", 5f, PixelUI.Yellow, PixelUI.Orange);
+		PixelUI.Place(statsTitle.rectTransform, new Vector2(0f, 1f), new Vector2(30f, -22f), statsTitle.rectTransform.sizeDelta);
+		statsReason = PixelUI.Label(stats.rectTransform, string.Empty, 26f, PixelUI.Muted, TextAlignmentOptions.Right);
+		PixelUI.Place(statsReason.rectTransform, new Vector2(1f, 1f), new Vector2(-30f, -26f), new Vector2(480f, 40f));
+		statsLine = PixelUI.Label(stats.rectTransform, string.Empty, 30f, PixelUI.Text, TextAlignmentOptions.Left);
+		PixelUI.Place(statsLine.rectTransform, new Vector2(0f, 0f), new Vector2(30f, 22f), new Vector2(840f, 44f));
 
-		TextMeshProUGUI waiting = CreateText("WaitingLabel", resultPanel.transform, 40, TextAlignmentOptions.Center);
-		SetRect(waiting.rectTransform, Vector2.zero, new Vector2(660f, 100f), 0.5f, 0f);
-		waiting.rectTransform.anchoredPosition = new Vector2(0f, 60f);
-		waiting.text = "Waiting for host...";
-		waiting.color = new Color(1f, 1f, 1f, 0.7f);
+		playAgainButton = PixelUI.Button(window, "PLAY AGAIN", new Vector2(290f, 96f), PixelUI.Green, OnPlayAgainClicked, 4f);
+		nextRoundButton = PixelUI.Button(window, "NEXT ROUND", new Vector2(290f, 96f), PixelUI.Orange, OnNextRoundClicked, 4f);
+		readyButton = PixelUI.Button(window, "READY", new Vector2(290f, 96f), PixelUI.Green, RematchVotes.SendReady, 4f);
+		leaveButton = PixelUI.Button(window, "LEAVE", new Vector2(290f, 96f), PixelUI.Red, SessionExit.Leave, 4f);
+
+		TextMeshProUGUI waiting = PixelUI.Label(window, "Waiting for host...", 32f, PixelUI.Muted, TextAlignmentOptions.Center);
+		waiting.gameObject.name = "WaitingLabel";
+		PixelUI.Place(waiting.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(700f, 44f));
+		waitingLabel = waiting.gameObject;
+		waitingText = waiting;
 
 		resultPanel.SetActive(false);
 
-		toastText = CreateText("Toast", canvasGo.transform, 40, TextAlignmentOptions.Center);
+		bigText = PixelUI.PixelText(screen, "3", 22f, PixelUI.Text, PixelUI.Cyan);
+		PixelUI.Place(bigText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 120f), bigText.rectTransform.sizeDelta);
+		bigText.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+		bigText.gameObject.SetActive(false);
+
+		streakText = PixelUI.PixelText(screen, "DOUBLE KILL", 7f, PixelUI.Yellow, PixelUI.Red);
+		PixelUI.Place(streakText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -170f), streakText.rectTransform.sizeDelta);
+		streakText.rectTransform.pivot = new Vector2(0.5f, 1f);
+		streakText.gameObject.SetActive(false);
+
+		tipText = PixelUI.Label(screen, string.Empty, 32f, PixelUI.Yellow, TextAlignmentOptions.Center);
+		PixelUI.Place(tipText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 130f), new Vector2(1100f, 50f));
+		tipText.outlineWidth = 0.25f;
+		tipText.outlineColor = new Color32(0x0a, 0x0d, 0x17, 255);
+		tipText.gameObject.SetActive(false);
+
+		toastText = CreateText("Toast", screen, 40, TextAlignmentOptions.Center);
 		SetRect(toastText.rectTransform, new Vector2(0f, -150f), new Vector2(900f, 70f), 0.5f, 1f);
-		toastText.color = new Color(1f, 0.85f, 0.4f);
+		toastText.color = PixelUI.Yellow;
 		toastText.raycastTarget = false;
 		toastText.gameObject.SetActive(false);
 
 		// Built last so it draws above everything else.
-		connectionLostPanel = new GameObject("ConnectionLostPanel", typeof(RectTransform), typeof(Image));
-		connectionLostPanel.transform.SetParent(canvasGo.transform, false);
-		RectTransform lostRect = (RectTransform)connectionLostPanel.transform;
-		lostRect.anchorMin = Vector2.zero;
-		lostRect.anchorMax = Vector2.one;
-		lostRect.offsetMin = lostRect.offsetMax = Vector2.zero;
-		connectionLostPanel.GetComponent<Image>().color = new Color(0.04f, 0.05f, 0.1f, 0.97f);
+		RectTransform lost = PixelUI.NewRect(canvas, "ConnectionLostPanel");
+		PixelUI.Stretch(lost);
+		PixelUI.Fill(lost, "Dim", new Color(0f, 0f, 0f, 0.85f));
+		connectionLostPanel = lost.gameObject;
 
-		TextMeshProUGUI lostTitle = CreateText("Title", connectionLostPanel.transform, 80, TextAlignmentOptions.Center);
-		SetRect(lostTitle.rectTransform, new Vector2(0f, 120f), new Vector2(1400f, 120f), 0.5f, 0.5f);
-		lostTitle.text = "CONNECTION LOST";
-		lostTitle.color = LoseColor;
+		RectTransform lostWindow = PixelUI.Window(lost, "LostWindow", "HOST LEFT", new Vector2(1100f, 600f), PixelUI.Red);
+		connectionLostMessage = PixelUI.Label(lostWindow, string.Empty, 40f, PixelUI.Text, TextAlignmentOptions.Center);
+		PixelUI.Place(connectionLostMessage.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(980f, 140f));
+		connectionLostCountdown = PixelUI.Label(lostWindow, string.Empty, 30f, PixelUI.Muted, TextAlignmentOptions.Center);
+		PixelUI.Place(connectionLostCountdown.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -50f), new Vector2(980f, 44f));
 
-		connectionLostMessage = CreateText("Message", connectionLostPanel.transform, 44, TextAlignmentOptions.Center);
-		SetRect(connectionLostMessage.rectTransform, new Vector2(0f, 10f), new Vector2(1400f, 120f), 0.5f, 0.5f);
-
-		GameObject backGo = new GameObject("BackButton", typeof(RectTransform), typeof(Image), typeof(Button));
-		backGo.transform.SetParent(connectionLostPanel.transform, false);
-		SetRect((RectTransform)backGo.transform, new Vector2(0f, -140f), new Vector2(420f, 100f), 0.5f, 0.5f);
-		backGo.GetComponent<Image>().color = new Color(0.2f, 0.55f, 1f);
-		backGo.GetComponent<Button>().onClick.AddListener(OnBackClicked);
-
-		TextMeshProUGUI backLabel = CreateText("Label", backGo.transform, 48, TextAlignmentOptions.Center);
-		backLabel.rectTransform.anchorMin = Vector2.zero;
-		backLabel.rectTransform.anchorMax = Vector2.one;
-		backLabel.rectTransform.offsetMin = backLabel.rectTransform.offsetMax = Vector2.zero;
-		backLabel.text = "Back to Lobby";
-		backLabel.raycastTarget = false;
+		PixelButton back = PixelUI.Button(lostWindow, "BACK TO LOBBY", new Vector2(520f, 100f), PixelUI.Blue, OnBackClicked, 5f);
+		PixelUI.Place(back.Rect, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(520f, 100f));
 
 		connectionLostPanel.SetActive(false);
 	}
@@ -288,6 +532,10 @@ public class MatchHud : MonoBehaviour {
 		GameObject go = new GameObject(name, typeof(RectTransform));
 		go.transform.SetParent(parent, false);
 		TextMeshProUGUI text = go.AddComponent<TextMeshProUGUI>();
+		if (PixelUI.BodyFont != null) {
+			text.font = PixelUI.BodyFont;
+			size *= 1.2f;
+		}
 		text.fontSize = size;
 		text.alignment = alignment;
 		text.color = NeutralColor;

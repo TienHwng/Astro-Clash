@@ -16,6 +16,12 @@ public class AmmoOrbitVisual : MonoBehaviour
 
     public void Awake()
     {
+        // The prefab has three bullet icons; copy the first one until there is one per bullet the ship can hold.
+        ShipController controller = player.GetComponent<ShipController>();
+        int maxAmmo = controller != null && controller.stats != null ? controller.stats.maxAmmo : transform.childCount;
+        while (transform.childCount > 0 && transform.childCount < maxAmmo)
+            Instantiate(transform.GetChild(0).gameObject, transform);
+
         bullets = new Transform[transform.childCount];
         for (int i = 0; i < bullets.Length; i++)
             bullets[i] = transform.GetChild(i);

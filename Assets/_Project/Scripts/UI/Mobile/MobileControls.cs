@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TMPro;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -10,7 +11,7 @@ using UnityEngine.UI;
 // On PC the joystick can be dragged with the mouse or driven with WASD / arrow keys.
 // Built in code so no scene changes are needed; MatchManager adds this component to itself.
 // ShipInputHandler reads AimInput and the Consume...() methods while IsActive is true.
-// The LAYOUT button lets the player drag every control to a new spot; positions are saved in PlayerPrefs.
+// MENU > CONTROLS LAYOUT lets the player drag every control to a new spot; positions are saved in PlayerPrefs.
 public class MobileControls : MonoBehaviour {
 	private const float JoystickSize = 320f;
 	private const float KnobSize = 130f;
@@ -19,7 +20,8 @@ public class MobileControls : MonoBehaviour {
 	private const float Margin = 80f;
 	private const float ArrowSize = 36f;
 
-	private const string LayoutPrefix = "MobileLayout.";
+	// Bumped when the default layout changes, so everyone starts from the new one.
+	private const string LayoutPrefix = "MobileLayout.v2.";
 	private static readonly Color EditTint = new Color(1f, 1f, 1f, 0.55f);
 
 	public static bool IsActive { get; private set; }
@@ -84,9 +86,7 @@ public class MobileControls : MonoBehaviour {
 	private RectTransform safeAreaRoot;
 	private Image powerBackground;
 	private Image powerIcon;
-	private TextMeshProUGUI powerLabel;
-	private string powerIdleText;
-	private string powerHeldText;
+	private GameObject powerLabel;
 	private Sprite[] powerBackgrounds;
 	private PowerUpType? shownItem;
 	private MobileJoystickPad joystickPad;
@@ -98,13 +98,21 @@ public class MobileControls : MonoBehaviour {
 		MatchHud.EnsureEventSystem();
 		BuildUi();
 		ApplySafeArea();
+		GameSettings.Changed += ApplyControlSettings;
+		BackButton.Register(this, 93, () => IsEditing && current == this, () => SetEditing(false));
+	}
+
+	private void OnDestroy() {
+		GameSettings.Changed -= ApplyControlSettings;
 	}
 
 	private void OnEnable() {
+		current = this;
 		IsActive = true;
 	}
 
 	private void OnDisable() {
+		if (current == this) current = null;
 		IsActive = false;
 		IsEditing = false;
 		AimInput = Vector2.zero;
@@ -131,6 +139,15 @@ public class MobileControls : MonoBehaviour {
 		if (appliedSafeArea != Screen.safeArea || appliedScreenSize.x != Screen.width || appliedScreenSize.y != Screen.height) {
 			ApplySafeArea();
 		}
+	}
+
+	// Presses made while there is no ship (waiting to respawn, spectating) used to wait here and fire on the
+	// new ship's first frame: a DASH tapped while dead started an orbit the moment the ship came back.
+	// At the end of every frame without a ship, nobody is going to read them, so drop them.
+	private void LateUpdate() {
+		NetworkManager nm = NetworkManager.Singleton;
+		bool hasShip = nm != null && nm.IsListening && nm.LocalClient != null && nm.LocalClient.PlayerObject != null;
+		if (!hasShip) firePressed = dashPressed = dashReleased = powerUpPressed = dashDirectionRequested = false;
 	}
 
 	// WASD / arrow keys push the joystick like a finger would. A finger or mouse drag on the pad wins.
@@ -175,12 +192,13 @@ public class MobileControls : MonoBehaviour {
 
 		Canvas canvas = canvasGo.AddComponent<Canvas>();
 		canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-		canvas.sortingOrder = 90; // below MatchHud (100) so the result screen covers the controls
+		// Below MatchHud (100) so the result screen covers the controls; a menu preview sits above the menus.
+		canvas.sortingOrder = buildingPreview ? PreviewSortingOrder : 90;
 
 		CanvasScaler scaler = canvasGo.AddComponent<CanvasScaler>();
 		scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
 		scaler.referenceResolution = new Vector2(1920f, 1080f);
-		scaler.matchWidthOrHeight = 0.5f;
+		canvasGo.AddComponent<AdaptiveScaler>();
 		canvasGo.AddComponent<GraphicRaycaster>();
 
 		GameObject safeGo = new GameObject("SafeArea", typeof(RectTransform));
@@ -197,14 +215,14 @@ public class MobileControls : MonoBehaviour {
 		baseRect.anchoredPosition = new Vector2(Margin + JoystickSize / 2f, Margin + JoystickSize / 2f);
 		RegisterLayoutItem("Aim", baseRect);
 		Image baseImage = baseGo.GetComponent<Image>();
-		baseImage.sprite = CreateCircleSprite(new Color(0.09f, 0.16f, 0.3f, 0.7f), new Color(0.4f, 0.6f, 0.85f, 1f), 0.04f);
+		baseImage.sprite = CreateCircleSprite(new Color(0.09f, 0.13f, 0.24f, 0.75f), PixelUI.Border, JoystickSize, true);
 
 		GameObject knobGo = new GameObject("Knob", typeof(RectTransform), typeof(Image));
 		knobGo.transform.SetParent(baseRect, false);
 		RectTransform knobRect = (RectTransform)knobGo.transform;
 		knobRect.sizeDelta = new Vector2(KnobSize, KnobSize);
 		Image knobImage = knobGo.GetComponent<Image>();
-		knobImage.sprite = CreateCircleSprite(new Color(0.27f, 0.42f, 0.6f, 0.95f), new Color(0.7f, 0.85f, 1f, 1f), 0.08f);
+		knobImage.sprite = CreateCircleSprite(new Color32(0x3c, 0x5a, 0x8c, 240), PixelUI.Cyan, KnobSize, false);
 		knobImage.raycastTarget = false;
 
 		MobileJoystickPad pad = baseGo.GetComponent<MobileJoystickPad>();
@@ -212,19 +230,82 @@ public class MobileControls : MonoBehaviour {
 		pad.travel = JoystickSize / 2f - KnobSize / 2f;
 		joystickPad = pad;
 
-		// Action buttons, laid out like the design mock-up: FIRE on the left, DASH above and POWER-UP below on the right.
+		// Action buttons: FIRE, the one pressed all the time, sits right under the thumb in the corner;
+		// DASH above and POWER below sit to its left.
 		bool showKeyHints = !Application.isMobilePlatform;
-		CreateButton(MobileButtonKind.Fire, "FIRE", showKeyHints ? "Enter" : null, FireSize, new Vector2(-420f, 200f),
-			new Color(0.09f, 0.45f, 0.55f, 0.9f), 56f);
-		CreateButton(MobileButtonKind.Dash, "DASH", showKeyHints ? "Space" : null, SmallButtonSize, new Vector2(-140f, 360f),
-			new Color(0.65f, 0.42f, 0.12f, 0.9f), 38f);
-		CreateButton(MobileButtonKind.PowerUp, "POWER", showKeyHints ? "'" : null, SmallButtonSize, new Vector2(-165f, 165f),
-			new Color(0.45f, 0.25f, 0.65f, 0.9f), 38f);
+		CreateButton(MobileButtonKind.Fire, "FIRE", showKeyHints ? "ENTER" : null, FireSize, new Vector2(-200f, 210f),
+			new Color32(0x1f, 0x7f, 0x9c, 235), 7f);
+		CreateButton(MobileButtonKind.Dash, "DASH", showKeyHints ? "SPACE" : null, SmallButtonSize, new Vector2(-440f, 370f),
+			new Color32(0xc0, 0x72, 0x1c, 235), 4f);
+		CreateButton(MobileButtonKind.PowerUp, "POWER", showKeyHints ? "'" : null, SmallButtonSize, new Vector2(-460f, 145f),
+			new Color32(0x6a, 0x44, 0xb8, 235), 4f);
 
 		BuildPowerButtonDisplay(showKeyHints);
+		Transform fire = safeAreaRoot.Find("FIREButton");
+		if (fire != null) fire.gameObject.AddComponent<FireAmmoRing>();
 
 		LoadLayout();
+		ApplyControlSettings();
 		BuildLayoutEditor();
+		joystickRect = baseRect;
+		if (!buildingPreview) AttachControlHints(baseRect);
+	}
+
+	private static MobileControls current;
+	private RectTransform joystickRect;
+
+	// MENU > CONTROLS LAYOUT. (There is no button for it on the play screen, where it was easy to hit by mistake.)
+	public static void BeginLayoutEdit() {
+		if (current != null) current.SetEditing(true);
+	}
+
+	// Settings: show the control guide right away when a match is on screen. Returns false when there is none.
+	public static bool ShowControlHintsNow() {
+		if (current == null || current.GetComponent<ControlHintOverlay>() != null) return current != null;
+		current.AttachControlHints(current.joystickRect);
+		return true;
+	}
+
+	// First match only: a dimmed guide pointing at each control.
+	// Settings > GUIDE from a menu: sample controls with the guide over them, removed when the guide closes.
+	private const int PreviewSortingOrder = 280; // above the title screen (200), below Settings (300)
+	private static bool buildingPreview;
+
+	public static void ShowControlHintsPreview() {
+		buildingPreview = true;
+		GameObject go = new GameObject("ControlsPreview");
+		MobileControls preview;
+		try {
+			preview = go.AddComponent<MobileControls>();
+		} finally {
+			buildingPreview = false;
+		}
+		ControlHintOverlay.AttachPreview(go, preview.safeAreaRoot, preview.HintTargets(preview.joystickRect), () => Destroy(go));
+	}
+
+	private void AttachControlHints(RectTransform joystick) {
+		ControlHintOverlay.Attach(gameObject, safeAreaRoot, HintTargets(joystick));
+	}
+
+	private ControlHintOverlay.Target[] HintTargets(RectTransform joystick) {
+		return new[] {
+			new ControlHintOverlay.Target {
+				rect = joystick, title = "AIM", key = "WASD",
+				text = "Drag to turn your ship."
+			},
+			new ControlHintOverlay.Target {
+				rect = (RectTransform)safeAreaRoot.Find("FIREButton"), title = "FIRE", key = "ENTER",
+				text = "Shoot. The recoil pushes your ship back!"
+			},
+			new ControlHintOverlay.Target {
+				rect = (RectTransform)safeAreaRoot.Find("DASHButton"), title = "DASH", key = "SPACE",
+				text = "Hold to dash in a circle. Drag up or down to flip the way."
+			},
+			new ControlHintOverlay.Target {
+				rect = (RectTransform)safeAreaRoot.Find("POWERButton"), title = "POWER", key = "'",
+				text = "Use the item you picked up."
+			}
+		};
 	}
 
 	// The POWER button shows whatever item the player is holding, in that item's colour.
@@ -233,32 +314,31 @@ public class MobileControls : MonoBehaviour {
 		if (power == null) return;
 
 		powerBackground = power.GetComponent<Image>();
-		powerLabel = power.Find("Label").GetComponent<TextMeshProUGUI>();
-		powerIdleText = powerLabel.text;
-		powerHeldText = showKeyHints ? "'" : string.Empty;
+		powerLabel = power.Find("Label").gameObject;
 
 		powerBackgrounds = new[] {
 			powerBackground.sprite, // nothing held
-			CreateCircleSprite(new Color(0.75f, 0.3f, 0.1f, 0.9f), new Color(0.85f, 0.95f, 1f, 1f), 0.04f), // missile
-			CreateCircleSprite(new Color(0.15f, 0.55f, 0.3f, 0.9f), new Color(0.85f, 0.95f, 1f, 1f), 0.04f), // repair
-			CreateCircleSprite(new Color(0.1f, 0.45f, 0.65f, 0.9f), new Color(0.85f, 0.95f, 1f, 1f), 0.04f), // shield
-			CreateCircleSprite(new Color(0.7f, 0.2f, 0.5f, 0.9f), new Color(0.85f, 0.95f, 1f, 1f), 0.04f), // laser
-			CreateCircleSprite(new Color(0.5f, 0.35f, 0.1f, 0.9f), new Color(0.85f, 0.95f, 1f, 1f), 0.04f), // mine
-			CreateCircleSprite(new Color(0.15f, 0.5f, 0.5f, 0.9f), new Color(0.85f, 0.95f, 1f, 1f), 0.04f)  // clone
+			ButtonSprite(new Color32(0xc0, 0x4a, 0x1c, 235), SmallButtonSize), // missile
+			ButtonSprite(new Color32(0x2a, 0x9a, 0x52, 235), SmallButtonSize), // repair
+			ButtonSprite(new Color32(0x1f, 0x6f, 0xb0, 235), SmallButtonSize), // shield
+			ButtonSprite(new Color32(0xb0, 0x30, 0x80, 235), SmallButtonSize), // laser
+			ButtonSprite(new Color32(0x80, 0x5a, 0x1c, 235), SmallButtonSize), // mine
+			ButtonSprite(new Color32(0x1f, 0x86, 0x86, 235), SmallButtonSize)  // clone
 		};
 
 		GameObject iconGo = new GameObject("ItemIcon", typeof(RectTransform), typeof(Image));
 		iconGo.transform.SetParent(power, false);
 		RectTransform iconRect = (RectTransform)iconGo.transform;
 		iconRect.anchorMin = iconRect.anchorMax = new Vector2(0.5f, 0.5f);
-		iconRect.sizeDelta = new Vector2(110f, 110f);
-		iconRect.anchoredPosition = new Vector2(0f, 8f);
+		iconRect.sizeDelta = new Vector2(84f, 84f);
+		iconRect.anchoredPosition = new Vector2(0f, showKeyHints ? 18f : 0f);
 		powerIcon = iconGo.GetComponent<Image>();
 		powerIcon.preserveAspect = true;
 		powerIcon.raycastTarget = false;
 		powerIcon.enabled = false;
-		// Keep the label above the icon so the key hint stays readable.
-		powerLabel.transform.SetAsLastSibling();
+		// Keep the key hint above the icon so it stays readable.
+		Transform hint = power.Find("Hint");
+		if (hint != null) hint.SetAsLastSibling();
 	}
 
 	private void UpdatePowerButton() {
@@ -283,14 +363,8 @@ public class MobileControls : MonoBehaviour {
 		};
 		powerBackground.sprite = powerBackgrounds[index];
 
-		if (icon == null) {
-			powerLabel.text = powerIdleText;
-			powerLabel.alignment = TextAlignmentOptions.Center;
-		} else {
-			powerLabel.text = powerHeldText;
-			powerLabel.alignment = TextAlignmentOptions.Bottom;
-			powerLabel.margin = new Vector4(0f, 0f, 0f, 14f);
-		}
+		// The word POWER makes room for the item icon; the key hint stays.
+		powerLabel.SetActive(icon == null);
 	}
 
 	private void RegisterLayoutItem(string key, RectTransform rect) {
@@ -306,16 +380,52 @@ public class MobileControls : MonoBehaviour {
 		}
 	}
 
+	// ---- Size and side (Settings) -------------------------------------------------------------------------------
+
+	// Positions are saved for the right-handed layout; left-handed play shows them mirrored.
+	private bool mirrored;
+
+	private void ApplyControlSettings() {
+		SetMirrored(GameSettings.LeftHanded);
+		float scale = GameSettings.ControlScale;
+		foreach (LayoutItem item in layoutItems) item.rect.localScale = Vector3.one * scale;
+	}
+
+	private void SetMirrored(bool mirror) {
+		if (mirror == mirrored) return;
+		mirrored = mirror;
+		foreach (LayoutItem item in layoutItems) MirrorRect(item.rect);
+
+		// The DASH direction arrows sit on the side of the button that faces the middle of the screen.
+		Transform dash = safeAreaRoot.Find("DASHButton");
+		if (dash == null) return;
+		foreach (string arrow in new[] { "ClockwiseArrow", "CounterClockwiseArrow" }) {
+			RectTransform rect = dash.Find(arrow) as RectTransform;
+			if (rect != null) rect.anchoredPosition = new Vector2(-rect.anchoredPosition.x, rect.anchoredPosition.y);
+		}
+	}
+
+	private static void MirrorRect(RectTransform rect) {
+		rect.anchorMin = new Vector2(1f - rect.anchorMin.x, rect.anchorMin.y);
+		rect.anchorMax = new Vector2(1f - rect.anchorMax.x, rect.anchorMax.y);
+		rect.anchoredPosition = new Vector2(-rect.anchoredPosition.x, rect.anchoredPosition.y);
+	}
+
 	private void SaveLayout() {
+		bool wasMirrored = mirrored;
+		SetMirrored(false);
 		foreach (LayoutItem item in layoutItems) {
 			string prefix = LayoutPrefix + item.key;
 			PlayerPrefs.SetFloat(prefix + ".x", item.rect.anchoredPosition.x);
 			PlayerPrefs.SetFloat(prefix + ".y", item.rect.anchoredPosition.y);
 		}
 		PlayerPrefs.Save();
+		SetMirrored(wasMirrored);
 	}
 
 	private void ResetLayout() {
+		bool wasMirrored = mirrored;
+		SetMirrored(false);
 		foreach (LayoutItem item in layoutItems) {
 			string prefix = LayoutPrefix + item.key;
 			PlayerPrefs.DeleteKey(prefix + ".x");
@@ -323,11 +433,12 @@ public class MobileControls : MonoBehaviour {
 			item.rect.anchoredPosition = item.defaultPosition;
 		}
 		PlayerPrefs.Save();
+		SetMirrored(wasMirrored);
 	}
 
 	private void SetEditing(bool editing) {
 		IsEditing = editing;
-		layoutToggleButton.SetActive(!editing);
+		layoutToggleButton.SetActive(false);
 		layoutEditPanel.SetActive(editing);
 
 		// Drop any aim or held input so nothing sticks when switching modes.
@@ -342,8 +453,8 @@ public class MobileControls : MonoBehaviour {
 	}
 
 	private void BuildLayoutEditor() {
-		layoutToggleButton = CreateTextButton(safeAreaRoot, "LAYOUT", new Vector2(220f, 70f), new Vector2(0.5f, 0f),
-			new Vector2(0f, 30f), new Color(0.1f, 0.15f, 0.25f, 0.8f), () => SetEditing(true));
+		layoutToggleButton = CreateTextButton(safeAreaRoot, "LAYOUT", new Vector2(240f, 72f), new Vector2(0.5f, 0f),
+			new Vector2(0f, 24f), PixelUI.PanelLight, () => SetEditing(true));
 
 		layoutEditPanel = new GameObject("LayoutEditPanel", typeof(RectTransform));
 		layoutEditPanel.transform.SetParent(safeAreaRoot, false);
@@ -352,53 +463,26 @@ public class MobileControls : MonoBehaviour {
 		panelRect.anchorMax = Vector2.one;
 		panelRect.offsetMin = panelRect.offsetMax = Vector2.zero;
 
-		TextMeshProUGUI hint = new GameObject("Hint", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
-		hint.transform.SetParent(panelRect, false);
-		hint.text = "Drag the joystick and buttons to move them";
-		hint.fontSize = 44f;
-		hint.alignment = TextAlignmentOptions.Center;
-		hint.color = new Color(1f, 0.85f, 0.4f);
-		hint.raycastTarget = false;
-		hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-		hint.rectTransform.pivot = new Vector2(0.5f, 1f);
-		hint.rectTransform.anchoredPosition = new Vector2(0f, -200f);
-		hint.rectTransform.sizeDelta = new Vector2(1400f, 80f);
+		Image hint = PixelUI.PixelText(panelRect, "DRAG THE CONTROLS TO MOVE THEM", 4f, PixelUI.Yellow, PixelUI.Orange);
+		PixelUI.Place(hint.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -200f), hint.rectTransform.sizeDelta);
 
-		CreateTextButton(panelRect, "DONE", new Vector2(220f, 70f), new Vector2(0.5f, 0f),
-			new Vector2(-130f, 30f), new Color(0.2f, 0.55f, 1f, 0.95f), () => SetEditing(false));
-		CreateTextButton(panelRect, "RESET", new Vector2(220f, 70f), new Vector2(0.5f, 0f),
-			new Vector2(130f, 30f), new Color(0.5f, 0.2f, 0.2f, 0.95f), ResetLayout);
+		CreateTextButton(panelRect, "DONE", new Vector2(240f, 72f), new Vector2(0.5f, 0f),
+			new Vector2(-135f, 24f), PixelUI.Blue, () => SetEditing(false));
+		CreateTextButton(panelRect, "RESET", new Vector2(240f, 72f), new Vector2(0.5f, 0f),
+			new Vector2(135f, 24f), PixelUI.Red, ResetLayout);
 
 		layoutEditPanel.SetActive(false);
+		layoutToggleButton.SetActive(false);
 	}
 
 	private static GameObject CreateTextButton(Transform parent, string text, Vector2 size, Vector2 anchor, Vector2 position, Color color, UnityAction onClick) {
-		GameObject go = new GameObject(text + "Button", typeof(RectTransform), typeof(Image), typeof(Button));
-		go.transform.SetParent(parent, false);
-		RectTransform rect = (RectTransform)go.transform;
+		PixelButton button = PixelUI.Button(parent, text, size, color, onClick, 4f);
+		RectTransform rect = button.Rect;
 		rect.anchorMin = rect.anchorMax = anchor;
 		rect.pivot = new Vector2(0.5f, 0f);
 		rect.sizeDelta = size;
 		rect.anchoredPosition = position;
-		go.GetComponent<Image>().color = color;
-		Button button = go.GetComponent<Button>();
-		button.onClick.AddListener(onClick);
-		Navigation navigation = button.navigation;
-		navigation.mode = Navigation.Mode.None;
-		button.navigation = navigation;
-
-		TextMeshProUGUI label = new GameObject("Label", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
-		label.transform.SetParent(rect, false);
-		label.text = text;
-		label.fontSize = 36f;
-		label.fontStyle = FontStyles.Bold;
-		label.alignment = TextAlignmentOptions.Center;
-		label.color = Color.white;
-		label.raycastTarget = false;
-		label.rectTransform.anchorMin = Vector2.zero;
-		label.rectTransform.anchorMax = Vector2.one;
-		label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
-		return go;
+		return button.gameObject;
 	}
 
 	// A round button anchored to the bottom-right corner; position is the button centre relative to that corner.
@@ -410,23 +494,22 @@ public class MobileControls : MonoBehaviour {
 		rect.pivot = new Vector2(0.5f, 0.5f);
 		rect.sizeDelta = new Vector2(size, size);
 		rect.anchoredPosition = position;
-		buttonGo.GetComponent<Image>().sprite = CreateCircleSprite(fill, new Color(0.85f, 0.95f, 1f, 1f), 0.04f);
+		buttonGo.GetComponent<Image>().sprite = ButtonSprite(fill, size);
 		buttonGo.GetComponent<MobileActionButton>().kind = kind;
 		RegisterLayoutItem(kind.ToString(), rect);
 
-		GameObject labelGo = new GameObject("Label", typeof(RectTransform));
-		labelGo.transform.SetParent(rect, false);
-		TextMeshProUGUI label = labelGo.AddComponent<TextMeshProUGUI>();
-		label.text = string.IsNullOrEmpty(keyHint) ? text : $"{text}\n<size=55%>{keyHint}</size>";
-		label.fontSize = fontSize;
-		label.fontStyle = FontStyles.Bold;
-		label.alignment = TextAlignmentOptions.Center;
-		label.color = Color.white;
-		label.raycastTarget = false;
-		RectTransform labelRect = label.rectTransform;
-		labelRect.anchorMin = Vector2.zero;
-		labelRect.anchorMax = Vector2.one;
-		labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
+		// Pixel-font label, with the keyboard key underneath on PC. `fontSize` is the label's pixel size.
+		bool hasHint = !string.IsNullOrEmpty(keyHint);
+		Image label = PixelUI.PixelText(rect, text, fontSize, PixelUI.Text, Color.Lerp(PixelUI.Text, PixelUI.Cyan, 0.35f));
+		label.gameObject.name = "Label";
+		PixelUI.Place(label.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, hasHint ? fontSize * 4.25f : 0f), label.rectTransform.sizeDelta);
+		label.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+		if (hasHint) {
+			Image hint = PixelUI.PixelText(rect, keyHint, Mathf.Max(3f, fontSize * 0.5f), PixelUI.Yellow);
+			hint.gameObject.name = "Hint";
+			PixelUI.Place(hint.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -fontSize * 4.25f), hint.rectTransform.sizeDelta);
+			hint.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+		}
 
 		// Arrows beside DASH show the drag directions: up = clockwise, down = counter-clockwise.
 		if (kind == MobileButtonKind.Dash) {
@@ -453,55 +536,79 @@ public class MobileControls : MonoBehaviour {
 		return image;
 	}
 
-	// An upward-pointing triangle, drawn once into a small texture.
+	// An upward-pointing pixel triangle with a dark outline.
 	private static Sprite CreateTriangleSprite() {
-		const int size = 128;
-
-		Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false) {
-			wrapMode = TextureWrapMode.Clamp,
-			filterMode = FilterMode.Bilinear
+		string[] rows = {
+			"....##....",
+			"...#WW#...",
+			"...#WW#...",
+			"..#WWWW#..",
+			"..#WWWW#..",
+			".#WWWWWW#.",
+			".#WWWWWW#.",
+			"##########",
 		};
-
-		Color[] pixels = new Color[size * size];
-		for (int y = 0; y < size; y++) {
-			for (int x = 0; x < size; x++) {
-				float nx = (x + 0.5f) / size;
-				float ny = (y + 0.5f) / size;
-				float sideDistance = (0.5f * (1f - ny) - Mathf.Abs(nx - 0.5f)) * size * 0.9f;
-				float baseDistance = ny * size;
-				float alpha = Mathf.Clamp01(Mathf.Min(sideDistance, baseDistance));
-				pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
+		int width = rows[0].Length;
+		int height = rows.Length;
+		Color32 outline = PixelUI.Edge;
+		Color32[] pixels = new Color32[width * height];
+		for (int row = 0; row < height; row++) {
+			for (int x = 0; x < width; x++) {
+				char c = rows[row][x];
+				pixels[(height - 1 - row) * width + x] = c == '#' ? outline : c == 'W' ? (Color32)Color.white : new Color32(0, 0, 0, 0);
 			}
 		}
 
-		texture.SetPixels(pixels);
+		Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false) {
+			wrapMode = TextureWrapMode.Clamp,
+			filterMode = FilterMode.Point
+		};
+		texture.SetPixels32(pixels);
 		texture.Apply();
-		return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
+		return Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 100f);
 	}
 
-	// A filled disc with a lighter outline, drawn once into a small texture.
-	private static Sprite CreateCircleSprite(Color fill, Color border, float borderWidth) {
-		const int size = 256;
-		const float radius = size / 2f;
+	private static Sprite ButtonSprite(Color fill, float uiSize) {
+		return CreateCircleSprite(fill, Color.Lerp(fill, Color.white, 0.45f), uiSize, false);
+	}
 
-		Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false) {
-			wrapMode = TextureWrapMode.Clamp,
-			filterMode = FilterMode.Bilinear
-		};
+	// A pixel-art disc drawn at one texture pixel per PixelUI.PixelScale units of its on-screen size, so every
+	// control shares the same chunky pixel size: dark outline, light rim, a highlight at the top-left and shade at
+	// the bottom-right. `ring` draws only the rim with a see-through middle (the joystick base).
+	private static Sprite CreateCircleSprite(Color fill, Color border, float uiSize, bool ring) {
+		int size = Mathf.Max(16, Mathf.RoundToInt(uiSize / PixelUI.PixelScale));
+		float centre = (size - 1) / 2f;
+		float radius = size / 2f - 0.5f;
+		Color highlight = Color.Lerp(fill, Color.white, 0.3f);
+		Color shade = Color.Lerp(fill, Color.black, 0.3f);
 
-		Color[] pixels = new Color[size * size];
+		Color32[] pixels = new Color32[size * size];
 		for (int y = 0; y < size; y++) {
 			for (int x = 0; x < size; x++) {
-				float distance = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(radius, radius)) / radius;
-				float edge = Mathf.Clamp01((1f - distance) * radius);
-				float borderMix = Mathf.Clamp01((distance - (1f - borderWidth)) * radius);
-				Color color = Color.Lerp(fill, border, borderMix);
-				color.a *= edge;
+				float dx = x - centre;
+				float dy = y - centre;
+				float distance = Mathf.Sqrt(dx * dx + dy * dy);
+
+				Color color;
+				if (distance > radius) color = Color.clear;
+				else if (distance > radius - 1f) color = PixelUI.Edge;
+				else if (distance > radius - 3f) color = border;
+				else if (distance > radius - 5f && dx < 0f && dy > 0f) color = ring ? Color.Lerp(fill, border, 0.25f) : highlight;
+				else if (distance > radius - 5f && dx > 0f && dy < 0f) color = shade;
+				else color = fill;
+
+				// The joystick base gets a faint inner ring so it reads as a pad, not a button.
+				if (ring && distance <= radius - 5f && distance > radius * 0.55f && distance <= radius * 0.55f + 1f) color = border;
+
 				pixels[y * size + x] = color;
 			}
 		}
 
-		texture.SetPixels(pixels);
+		Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false) {
+			wrapMode = TextureWrapMode.Clamp,
+			filterMode = FilterMode.Point
+		};
+		texture.SetPixels32(pixels);
 		texture.Apply();
 		return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
 	}

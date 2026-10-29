@@ -16,22 +16,29 @@ public class ItemSystem : MonoBehaviour {
 	private const float PickupRadius = 0.9f;
 	private const float PickupRespawnSeconds = 12f;
 
-	private const float MissileSpeed = 14f;
-	private const float MissileTurnRate = 200f;   // degrees per second
-	private const float MissileLifetime = 4f;
+	// Balance: the missile homes in, so it is tuned to be dodgeable. It flies straight for a moment, turns slowly,
+	// only chases targets in front of it, and gives up after a few seconds.
+	private const float MissileSpeed = 12f;
+	private const float MissileTurnRate = 120f;   // degrees per second
+	private const float MissileLifetime = 3.2f;
+	private const float MissileStraightSeconds = 0.35f;
+	private const float MissileSeekAngle = 60f;   // degrees either side of the nose
 	private const float MissileHitRadius = 0.6f;
 	private const float MissileWallRadius = 0.2f;
-	private const float MissileSearchRange = 25f;
+	private const float MissileSearchRange = 18f;
 	public const int MissileDamage = 1;
 
 	private const float LaserRange = 30f;
-	private const float LaserHitRadius = 0.5f;
+	// A little wider than the ship, so a beam that grazes a ship still counts.
+	private const float LaserHitRadius = 0.75f;
 	private const float LaserShowSeconds = 0.2f;
 	public const int LaserDamage = 1;
 
 	public const float MineArmSeconds = 1f;
 	private const float MineLifetime = 25f;
-	private const float MineTriggerRadius = 0.9f;
+	// Mines are drawn about the size of a ship, and go off when a ship's centre gets this close.
+	private const float MineViewScale = 1.25f;
+	private const float MineTriggerRadius = 1.3f;
 	public const int MineDamage = 1;
 
 	public const float DecoyLifetime = 8f;
@@ -40,11 +47,6 @@ public class ItemSystem : MonoBehaviour {
 	private const float SendInterval = 1f / 15f;
 	private const float KeepAliveInterval = 1f;
 	private const int MaxEntries = 64;
-
-	private static readonly PowerUpType[] PickupTypes = {
-		PowerUpType.Missile, PowerUpType.Repair, PowerUpType.Shield,
-		PowerUpType.Lazer, PowerUpType.Mine, PowerUpType.Clone
-	};
 
 	public static ItemSystem Instance { get; private set; }
 
@@ -119,7 +121,15 @@ public class ItemSystem : MonoBehaviour {
 		public GameObject go;
 		public Vector3 target;
 		public float baseY;
+
+		// Pickups only: while taken, the spot shows a dim icon and a ring that fills until it comes back.
+		public bool waiting;
+		public float waitLeft;
+		public float waitReceivedAt;
+		public SpriteRenderer ring;
 	}
+
+	private static Sprite[] ringSprites;
 
 	private readonly Dictionary<ushort, View> pickupViews = new Dictionary<ushort, View>();
 	private readonly Dictionary<ushort, View> missileViews = new Dictionary<ushort, View>();
@@ -167,11 +177,29 @@ public class ItemSystem : MonoBehaviour {
 		ClearEntities();
 		pickups.Clear();
 
-		if (spots == null) spots = FindPickupSpots();
-		foreach (Vector2 spot in spots) {
-			pickups.Add(new Pickup { id = nextEntityId++, position = spot, type = RandomPickupType(), active = true });
+		// Recomputed every match: the arena may be a different size.
+		spots = FindPickupSpots();
+		for (int i = 0; i < spots.Count; i++) {
+			pickups.Add(new Pickup { id = nextEntityId++, position = spots[i], type = TypeForSpot(i), active = true });
 		}
 		dirty = true;
+	}
+
+	// Each spot always gives the same item, so players learn the map and fight over the good spots.
+	// Spots 0 and 1 are the two nearest the middle of the map (the hard ones): missile and laser.
+	// The rest hold the defensive and utility items.
+	private static readonly PowerUpType[] EasySpotTypes = {
+		PowerUpType.Shield, PowerUpType.Mine, PowerUpType.Clone, PowerUpType.Repair, PowerUpType.Shield, PowerUpType.Mine
+	};
+
+	private static PowerUpType TypeForSpot(int index) {
+		if (index == 0) return PowerUpType.Missile;
+		if (index == 1) return PowerUpType.Lazer;
+
+		PowerUpType type = EasySpotTypes[(index - 2) % EasySpotTypes.Length];
+		// Rounds mode has a single hull point, so a repair kit would be useless there.
+		if (type == PowerUpType.Repair && MatchRules.Mode == MatchMode.Rounds) type = PowerUpType.Shield;
+		return type;
 	}
 
 	// Removes everything the items created, but keeps the pickups.
@@ -190,9 +218,6 @@ public class ItemSystem : MonoBehaviour {
 		}
 	}
 
-	private static PowerUpType RandomPickupType() {
-		return PickupTypes[Random.Range(0, PickupTypes.Length)];
-	}
 
 	// Picks open floor spread across the arena, away from walls and from the spawn points.
 	private List<Vector2> FindPickupSpots() {
@@ -209,6 +234,10 @@ public class ItemSystem : MonoBehaviour {
 
 		Vector3 min = walls.CellToWorld(bounds.min) + Vector3.one * 3f;
 		Vector3 max = walls.CellToWorld(bounds.max) - Vector3.one * 3f;
+		// Stay inside the arena fences when the arena is shrunk.
+		Rect arena = ArenaBounds.Current;
+		min = new Vector3(Mathf.Max(min.x, arena.xMin + 2f), Mathf.Max(min.y, arena.yMin + 2f), 0f);
+		max = new Vector3(Mathf.Min(max.x, arena.xMax - 2f), Mathf.Min(max.y, arena.yMax - 2f), 0f);
 
 		List<Vector2> candidates = new List<Vector2>();
 		for (float x = min.x; x <= max.x; x += 2f) {
@@ -218,14 +247,25 @@ public class ItemSystem : MonoBehaviour {
 			}
 		}
 
-		// Farthest-point sampling: each new spot is as far as possible from the ones already chosen and from the spawns.
 		List<Vector2> occupied = new List<Vector2>();
 		GameObject spawnRoot = GameObject.Find("SpawnPoints");
 		if (spawnRoot != null) {
-			foreach (Transform spawn in spawnRoot.transform) occupied.Add(spawn.position);
+			foreach (Transform spawn in spawnRoot.transform) occupied.Add(ArenaBounds.ClampInside(spawn.position, 3f));
 		}
 
-		for (int i = 0; i < PickupSpotCount && candidates.Count > 0; i++) {
+		// The two hard spots first: the open floor closest to the middle of the arena (inside the central
+		// chamber on Astro Station), at least a few tiles apart.
+		Vector2 middle = ArenaBounds.Instance != null ? ArenaBounds.Current.center : Vector2.zero;
+		candidates.Sort((a, b) => Vector2.Distance(a, middle).CompareTo(Vector2.Distance(b, middle)));
+		for (int c = 0; c < candidates.Count && result.Count < 2; c++) {
+			if (result.Count == 1 && Vector2.Distance(candidates[c], result[0]) < 6f) continue;
+			result.Add(candidates[c]);
+			occupied.Add(candidates[c]);
+		}
+		foreach (Vector2 hard in result) candidates.Remove(hard);
+
+		// The rest by farthest-point sampling: each new spot is as far as possible from those already chosen and from the spawns.
+		for (int i = result.Count; i < PickupSpotCount && candidates.Count > 0; i++) {
 			int best = 0;
 			float bestDistance = -1f;
 			for (int c = 0; c < candidates.Count; c++) {
@@ -250,13 +290,15 @@ public class ItemSystem : MonoBehaviour {
 
 			ShipPowerUpInventory inventory = ship.GetComponent<ShipPowerUpInventory>();
 			if (inventory == null || inventory.Held != PowerUpType.None) continue;
+			ShipController controller = ship.GetComponent<ShipController>();
+			if (controller != null && controller.health != null && controller.health.IsPilot.Value) continue; // pilots cannot pick up
 
 			foreach (Pickup pickup in pickups) {
 				if (!pickup.active) continue;
 				if (Vector2.Distance(pickup.position, ship.transform.position) > PickupRadius) continue;
 
 				inventory.StorePowerUp(pickup.type);
-				ServerPlayItemSound(ItemSfx.PickUp, pickup.position);
+				ServerPlayItemSoundFor(ship, ItemSfx.PickUp, pickup.position);
 				pickup.active = false;
 				pickup.respawnAt = Time.time + PickupRespawnSeconds;
 				dirty = true;
@@ -269,10 +311,62 @@ public class ItemSystem : MonoBehaviour {
 		foreach (Pickup pickup in pickups) {
 			if (pickup.active || Time.time < pickup.respawnAt) continue;
 
-			pickup.type = RandomPickupType();
-			pickup.active = true;
+			pickup.active = true; // same item as before: spots keep their type
 			dirty = true;
 		}
+	}
+
+	// Every machine: where the pickups currently shown on the map are, for the mini map.
+	public void GetPickupPositions(List<Vector3> into) {
+		into.Clear();
+		foreach (View view in pickupViews.Values) {
+			if (view.go != null && !view.waiting) into.Add(view.target);
+		}
+	}
+
+	// Every machine: where the mines on the map are and whether each one is armed, for the mini map.
+	public void GetMines(List<Vector3> positions, List<bool> armed) {
+		positions.Clear();
+		armed.Clear();
+		foreach (View view in mineViews.Values) {
+			if (view.go == null) continue;
+			positions.Add(view.go.transform.position);
+			armed.Add(view.baseY > 0.5f); // mine views keep their "armed" flag in baseY
+		}
+	}
+
+	// Every machine: where each missile is and which way it flies, for the incoming-fire warnings.
+	public void GetMissileHeadings(List<Vector3> positions, List<Vector2> headings) {
+		positions.Clear();
+		headings.Clear();
+		foreach (View view in missileViews.Values) {
+			if (view.go == null) continue;
+			positions.Add(view.go.transform.position);
+			headings.Add(view.go.transform.up * MissileSpeed);
+		}
+	}
+
+	// Every machine: where the missiles currently in flight are, for the mini map.
+	public void GetMissilePositions(List<Vector3> into) {
+		into.Clear();
+		foreach (View view in missileViews.Values) {
+			if (view.go != null) into.Add(view.go.transform.position);
+		}
+	}
+
+	// Server only: the closest pickup still lying on the map, for bots looking for items.
+	public bool TryGetNearestPickup(Vector2 from, out Vector2 position) {
+		position = Vector2.zero;
+		float best = float.MaxValue;
+		foreach (Pickup pickup in pickups) {
+			if (!pickup.active) continue;
+			float distance = Vector2.Distance(from, pickup.position);
+			if (distance < best) {
+				best = distance;
+				position = pickup.position;
+			}
+		}
+		return best < float.MaxValue;
 	}
 
 	// ---- Server: using items -----------------------------------------------------------------------------------
@@ -284,7 +378,7 @@ public class ItemSystem : MonoBehaviour {
 
 		ShipController controller = ship.GetComponent<ShipController>();
 		Health health = controller != null ? controller.health : null;
-		if (health == null || health.IsDead) return false;
+		if (health == null || health.IsDead || health.IsPilot.Value) return false;
 
 		switch (type) {
 			case PowerUpType.Missile:
@@ -292,12 +386,16 @@ public class ItemSystem : MonoBehaviour {
 				ServerPlayItemSound(ItemSfx.Missile, ship.transform.position);
 				return true;
 			case PowerUpType.Repair:
-				if (health.CurrentHealth.Value >= health.MaxHealth) return false;
+				// At full health the kit has nothing to repair: using it just throws it away, so the hand is free
+				// to pick up a different item.
+				if (health.CurrentHealth.Value >= health.MaxHealth) return true;
 				health.Heal(1);
 				ServerPlayItemSound(ItemSfx.Heal, ship.transform.position);
 				return true;
 			case PowerUpType.Shield:
-				if (health.HasShield.Value) return false;
+				// A shield is already up: like a repair kit at full health, pressing POWER throws the spare away so
+				// the hand is free for another item.
+				if (health.HasShield.Value) return true;
 				health.GrantShield();
 				ServerPlayItemSound(ItemSfx.Shield, ship.transform.position);
 				return true;
@@ -323,7 +421,7 @@ public class ItemSystem : MonoBehaviour {
 			id = nextEntityId++,
 			position = (Vector2)ship.transform.position + direction * 1f,
 			direction = direction,
-			ownerId = ship.OwnerClientId
+			ownerId = ship.PlayerId
 		});
 		dirty = true;
 	}
@@ -332,7 +430,7 @@ public class ItemSystem : MonoBehaviour {
 	private void FireLaser(ShipNetwork ship) {
 		Vector2 direction = ship.transform.up;
 		Vector2 origin = (Vector2)ship.transform.position + direction * 0.8f;
-		ulong ownerId = ship.OwnerClientId;
+		ulong ownerId = ship.PlayerId;
 
 		float length = LaserRange;
 		int count = Physics2D.Raycast(origin, direction, solidFilter, rayBuffer, LaserRange);
@@ -404,7 +502,7 @@ public class ItemSystem : MonoBehaviour {
 		mines.Add(new Mine {
 			id = nextEntityId++,
 			position = position,
-			ownerId = ship.OwnerClientId,
+			ownerId = ship.PlayerId,
 			armedAt = Time.time + MineArmSeconds,
 			expireAt = Time.time + MineLifetime
 		});
@@ -418,7 +516,7 @@ public class ItemSystem : MonoBehaviour {
 
 		Decoy decoy = new Decoy {
 			id = nextEntityId++,
-			ownerId = ship.OwnerClientId,
+			ownerId = ship.PlayerId,
 			position = position,
 			angle = ship.transform.eulerAngles.z,
 			skin = (byte)Mathf.Clamp(ship.SkinIndex, 0, 255),
@@ -459,7 +557,7 @@ public class ItemSystem : MonoBehaviour {
 			Missile missile = missiles[i];
 			missile.age += deltaTime;
 
-			if (TryFindTarget(missile, out Vector2 targetPosition)) {
+			if (missile.age >= MissileStraightSeconds && TryFindTarget(missile, out Vector2 targetPosition)) {
 				Vector2 wanted = (targetPosition - missile.position).normalized;
 				float angle = Vector2.SignedAngle(missile.direction, wanted);
 				float turn = Mathf.Clamp(angle, -MissileTurnRate * deltaTime, MissileTurnRate * deltaTime);
@@ -490,7 +588,7 @@ public class ItemSystem : MonoBehaviour {
 			if (ship == null || !ship.IsSpawned) continue;
 
 			float distance = Vector2.Distance(missile.position, ship.transform.position);
-			if (distance < bestDistance) {
+			if (distance < bestDistance && InSeekCone(missile, ship.transform.position)) {
 				bestDistance = distance;
 				targetPosition = ship.transform.position;
 				found = true;
@@ -500,13 +598,18 @@ public class ItemSystem : MonoBehaviour {
 			if (decoy.ownerId == missile.ownerId) continue;
 
 			float distance = Vector2.Distance(missile.position, decoy.position);
-			if (distance < bestDistance) {
+			if (distance < bestDistance && InSeekCone(missile, decoy.position)) {
 				bestDistance = distance;
 				targetPosition = decoy.position;
 				found = true;
 			}
 		}
 		return found;
+	}
+
+	// A missile only notices targets ahead of it, so a sharp turn or getting behind it shakes it off.
+	private static bool InSeekCone(Missile missile, Vector2 target) {
+		return Vector2.Angle(missile.direction, target - missile.position) <= MissileSeekAngle;
 	}
 
 	private bool MissileHitSomething(Missile missile) {
@@ -556,7 +659,7 @@ public class ItemSystem : MonoBehaviour {
 			if (victim == null) continue;
 
 			ServerPlayItemSound(ItemSfx.BombExplode, mine.position);
-			Debug.Log($"[Mine] mine {mine.id} placed by player {mine.ownerId} exploded on player {victim.OwnerClientId}");
+			Debug.Log($"[Mine] mine {mine.id} placed by player {mine.ownerId} exploded on player {victim.PlayerId}");
 			ShipController controller = victim.GetComponent<ShipController>();
 			if (controller != null && controller.health != null) controller.health.TakeDamage(MineDamage, mine.ownerId);
 			victim.ServerSyncPlayerSnapshot();
@@ -642,7 +745,8 @@ public class ItemSystem : MonoBehaviour {
 
 	// What is sent over the network: the same lists the host draws from.
 	private class Snapshot {
-		public readonly List<(ushort id, PowerUpType type, Vector2 position)> pickups = new List<(ushort, PowerUpType, Vector2)>();
+		// `wait` is the time until a taken pickup comes back (0 while it is on the map).
+		public readonly List<(ushort id, PowerUpType type, Vector2 position, float wait)> pickups = new List<(ushort, PowerUpType, Vector2, float)>();
 		public readonly List<(ushort id, Vector2 position, float angle)> missiles = new List<(ushort, Vector2, float)>();
 		public readonly List<(ushort id, Vector2 position, bool armed)> mines = new List<(ushort, Vector2, bool)>();
 		public readonly List<(ushort id, Vector2 position, float angle, byte skin)> decoys = new List<(ushort, Vector2, float, byte)>();
@@ -652,7 +756,8 @@ public class ItemSystem : MonoBehaviour {
 	private void Broadcast(NetworkManager nm) {
 		Snapshot snapshot = new Snapshot();
 		foreach (Pickup pickup in pickups) {
-			if (pickup.active) snapshot.pickups.Add((pickup.id, pickup.type, pickup.position));
+			float wait = pickup.active ? 0f : Mathf.Max(0.01f, pickup.respawnAt - Time.time);
+			snapshot.pickups.Add((pickup.id, pickup.type, pickup.position, wait));
 		}
 		foreach (Missile missile in missiles) {
 			snapshot.missiles.Add((missile.id, missile.position, Mathf.Atan2(missile.direction.y, missile.direction.x) * Mathf.Rad2Deg - 90f));
@@ -672,7 +777,7 @@ public class ItemSystem : MonoBehaviour {
 
 		if (nm.CustomMessagingManager == null) return;
 
-		int capacity = 8 + snapshot.pickups.Count * 11 + snapshot.missiles.Count * 14 + snapshot.mines.Count * 11
+		int capacity = 8 + snapshot.pickups.Count * 15 + snapshot.missiles.Count * 14 + snapshot.mines.Count * 11
 			+ snapshot.decoys.Count * 15 + snapshot.beams.Count * 18;
 		using FastBufferWriter writer = new FastBufferWriter(capacity, Allocator.Temp);
 
@@ -682,6 +787,7 @@ public class ItemSystem : MonoBehaviour {
 			writer.WriteValueSafe((byte)pickup.type);
 			writer.WriteValueSafe(pickup.position.x);
 			writer.WriteValueSafe(pickup.position.y);
+			writer.WriteValueSafe(pickup.wait);
 		}
 		writer.WriteValueSafe((byte)snapshot.missiles.Count);
 		foreach (var missile in snapshot.missiles) {
@@ -728,7 +834,8 @@ public class ItemSystem : MonoBehaviour {
 			reader.ReadValueSafe(out byte type);
 			reader.ReadValueSafe(out float x);
 			reader.ReadValueSafe(out float y);
-			snapshot.pickups.Add((id, (PowerUpType)type, new Vector2(x, y)));
+			reader.ReadValueSafe(out float wait);
+			snapshot.pickups.Add((id, (PowerUpType)type, new Vector2(x, y), wait));
 		}
 
 		reader.ReadValueSafe(out byte missileCount);
@@ -790,6 +897,24 @@ public class ItemSystem : MonoBehaviour {
 		nm.CustomMessagingManager.SendNamedMessageToAll(SoundMessageName, writer);
 	}
 
+	// Plays a sound only for the player it concerns (the one who picked something up). Bots hear nothing.
+	private void ServerPlayItemSoundFor(ShipNetwork ship, ItemSfx sfx, Vector3 position) {
+		if (ship == null || ship.IsBot) return;
+
+		NetworkManager nm = NetworkManager.Singleton;
+		if (ship.OwnerClientId == nm.LocalClientId) {
+			if (AudioManager.Instance != null) AudioManager.Instance.PlayItemSound(sfx, position);
+			return;
+		}
+		if (nm.CustomMessagingManager == null) return;
+
+		using FastBufferWriter writer = new FastBufferWriter(sizeof(byte) + sizeof(float) * 2, Allocator.Temp);
+		writer.WriteValueSafe((byte)sfx);
+		writer.WriteValueSafe(position.x);
+		writer.WriteValueSafe(position.y);
+		nm.CustomMessagingManager.SendNamedMessage(SoundMessageName, ship.OwnerClientId, writer);
+	}
+
 	// The host never receives its own message, so it has already played the sound above.
 	private void OnSoundMessage(ulong senderId, FastBufferReader reader) {
 		if (NetworkManager.Singleton.IsServer) return;
@@ -835,6 +960,14 @@ public class ItemSystem : MonoBehaviour {
 			}
 			view.target = pickup.position;
 			view.baseY = pickup.position.y;
+
+			bool waiting = pickup.wait > 0f;
+			view.waiting = waiting;
+			view.waitLeft = pickup.wait;
+			view.waitReceivedAt = Time.time;
+			view.go.GetComponent<SpriteRenderer>().color = waiting ? new Color(1f, 1f, 1f, 0.25f) : Color.white;
+			if (view.ring == null) view.ring = CreateRing(view.go.transform);
+			view.ring.enabled = waiting;
 		}
 		RemoveViews(pickupViews, seen, false);
 
@@ -857,7 +990,7 @@ public class ItemSystem : MonoBehaviour {
 		foreach (var mine in snapshot.mines) {
 			seen.Add(mine.id);
 			if (!mineViews.TryGetValue(mine.id, out View view)) {
-				view = CreateView($"Mine_{mine.id}", ItemIcons.Get(PowerUpType.Mine), -40, 0.7f);
+				view = CreateView($"Mine_{mine.id}", ItemIcons.Get(PowerUpType.Mine), -40, MineViewScale);
 				mineViews[mine.id] = view;
 				// The beep runs for as long as the mine exists; it stops when the view is removed (explode or expire).
 				if (AudioManager.Instance != null) AudioManager.Instance.StartBombBeep(view.go.transform);
@@ -898,6 +1031,52 @@ public class ItemSystem : MonoBehaviour {
 			view.go.transform.localScale = new Vector3(delta.magnitude, 0.18f, 1f);
 		}
 		RemoveViews(beamViews, seen, false);
+	}
+
+	private static SpriteRenderer CreateRing(Transform parent) {
+		GameObject go = new GameObject("RespawnRing");
+		go.transform.SetParent(parent, false);
+		SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
+		renderer.sprite = RingSprite(0);
+		renderer.sortingOrder = -49;
+		renderer.enabled = false;
+		return renderer;
+	}
+
+	// A 12-segment pixel ring with `lit` segments filled, clockwise from the top. All 13 states are drawn once.
+	private static Sprite RingSprite(int lit) {
+		if (ringSprites == null) {
+			ringSprites = new Sprite[13];
+			const int size = 40;
+			float centre = (size - 1) / 2f;
+			for (int state = 0; state <= 12; state++) {
+				Color32[] pixels = new Color32[size * size];
+				for (int y = 0; y < size; y++) {
+					for (int x = 0; x < size; x++) {
+						float dx = x - centre;
+						float dy = y - centre;
+						float distance = Mathf.Sqrt(dx * dx + dy * dy);
+						Color32 color = new Color32(0, 0, 0, 0);
+						if (distance <= 19.5f && distance > 16.5f) {
+							// Angle measured clockwise from 12 o'clock, 0..360.
+							float angle = Mathf.Repeat(90f - Mathf.Atan2(dy, dx) * Mathf.Rad2Deg, 360f);
+							int segment = Mathf.FloorToInt(angle / 30f);
+							bool gap = Mathf.Repeat(angle, 30f) > 24f;
+							if (!gap) color = segment < state ? new Color32(0x4f, 0xc3, 0xe6, 255) : new Color32(0x3c, 0x4a, 0x70, 160);
+						}
+						pixels[y * size + x] = color;
+					}
+				}
+				Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false) {
+					filterMode = FilterMode.Point,
+					wrapMode = TextureWrapMode.Clamp
+				};
+				texture.SetPixels32(pixels);
+				texture.Apply();
+				ringSprites[state] = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 32f);
+			}
+		}
+		return ringSprites[Mathf.Clamp(lit, 0, 12)];
 	}
 
 	private View CreateView(string objectName, Sprite sprite, int sortingOrder, float scale) {
@@ -975,9 +1154,16 @@ public class ItemSystem : MonoBehaviour {
 		float follow = 1f - Mathf.Exp(-20f * Time.deltaTime);
 
 		foreach (View view in pickupViews.Values) {
-			// Pickups hover gently so they stand out from the floor.
-			Vector3 target = new Vector3(view.target.x, view.baseY + Mathf.Sin(Time.time * 3f) * 0.12f, 0f);
+			// Pickups hover gently so they stand out from the floor; taken ones sit still.
+			float bob = view.waiting ? 0f : Mathf.Sin(Time.time * 3f) * 0.12f;
+			Vector3 target = new Vector3(view.target.x, view.baseY + bob, 0f);
 			view.go.transform.position = Vector3.Lerp(view.go.transform.position, target, follow);
+
+			if (view.waiting && view.ring != null) {
+				float left = Mathf.Max(0f, view.waitLeft - (Time.time - view.waitReceivedAt));
+				float filled = 1f - Mathf.Clamp01(left / PickupRespawnSeconds);
+				view.ring.sprite = RingSprite(Mathf.FloorToInt(filled * 12f));
+			}
 		}
 		foreach (View view in missileViews.Values) {
 			view.go.transform.position = Vector3.Lerp(view.go.transform.position, view.target, follow);

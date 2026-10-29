@@ -29,10 +29,18 @@ public class GameSessionManager : MonoBehaviour
         string joinCode = await RelayManager.Instance.CreateRelay(LobbyManager.MAX_PLAYERS);
         if (joinCode == "0") return;
 
+        // The map comes from the lobby (picked by the host); fall back to this player's own choice.
+        string mapScene = LobbyManager.GetLobbyMap(LobbyManager.Instance.GetJoinedLobby());
+        Bots.RequestedBots = LobbyManager.GetLobbyBots(LobbyManager.Instance.GetJoinedLobby());
+        MatchRules.BeginSession(LobbyManager.GetLobbyMode(LobbyManager.Instance.GetJoinedLobby()));
+        MatchRules.DeathmatchSeconds = LobbyManager.GetLobbyDeathmatchSeconds(LobbyManager.Instance.GetJoinedLobby());
+        Bots.Level = LobbyManager.GetLobbyBotLevel(LobbyManager.Instance.GetJoinedLobby());
+        if (MapCatalog.FindByScene(mapScene) == null) mapScene = MapCatalog.Selected.sceneName;
+
         await LobbyManager.Instance.SetRelayCode(joinCode);
         IsInGame = true;
 
-        NetworkManager.Singleton.SceneManager.LoadScene("GameScene_Quang", LoadSceneMode.Single);
+        NetworkManager.Singleton.SceneManager.LoadScene(mapScene, LoadSceneMode.Single);
     }
 
     public void HostStopGame()

@@ -44,7 +44,27 @@ public class MapDecorator : MonoBehaviour {
 		}
 	}
 
+	private static MapDecorator instance;
+	private readonly System.Collections.Generic.List<(Transform spawn, Transform pad)> spawnPads =
+		new System.Collections.Generic.List<(Transform, Transform)>();
+
+	private void OnDestroy() {
+		if (instance == this) instance = null;
+	}
+
+	// Puts every landing pad where ships spawn right now (see ArenaBounds.SpawnPositionFor), which moves
+	// them in when the arena shrinks for a small match.
+	public static void PlaceSpawnPads() {
+		if (instance == null) return;
+		foreach ((Transform spawn, Transform pad) in instance.spawnPads) {
+			if (spawn == null || pad == null) continue;
+			Vector2 position = ArenaBounds.SpawnPositionFor(spawn.position);
+			pad.position = new Vector3(position.x, position.y, 0f);
+		}
+	}
+
 	private void Decorate(Tilemap walls) {
+		instance = this;
 		if (!TryGetWallBounds(walls, out BoundsInt bounds)) return;
 
 		DecorateWalls(walls, bounds);
@@ -247,7 +267,9 @@ public class MapDecorator : MonoBehaviour {
 			SpriteRenderer spriteRenderer = pad.AddComponent<SpriteRenderer>();
 			spriteRenderer.sprite = sprite;
 			spriteRenderer.sortingOrder = -90;
+			spawnPads.Add((spawn, pad.transform));
 		}
+		PlaceSpawnPads();
 	}
 
 	// ---- Helpers -----------------------------------------------------------------------------------------------

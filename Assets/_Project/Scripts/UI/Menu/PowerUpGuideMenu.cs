@@ -1,15 +1,20 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// "POWER-UPS" button and a list of every item in the game with its icon and a short description.
-// Built in code and added to the lobby and the test game scenes, next to the SHIP button.
+// A list of every item in the game with its icon and a short description.
+// Opened from the lobby's loadout panel and from the toolbar in the test scenes.
 public class PowerUpGuideMenu : MonoBehaviour {
+	private const int SortingOrder = 250;
+	private const float RowHeight = 104f;
+	// The list is drawn smaller than its design size so it does not fill the whole screen.
+	private const float WindowScale = 0.8f;
+
 	private struct Entry {
 		public PowerUpType type;
 		public string name;
 		public string description;
+		public string descriptionVi;
 	}
 
 	// The numbers come from ItemSystem so this text stays right when the balance changes.
@@ -17,137 +22,95 @@ public class PowerUpGuideMenu : MonoBehaviour {
 		new Entry {
 			type = PowerUpType.Missile,
 			name = "Homing Missile",
-			description = $"Fires a missile straight ahead. It then steers toward the nearest enemy and deals {ItemSystem.MissileDamage} damage."
+			description = $"Fires a missile that turns slowly toward an enemy in front of it and deals {ItemSystem.MissileDamage} damage. Turn hard or get behind it to dodge.",
+			descriptionVi = $"Bắn một tên lửa rẽ chậm về phía kẻ địch trước mặt, gây {ItemSystem.MissileDamage} sát thương. Rẽ gắt hoặc vòng ra sau nó để né."
 		},
 		new Entry {
 			type = PowerUpType.Lazer,
 			name = "Laser",
-			description = $"Fires an instant beam forward. It stops at walls and hits the first enemy in line for {ItemSystem.LaserDamage} damage."
+			description = $"Fires an instant beam forward. It stops at walls and hits the first enemy in line for {ItemSystem.LaserDamage} damage.",
+			descriptionVi = $"Bắn tia laser tức thì ra phía trước. Tia dừng ở tường và trúng kẻ địch đầu tiên, gây {ItemSystem.LaserDamage} sát thương."
 		},
 		new Entry {
 			type = PowerUpType.Mine,
 			name = "Mine",
-			description = $"Drops a mine behind your ship. It arms after {ItemSystem.MineArmSeconds:0} second and explodes for {ItemSystem.MineDamage} damage when an enemy gets close. It never hurts you."
+			description = $"Drops a mine behind your ship. It arms after {ItemSystem.MineArmSeconds:0} second and explodes for {ItemSystem.MineDamage} damage when an enemy gets close. It never hurts you.",
+			descriptionVi = $"Thả một quả mìn sau tàu. Mìn kích hoạt sau {ItemSystem.MineArmSeconds:0} giây và nổ gây {ItemSystem.MineDamage} sát thương khi kẻ địch tới gần. Mìn không bao giờ làm bạn bị thương."
 		},
 		new Entry {
 			type = PowerUpType.Shield,
 			name = "Shield",
-			description = "Blocks the next hit completely, then breaks. Works against bullets, missiles, lasers, mines and dashes."
+			description = "Blocks the next hit completely, then breaks. Works against bullets, missiles, lasers, mines and dashes. With a shield already up, pressing POWER throws it away.",
+			descriptionVi = "Chặn hoàn toàn đòn trúng kế tiếp rồi vỡ. Chặn được đạn, tên lửa, laser, mìn và cú lướt. Nếu đang có khiên, bấm DÙNG sẽ vứt nó đi."
 		},
 		new Entry {
 			type = PowerUpType.Repair,
 			name = "Repair Kit",
-			description = "Restores 1 health. It is not used up if you are already at full health."
+			description = "Restores 1 health. At full health, pressing POWER throws it away. Not found in Rounds mode (1 hull only).",
+			descriptionVi = "Hồi 1 máu. Khi đầy máu, bấm DÙNG sẽ vứt nó đi. Không có trong chế độ Theo vòng (chỉ 1 vỏ)."
 		},
 		new Entry {
 			type = PowerUpType.Clone,
 			name = "Clone",
-			description = $"Creates a ghost copy of your ship for {ItemSystem.DecoyLifetime:0} seconds. It absorbs one hit and draws enemy missiles away from you."
+			description = $"Creates a ghost copy of your ship for {ItemSystem.DecoyLifetime:0} seconds. It absorbs one hit and draws enemy missiles away from you.",
+			descriptionVi = $"Tạo một bản sao ảo của tàu trong {ItemSystem.DecoyLifetime:0} giây. Bản sao đỡ một đòn và kéo tên lửa địch ra xa bạn."
 		},
 	};
 
-	// How big the list card is compared with its design size (1 = full size).
-	private const float CardScale = 0.75f;
+	private static PowerUpGuideMenu instance;
 
-	private GameObject panel;
+	private GameObject window;
 
-	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-	private static void Install() {
-		SceneManager.sceneLoaded -= OnSceneLoaded;
-		SceneManager.sceneLoaded += OnSceneLoaded;
-		TryCreate(SceneManager.GetActiveScene());
-	}
-
-	private static void OnSceneLoaded(Scene scene, LoadSceneMode mode) {
-		TryCreate(scene);
-	}
-
-	private static void TryCreate(Scene scene) {
-		// The lobby, and the test scenes that have the HOST / JOIN buttons.
-		bool isMenuScene = scene.name == SceneName.LobbyScene.ToString() || FindFirstObjectByType<NetworkManagerUI>() != null;
-		if (!isMenuScene) return;
-		if (FindFirstObjectByType<PowerUpGuideMenu>() != null) return;
-
-		new GameObject("PowerUpGuideMenu").AddComponent<PowerUpGuideMenu>();
+	public static void Show() {
+		if (instance == null) instance = new GameObject("PowerUpGuideMenu").AddComponent<PowerUpGuideMenu>();
+		instance.window.SetActive(true);
 	}
 
 	private void Awake() {
-		MatchHud.EnsureEventSystem();
-		BuildUi();
+		Build();
+		BackButton.Register(this, SortingOrder, () => window.activeSelf, () => window.SetActive(false));
 	}
 
-	private void BuildUi() {
-		GameObject canvasGo = new GameObject("PowerUpGuideCanvas");
-		canvasGo.transform.SetParent(transform, false);
+	private void OnDestroy() {
+		if (instance == this) instance = null;
+	}
 
-		Canvas canvas = canvasGo.AddComponent<Canvas>();
-		canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-		canvas.sortingOrder = 96; // above the on-screen controls (90), below the result screen (100)
+	private void Build() {
+		RectTransform screen = PixelUI.CreateScreen(transform, "PowerUpGuideCanvas", SortingOrder);
+		window = screen.parent.gameObject;
+		PixelUI.Fill(screen.parent, "Dim", PixelUI.Dim).transform.SetAsFirstSibling();
 
-		CanvasScaler scaler = canvasGo.AddComponent<CanvasScaler>();
-		scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-		scaler.referenceResolution = new Vector2(1920f, 1080f);
-		scaler.matchWidthOrHeight = 0.5f;
-		canvasGo.AddComponent<GraphicRaycaster>();
+		float height = 140f + Entries.Length * RowHeight + 170f;
+		RectTransform panel = PixelUI.Window(screen, "GuideWindow", "POWER-UPS", new Vector2(1300f, height), PixelUI.Purple);
+		panel.localScale = Vector3.one * WindowScale;
 
-		// Open button, top-left corner, to the right of the SHIP button.
-		ShipSkinMenu.CreateButton(canvasGo.transform, "POWER-UPS", new Vector2(320f, 80f), new Vector2(0f, 1f), new Vector2(0f, 1f),
-			new Vector2(300f, -40f), new Color(0.45f, 0.25f, 0.65f, 0.95f), () => panel.SetActive(true));
-
-		// Full-screen dim layer that also blocks clicks on the menu behind it.
-		panel = new GameObject("GuidePanel", typeof(RectTransform), typeof(Image));
-		panel.transform.SetParent(canvasGo.transform, false);
-		RectTransform panelRect = (RectTransform)panel.transform;
-		panelRect.anchorMin = Vector2.zero;
-		panelRect.anchorMax = Vector2.one;
-		panelRect.offsetMin = panelRect.offsetMax = Vector2.zero;
-		panel.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.75f);
-
-		GameObject card = new GameObject("Card", typeof(RectTransform), typeof(Image));
-		card.transform.SetParent(panelRect, false);
-		RectTransform cardRect = (RectTransform)card.transform;
-		cardRect.anchorMin = cardRect.anchorMax = new Vector2(0.5f, 0.5f);
-		cardRect.sizeDelta = new Vector2(1400f, 960f);
-		cardRect.localScale = Vector3.one * CardScale;
-		card.GetComponent<Image>().color = new Color(0.06f, 0.09f, 0.16f, 0.98f);
-
-		TextMeshProUGUI title = ShipSkinMenu.CreateText(cardRect, "POWER-UPS", 60f, new Vector2(0f, 415f), new Vector2(1000f, 90f));
-		title.fontStyle = FontStyles.Bold;
-
-		const float rowHeight = 112f;
 		for (int i = 0; i < Entries.Length; i++) {
-			BuildRow(cardRect, Entries[i], 295f - i * rowHeight);
+			BuildRow(panel, Entries[i], -130f - i * RowHeight);
 		}
 
-		TextMeshProUGUI hint = ShipSkinMenu.CreateText(cardRect,
+		TextMeshProUGUI hint = PixelUI.Label(panel,
 			"Pick items up on the map. You can hold one at a time. Press the POWER button (or ' on PC) to use it.",
-			28f, new Vector2(0f, -358f), new Vector2(1300f, 50f));
-		hint.color = new Color(1f, 0.85f, 0.4f);
+			26f, PixelUI.Yellow, TextAlignmentOptions.Center);
+		PixelUI.Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 130f), new Vector2(1200f, 40f));
 
-		ShipSkinMenu.CreateButton(cardRect, "DONE", new Vector2(280f, 76f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-			new Vector2(0f, -425f), new Color(0.2f, 0.5f, 0.9f, 1f), () => panel.SetActive(false));
-
-		panel.SetActive(false);
+		PixelButton done = PixelUI.Button(panel, "DONE", new Vector2(300f, 90f), PixelUI.Blue, () => window.SetActive(false), 5f);
+		PixelUI.Place(done.Rect, new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(300f, 90f));
 	}
 
-	private static void BuildRow(Transform parent, Entry entry, float y) {
-		GameObject iconGo = new GameObject(entry.name + "Icon", typeof(RectTransform), typeof(Image));
-		iconGo.transform.SetParent(parent, false);
-		RectTransform iconRect = (RectTransform)iconGo.transform;
-		iconRect.anchorMin = iconRect.anchorMax = new Vector2(0.5f, 0.5f);
-		iconRect.sizeDelta = new Vector2(90f, 90f);
-		iconRect.anchoredPosition = new Vector2(-600f, y);
-		Image icon = iconGo.GetComponent<Image>();
+	// One row: icon on a small pad, pixel-font name, and the description underneath.
+	private static void BuildRow(RectTransform parent, Entry entry, float top) {
+		Image pad = PixelUI.Frame(parent, entry.name + "Pad", PixelUI.Edge, PixelUI.Border);
+		PixelUI.Place(pad.rectTransform, new Vector2(0f, 1f), new Vector2(50f, top), new Vector2(88f, 88f));
+		Image icon = PixelUI.NewRect(pad.rectTransform, "Icon").gameObject.AddComponent<Image>();
 		icon.sprite = ItemIcons.Get(entry.type);
 		icon.preserveAspect = true;
 		icon.raycastTarget = false;
+		PixelUI.Stretch(icon.rectTransform, 12f);
 
-		TextMeshProUGUI nameText = ShipSkinMenu.CreateText(parent, entry.name, 38f, new Vector2(70f, y + 28f), new Vector2(1200f, 44f));
-		nameText.fontStyle = FontStyles.Bold;
-		nameText.alignment = TextAlignmentOptions.Left;
+		Image name = PixelUI.PixelText(parent, entry.name, 4f, PixelUI.Yellow, PixelUI.Orange);
+		PixelUI.Place(name.rectTransform, new Vector2(0f, 1f), new Vector2(165f, top - 4f), name.rectTransform.sizeDelta);
 
-		TextMeshProUGUI descriptionText = ShipSkinMenu.CreateText(parent, entry.description, 27f, new Vector2(70f, y - 22f), new Vector2(1200f, 64f));
-		descriptionText.alignment = TextAlignmentOptions.TopLeft;
-		descriptionText.color = new Color(0.8f, 0.86f, 0.95f);
+		TextMeshProUGUI description = PixelUI.Label(parent, Loc.Pick(entry.description, entry.descriptionVi), 25f, PixelUI.Text, TextAlignmentOptions.TopLeft);
+		PixelUI.Place(description.rectTransform, new Vector2(0f, 1f), new Vector2(165f, top - 52f), new Vector2(1080f, 56f));
 	}
 }

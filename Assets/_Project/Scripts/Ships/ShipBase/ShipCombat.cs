@@ -20,6 +20,12 @@ public class ShipCombat : NetworkBehaviour {
 	);
 
 	private float reloadTimer;
+	private const float PilotThrust = 7f;
+
+	// For the HUD (the FIRE button's ammo pips).
+	public int MaxAmmo => stats != null ? stats.maxAmmo : 0;
+	public float ReloadSeconds => stats != null ? stats.reloadPerBullet : 1f;
+	public bool IsPilot => player != null && player.health != null && player.health.IsPilot.Value;
 
 	public void Init(ShipController player) {
 		this.player = player;
@@ -75,6 +81,15 @@ public class ShipCombat : NetworkBehaviour {
 	[ServerRpc]
 	public void ShootServerRpc(Vector2 targetPosition) {
 		if (!IsServer) return;
+		if (MatchManager.Instance != null && MatchManager.Instance.IsCountingDown) return; // aim only until FIGHT!
+
+		// A pilot cannot shoot; FIRE pushes it toward the aim point instead.
+		if (player.health != null && player.health.IsPilot.Value) {
+			Vector2 thrust = (targetPosition - player.rb.position).normalized;
+			PilotThrustClientRpc(thrust, player.CaptureSnapshot());
+			return;
+		}
+
 		if (Ammo.Value <= 0) return;
 		Ammo.Value--;
 
@@ -88,7 +103,8 @@ public class ShipCombat : NetworkBehaviour {
 		float minDistance = (new Vector2(firePoint.position.x, firePoint.position.y) - player.rb.position).magnitude;
 		targetPosition = targetDistance < minDistance ? (Vector2)firePoint.position + (((Vector2)firePoint.position - player.rb.position).normalized * 0.05f) : targetPosition;
 		bullet.GetComponent<NetworkObject>().Spawn();
-		bullet.GetComponent<BulletNetwork>().Init(targetPosition, OwnerClientId);
+		ShipNetwork shooter = GetComponentInParent<ShipNetwork>();
+		bullet.GetComponent<BulletNetwork>().Init(targetPosition, shooter != null ? shooter.PlayerId : OwnerClientId);
 		// bullet.GetComponent<BulletNetwork>().InitClientRpc(dir);
 
 		PlayerSnapshot snapshot = player.CaptureSnapshot();
@@ -96,10 +112,18 @@ public class ShipCombat : NetworkBehaviour {
 	}
 
 	[ClientRpc]
+	private void PilotThrustClientRpc(Vector2 direction, PlayerSnapshot playerState) {
+		player.SyncPlayerSnapshot(playerState);
+		player.rb.AddForce(direction * PilotThrust, ForceMode2D.Impulse);
+	}
+
+	[ClientRpc]
 	private void ShootClientRpc(Vector2 targetPosition, PlayerSnapshot playerState) {
 		Vector2 dir = (targetPosition - player.rb.position).normalized;
 		player.SyncPlayerSnapshot(playerState);
 		player.movement.ApplyRecoil(dir);
+		GameEffects.MuzzleFlash(firePoint.position, dir);
+		MatchStats.ShotFired(GetComponentInParent<ShipNetwork>());
 
 		if (AudioManager.Instance != null) AudioManager.Instance.PlayFire(firePoint.position);
 	}

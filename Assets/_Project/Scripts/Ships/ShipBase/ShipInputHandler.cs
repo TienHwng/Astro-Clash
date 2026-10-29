@@ -9,17 +9,23 @@ public class ShipInputHandler : NetworkBehaviour {
 	private InputAction triggerPowerUpAction;
 
 	public override void OnNetworkSpawn() {
-		if (IsOwner) inputActions.FindActionMap("Player").Enable();
+		if (IsOwner && !IsBotShip()) inputActions.FindActionMap("Player").Enable();
 	}
 
 	public override void OnNetworkDespawn() {
-		if (IsOwner) inputActions.FindActionMap("Player").Disable();
+		// Bots are owned by the host too; a bot dying must not switch off the host's own controls.
+		if (IsOwner && !IsBotShip()) inputActions.FindActionMap("Player").Disable();
 	}
 
 	private void Awake() {
 		shootAction = inputActions.FindActionMap("Player").FindAction("Shoot");
 		dashAction = inputActions.FindActionMap("Player").FindAction("Dash");
 		triggerPowerUpAction = inputActions.FindActionMap("Player").FindAction("TriggerPowerUp");
+	}
+
+	private bool IsBotShip() {
+		ShipNetwork network = GetComponentInParent<ShipNetwork>();
+		return network != null && network.IsBot;
 	}
 
 	public void Init(ShipController player) {
@@ -88,6 +94,9 @@ public class ShipInputHandler : NetworkBehaviour {
 			DashReleased = dashAction.WasReleasedThisFrame();
 			TriggerPowerUpPressed = triggerPowerUpAction.WasPressedThisFrame();
 		}
+
+		// A paused practice match ignores the controls.
+		if (Time.timeScale <= 0f) ClearFrameInput();
 	}
 
 	public void ClearFrameInput() {

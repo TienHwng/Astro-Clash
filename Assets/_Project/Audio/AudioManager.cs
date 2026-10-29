@@ -22,6 +22,7 @@ public static AudioManager Instance;
 
     [Header("--- Audio Clips ---")]
     public AudioClip backgroundMusic; // File nhạc nền ngắn của bạn (MỚI)
+    public AudioClip menuMusic; // Nhạc cho màn hình chính và lobby; để trống thì dùng nhạc nền ở âm lượng nhỏ hơn
     public AudioClip fireClip;
     public AudioClip explosionClip;
     public AudioClip victoryClip;
@@ -62,10 +63,51 @@ public static AudioManager Instance;
         }
     }
 
+    private float musicVolume = 1f;   // the music source's volume set in the Inspector
+    private float sceneMusicFactor = 1f; // softer when the battle track stands in for the menu music
+
     private void Start()
     {
-        // Tự động phát nhạc nền ngay khi game bắt đầu
-        PlayBackgroundMusic(backgroundMusic);
+        if (musicSource != null) musicVolume = musicSource.volume;
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+        GameSettings.Changed += ApplyVolumes;
+        PlayMusicForScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+        ApplyVolumes();
+    }
+
+    private void OnDestroy()
+    {
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+        GameSettings.Changed -= ApplyVolumes;
+    }
+
+    // MUSIC and SOUND FX sliders in Settings.
+    private void ApplyVolumes()
+    {
+        if (musicSource != null) musicSource.volume = musicVolume * sceneMusicFactor * GameSettings.MusicVolume;
+        if (sfxSource != null) sfxSource.volume = GameSettings.SfxVolume;
+        if (voices == null) return;
+        foreach (AudioSource voice in voices)
+        {
+            if (voice != null) voice.volume = GameSettings.SfxVolume;
+        }
+    }
+
+    private void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+    {
+        if (Instance == this) PlayMusicForScene(scene.name);
+    }
+
+    // Menu music in the lobby, the battle track in matches. Without a menu track, the battle track plays softer in the menu.
+    private void PlayMusicForScene(string sceneName)
+    {
+        if (musicSource == null) return;
+        bool menu = sceneName == SceneName.LobbyScene.ToString();
+        AudioClip clip = menu && menuMusic != null ? menuMusic : backgroundMusic;
+        sceneMusicFactor = menu && menuMusic == null ? 0.5f : 1f;
+        ApplyVolumes();
+        if (musicSource.clip == clip && musicSource.isPlaying) return;
+        PlayBackgroundMusic(clip);
     }
 
     // Hàm dùng để phát nhạc nền lặp đi lặp lại
@@ -136,6 +178,7 @@ public static AudioManager Instance;
         AudioSource beep = bomb.gameObject.AddComponent<AudioSource>();
         ConfigureSpatial(beep);
         beep.clip = bombBeepClip;
+        beep.volume = GameSettings.SfxVolume;
         beep.loop = true;
         beep.Play();
     }

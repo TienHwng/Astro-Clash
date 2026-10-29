@@ -4,6 +4,7 @@ public class MobilePerformance : MonoBehaviour
 {
     private void Awake()
     {
-        Application.targetFrameRate = 60;
+        // The frame-rate cap is now a player setting (30 / 60 / 120).
+        GameSettings.Apply();
     }
 }

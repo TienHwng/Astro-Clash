@@ -30,7 +30,8 @@ public class PlayerSpawner : MonoBehaviour {
 
 	private void OnDestroy() {
 		if (!NetworkManager.Singleton) return;
-		if (!NetworkManager.Singleton.IsServer) return;
+		// Unsubscribe even when the server has already shut down (leaving a match), or the next match would
+		// call into this destroyed spawner.
 		NetworkManager.Singleton.OnServerStarted -= OnServerStart;
 		NetworkManager.Singleton.OnClientConnectedCallback -= OnClientConnected;
 	}
@@ -39,14 +40,23 @@ public class PlayerSpawner : MonoBehaviour {
 		Debug.Log("Server Started, spawning existing clients...");
 		if (!NetworkManager.Singleton.IsServer) return;
 
+		// Decide the arena size before anyone spawns, so every ship starts inside it.
+		if (MatchManager.Instance != null) MatchManager.Instance.ServerSizeArena(true);
+
 		foreach (var client in NetworkManager.Singleton.ConnectedClientsList) {
 			TrySpawnPlayer(client.ClientId);
+		}
+
+		// AI pilots asked for in the lobby or the LAN window.
+		for (int i = 0; i < Bots.RequestedBots; i++) {
+			TrySpawnBot(Bots.IdFor(i));
 		}
 
 		NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
 	}
 
 	private void OnClientConnected(ulong clientId) {
+		if (MatchManager.Instance != null) MatchManager.Instance.ServerSizeArena(false);
 		TrySpawnPlayer(clientId);
 	}
 
@@ -55,17 +65,22 @@ public class PlayerSpawner : MonoBehaviour {
 			return;
 		if (client.PlayerObject != null)
 			return;
+		// Rounds sudden death: only the tied finalists fly; everyone else watches.
+		if (MatchRules.Mode == MatchMode.Rounds && MatchRules.IsSittingOut(clientId))
+			return;
 
 		SpawnPlayer(clientId);
 	}
 
 	private void SpawnPlayer(ulong clientId) {
 
-		Transform spawnPoint = GetSpawnPoint(clientId);
+		// The spawn point furthest from everyone already flying, so nobody can camp a fixed spawn.
+		Transform spawnPoint = GetFarthestSpawnPoint();
 
+		// Exactly on the landing pad, which moves in with the fences in a small match.
 		GameObject player = Instantiate(
 			playerPrefab,
-			spawnPoint.position,
+			ArenaBounds.SpawnPositionFor(spawnPoint.position),
 			spawnPoint.rotation
 		);
 
@@ -77,17 +92,49 @@ public class PlayerSpawner : MonoBehaviour {
 		if (!NetworkManager.Singleton.IsServer) yield break;
 		yield return new WaitForSeconds(3f);
 		if (MatchManager.Instance != null && !MatchManager.Instance.IsPlaying) yield break;
-		TrySpawnPlayer(clientId);
+		EnsurePlayerSpawned(clientId);
 	}
 
 	public void EnsurePlayerSpawned(ulong clientId) {
 		if (!NetworkManager.Singleton.IsServer) return;
-		TrySpawnPlayer(clientId);
+		if (Bots.IsBot(clientId)) TrySpawnBot(clientId);
+		else TrySpawnPlayer(clientId);
 	}
 
-	private Transform GetSpawnPoint(ulong clientId) {
-		// Simple deterministic spawn point selection based on client ID
-		int index = (int)(clientId % (ulong)spawnPointsRoot.childCount);
-		return spawnPointsRoot.GetChild(index);
+	// Bots are ordinary ships owned by the host; ShipNetwork hands them to a BotBrain once spawned.
+	private void TrySpawnBot(ulong botId) {
+		if (MatchRules.Mode == MatchMode.Rounds && MatchRules.IsSittingOut(botId)) return;
+		if (MatchManager.Instance != null) {
+			ShipNetwork existing = MatchManager.Instance.GetPlayer(botId);
+			if (existing != null && existing.IsSpawned) return;
+		}
+
+		Transform spawnPoint = GetFarthestSpawnPoint();
+		GameObject bot = Instantiate(playerPrefab, ArenaBounds.SpawnPositionFor(spawnPoint.position), spawnPoint.rotation);
+		bot.name = Bots.DisplayName(botId);
+
+		int skin = ShipSkins.Count > 0 ? (int)((botId - Bots.BotIdBase + 1) % (ulong)ShipSkins.Count) : 0;
+		bot.GetComponent<ShipNetwork>().ConfigureBot(botId, skin);
+		bot.GetComponent<NetworkObject>().Spawn(true);
+	}
+
+	// The spawn point furthest from every ship still flying, so new ships do not appear on top of anyone.
+	private Transform GetFarthestSpawnPoint() {
+		Transform best = spawnPointsRoot.GetChild(0);
+		float bestDistance = -1f;
+		ShipNetwork[] ships = FindObjectsByType<ShipNetwork>(FindObjectsSortMode.None);
+
+		foreach (Transform point in spawnPointsRoot) {
+			float nearest = float.MaxValue;
+			foreach (ShipNetwork ship in ships) {
+				if (!ship.IsSpawned) continue;
+				nearest = Mathf.Min(nearest, Vector2.Distance(ArenaBounds.SpawnPositionFor(point.position), ship.transform.position));
+			}
+			if (nearest > bestDistance) {
+				bestDistance = nearest;
+				best = point;
+			}
+		}
+		return best;
 	}
 }

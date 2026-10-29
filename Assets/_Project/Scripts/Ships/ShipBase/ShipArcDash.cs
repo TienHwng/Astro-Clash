@@ -33,6 +33,9 @@ public class ShipArcDash : AbilityBase<ArcDashAbilityArgs> {
 
 	private Vector2 pivot;
 	private float radius;
+	private SpriteRenderer orbitRing;
+
+	private const float InterruptKnockback = 6f;
 	private float currentAngle;
 	private ArcDashDirection direction;
 
@@ -44,6 +47,51 @@ public class ShipArcDash : AbilityBase<ArcDashAbilityArgs> {
 		cooldown = stats.arcDashCooldown;
 
 		triggerForwarder.OnTriggerEnter2DEvent += OnDashCollision;
+		CreateOrbitRing();
+	}
+
+	// A faint dashed circle showing the orbit while the dash runs, so both players can read where it goes.
+	private void CreateOrbitRing() {
+		if (orbitRing != null) return;
+		GameObject go = new GameObject("ArcDashOrbit");
+		orbitRing = go.AddComponent<SpriteRenderer>();
+		orbitRing.sprite = OrbitRingSprite.Get();
+		orbitRing.sortingOrder = -30;
+		orbitRing.enabled = false;
+	}
+
+	public override void OnDestroy() {
+		base.OnDestroy();
+		if (orbitRing != null) Destroy(orbitRing.gameObject);
+	}
+
+	private void LateUpdate() {
+		if (orbitRing == null) return;
+		orbitRing.enabled = isActive && radius > 0.2f;
+		if (!orbitRing.enabled) return;
+
+		orbitRing.transform.position = new Vector3(pivot.x, pivot.y, 0f);
+		orbitRing.transform.localScale = Vector3.one * (radius * 2f / OrbitRingSprite.WorldDiameter);
+		// Yours in cyan, everyone else's in red, a little transparent so it does not hide the arena.
+		bool mine = network != null && network.IsOwner && !network.IsBot;
+		Color color = mine ? PixelUI.Cyan : PixelUI.Red;
+		color.a = 0.55f;
+		orbitRing.color = color;
+	}
+
+	// Server only: a hit while dashing stops the dash and knocks the ship back, so a dash can be answered.
+	public void ServerInterrupt() {
+		if (!network.IsServer || !isActive) return;
+
+		Vector2 knock = rb.linearVelocity.sqrMagnitude > 0.01f ? -rb.linearVelocity.normalized : -(Vector2)transform.up;
+		ServerDeactivate();
+		InterruptKnockbackClientRpc(knock);
+	}
+
+	[ClientRpc]
+	private void InterruptKnockbackClientRpc(Vector2 direction) {
+		rb.AddForce(direction * InterruptKnockback, ForceMode2D.Impulse);
+		GameEffects.HitSparks(rb.position);
 	}
 
 	private void InitArgs(ArcDashAbilityArgs args) {
@@ -58,6 +106,8 @@ public class ShipArcDash : AbilityBase<ArcDashAbilityArgs> {
 	protected override bool ServerActivate(ArcDashAbilityArgs args) {
 		if (!network.IsServer) return false;
 		if (triggerForwarder.IsOnTrigger) return false;
+		if (MatchManager.Instance != null && MatchManager.Instance.IsCountingDown) return false;
+		if (owner.health != null && owner.health.IsPilot.Value) return false; // pilots cannot dash
 		InitArgs(args);
 		if (radius <= 0.2f) return false;
 
@@ -73,6 +123,7 @@ public class ShipArcDash : AbilityBase<ArcDashAbilityArgs> {
 		owner.SyncPlayerSnapshot(snapshot);
 		ClientActivate();
 		owner.cameraPivotHandler.SetCameraPivot(pivot);
+		if (network != null && network.IsOwner && !network.IsBot) Haptics.Play(Haptics.Strength.Light);
 	}
 
 	protected override bool ServerDeactivate() {
@@ -134,7 +185,7 @@ public class ShipArcDash : AbilityBase<ArcDashAbilityArgs> {
 		//Debug.Log("Arc Dash Collision with " + collider.name);
 
 		if (collider.TryGetComponent<IDamageable>(out var damageable)) {
-			damageable.TakeDamage(1, OwnerClientId);
+			damageable.TakeDamage(1, network != null ? network.PlayerId : OwnerClientId);
 		}
 
 		ServerDeactivate();

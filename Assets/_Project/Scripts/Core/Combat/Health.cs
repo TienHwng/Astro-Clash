@@ -17,6 +17,20 @@ public class Health : NetworkBehaviour, IDamageable {
 		NetworkVariableWritePermission.Server
 	);
 
+	// Rounds mode: the ship was destroyed and only its pilot is left. The pilot dies to one hit,
+	// or rebuilds the ship after MatchRules.PilotRecoverySeconds.
+	public NetworkVariable<bool> IsPilot = new NetworkVariable<bool>(
+		false,
+		NetworkVariableReadPermission.Everyone,
+		NetworkVariableWritePermission.Server
+	);
+	private float pilotRecoversAt;
+
+	// A freshly spawned (or rebuilt) ship cannot be hurt for a moment, and bullets pass through it.
+	public const float SpawnProtectionSeconds = 0.5f;
+	private float protectedUntil;
+	public bool IsProtected => Time.time < protectedUntil;
+
 	public delegate void HealthChangedDelegate(int currentHealth, int prevHealth);
 	public delegate void DiedDelegate(ulong killerId);
 
@@ -31,6 +45,7 @@ public class Health : NetworkBehaviour, IDamageable {
 	}
 
 	public override void OnNetworkSpawn() {
+		protectedUntil = Time.time + SpawnProtectionSeconds;
 		CurrentHealth.OnValueChanged += HandleHealthChanged;
 	}
 
@@ -42,12 +57,31 @@ public class Health : NetworkBehaviour, IDamageable {
 	private void HandleHealthChanged(int prev, int current) {
 		// Chạy trên mọi client khi máu giảm, nên ai cũng nghe được tiếng trúng đạn
 		if (current < prev && AudioManager.Instance != null) AudioManager.Instance.PlayHit(transform.position);
+		if (current < prev) PlayHitEffects();
 
 		OnHealthChanged?.Invoke(current, prev);
 	}
 
+	private void PlayHitEffects() {
+		GameEffects.HitSparks(transform.position);
+
+		ShipNetwork network = GetComponentInParent<ShipNetwork>();
+		if (network == null) return;
+		GameEffects.FlashSprite(network.BodyRenderer);
+		if (network.IsOwner && !network.IsBot) {
+			GameEffects.ShakeCamera(0.25f, 0.18f);
+			Haptics.Play(Haptics.Strength.Medium);
+		}
+	}
+
 	public void TakeDamage(int amount, ulong dealerId) {
-		if (!IsServer || IsDead) return;
+		if (!IsServer || IsDead || IsProtected) return;
+
+		// Any hit, even one a shield blocks, breaks an ArcDash in progress.
+		ShipController controller = GetComponent<ShipController>();
+		if (controller != null && controller.abilities != null && controller.abilities.arcDash != null) {
+			controller.abilities.arcDash.ServerInterrupt();
+		}
 
 		if (HasShield.Value) {
 			HasShield.Value = false;
@@ -59,6 +93,24 @@ public class Health : NetworkBehaviour, IDamageable {
 		CurrentHealth.Value = newHealth;
 
 		if (IsDead) OnDied?.Invoke(dealerId);
+	}
+
+	// Server only: the hull is gone, the pilot ejects with 1 health.
+	public void EnterPilot() {
+		if (!IsServer) return;
+		IsPilot.Value = true;
+		CurrentHealth.Value = 1;
+		pilotRecoversAt = Time.time + MatchRules.PilotRecoverySeconds;
+	}
+
+	private void Update() {
+		if (!IsServer || !IsSpawned || !IsPilot.Value || IsDead) return;
+		if (Time.time < pilotRecoversAt) return;
+
+		// Survived long enough: the ship is rebuilt with full hull.
+		IsPilot.Value = false;
+		CurrentHealth.Value = MaxHealth;
+		protectedUntil = Time.time + SpawnProtectionSeconds;
 	}
 
 	public void GrantShield() {
