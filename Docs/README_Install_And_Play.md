@@ -1,89 +1,89 @@
-# Astro-Clash Mobile: Recoil Arena — Cài đặt và chơi
+# Astro-Clash Mobile: Recoil Arena — Installation and Play
 
-Bản nháp của TV1 (Core & Integration). Các mục đánh dấu **[CẦN ĐIỀN]** phải được cập nhật sau khi chốt release.
+Draft by TV1 (Core & Integration). Items marked **[TO FILL IN]** (NEEDS FILLING IN) or **[TO CONFIRM]** (NEEDS CONFIRMATION) or **[TO TEST]** / **[TO MEASURE]** (NEEDS TESTING / MEASURING) must be updated after the release is finalized.
 
-## 1. Thông tin bản build
+## 1. Build Information
 
-| Mục | Giá trị |
+| Item | Value |
 | --- | --- |
 | Unity | 6000.3.26f1 |
 | Netcode for GameObjects | 2.13.3 |
 | Package name (Android / iOS) | `com.astroclash.mobile` |
 | Version | 1.0 (Android version code 1) |
-| Hướng màn hình | Landscape |
-| Commit / tag của APK | **[CẦN ĐIỀN]** |
-| Thiết bị đã test | **[CẦN ĐIỀN: model máy, phiên bản Android]** |
+| Screen orientation | Landscape |
+| APK commit / tag | **[TO FILL IN]** |
+| Tested devices | **[CẦN ĐIỀN: phone model, Android version]** |
 
-Mọi máy chơi chung phải dùng bản build từ **cùng một commit**. Khác phiên bản NGO hoặc khác code thì không kết nối được.
+All devices playing together must use a build from the **same commit**. Different NGO versions or different code will not connect.
 
-## 2. Cài đặt
+## 2. Installation
 
 ### Android
-1. Chép `AstroClash_Mobile_v1.0.apk` vào điện thoại.
-2. Cho phép cài ứng dụng từ nguồn không xác định khi hệ thống hỏi.
-3. Mở **Astro-Clash**.
+1. Copy `AstroClash_Mobile_v1.0.apk` to the phone.
+2. Allow installation from unknown sources when the system asks.
+3. Open **Astro-Clash**.
 
-### PC / Mac (để làm host hoặc test)
-Mở file build trong thư mục `Builds/`. Hoặc mở project bằng Unity 6000.3.26f1 và nhấn Play.
+### PC / Mac (to host or test)
+Open the build file in the `Builds/` folder. Or open the project with Unity 6000.3.26f1 and press Play.
 
-## 3. Cách chơi
+## 3. How to Play
 
-- Dùng joystick để xoay tàu. Tàu bắn về hướng đó và bị đẩy ngược lại (recoil).
-- Dùng lực giật để di chuyển trong đấu trường không trọng lực.
-- Mỗi tàu có 3 HP. Trúng đạn mất 1 HP, về 0 thì tàu nổ và hồi sinh sau khoảng 3 giây.
-- Đạn có số lượng giới hạn và nạp lại dần.
+- Use the joystick to rotate the ship. The ship fires in that direction and is pushed back (recoil).
+- Use recoil to move in the zero-gravity arena.
+- Each ship has 3 HP. Being hit costs 1 HP; at 0 the ship explodes and respawns after about 3 seconds.
+- Ammo is limited and slowly reloads.
 
-### Luật trận
-- Mỗi trận kéo dài **120 giây**.
-- Hạ được đối thủ thì cộng 1 kill.
-- Hết giờ, ai nhiều kills hơn thì thắng. Bằng nhau hoặc không ai có kill thì hòa (DRAW). Chơi một mình sẽ hiện TIME UP.
-- Màn kết quả hiện số kills của từng người. **Host** bấm **Play Again** để bắt đầu trận mới (reset thời gian, kills và HP). Client chờ ở dòng *Waiting for host...*.
+### Match Rules
+- Each match lasts **120 seconds**.
+- Destroying an opponent adds 1 kill.
+- When time runs out, the player with more kills wins. Equal kills, or no kills at all, is a draw (DRAW). Playing alone shows TIME UP.
+- The result screen shows each player's kills. The **host** presses **Play Again** to start a new match (resets time, kills and HP). Clients wait at *Waiting for host...*.
 
-### Điều khiển
-Mọi nền tảng dùng cùng giao diện: joystick ở góc dưới trái; nút **FIRE**, **DASH** và **POWER** ở góc dưới phải.
+### Controls
+All platforms use the same interface: joystick at the bottom left; **FIRE**, **DASH** and **POWER** buttons at the bottom right.
 
-| Thao tác | Điện thoại | PC |
+| Action | Phone | PC |
 | --- | --- | --- |
-| Xoay tàu và ngắm | Kéo joystick | **W A S D** hoặc phím mũi tên (hoặc kéo joystick bằng chuột) |
-| Bắn | Nút FIRE | **Enter** hoặc bấm nút FIRE bằng chuột |
-| Dash (giữ để quay, thả để dừng) | Nút DASH | **Space**, chuột phải hoặc nút DASH |
-| Dùng Power-Up | Nút POWER | phím **'** (dấu nháy đơn), **Q** hoặc nút POWER |
+| Rotate ship and aim | Drag the joystick | **W A S D** or arrow keys (or drag the joystick with the mouse) |
+| Fire | FIRE button | **Enter** or click the FIRE button with the mouse |
+| Dash (hold to orbit, release to stop) | DASH button | **Space**, right mouse button or the DASH button |
+| Use Power-Up | POWER button | the **'** key (single quote), **Q** or the POWER button |
 
-## 4. Chơi nhiều người
+## 4. Multiplayer
 
-### Cùng Wi-Fi (LAN)
-1. Cả hai máy nối cùng một mạng Wi-Fi.
-2. Máy host chọn **Host**. Nhập IP và port nếu cần (port mặc định **[CẦN XÁC NHẬN: 7777]**).
-3. Máy còn lại nhập IP của host rồi chọn **Join**.
-4. Nếu không kết nối được, kiểm tra tường lửa của host có chặn UDP đến port trên không.
+### Same Wi-Fi (LAN)
+1. Both devices connect to the same Wi-Fi network.
+2. The host device chooses **Host**. Enter the IP and port if needed (default port **[CẦN XÁC NHẬN: 7777]**).
+3. The other device enters the host's IP and chooses **Join**.
+4. If the connection fails, check whether the host's firewall blocks UDP traffic to that port.
 
-### Qua Internet bằng Tailscale
-Bạn của TV1 đã thử và báo thành công. Chưa có log đi kèm. Khi có số liệu, điền vào đây:
-- IP Tailscale của host: **[CẦN ĐIỀN]**
-- Port: **[CẦN ĐIỀN]**
-- Có cần mở firewall UDP không: **[CẦN ĐIỀN]**
+### Over the Internet via Tailscale
+A TV1 friend tried it and reported success. There are no accompanying logs yet. When data is available, fill in here:
+- Host's Tailscale IP: **[TO FILL IN]**
+- Port: **[TO FILL IN]**
+- Whether the UDP firewall needs to be opened: **[TO FILL IN]**
 
 ### iOS
-Bản iOS chưa được thử trên iPhone thật. Khi build, post-build script `Assets/_Project/Scripts/Editor/IOSPostBuild.cs` thêm `NSLocalNetworkUsageDescription` để iOS cho phép kết nối mạng nội bộ.
+The iOS build has not yet been tested on a real iPhone. During the build, the post-build script `Assets/_Project/Scripts/Editor/IOSPostBuild.cs` adds `NSLocalNetworkUsageDescription` so iOS allows local network connections.
 
-## 5. Build từ source
+## 5. Building from Source
 
-1. Cài Unity 6000.3.26f1 (kèm Android Build Support, và iOS Build Support nếu cần).
-2. Cài **Git LFS** (`git lfs install`) trước khi clone, vì repo lưu `.png` và `.wav` bằng LFS.
-3. Mở project, chọn scene `GameScene_Quang`.
-4. **File → Build Profiles**, chọn Android (hoặc iOS), rồi Build.
-5. Không cập nhật package (Input System, Multiplayer Services...) giữa các lần build để giữ cùng phiên bản.
+1. Install Unity 6000.3.26f1 (with Android Build Support, and iOS Build Support if needed).
+2. Install **Git LFS** (`git lfs install`) before cloning, because the repo stores `.png` and `.wav` files with LFS.
+3. Open the project and select the scene `GameScene_Quang`.
+4. **File → Build Profiles**, select Android (or iOS), then Build.
+5. Do not update packages (Input System, Multiplayer Services...) between builds, so the versions stay the same.
 
 ## 6. Known Issues
 
-Chỉ ghi những gì đã quan sát được.
+Only what has actually been observed is recorded here.
 
-| Vấn đề | Tác động | Ghi chú |
+| Issue | Impact | Notes |
 | --- | --- | --- |
-| Cảnh báo TMP *No Font Asset* | Không chặn chơi | Chờ TV2 gán font |
-| Cảnh báo *Rigidbody2D but no NetworkRigidbody2D* trên prefab tàu | Chưa thấy lỗi | Không thêm component vì sẽ đổi cách đồng bộ vật lý. Chỉ xem xét nếu tàu giật qua mạng |
-| iOS chưa test trên máy thật | Không rõ | Mới có kế hoạch build iOS Simulator |
-| Tailscale chưa có log | Chưa xác nhận bằng số liệu | Xem mục 4 |
-| Mất kết nối giữa trận (TC-06) | **[CẦN TEST]** | |
-| Chơi liên tục 10 trận (TC-07) | **[CẦN TEST]** | |
-| FPS và bộ nhớ trên máy thật (TC-09) | **[CẦN ĐO]** | Chỉ ghi KPI sau khi đo thật |
+| TMP warning *No Font Asset* | Does not block play | Waiting for TV2 to assign a font |
+| Warning *Rigidbody2D but no NetworkRigidbody2D* on the ship prefab | No error seen | Component not added because it would change how physics is synced. Only consider it if ships stutter over the network |
+| iOS not tested on a real device | Unknown | Only a plan to build for the iOS Simulator so far |
+| Tailscale has no logs | Not confirmed with data | See section 4 |
+| Losing connection mid-match (TC-06) | **[TO TEST]** | |
+| Playing 10 matches in a row (TC-07) | **[TO TEST]** | |
+| FPS and memory on a real device (TC-09) | **[TO MEASURE]** | Record KPIs only after real measurement |
