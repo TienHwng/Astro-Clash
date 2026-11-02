@@ -65,8 +65,8 @@ public class PlayerSpawner : MonoBehaviour {
 			return;
 		if (client.PlayerObject != null)
 			return;
-		// Rounds sudden death: only the tied finalists fly; everyone else watches.
-		if (MatchRules.Mode == MatchMode.Rounds && MatchRules.IsSittingOut(clientId))
+		// Classic sudden death: only the tied finalists fly; everyone else watches.
+		if (MatchRules.Mode == MatchMode.Classic && MatchRules.IsSittingOut(clientId))
 			return;
 
 		SpawnPlayer(clientId);
@@ -103,7 +103,7 @@ public class PlayerSpawner : MonoBehaviour {
 
 	// Bots are ordinary ships owned by the host; ShipNetwork hands them to a BotBrain once spawned.
 	private void TrySpawnBot(ulong botId) {
-		if (MatchRules.Mode == MatchMode.Rounds && MatchRules.IsSittingOut(botId)) return;
+		if (MatchRules.Mode == MatchMode.Classic && MatchRules.IsSittingOut(botId)) return;
 		if (MatchManager.Instance != null) {
 			ShipNetwork existing = MatchManager.Instance.GetPlayer(botId);
 			if (existing != null && existing.IsSpawned) return;

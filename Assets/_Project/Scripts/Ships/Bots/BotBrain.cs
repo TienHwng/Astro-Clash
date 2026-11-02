@@ -75,7 +75,7 @@ public class BotBrain : MonoBehaviour {
 
 		aimError = Random.Range(-profile.aimError, profile.aimError);
 
-		// Rounds mode: as a pilot, just run. FIRE pushes a pilot toward where it aims, so aim away from the threat.
+		// Classic mode: as a pilot, just run. FIRE pushes a pilot toward where it aims, so aim away from the threat.
 		if (ship.health.IsPilot.Value) {
 			Vector2 away = enemy != null ? (position - (Vector2)enemy.transform.position).normalized : Random.insideUnitCircle.normalized;
 			if (WallAhead(position, away, 4f)) away = Rotate(away, Random.value < 0.5f ? 90f : -90f);

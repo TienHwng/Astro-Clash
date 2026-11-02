@@ -245,8 +245,8 @@ public class ItemSystem : MonoBehaviour {
 		if (index == 1) return PowerUpType.Lazer;
 
 		PowerUpType type = EasySpotTypes[(index - 2) % EasySpotTypes.Length];
-		// Rounds mode has a single hull point, so a repair kit would be useless there.
-		if (type == PowerUpType.Repair && MatchRules.Mode == MatchMode.Rounds) type = PowerUpType.Shield;
+		// Classic mode has a single hull point, so a repair kit would be useless there.
+		if (type == PowerUpType.Repair && MatchRules.Mode == MatchMode.Classic) type = PowerUpType.Shield;
 		return type;
 	}
 

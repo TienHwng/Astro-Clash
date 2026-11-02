@@ -58,8 +58,8 @@ public class PowerUpGuideMenu : MonoBehaviour {
 		new Entry {
 			type = PowerUpType.Repair,
 			name = "Repair Kit",
-			description = "Restores 1 health. At full health, pressing POWER throws it away. Not found in Rounds mode (1 hull only).",
-			descriptionVi = "Hồi 1 máu. Khi đầy máu, bấm DÙNG sẽ vứt nó đi. Không có trong chế độ Theo vòng (chỉ 1 vỏ)."
+			description = "Restores 1 health. At full health, pressing POWER throws it away. Not found in Classic mode (1 hull only).",
+			descriptionVi = "Hồi 1 máu. Khi đầy máu, bấm DÙNG sẽ vứt nó đi. Không có trong chế độ Cổ điển (chỉ 1 vỏ)."
 		},
 	};
 

@@ -136,8 +136,8 @@ public class MatchHud : MonoBehaviour {
 
 		string text;
 		bool urgent;
-		if (snapshot.mode == MatchMode.Rounds) {
-			// Rounds have no clock; show which round this is instead.
+		if (snapshot.mode == MatchMode.Classic) {
+			// Classic has no clock; show which round this is instead.
 			text = snapshot.suddenDeath && snapshot.phase == MatchPhase.Playing ? "SUDDEN DEATH" : Loc.F("ROUND {0}", Mathf.Max(1, snapshot.round));
 			urgent = snapshot.suddenDeath;
 		} else {
@@ -155,7 +155,7 @@ public class MatchHud : MonoBehaviour {
 			shownUrgent = urgent;
 			Color top = urgent ? PixelUI.Red : PixelUI.Text;
 			Color bottom = urgent ? Color.Lerp(PixelUI.Red, PixelUI.Orange, 0.5f) : PixelUI.Cyan;
-			float pixel = snapshot.mode == MatchMode.Rounds ? TimerPixel * 0.7f : TimerPixel;
+			float pixel = snapshot.mode == MatchMode.Classic ? TimerPixel * 0.7f : TimerPixel;
 			PixelUI.SetPixelText(timerText, text, pixel, top, bottom);
 			timerPlate.rectTransform.sizeDelta = new Vector2(Mathf.Max(300f, timerText.rectTransform.sizeDelta.x + 60f), 110f);
 		}
@@ -237,10 +237,10 @@ public class MatchHud : MonoBehaviour {
 		NetworkManager nm = NetworkManager.Singleton;
 		ulong localId = nm != null ? nm.LocalClientId : ulong.MaxValue;
 
-		bool rounds = snapshot.mode == MatchMode.Rounds;
-		bool roundOnly = rounds && !snapshot.matchOver;
+		bool classic = snapshot.mode == MatchMode.Classic;
+		bool roundOnly = classic && !snapshot.matchOver;
 
-		if (!rounds && snapshot.playerIds.Length <= 1) {
+		if (!classic && snapshot.playerIds.Length <= 1) {
 			PixelUI.SetPixelText(resultTitle, "TIME UP", 11f, PixelUI.Text, PixelUI.Cyan);
 		} else if (snapshot.winnerId == MatchSnapshot.NoWinner) {
 			PixelUI.SetPixelText(resultTitle, roundOnly ? "NO SURVIVOR" : "DRAW", 11f, PixelUI.Text, PixelUI.Muted);
@@ -250,13 +250,13 @@ public class MatchHud : MonoBehaviour {
 			PixelUI.SetPixelText(resultTitle, roundOnly ? "ROUND LOST" : "YOU LOSE", 11f, PixelUI.Red, PixelUI.Purple);
 		}
 
-		resultSubtitle.text = rounds
+		resultSubtitle.text = classic
 			? (snapshot.matchOver ? Loc.F("Match won after {0} rounds", snapshot.round)
 				: snapshot.suddenDeath ? Loc.F("Tied at {0} points  -  SUDDEN DEATH next round, only the tied players fly", MatchRules.TargetScore)
 				: Loc.F("Round {0} over  -  first to {1} points wins", snapshot.round, MatchRules.TargetScore))
-			: Loc.T("Deathmatch  -  most kills wins");
-		scoreboardText.text = BuildScoreboard(localId, rounds ? "pts" : "kills");
-		RefreshStats(rounds);
+			: Loc.T("Quick Match  -  most kills wins");
+		scoreboardText.text = BuildScoreboard(localId, classic ? "pts" : "kills");
+		RefreshStats(classic);
 
 		// The winner's ship beside the title, and fireworks when somebody actually won.
 		ShipNetwork winnerShip = snapshot.winnerId != MatchSnapshot.NoWinner ? ShipNetwork.Find(snapshot.winnerId) : null;
@@ -270,7 +270,7 @@ public class MatchHud : MonoBehaviour {
 		}
 		fireworks.enabled = snapshot.winnerId != MatchSnapshot.NoWinner;
 
-		// Host: PLAY AGAIN, NEXT ROUND (Rounds, while nobody has won yet), LEAVE. Others: READY and LEAVE.
+		// Host: PLAY AGAIN, NEXT ROUND (Classic, while nobody has won yet), LEAVE. Others: READY and LEAVE.
 		bool isHost = nm != null && nm.IsServer;
 		playAgainButton.gameObject.SetActive(isHost);
 		nextRoundButton.gameObject.SetActive(isHost && roundOnly);
@@ -329,7 +329,7 @@ public class MatchHud : MonoBehaviour {
 	}
 
 	// This player's own numbers and a title, so there is something to beat next time.
-	private void RefreshStats(bool rounds) {
+	private void RefreshStats(bool classic) {
 		string title = MatchStats.Title(out string reason);
 		PixelUI.SetPixelText(statsTitle, title, 5f, PixelUI.Yellow, PixelUI.Orange);
 		statsReason.text = Loc.T(reason);
@@ -337,7 +337,7 @@ public class MatchHud : MonoBehaviour {
 		PowerUpType favourite = MatchStats.FavouriteItem(out int uses);
 		string item = favourite == PowerUpType.None ? Loc.T("no items") : $"{Loc.T(MatchStats.ItemName(favourite))} x{uses}";
 		string accuracy = MatchStats.Shots > 0 ? $"{Mathf.RoundToInt(MatchStats.Accuracy * 100f)}%" : "-";
-		string scope = Loc.T(rounds ? "This match" : "You");
+		string scope = Loc.T(classic ? "This match" : "You");
 		statsLine.text = Loc.F("{0}:  {1} kills   {2} deaths   {3} accuracy   {4}", scope, MatchStats.Kills, MatchStats.Deaths, accuracy, item);
 	}
 

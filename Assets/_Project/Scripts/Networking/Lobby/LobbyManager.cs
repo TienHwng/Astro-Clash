@@ -276,7 +276,7 @@ public class LobbyManager : MonoBehaviour
                     { KEY_BOTS, new DataObject(DataObject.VisibilityOptions.Public, "0") },
                     { KEY_MODE, new DataObject(DataObject.VisibilityOptions.Public, ((int)MatchRules.SavedMode).ToString()) },
                     { KEY_BOT_LEVEL, new DataObject(DataObject.VisibilityOptions.Public, ((int)Bots.SavedLevel).ToString()) },
-                    { KEY_TIME, new DataObject(DataObject.VisibilityOptions.Public, MatchRules.SavedDeathmatchSeconds.ToString()) }
+                    { KEY_TIME, new DataObject(DataObject.VisibilityOptions.Public, MatchRules.SavedQuickMatchSeconds.ToString()) }
                 }
             };
 
@@ -299,7 +299,7 @@ public class LobbyManager : MonoBehaviour
         return (BotLevel)Mathf.Clamp(value, 0, 2);
     }
 
-    public static int GetLobbyDeathmatchSeconds(Lobby lobby)
+    public static int GetLobbyQuickMatchSeconds(Lobby lobby)
     {
         return MatchRules.ClampTime(GetLobbyInt(lobby, KEY_TIME, 120));
     }
@@ -317,10 +317,10 @@ public class LobbyManager : MonoBehaviour
         SetLobbyValue(KEY_BOT_LEVEL, ((int)level).ToString(), "Could not change the bot level.");
     }
 
-    // Host only: Deathmatch length (30 to 120 seconds).
-    public void SetLobbyDeathmatchSeconds(int seconds)
+    // Host only: Quick Match length (30 to 120 seconds).
+    public void SetLobbyQuickMatchSeconds(int seconds)
     {
-        MatchRules.SavedDeathmatchSeconds = seconds;
+        MatchRules.SavedQuickMatchSeconds = seconds;
         SetLobbyValue(KEY_TIME, MatchRules.ClampTime(seconds).ToString(), "Could not change the match time.");
     }
 
@@ -348,11 +348,11 @@ public class LobbyManager : MonoBehaviour
 
     public static MatchMode GetLobbyMode(Lobby lobby)
     {
-        if (lobby == null || lobby.Data == null || !lobby.Data.TryGetValue(KEY_MODE, out DataObject mode)) return MatchMode.Deathmatch;
-        return mode.Value == "1" ? MatchMode.Rounds : MatchMode.Deathmatch;
+        if (lobby == null || lobby.Data == null || !lobby.Data.TryGetValue(KEY_MODE, out DataObject mode)) return MatchMode.QuickMatch;
+        return mode.Value == "1" ? MatchMode.Classic : MatchMode.QuickMatch;
     }
 
-    // Host only: switch the lobby between Deathmatch and Rounds.
+    // Host only: switch the lobby between Quick Match and Classic.
     public async void SetLobbyMode(MatchMode mode)
     {
         if (hostLobby == null || !IsHost()) return;
@@ -461,8 +461,9 @@ public class LobbyManager : MonoBehaviour
         }
     }
 
-    // QUICK MATCH: join any public lobby with a free slot, or open a new public one when none is free.
-    public async void QuickMatch(string newLobbyName)
+    // QUICK JOIN: join any public lobby with a free slot, or open a new public one when none is free.
+    // (Named Quick Join so it is not confused with the Quick Match mode.)
+    public async void QuickJoin(string newLobbyName)
     {
         if (!ServicesReady)
         {
@@ -485,8 +486,8 @@ public class LobbyManager : MonoBehaviour
         }
         catch (LobbyServiceException e)
         {
-            // Nobody is waiting: start a room that the next quick-matcher will find.
-            Debug.Log($"Quick match found no lobby ({e.Reason}), creating one.");
+            // Nobody is waiting: start a room that the next quick join will find.
+            Debug.Log($"Quick join found no lobby ({e.Reason}), creating one.");
             CreateLobby(newLobbyName, false, 4);
         }
     }

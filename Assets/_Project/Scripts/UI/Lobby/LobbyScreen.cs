@@ -93,7 +93,7 @@ public class LobbyScreen : MonoBehaviour {
 		("A shield blocks one hit of anything, even a laser.", "Khiên chặn được một đòn bất kỳ, kể cả laser."),
 		("The pips under a name show that pilot's health.", "Các chấm dưới tên cho biết máu của phi công đó."),
 		("Red arrows at the screen edge point to the nearest enemy.", "Mũi tên đỏ ở mép màn hình chỉ về kẻ địch gần nhất."),
-		("In Rounds, a destroyed ship ejects its pilot. Finish the pilot to score!", "Ở chế độ Theo vòng, tàu bị phá thì phi công bật ra. Hạ phi công mới được điểm!"),
+		("In Classic, a destroyed ship ejects its pilot. Finish the pilot to score!", "Ở chế độ Cổ điển, tàu bị phá thì phi công bật ra. Hạ phi công mới được điểm!"),
 		("Left-handed? Swap the controls in Settings > HAND.", "Thuận tay trái? Đổi bên các nút trong Cài đặt > TAY."),
 	};
 	private float launchStartedAt;
@@ -329,8 +329,8 @@ public class LobbyScreen : MonoBehaviour {
 		// Filter: every lobby, or only one mode.
 		Image show = PixelUI.PixelText(view, "SHOW", 3f, PixelUI.Muted);
 		PixelUI.Place(show.rectTransform, new Vector2(0f, 1f), new Vector2(34f, -126f), show.rectTransform.sizeDelta);
-		string[] filterLabels = { "ALL", "DEATHMATCH", "ROUNDS" };
-		MatchMode?[] filterModes = { null, MatchMode.Deathmatch, MatchMode.Rounds };
+		string[] filterLabels = { "ALL", "QUICK MATCH", "CLASSIC" };
+		MatchMode?[] filterModes = { null, MatchMode.QuickMatch, MatchMode.Classic };
 		float[] filterWidths = { 140f, 260f, 200f };
 		filterButtons = new PixelButton[filterLabels.Length];
 		float filterX = 120f;
@@ -357,7 +357,7 @@ public class LobbyScreen : MonoBehaviour {
 		lobbyRows = (RectTransform)list.GetChild(0).GetChild(0);
 
 		// Bottom row: the fastest way into an online match, and LAN play.
-		PixelButton quick = PixelUI.Button(view, "QUICK MATCH", new Vector2(540f, 90f), PixelUI.Green, QuickMatch, 5f);
+		PixelButton quick = PixelUI.Button(view, "QUICK JOIN", new Vector2(540f, 90f), PixelUI.Green, QuickJoin, 5f);
 		PixelUI.Place(quick.Rect, new Vector2(0.5f, 0f), new Vector2(-290f, 30f), new Vector2(540f, 90f));
 		quick.Rect.pivot = new Vector2(0.5f, 0f);
 		PixelButton lan = PixelUI.Button(view, "LAN PLAY (SAME WI-FI)", new Vector2(540f, 90f), PixelUI.Cyan, OpenLanDialog, 4f);
@@ -627,7 +627,7 @@ public class LobbyScreen : MonoBehaviour {
 	private static MatchSettingsPanel.Values LobbyValues(Lobby lobby) {
 		return new MatchSettingsPanel.Values {
 			mode = LobbyManager.GetLobbyMode(lobby),
-			seconds = LobbyManager.GetLobbyDeathmatchSeconds(lobby),
+			seconds = LobbyManager.GetLobbyQuickMatchSeconds(lobby),
 			bots = LobbyManager.GetLobbyBots(lobby),
 			level = LobbyManager.GetLobbyBotLevel(lobby),
 			// Bots fill free seats only.
@@ -644,7 +644,7 @@ public class LobbyScreen : MonoBehaviour {
 			LobbyManager manager = LobbyManager.Instance;
 			if (manager == null) return;
 			if (changed.mode != shown.mode) manager.SetLobbyMode(changed.mode);
-			if (changed.seconds != shown.seconds) manager.SetLobbyDeathmatchSeconds(changed.seconds);
+			if (changed.seconds != shown.seconds) manager.SetLobbyQuickMatchSeconds(changed.seconds);
 			if (changed.bots != shown.bots) manager.SetLobbyBots(changed.bots);
 			if (changed.level != shown.level) manager.SetLobbyBotLevel(changed.level);
 			shown = changed;
@@ -670,10 +670,10 @@ public class LobbyScreen : MonoBehaviour {
 	}
 
 	private void RefreshFilterButtons() {
-		MatchMode?[] modes = { null, MatchMode.Deathmatch, MatchMode.Rounds };
+		MatchMode?[] modes = { null, MatchMode.QuickMatch, MatchMode.Classic };
 		for (int i = 0; i < filterButtons.Length; i++) {
 			bool selected = modes[i] == modeFilter;
-			Color active = modes[i] == MatchMode.Rounds ? PixelUI.Orange : modes[i] == MatchMode.Deathmatch ? PixelUI.Blue : PixelUI.Cyan;
+			Color active = modes[i] == MatchMode.Classic ? PixelUI.Orange : modes[i] == MatchMode.QuickMatch ? PixelUI.Blue : PixelUI.Cyan;
 			filterButtons[i].SetFill(selected ? active : PixelUI.PanelLight);
 		}
 	}
@@ -687,8 +687,8 @@ public class LobbyScreen : MonoBehaviour {
 		PlaceInColumn(name.rectTransform, NameColumn);
 
 		MatchMode mode = LobbyManager.GetLobbyMode(lobby);
-		string modeText = mode == MatchMode.Rounds ? Loc.T("Rounds") : Loc.F("Deathmatch {0}s", LobbyManager.GetLobbyDeathmatchSeconds(lobby));
-		TextMeshProUGUI modeLabel = PixelUI.Label(row, modeText, 28f, mode == MatchMode.Rounds ? PixelUI.Orange : PixelUI.Cyan, TextAlignmentOptions.Left);
+		string modeText = mode == MatchMode.Classic ? Loc.T("Classic") : Loc.F("Quick Match {0}s", LobbyManager.GetLobbyQuickMatchSeconds(lobby));
+		TextMeshProUGUI modeLabel = PixelUI.Label(row, modeText, 28f, mode == MatchMode.Classic ? PixelUI.Orange : PixelUI.Cyan, TextAlignmentOptions.Left);
 		PlaceInColumn(modeLabel.rectTransform, ModeColumn);
 
 		MapCatalog.MapInfo map = MapCatalog.FindByScene(LobbyManager.GetLobbyMap(lobby));
@@ -787,10 +787,10 @@ public class LobbyScreen : MonoBehaviour {
 		ShowStatus("Creating the lobby...");
 	}
 
-	private void QuickMatch() {
+	private void QuickJoin() {
 		if (LobbyManager.Instance == null) return;
 		string owner = PlayerProfile.Instance != null ? PlayerProfile.Instance.PlayerName : "Pilot";
-		LobbyManager.Instance.QuickMatch($"{owner}'s room");
+		LobbyManager.Instance.QuickJoin($"{owner}'s room");
 		ShowStatus("Looking for a match...");
 	}
 
@@ -844,7 +844,7 @@ public class LobbyScreen : MonoBehaviour {
 	public static MatchSettingsPanel.Values SavedLanValues() {
 		return new MatchSettingsPanel.Values {
 			mode = MatchRules.SavedMode,
-			seconds = MatchRules.SavedDeathmatchSeconds,
+			seconds = MatchRules.SavedQuickMatchSeconds,
 			bots = Bots.SavedLanCount,
 			level = Bots.SavedLevel,
 			maxBots = Bots.MaxBots
@@ -853,7 +853,7 @@ public class LobbyScreen : MonoBehaviour {
 
 	public static void SaveLanValues(MatchSettingsPanel.Values values) {
 		MatchRules.SavedMode = values.mode;
-		MatchRules.SavedDeathmatchSeconds = values.seconds;
+		MatchRules.SavedQuickMatchSeconds = values.seconds;
 		Bots.SavedLanCount = values.bots;
 		Bots.SavedLevel = values.level;
 	}
@@ -874,7 +874,7 @@ public class LobbyScreen : MonoBehaviour {
 		Bots.RequestedBots = Bots.SavedLanCount;
 		Bots.Level = Bots.SavedLevel;
 		MatchRules.BeginSession(MatchRules.SavedMode);
-		MatchRules.DeathmatchSeconds = MatchRules.SavedDeathmatchSeconds;
+		MatchRules.QuickMatchSeconds = MatchRules.SavedQuickMatchSeconds;
 
 		if (!nm.StartHost()) {
 			lanStatus.text = Loc.T("Could not host. Is the port already in use?");
@@ -911,7 +911,7 @@ public class LobbyScreen : MonoBehaviour {
 		Bots.RequestedBots = Mathf.Min(PracticeBots, Bots.MaxBots);
 		Bots.Level = Bots.SavedLevel;
 		MatchRules.BeginSession(MatchRules.SavedMode);
-		MatchRules.DeathmatchSeconds = MatchRules.SavedDeathmatchSeconds;
+		MatchRules.QuickMatchSeconds = MatchRules.SavedQuickMatchSeconds;
 
 		if (!nm.StartHost()) {
 			ShowStatus("Could not start practice. Try again in a moment.");

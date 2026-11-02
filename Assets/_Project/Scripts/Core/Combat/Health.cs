@@ -17,7 +17,7 @@ public class Health : NetworkBehaviour, IDamageable {
 		NetworkVariableWritePermission.Server
 	);
 
-	// Rounds mode: the ship was destroyed and only its pilot is left. The pilot dies to one hit,
+	// Classic mode: the ship was destroyed and only its pilot is left. The pilot dies to one hit,
 	// or rebuilds the ship after MatchRules.PilotRecoverySeconds.
 	public NetworkVariable<bool> IsPilot = new NetworkVariable<bool>(
 		false,

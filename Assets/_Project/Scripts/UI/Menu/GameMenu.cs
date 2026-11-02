@@ -255,7 +255,7 @@ public class GameMenu : MonoBehaviour {
 		Bots.RequestedBots = Bots.SavedLanCount;
 		Bots.Level = Bots.SavedLevel;
 		MatchRules.BeginSession(MatchRules.SavedMode);
-		MatchRules.DeathmatchSeconds = MatchRules.SavedDeathmatchSeconds;
+		MatchRules.QuickMatchSeconds = MatchRules.SavedQuickMatchSeconds;
 		statusText.text = NetworkManager.Singleton.StartHost() ? string.Empty : Loc.T("Could not host. Is the port already in use?");
 	}
 

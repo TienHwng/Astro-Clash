@@ -174,8 +174,8 @@ public class ShipNetwork : NetworkBehaviour {
 	private void HandleDeath(ulong killerId) {
 		if (!IsServer) return;
 
-		// Rounds mode: losing the hull ejects the pilot instead; only losing the pilot ends the round for this player.
-		if (MatchRules.Mode == MatchMode.Rounds && !ship.health.IsPilot.Value) {
+		// Classic mode: losing the hull ejects the pilot instead; only losing the pilot ends the round for this player.
+		if (MatchRules.Mode == MatchMode.Classic && !ship.health.IsPilot.Value) {
 			MatchManager.Instance.ReportShipDown(PlayerId, killerId);
 			ship.health.EnterPilot();
 			return;

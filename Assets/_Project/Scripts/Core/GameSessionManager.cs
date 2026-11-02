@@ -33,7 +33,7 @@ public class GameSessionManager : MonoBehaviour
         string mapScene = LobbyManager.GetLobbyMap(LobbyManager.Instance.GetJoinedLobby());
         Bots.RequestedBots = LobbyManager.GetLobbyBots(LobbyManager.Instance.GetJoinedLobby());
         MatchRules.BeginSession(LobbyManager.GetLobbyMode(LobbyManager.Instance.GetJoinedLobby()));
-        MatchRules.DeathmatchSeconds = LobbyManager.GetLobbyDeathmatchSeconds(LobbyManager.Instance.GetJoinedLobby());
+        MatchRules.QuickMatchSeconds = LobbyManager.GetLobbyQuickMatchSeconds(LobbyManager.Instance.GetJoinedLobby());
         Bots.Level = LobbyManager.GetLobbyBotLevel(LobbyManager.Instance.GetJoinedLobby());
         if (MapCatalog.FindByScene(mapScene) == null) mapScene = MapCatalog.Selected.sceneName;
 

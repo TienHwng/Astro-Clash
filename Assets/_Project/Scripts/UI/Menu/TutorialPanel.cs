@@ -51,11 +51,11 @@ public class TutorialPanel : MonoBehaviour {
 		},
 		new Page {
 			title = "GAME MODES",
-			body = "<color=#4fc3e6>DEATHMATCH</color>: 30 to 120 seconds, 3 health, respawn after 3 seconds. Most kills wins.\n\n" +
-				"<color=#ff9a2e>ROUNDS</color>: 1 hull. A destroyed ship ejects its pilot, who rebuilds the ship after 4 seconds. " +
+			body = "<color=#4fc3e6>QUICK MATCH</color>: 30 to 120 seconds, 3 health, respawn after 3 seconds. Most kills wins.\n\n" +
+				"<color=#ff9a2e>CLASSIC</color>: 1 hull. A destroyed ship ejects its pilot, who rebuilds the ship after 4 seconds. " +
 				"Only pilot kills score. Last pilot standing wins the round; first to 5 points wins the match.",
-			bodyVi = "<color=#4fc3e6>TỬ CHIẾN</color>: 30 đến 120 giây, 3 máu, hồi sinh sau 3 giây. Hạ nhiều nhất thì thắng.\n\n" +
-				"<color=#ff9a2e>THEO VÒNG</color>: 1 vỏ. Tàu bị phá thì phi công bật ra, sau 4 giây sẽ dựng lại tàu. " +
+			bodyVi = "<color=#4fc3e6>TRẬN NHANH</color>: 30 đến 120 giây, 3 máu, hồi sinh sau 3 giây. Hạ nhiều nhất thì thắng.\n\n" +
+				"<color=#ff9a2e>CỔ ĐIỂN</color>: 1 vỏ. Tàu bị phá thì phi công bật ra, sau 4 giây sẽ dựng lại tàu. " +
 				"Chỉ hạ phi công mới tính điểm. Phi công cuối cùng thắng vòng; ai đủ 5 điểm trước thì thắng trận."
 		},
 	};
