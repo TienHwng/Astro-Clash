@@ -5,16 +5,24 @@
 
 ## 🧩 Overview
 
-**Astro Clash** là ...
+**Astro Clash** là game PvP đấu trường không gian nhiều người chơi (Free-for-All, 2–6 người) xây dựng bằng Unity.
+
+- Người chơi **di chuyển chủ yếu bằng lực giật** của chính viên đạn bắn ra (recoil), kết hợp **ArcDash** quay quanh vị trí chuột.
+- Có tàu bất đối xứng (hiện có Striker), power-up, vật thể phá huỷ được, tinh vân che khuất tầm nhìn và bản đồ ngẫu nhiên.
+- Multiplayer theo mô hình **host-authoritative listen-server**: người tạo phòng vừa chạy mô phỏng trận đấu vừa tham gia như client.
+
+Luật chơi chi tiết (nguồn sự thật cho gameplay): [Docs/game-design.md](Docs/game-design.md).
 
 ---
 
 ## ⚙️ Tech Stack
 | Thành phần | Mô tả |
 |-------------|-------|
-| 🎮 **Engine** | Unity 6.3 (6000.3.10f1 hoặc LTS tương đương) |
+| 🎮 **Engine** | Unity 6.3 LTS (6000.3.26f1) |
 | 💻 **Ngôn ngữ** | C# |
-| 🔧 **IDE** | Visual Studio / Visual Studio Code |
+| 🌐 **Networking** | Netcode for GameObjects + Unity Relay / Lobby (Unity Gaming Services) |
+| 🎨 **Rendering / Input** | Universal Render Pipeline (URP), Input System |
+| 🔧 **IDE** | Visual Studio / Visual Studio Code / Rider |
 | 🔄 **Version Control** | Git + Git LFS (quản lý file nặng) |
 
 ---
@@ -23,17 +31,17 @@
 
 ### 1️⃣ Clone Repository
 ```bash
-git clone https://github.com/quntran/Astro-Clash.git
+git clone https://github.com/TienHwng/Astro-Clash.git
 cd Astro-Clash
 ```
 
 ### 2️⃣ Mở Project trong Unity Hub
-- Unity Version: **6000.3.10f1** (hoặc LTS tương đương)
+- Unity Version: **6000.3.26f1** (xem `ProjectSettings/ProjectVersion.txt`)
 - Chọn **Add → Existing Project** → trỏ đến thư mục gốc (nơi có `Assets/`, `Packages/`, `ProjectSettings/`)
 
 ### 🎨 Code Style & Formatting
 
-Để thống nhất format code cho toàn team, mọi thành viên cần tuân thủ cấu hình dựa theo file **`.editorconfig`** có sẵn trong dự án.
+Để thống nhất format code cho toàn team, mọi thành viên cần tuân thủ cấu hình dựa theo file **`.editorconfig`** có sẵn trong dự án (C# dùng tab, indent size 4).
 
 **Đối với người dùng VS Code:**
 
@@ -78,7 +86,7 @@ C:\Program Files\Unity\Hub\Editor\<Phiên_Bản_Unity>\Editor\Data\Tools\UnityYA
 ```
 
 > 🔸 Ví dụ:  
-> `C:\Program Files\Unity\Hub\Editor\6000.3.10f1\Editor\Data\Tools\UnityYAMLMerge.exe`
+> `C:\Program Files\Unity\Hub\Editor\6000.3.26f1\Editor\Data\Tools\UnityYAMLMerge.exe`
 
 ### ⚙️ Bước 2. Thiết lập Git
 
@@ -108,76 +116,33 @@ git mergetool
 
 ```bash
 Assets/
-├── _Project/
-│   ├── Art/                 # Models, Textures, Materials, Animations
-│   │   ├── Environment/
-│   │   │   └── Tilesets/
-│   │   │       ├── Palletes/
-│   │   │       ├── Textures/
-│   │   │       └── Tiles/
-│   │   │
-│   │   ├── Player/
-│   │   ├── Projectiles/
-│   │   └── Textures/
-│   │
-│   ├── Audio/               # Music, Sound Effects (SFX)
-│   ├── Data/                # ScriptableObjects Assets
-│   ├── Prefabs/
-│   │   ├── Environment/
-│   │   ├── Player/
-│   │   ├── Projectiles/
-│   │   └── UI/
-│   │       ├── Common/
-│   │       └── Lobby/
-│   │
-│   ├── Scenes/
-│   ├── Scripts/
-│   │   ├── Core/
-│   │   ├── Data/
-│   │   ├── Environment/
-│   │   ├── Interfaces/
-│   │   ├── Networking/
-│   │   │   ├── Relay/
-│   │   │   └── Lobby/
-│   │   │
-│   │   ├── Projectiles/
-│   │   │
-│   │   ├── Ships/
-│   │   │   ├── ShipBase/
-│   │   │   └── Striker/
-│   │   │
-│   │   ├── UI/
-│   │   │   ├── Common/
-│   │   │   ├── Lobby/
-│   │   │   └── Networking/
-│   │   │
-│   │   └── Utilities/
-│   │
-│   ├── Settings/
-│   │   ├── Input/
-│   │   ├── Networking/
-│   │   ├── Rendering/
-│   │   └── Scenes/
-│   │
-│   └── UI/                     # Atlas, Fonts
+├── _Project/                  # Toàn bộ nội dung của game
+│   ├── Art/                   # Environment (Tilesets), Projectiles, Ships, Textures
+│   ├── Audio/                 # Nhạc nền, sound effects (SFX)
+│   ├── Data/                  # ScriptableObject: PowerUps, Projectiles
+│   ├── Prefabs/               # Environment, PowerUps, Projectiles, Ships, UI (Common, Lobby)
+│   ├── Scenes/                # GameScene, LobbyScene, LoadingScene, TestLoaderScene, ...
+│   ├── Scripts/               # Camera, Core, Data, Environment, Interfaces, Networking,
+│   │                          # PowerUps, Projectiles, Ships, UI, Utilities
+│   └── Settings/              # Input, Network, Rendering, Scenes
 │
-├── MyInspectorTools/               # Custom Inspector Attributes, Editor Extensions
-│   ├── Editor/
-│   └── Runtime/ 
-│
-├── Plugins/                    # Third-party plugins
-└── Samples/                    # Sample assets (can be deleted after reference)
+├── MyInspectorTools/          # Attribute & drawer Inspector tuỳ chỉnh (Editor/, Runtime/)
+├── Resources/
+├── Settings/                  # Cấu hình URP global
+└── TextMesh Pro/
+
+Docs/                          # Tài liệu thiết kế game (game-design.md)
 ```
 
 ---
 
 ## 🧱 Build Instructions
 - **Target platform:** Windows x64  
-- **Build path:** `/Builds/Windows/`  
-- **Default scene:** `_Project/Scenes/GameScene.unity`
+- **Build path:** `/Builds/Windows/` (đã được `.gitignore`)
+- **Scenes trong Build Settings:** `GameScene_Quang`, `LobbyScene`, `GameScene`, `GameScene_Huy` (`Assets/_Project/Scenes/`)
 
 **Build steps:**
-1. File → Build Settings → chọn scene cần build  
+1. File → Build Settings → kiểm tra danh sách scene
 2. Platform: `Windows` (hoặc `WebGL` nếu thử nghiệm online)  
 3. Nhấn `Build` hoặc `Build & Run`
 

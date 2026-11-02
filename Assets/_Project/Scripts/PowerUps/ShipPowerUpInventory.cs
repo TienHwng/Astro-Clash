@@ -14,6 +14,9 @@ public class ShipPowerUpInventory : NetworkBehaviour {
 		ship = GetComponent<ShipNetwork>();
 	}
 
+	// The item currently held; replicated to every client, so the owner's HUD can read it.
+	public PowerUpType Held => heldPowerUp.Value;
+
 	public bool HasHeld() {
 		if (!IsServer)
 			Debug.LogWarning("HasHeld called on client; result may be unreliable.");
@@ -34,13 +37,22 @@ public class ShipPowerUpInventory : NetworkBehaviour {
 		Debug.Log($"[PowerUp] {so.Type.ToString()} stored for {OwnerClientId} with {heldPowerUp.Value.ToString()} uses");
 	}
 
+	// Server only: put an item in the hand, replacing whatever was there.
+	public void StorePowerUp(PowerUpType type) {
+		if (!IsServer) return;
+		heldPowerUp.Value = type;
+	}
+
 	[ServerRpc]
 	public void TryConsumePowerUpServerRpc() {
 		if (!IsServer) return;
 		if (!HasHeld()) return;
+		if (ItemSystem.Instance == null) return;
 
-		powerUpDatabase.GetByType(heldPowerUp.Value)?.Trigger(ship);
-		heldPowerUp.Value = PowerUpType.None;
+		// The item is only used up if its effect applied (for example a repair kit is kept at full health).
+		if (ItemSystem.Instance.ServerUseItem(ship, heldPowerUp.Value)) {
+			heldPowerUp.Value = PowerUpType.None;
+		}
 	}
 }
 

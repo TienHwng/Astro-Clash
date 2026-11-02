@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: BasicShip
   m_EditorClassIdentifier: Assembly-CSharp::ShipStatsSO
   recoilForce: 8
-  maxHealth: 1
-  maxAmmo: 3
-  reloadPerBullet: 1
-  arcDashSpeed: 45
+  maxHealth: 3
+  maxAmmo: 5
+  reloadPerBullet: 0.8
+  arcDashSpeed: 25
   arcDashDuration: 1
   arcDashCooldown: 2.5

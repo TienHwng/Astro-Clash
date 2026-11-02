@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -12,6 +13,12 @@ public class ProjectileBase : NetworkBehaviour, IProjectile {
 	protected Rigidbody2D rb;
 	protected Vector2 direction;
 	protected ulong ownerId;
+
+	// Every projectile flying right now, so the HUD does not have to search the scene each frame.
+	public static readonly List<ProjectileBase> Active = new List<ProjectileBase>();
+
+	// The player id of whoever fired it (a client id, or a Bots id).
+	public ulong OwnerId => ownerId;
 
 	protected virtual void Awake() {
 		rb = GetComponent<Rigidbody2D>();
@@ -28,10 +35,28 @@ public class ProjectileBase : NetworkBehaviour, IProjectile {
 		this.direction = dir;
 		this.ownerId = ownerId;
 		ApplyMovement();
+
+		// Bullets take the colour of the ship that fired them, so you can tell whose shots are coming.
+		ShipNetwork shooter = ShipNetwork.Find(ownerId);
+		SpriteRenderer sprite = GetComponentInChildren<SpriteRenderer>();
+		if (shooter != null && sprite != null) sprite.color = ShipSkins.TintFor(shooter.SkinIndex);
 	}
 
 	public override void OnNetworkSpawn() {
+		Active.Add(this);
 		if (IsServer) Invoke(nameof(Despawn), lifetime);
+	}
+
+	public override void OnNetworkDespawn() {
+		Active.Remove(this);
+		MatchStats.BulletGone(ownerId, transform.position);
+		HitDirectionIndicator.ProjectileGone(ownerId, transform.position, rb != null ? rb.linearVelocity : Vector2.zero);
+		base.OnNetworkDespawn();
+	}
+
+	public override void OnDestroy() {
+		Active.Remove(this);
+		base.OnDestroy();
 	}
 
 	protected virtual void ApplyMovement() {
@@ -50,6 +75,9 @@ public class ProjectileBase : NetworkBehaviour, IProjectile {
 		HandleHit(collider);
 	}
 	protected virtual void HandleHit(Collider2D collider) {
+		// Protected (just spawned) ships let bullets fly straight through.
+		if (collider.TryGetComponent<IDamageable>(out var protectedTarget) && protectedTarget is Health health && health.IsProtected) return;
+
 		if (collider.TryGetComponent<IDamageable>(out var damageable)) {
 			damageable.TakeDamage(damageAmount, ownerId);
 		}

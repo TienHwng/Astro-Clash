@@ -114,7 +114,6 @@ When a match ends normally or through disconnection, the room remains open and a
 
 If multiple players reach the winning score after the round, only the tied highest-scoring players participate in sudden death. Other players spectate.
 
-
 ## 3. Core Controls and Movement
 
 ### 3.1 Default controls
