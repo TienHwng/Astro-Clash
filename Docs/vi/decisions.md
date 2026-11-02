@@ -5,6 +5,8 @@
 
 | Ngày | Quyết định | Lý do | Người quyết |
 | --- | --- | --- | --- |
+| 2026-11-02 | **Đạn nảy tường là Should (O-10, FR-31):** trong code đạn biến mất ở lần va chạm đầu tiên; đạn nảy một lần (`r = d − 2(d·n)n`) và việc bot Hard bắn nảy tường thành Should. Tiêu chí nghiệm thu của Must giữ đúng hành vi hiện tại | Mọi Must phải đạt ở A02; đạn nảy đổi cảm giác chơi và cần playtest, nên chỉ làm nếu còn thời gian | Hwng |
+| 2026-11-02 | **Độ khó riêng từng bot là Should (O-11, FR-32):** FR-22 (Must) là một mức chung cho mọi bot trong trận, như code (`Bots.Level`); chọn mức cho từng bot là Should | Một mức chung đã chạy; mức riêng cần đổi dữ liệu phòng và UI, làm sau | Hwng |
 | 2026-11-02 | **Đã merge `feature/ios-port` vào `dev`** qua PR #1 (merge commit `f3f280d`); `dev` giờ là bản mobile, `feature/ios-port` và `feature/android-core` không nhận việc mới | Mọi nhánh mới bắt đầu từ bản chạy được trên điện thoại; A01 mô tả `dev` | Hwng |
 | 2026-11-02 | **Cấu trúc docs:** tài liệu tiếng Anh chuyển vào `Docs/en/` (bản tiếng Việt vẫn ở `Docs/vi/`); `Docs/worklog/` và các file gốc `game-design.md`, `README_Install_And_Play.md`, `maps/` tạm để ở `Docs/` | Mỗi ngôn ngữ một thư mục; worklog không theo ngôn ngữ và đường dẫn của nó được hook SessionStart dùng | Hwng |
 | 2026-11-02 | **Tên trong code khớp tài liệu:** `MatchMode.Deathmatch` / `Rounds` đổi thành `MatchMode.QuickMatch` / `Classic` (giữ giá trị 0 và 1, nên tin nhắn mạng, dữ liệu lobby và cài đặt đã lưu vẫn chạy); các tên liên quan như `QuickMatchSeconds`, `ClassicHull`; key lưu thời lượng trận giờ là `Match.QuickMatchSeconds`, key cũ `Match.DeathmatchSeconds` vẫn được đọc khi chưa có key mới | Lập trình viên đọc cùng tên với đặc tả; người chơi không mất cài đặt đã lưu | Hwng |

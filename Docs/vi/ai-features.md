@@ -21,7 +21,7 @@ Bot điều khiển một tàu như người chơi: cùng luật recoil, ArcDash
 | --- | --- | --- |
 | Roam | Không có mục tiêu trong tầm | Bắn nhẹ để di chuyển tới vùng trống hoặc power-up |
 | Chase | Có mục tiêu ngoài tầm bắn hiệu quả | Bắn ngược hướng mục tiêu để recoil đẩy tàu lại gần |
-| Attack | Mục tiêu trong tầm và có đường bắn (trực tiếp hoặc qua 1 lần ricochet) | Ngắm có dự đoán rồi bắn |
+| Attack | Mục tiêu trong tầm và có đường bắn trực tiếp (qua 1 lần ricochet ở mức Hard: Should, FR-31) | Ngắm có dự đoán rồi bắn |
 | Evade | Có đạn sắp trúng (dự đoán va chạm trong T giây tới) | ArcDash hoặc bắn để né |
 | Collect | Có power-up gần hơn mục tiêu | Di chuyển tới nhặt |
 | Reload | Hết đạn | Giữ khoảng cách, né, chờ hồi đạn |
@@ -32,7 +32,7 @@ Bot ra quyết định theo chu kỳ (ví dụ mỗi 0,1–0,3 giây tùy độ 
 
 **Recoil để di chuyển:** muốn đi theo hướng D thì bắn theo hướng −D. Vận tốc sau khi bắn: v' = v + (−d̂ · lựcGiật / khốiLượng).
 
-**Phản xạ đạn (ricochet):** hướng sau va chạm r = d − 2(d·n)n, với n là pháp tuyến tường. Bot có thể tính trước 1 lần nảy để bắn vòng.
+**Phản xạ đạn (ricochet):** hướng sau va chạm r = d − 2(d·n)n, với n là pháp tuyến tường. Bot có thể tính trước 1 lần nảy để bắn vòng. Trong code hiện tại đạn không nảy (biến mất ở lần va chạm đầu), nên đạn nảy và kiểu bắn này là **Should** (FR-31, quyết định 2026-11-02).
 
 ## AI-02 — Mức độ khó
 
@@ -42,7 +42,7 @@ Bot ra quyết định theo chu kỳ (ví dụ mỗi 0,1–0,3 giây tùy độ 
 | Thời gian phản xạ trước khi bắn | 0,6 s | 0,35 s | 0,15 s |
 | Sai số ngắm | ±15° | ±7° | ±2° |
 | Dùng ngắm dự đoán | Không | Có | Có |
-| Bắn qua ricochet | Không | Không | Có |
+| Bắn qua ricochet (Should, FR-31) | Không | Không | Có |
 | Xác suất né khi thấy đạn | 20% | 50% | 85% |
 | Dùng ArcDash | Hiếm | Thỉnh thoảng | Chủ động |
 
@@ -50,7 +50,7 @@ Các tham số này để trong ScriptableObject để chỉnh không cần sử
 
 ## AI-03 — Bot trong phòng LAN/Online
 
-- Host thêm hoặc xóa bot trong phòng chờ, chọn độ khó cho từng bot.
+- Host thêm hoặc xóa bot trong phòng chờ, chọn một độ khó chung cho mọi bot trong trận (Must, FR-22). Chọn độ khó cho từng bot là Should (FR-32, quyết định 2026-11-02).
 - Bot chạy trên máy host (host-authoritative), được đồng bộ tới client như một người chơi thường.
 - Bot chiếm một chỗ trong giới hạn 8 tàu mỗi trận (chốt ngày 2026-11-02).
 - Host rời phòng thì bot biến mất cùng trận.

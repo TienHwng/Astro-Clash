@@ -56,13 +56,16 @@ Kept for the record: each conflict found while building this outline and how it 
 | O-6 | Balance numbers are hard-coded (`BotProfile`, `MatchRules`, dash stamina, aim assist), while `AGENTS.md` requires ScriptableObjects; `ai-features.md` AI-02 parameters differ from the `BotProfile` fields | `Bots.cs`, `MatchRules.cs`, `ShipArcDash.cs`, `ShipInputHandler.cs` | Spec names the ScriptableObjects (`BotProfileSO`, `MatchRulesSO`, `DashStatsSO`) and the parameters of `ai-features.md` plus `leadFactor`; code moves the numbers before A02 | Ch4, Ch5 |
 | O-7 | Classic in the GDD has features not in code: 30-second ship/upgrade selection, Armor, spectating, nebulae, asteroids, host-selected map pool | `game-design.md` §2, §4, §7, §9 | **Classic = what the code does** (1 hull, pilot, 4 s recovery, scoring, sudden death, next map each round, 3 s countdown, 0.5 s spawn protection). The rest is Could or Won't | Ch2 |
 | O-8 | Identity: Unity Authentication (anonymous) already gives a player ID for Lobby/Relay; the backend needs its own user | `NetworkBootstrap.cs` | Backend anonymous sign-in stores the Unity player ID as a column, so one device = one profile; email link is Could | Ch4, Ch5 |
+| O-10 | Ricochet: `ai-features.md` and this outline described Hard bots firing via one bounce, but in code every bullet is removed on its first contact (`ProjectileBase.HandleHit`) | `ProjectileBase.cs` | **Should** (FR-31): Must criteria keep today's behaviour; ricochet bullets and Hard one-bounce shots are built only if time allows (Hwng, 2026-11-02) | Ch2 |
+| O-11 | Bot level per bot: `ai-features.md` AI-03 said the host picks a level for each bot; code uses one level for all bots (`Bots.Level`) | `Bots.cs`, `LobbyManager.cs` | **Should** (FR-32); FR-22 (Must) is one level per match (Hwng, 2026-11-02) | Ch2 |
+| O-12 | Connection-loss time: NFR-04 and FR-24 require ≤ 5 s, but Unity Transport's disconnect timeout is 30 000 ms in every scene, so a silent Wi-Fi drop shows the panel only after 30 s | `m_DisconnectTimeoutMS: 30000` in the scenes | Set the timeout to 5 000 ms (in the Editor on the `UnityTransport` component, or from code before connecting) before A02; FR-24 is Partial until then | Ch2, Ch3 |
 | O-9 | Minimum Android version: `PROJECT_BRIEF.md` NFR-08 says Android 8.0 (API 26); Player Settings use `AndroidMinSdkVersion: 25` (Android 7.1) | `ProjectSettings/ProjectSettings.asset` | **Android 8.0 (API 26)**: Player Settings change from 25 to 26 (the suggested API 25 was not chosen); the test plan includes one Android 8.x device or emulator | Ch3 |
 
 ## 4. Master ID Tables
 
 ### Table 4.1 — Functional Requirements
 
-MoSCoW for FR-01–FR-29 is a proposal checked against the code; Must items marked Partial or Planned are work the team commits to before A02 (section 7).
+MoSCoW was checked against the code and confirmed in chapter 2 (28 Must, 3 Should, 1 Could); Must items marked Partial or Planned are work the team commits to before A02 (section 7).
 
 | ID | Requirement (short) | MoSCoW | Code status | UC | SCR | CMP | API |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -85,19 +88,21 @@ MoSCoW for FR-01–FR-29 is a proposal checked against the code; Must items mark
 | FR-17 | Each match/round starts with a 3 s countdown (aim only) and 0.5 s of spawn protection | Must | Built (`MatchManager.CountdownSeconds`, `Health.SpawnProtectionSeconds`) | UC-09, UC-10 | SCR-10 | CMP-08, CMP-12 | API-20 |
 | FR-18 | Result screen: winner/draw, every player's score, and the local player's kills, deaths, accuracy, favourite item and title | Must | Built (`MatchHud`, `MatchStats`) | UC-11 | SCR-12 | CMP-04, CMP-10 | API-20 |
 | FR-19 | Rematch: on the result screen non-host players press READY, everyone sees how many are ready, and the host starts the next match | Must | Built (`RematchVotes`) | UC-11 | SCR-12 | CMP-04, CMP-09 | API-23 |
-| FR-20 | Pause menu (the match keeps running for others) and leave the match at any time | Must | Built (`GameMenu`) | UC-12 | SCR-11 | CMP-02, CMP-19 | — |
+| FR-20 | Pause menu (the match keeps running when other humans are present, freezes when the player is the only human) and leave the match at any time | Must | Built (`GameMenu`) | UC-12 | SCR-11 | CMP-02, CMP-19 | — |
 | FR-21 | AI-01: bot opponent driven by a 6-state FSM (Roam, Chase, Attack, Evade, Collect, Reload), using only what a player can see and the same server calls as a player | Must | Partial (decision 4) | UC-18, UC-02 | SCR-10 | CMP-11, CMP-15 | API-24, API-25, API-26 |
-| FR-22 | AI-02: three bot levels (Easy, Normal, Hard) set by ScriptableObject parameters | Must | Partial (O-6) | UC-18, UC-07 | SCR-05 | CMP-15, CMP-18 | — |
+| FR-22 | AI-02: three bot levels (Easy, Normal, Hard) set by ScriptableObject parameters; one level for every bot in the match | Must | Partial (O-6) | UC-18, UC-07 | SCR-05 | CMP-15, CMP-18 | — |
 | FR-23 | AI-03: the host adds bots to LAN and Online rooms; bots run on the host and sync like players | Must | Built (`LobbyManager`, `Bots.SavedLanCount`) | UC-07 | SCR-04, SCR-05, SCR-06 | CMP-15, CMP-20 | API-28 |
-| FR-24 | Detect a lost connection, show the connection-lost panel and return to the menu without a crash; announce players who leave | Must | Built (`MatchHud.UpdateConnectionLost`, `NetworkManagerGuard`) | UC-13 | SCR-13 | CMP-04, CMP-19 | — |
+| FR-24 | Detect a lost connection within 5 s, show the connection-lost panel and return to the menu without a crash; announce players who leave | Must | Partial (`MatchHud.UpdateConnectionLost`, `NetworkManagerGuard`; transport disconnect timeout is 30 s, O-12) | UC-13 | SCR-13 | CMP-04, CMP-19 | — |
 | FR-25 | Save every finished match locally and upload it to the backend when online (offline-first queue, no duplicates) | Must | Planned | UC-14 | SCR-12, SCR-17 | CMP-22, CMP-23 | API-04 |
 | FR-26 | View one's own match history and totals (matches, wins, kills per mode) | Must | Planned | UC-14 | SCR-17 | CMP-22, CMP-23 | API-05 |
 | FR-27 | View a leaderboard per mode | Should | Planned | UC-15 | SCR-18 | CMP-22 | API-06 |
 | FR-28 | Settings saved on the device: language (EN/VI), master/music/SFX volume, frame-rate cap (30/60/120), vibration, button size (80–130%), left-handed layout, aim assist | Must | Built (`GameSettings`, `SettingsPanel`) | UC-16 | SCR-14 | CMP-02, CMP-06, CMP-17 | — |
 | FR-29 | Learn the game: tutorial pages, on-screen control hints, power-up guide | Must | Built (`TutorialPanel`, `ControlHintOverlay`, `PowerUpGuideMenu`) | UC-17 | SCR-15, SCR-16 | CMP-02, CMP-05 | — |
 | FR-30 | Link the anonymous profile to an email account to keep it on another device | Could | Planned | UC-01 | SCR-14 | CMP-22, CMP-25 | API-07 |
+| FR-31 | Bullets bounce once off walls (`r = d − 2(d·n)n`) and Hard bots plan one-bounce shots (O-10) | Should | Planned | UC-08, UC-18 | SCR-10 | CMP-14, CMP-15 | API-24 |
+| FR-32 | The host sets a different level for each bot in a room (O-11) | Should | Planned | UC-07 | SCR-04, SCR-05 | CMP-03, CMP-15, CMP-20 | API-28 |
 
-**Won't (this version), listed in the MoSCoW table of chapter 2 without an FR:** AI-04 AI Coach (future direction), AI-05 machine-learning bot (future direction), The Twin / Spectre / Nova ships, Team mode, host migration, lobby upgrade system and Armor, Mine and Clone power-ups, nebulae and asteroids. **Could:** iOS on a real device, email link (FR-30), Classic map pool chosen by the host, more maps.
+**Won't (this version), listed in the MoSCoW table of chapter 2 without an FR:** AI-04 AI Coach (future direction), AI-05 machine-learning bot (future direction), The Twin / Spectre / Nova ships, Team mode, spectator mode, host migration, lobby upgrade system and Armor, Mine and Clone power-ups, nebulae, asteroids and breakable blocks. **Could:** iOS on a real device, email link (FR-30), Classic map pool chosen by the host, more maps.
 
 ### Table 4.2 — Non-Functional Requirements
 
@@ -136,8 +141,8 @@ Actors: **Player** (primary), **Host** (a Player who owns the room; generalizes 
 | UC-04 | Join a LAN match | Player | — | FR-06 |
 | UC-05 | Create an online room | Host | Unity Lobby/Relay | FR-07 |
 | UC-06 | Find and join an online room | Player | Unity Lobby/Relay | FR-08, FR-09 |
-| UC-07 | Configure and start the match | Host | Unity Lobby/Relay, AI Bot | FR-10, FR-11, FR-22, FR-23 |
-| UC-08 | Control the ship | Player | — | FR-12, FR-13, FR-14 |
+| UC-07 | Configure and start the match | Host | Unity Lobby/Relay, AI Bot | FR-10, FR-11, FR-22, FR-23, FR-32 |
+| UC-08 | Control the ship | Player | — | FR-12, FR-13, FR-14, FR-31 |
 | UC-09 | Play a Quick Match | Player | AI Bot | FR-15, FR-17 |
 | UC-10 | Play a Classic match | Player | AI Bot | FR-16, FR-17 |
 | UC-11 | View results and vote for a rematch | Player | — | FR-18, FR-19 |
@@ -147,9 +152,9 @@ Actors: **Player** (primary), **Host** (a Player who owns the room; generalizes 
 | UC-15 | View the leaderboard | Player | Backend | FR-27 |
 | UC-16 | Change settings | Player | — | FR-28 |
 | UC-17 | Learn the controls | Player | — | FR-29 |
-| UC-18 | Bot plays a match | AI Bot | — | FR-21, FR-22 |
+| UC-18 | Bot plays a match | AI Bot | — | FR-21, FR-22, FR-31 |
 
-Relationships for the diagram: UC-09 and UC-10 `<<include>>` UC-08; UC-07 `<<include>>` adding bots; UC-13 `<<extend>>` UC-09/UC-10; UC-14 `<<extend>>` UC-11 (upload after a match).
+Relationships for the diagram (Figure 2.1): Host generalizes Player; UC-09 and UC-10 `<<include>>` UC-08; UC-02 `<<include>>` UC-07 (Practice uses the same Match Settings panel); UC-13 `<<extend>>` UC-09/UC-10; UC-14 `<<extend>>` UC-11 (upload after a match). Adding bots is a step of UC-07, not a separate use case.
 
 ### Table 4.4 — Screens
 
@@ -158,13 +163,13 @@ Relationships for the diagram: UC-09 and UC-10 `<<include>>` UC-08; UC-07 `<<inc
 | SCR-01 | Title screen (with first-launch name prompt) | `UI/Menu/MainMenu.cs` | Built | FR-01, FR-03, FR-04 |
 | SCR-02 | Lobby: room list | `UI/Lobby/LobbyScreen.cs` (Browse view) | Built | FR-01, FR-07, FR-08, FR-09 |
 | SCR-03 | Create room dialog | `LobbyScreen.BuildCreateDialog` | Built | FR-07 |
-| SCR-04 | Room (waiting room) | `LobbyScreen.ShowRoom` | Built | FR-07, FR-09, FR-10, FR-11, FR-23 |
-| SCR-05 | Match settings panel | `UI/Menu/MatchSettingsPanel.cs` | Built | FR-04, FR-10, FR-22, FR-23 |
+| SCR-04 | Room (waiting room) | `LobbyScreen.ShowRoom` | Built | FR-07, FR-09, FR-10, FR-11, FR-23, FR-32 |
+| SCR-05 | Match settings panel | `UI/Menu/MatchSettingsPanel.cs` | Built | FR-04, FR-10, FR-22, FR-23, FR-32 |
 | SCR-06 | LAN play dialog | `LobbyScreen.BuildLanDialog` | Built | FR-05, FR-06, FR-10, FR-23 |
 | SCR-07 | Ship skin picker | `UI/Menu/ShipSkinMenu.cs` | Built | FR-02 |
 | SCR-08 | Map picker | `UI/Menu/MapSelectMenu.cs` | Built | FR-10 |
 | SCR-09 | Launch overlay and loading screen | `LobbyScreen.BuildLaunchOverlay`, `LoadingScene` | Built | FR-04, FR-06, FR-11 |
-| SCR-10 | Match HUD and touch controls | `UI/Match/MatchHud.cs`, `PlayerStatusHud.cs`, `UI/Mobile/MobileControls.cs` | Built | FR-12–FR-17, FR-21 |
+| SCR-10 | Match HUD and touch controls | `UI/Match/MatchHud.cs`, `PlayerStatusHud.cs`, `UI/Mobile/MobileControls.cs` | Built | FR-12–FR-17, FR-21, FR-31 |
 | SCR-11 | Pause menu | `UI/Menu/GameMenu.cs` | Built | FR-20 |
 | SCR-12 | Result screen | `MatchHud` (ResultWindow) | Built | FR-15, FR-16, FR-18, FR-19, FR-25 |
 | SCR-13 | Connection-lost panel | `MatchHud` (ConnectionLostPanel) | Built | FR-24 |
@@ -360,7 +365,10 @@ Every Must below is Partial or Planned, so A02 criterion 2.1 fails if it is not 
 | ~~Rename UI labels `DEATHMATCH` / `ROUNDS` to Quick Match / Classic~~ **Done 2026-11-02** (UI labels, tutorial, power-up guide, `Loc`: TRẬN NHANH / CỔ ĐIỂN; enum names and PlayerPrefs keys unchanged) | FR-08, FR-10, FR-15, FR-16 | Small |
 | ~~Rename the lobby QUICK MATCH button to QUICK JOIN~~ **Done 2026-11-02** (`LobbyScreen`, `LobbyManager.QuickJoin`, `Loc`) | FR-09 | Small |
 | Set Minimum API Level to 26 in Player Settings (in the Unity Editor, not by editing the `.asset` file) | NFR-08 | Small |
-| Rewrite `BotBrain` as an explicit 6-state FSM with Evade (predicted bullet collision) and Hard ricochet shots | FR-21, FR-22 | Large |
+| Rewrite `BotBrain` as an explicit 6-state FSM with Evade (predicted bullet collision) and a development-build overlay that shows each bot's state (AC-21.8) | FR-21, FR-22 | Large |
+| Set the Unity Transport disconnect timeout to 5 s (O-12) | FR-24, NFR-04 | Small |
+| Should: ricochet bullets (one bounce) and Hard one-bounce shots (O-10) | FR-31 | Medium |
+| Should: a level per bot in the room (O-11) | FR-32 | Small |
 | Move bot, match, dash and aim-assist numbers into ScriptableObjects | FR-22, O-6 | Medium |
 | Practice setup (bot count, level, mode) and starting Unity Services only for the online lobby | FR-04, NFR-05 | Medium |
 | Backend: anonymous sign-in, profile, match upload, history, leaderboard | FR-03, FR-25–FR-27 | Large |
@@ -374,9 +382,9 @@ Every Must below is Partial or Planned, so A02 criterion 2.1 fails if it is not 
 | 1.1 | Clear problem statement | 1.1, 1.2, 1.10 | Planned; needs survey data |
 | 1.1 | Stakeholders and personas | 1.3, 1.7 | Planned; personas need survey data |
 | 1.1 | Evidence of real elicitation (interviews, surveys, competitor analysis) | 1.4–1.6, 1.8, Appendix C–D; tools in `survey/` | `TODO(team)` collection |
-| 1.2 | Use case diagram | 2.2, Table 4.3 | Planned |
-| 1.2 | Use case specs / user stories with testable acceptance criteria | 2.3, 2.5 | Planned |
-| 1.2 | MoSCoW prioritization | 2.6, 2.7, Table 4.1 | Proposed here |
+| 1.2 | Use case diagram | 2.2, Table 4.3 | Written (`02-functional-requirements.md`, 2026-11-02) |
+| 1.2 | Use case specs / user stories with testable acceptance criteria | 2.3, 2.5 | Written |
+| 1.2 | MoSCoW prioritization | 2.6, 2.7, Table 4.1 | Written |
 | 1.3 | Measurable NFRs: response time, offline, security, permissions, platform/OS, battery/network | 3.2–3.6, Table 4.2 (NFR-02, 04–08, 10, 12–14) | Proposed here |
 | 1.4 | Overall architecture (app ↔ backend ↔ external services) | 4.1, 4.2 | Planned (backend: Supabase) |
 | 1.4 | In-app architecture | 4.3, 4.4, Table 4.5 | Planned |

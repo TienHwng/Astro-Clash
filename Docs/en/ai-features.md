@@ -21,7 +21,7 @@ The bot controls one ship like a player: same recoil rules, ArcDash, limited amm
 | --- | --- | --- |
 | Roam | No target within range | Fires lightly to move toward an empty area or a power-up |
 | Chase | A target is outside effective firing range | Fires opposite the target's direction so recoil pushes the ship closer |
-| Attack | A target is within range and has a firing line (direct or via 1 ricochet) | Aims with prediction, then fires |
+| Attack | A target is within range and has a direct firing line (via 1 ricochet on Hard: Should, FR-31) | Aims with prediction, then fires |
 | Evade | A bullet is about to hit (collision predicted within T seconds) | ArcDash or fire to dodge |
 | Collect | A power-up is closer than the target | Moves to pick it up |
 | Reload | Out of ammo | Keeps distance, dodges, waits for ammo to recharge |
@@ -32,7 +32,7 @@ The bot makes decisions on a cycle (e.g., every 0.1–0.3 seconds depending on d
 
 **Recoil to move:** to move in direction D, fire in direction −D. Velocity after firing: v' = v + (−d̂ · reactionForce / mass).
 
-**Ricochet reflection:** the direction after a collision is r = d − 2(d·n)n, where n is the wall normal. The bot can pre-calculate one bounce to shoot around corners.
+**Ricochet reflection:** the direction after a collision is r = d − 2(d·n)n, where n is the wall normal. The bot can pre-calculate one bounce to shoot around corners. Bullets do not bounce in the current code (they are removed on first contact), so ricochet bullets and these shots are a **Should** (FR-31, decision 2026-11-02).
 
 ## AI-02 — Difficulty Levels
 
@@ -42,7 +42,7 @@ The bot makes decisions on a cycle (e.g., every 0.1–0.3 seconds depending on d
 | Reaction time before firing | 0.6 s | 0.35 s | 0.15 s |
 | Aim error | ±15° | ±7° | ±2° |
 | Uses predictive aiming | No | Yes | Yes |
-| Fires via ricochet | No | No | Yes |
+| Fires via ricochet (Should, FR-31) | No | No | Yes |
 | Chance to dodge when a bullet is seen | 20% | 50% | 85% |
 | Uses ArcDash | Rarely | Sometimes | Actively |
 
@@ -50,7 +50,7 @@ These parameters are stored in ScriptableObjects so they can be tuned without ch
 
 ## AI-03 — Bots in LAN/Online Rooms
 
-- The host adds or removes bots in the lobby and chooses the difficulty for each bot.
+- The host adds or removes bots in the lobby and chooses one difficulty for all bots in the match (Must, FR-22). A difficulty for each bot is a Should (FR-32, decision 2026-11-02).
 - Bots run on the host's device (host-authoritative) and are synchronized to clients like normal players.
 - A bot takes one slot within the limit of 8 ships per match (decided 2026-11-02).
 - If the host leaves the room, the bots disappear with the match.

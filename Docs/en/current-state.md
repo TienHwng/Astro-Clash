@@ -72,6 +72,7 @@ Match statistics are collected in `MatchStats.cs` (could feed the AI Coach, a fu
 
 - **Own backend** and API client (login, profile, match history, leaderboard).
 - **Unit tests**: no test scripts yet (only the Test Framework package).
+- **Connection-loss time**: Unity Transport's disconnect timeout is 30 000 ms in every scene, so a silent Wi-Fi drop shows the HOST LEFT panel only after 30 s; FR-24 and NFR-04 require 5 s (O-12 in `a01/00-outline.md`).
 - Bot differences from `ai-features.md`: the bot uses a priority list in `Think()`, not a named-state FSM, and has no Evade state that predicts incoming bullets (it only dashes by chance when an enemy is close). Either the code or the spec must change before A01 is final.
 - Balance numbers for bots (`Bots.Profile`, constants in `BotBrain`), `MatchRules`, dash stamina (`ShipArcDash`) and aim assist (`ShipInputHandler`) are hard-coded, not in ScriptableObjects as `AGENTS.md` requires.
 - The design changes of `097be2a` (straight dash instead of the ArcDash orbit; Shockwave/Spread Shot/Black Hole instead of Mine/Clone) were logged in `decisions.md` on 2026-11-02. `game-design.md` (GDD 1.0) still describes the orbit and the old power-ups; the A01 spec in `Docs/en/a01/` supersedes it where they differ.

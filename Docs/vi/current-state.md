@@ -72,6 +72,7 @@ Thống kê trận được thu trong `MatchStats.cs` (có thể làm đầu và
 
 - **Backend riêng** và API client (đăng nhập, hồ sơ, lịch sử trận, bảng xếp hạng).
 - **Unit test**: chưa có script test nào (mới có package Test Framework).
+- **Thời gian phát hiện mất kết nối**: disconnect timeout của Unity Transport là 30 000 ms trong mọi scene, nên khi Wi-Fi mất im lặng thì bảng HOST LEFT chỉ hiện sau 30 s; FR-24 và NFR-04 yêu cầu 5 s (O-12 trong `a01/00-outline.md`).
 - Bot lệch so với `ai-features.md`: bot dùng danh sách ưu tiên trong `Think()`, không phải FSM có trạng thái đặt tên, và không có trạng thái Evade dự đoán đạn bay tới (chỉ dash ngẫu nhiên khi địch ở gần). Phải sửa code hoặc sửa đặc tả trước khi chốt A01.
 - Số cân bằng của bot (`Bots.Profile`, hằng số trong `BotBrain`), `MatchRules`, thanh năng lượng dash (`ShipArcDash`) và hỗ trợ ngắm (`ShipInputHandler`) đang ghi cứng trong code, chưa đưa vào ScriptableObject như `AGENTS.md` yêu cầu.
 - Các thay đổi thiết kế của `097be2a` (dash thẳng thay cho bay vòng ArcDash; Shockwave/Spread Shot/Black Hole thay cho Mine/Clone) đã ghi vào `decisions.md` ngày 2026-11-02. `game-design.md` (GDD 1.0) vẫn mô tả kiểu bay vòng và các power-up cũ; đặc tả A01 trong `Docs/en/a01/` thay thế nó ở những chỗ khác nhau.
