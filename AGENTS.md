@@ -1,10 +1,10 @@
 # Astro Clash
 
-Before doing anything, read (full index in `Docs/en/README.md`):
+Before doing anything, read (full index in `docs/en/README.md`):
 
-1. `Docs/en/PROJECT_BRIEF.md`: source of truth for the assignment, game modes, AI features, backend, scope and workflow.
-2. `Docs/en/course/CO3043-rubric.md`: the course assignment and grading criteria. Every document and all code must serve these criteria.
-3. `Docs/en/current-state.md` and `Docs/en/decisions.md`: current code state and confirmed decisions.
+1. `docs/en/PROJECT_BRIEF.md`: source of truth for the assignment, game modes, AI features, backend, scope and workflow.
+2. `docs/en/course/CO3043-rubric.md`: the course assignment and grading criteria. Every document and all code must serve these criteria.
+3. `docs/en/current-state.md` and `docs/en/decisions.md`: current code state and confirmed decisions.
 
 ## Summary
 
@@ -22,12 +22,12 @@ Before doing anything, read (full index in `Docs/en/README.md`):
 - Any new prefab with a NetworkObject must be added to `MainNetworkPrefabsList`.
 - Follow `.editorconfig`.
 - After every change, list the test steps to run in the Unity Editor and on a phone.
-- Commits and PRs carry no AI attribution (set in `.claude/settings.json`), so `Docs/en/ai-usage-log.md` is the only place AI use is declared, and the rubric requires it. When you produce a significant part (code, documents, diagrams, assets), add a row there yourself, newest at the top, and in its copy in `Docs/vi/`. Leave "Checked and understood by" as `pending`; only the member fills it in after reviewing the work.
+- Commits and PRs carry no AI attribution (set in `.claude/settings.json`), so `docs/en/ai-usage-log.md` is the only place AI use is declared, and the rubric requires it. When you produce a significant part (code, documents, diagrams, assets), add a row there yourself, newest at the top, and in its copy in `docs/vi/`. Leave "Checked and understood by" as `pending`; only the member fills it in after reviewing the work.
 - CO3043 Mobile App is the only graded course. Every document, report and the A01/A02 structure follow the CO3043 rubric and lecture terms (one A01 chapter per criterion 1.1–1.7; use cases, MoSCoW, measurable NFRs, architecture, ERD/API, mockups, traceability). Never use the CO3045 GDD template, its criteria or game-only chapters (story, level design) as the frame.
-- CO3045 Game Programming knowledge is used only as supporting depth inside CO3043 sections, to make the game more complete and impress the lecturer (`Docs/en/course/CO3045-game-knowledge.md`, section "Weaving Game Knowledge into CO3043"). It never replaces something a CO3043 criterion asks for.
+- CO3045 Game Programming knowledge is used only as supporting depth inside CO3043 sections, to make the game more complete and impress the lecturer (`docs/en/course/CO3045-game-knowledge.md`, section "Weaving Game Knowledge into CO3043"). It never replaces something a CO3043 criterion asks for.
 - Explain the code you write clearly enough that team members can present it again during the oral defense.
 
 ## Team Progress
 
-- At session start, Claude Code shows the newest entries of `Docs/worklog/` from every pushed branch (hook `.claude/hooks/session-start.sh`). Read them before starting, and tell the user if the task overlaps someone else's work. Without the hook, read the newest files in `Docs/worklog/` yourself.
-- After finishing or pausing a big piece of work (defined in `Docs/worklog/README.md`), write a worklog entry; in Claude Code, run `/handoff`. Do not log small edits.
+- At session start, Claude Code shows the newest entries of `docs/worklog/` from every pushed branch (hook `.claude/hooks/session-start.sh`). Read them before starting, and tell the user if the task overlaps someone else's work. Without the hook, read the newest files in `docs/worklog/` yourself.
+- After finishing or pausing a big piece of work (defined in `docs/worklog/README.md`), write a worklog entry; in Claude Code, run `/handoff`. Do not log small edits.

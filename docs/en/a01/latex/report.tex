@@ -1,0 +1,78 @@
+% A01 Comprehensive Specification Document, CO3043. Compile with pdfLaTeX (Overleaf default) or `latexmk -pdf report.tex`.
+% Chapters and appendices A-F are generated from the Markdown in docs/en/a01 by tools/build.mjs; edit the Markdown.
+\documentclass[a4paper,11pt,oneside]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}            % T5 covers English and the Vietnamese on the cover and in the survey form
+\usepackage[vietnamese,english]{babel}
+\usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{array,longtable,booktabs}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{enumitem}
+\usepackage[htt]{hyphenat}          % lets long code names in \texttt break
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+
+\input{astro-macros}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Astro Clash --- A01 Specification}
+\fancyhead[R]{\small\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\hypersetup{
+  pdftitle={Astro Clash - A01 Comprehensive Specification Document},
+  pdfsubject={CO3043 Mobile Application Development},
+}
+
+\begin{document}
+
+\input{frontmatter/cover}
+
+\pagenumbering{roman}
+\input{frontmatter/team}
+\input{frontmatter/revision}
+\input{frontmatter/summary}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\clearpage
+\pagenumbering{arabic}
+
+\input{chapters/ch1-problem-analysis}
+\input{chapters/ch2-functional-requirements}
+\input{chapters/ch3-non-functional-requirements}
+\input{chapters/ch4-architecture}
+\input{chapters/ch5-data-and-api}
+\input{chapters/ch6-ui-ux}
+\input{chapters/ch7-traceability}
+
+\appendix
+\input{appendices/app-a-ai-usage}
+\input{appendices/app-b-decisions}
+\input{appendices/app-c-survey-form}
+\input{appendices/app-d-interview-script}
+\input{appendices/app-e-survey-results}
+\input{appendices/app-f-interview-notes}
+
+\nocite{*}
+\bibliographystyle{unsrturl}
+\bibliography{references}
+
+\end{document}

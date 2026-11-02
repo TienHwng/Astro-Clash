@@ -1,0 +1,66 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Player" as Player
+actor "Host" as Host
+actor "AI Bot\n<<system>>" as Bot
+actor "Unity Lobby/Relay\n<<external>>" as UGS
+actor "Backend\n<<external>>" as BE
+
+Host -|> Player
+
+rectangle "Astro Clash (mobile app)" {
+  usecase "UC-01 Set up the pilot profile" as UC01
+  usecase "UC-02 Play Offline vs Bot" as UC02
+  usecase "UC-03 Host a LAN match" as UC03
+  usecase "UC-04 Join a LAN match" as UC04
+  usecase "UC-05 Create an online room" as UC05
+  usecase "UC-06 Find and join an online room" as UC06
+  usecase "UC-07 Configure and start the match" as UC07
+  usecase "UC-08 Control the ship" as UC08
+  usecase "UC-09 Play a Quick Match" as UC09
+  usecase "UC-10 Play a Classic match" as UC10
+  usecase "UC-11 View results and vote for a rematch" as UC11
+  usecase "UC-12 Pause or leave a match" as UC12
+  usecase "UC-13 Recover from a lost connection" as UC13
+  usecase "UC-14 Sync and view match history" as UC14
+  usecase "UC-15 View the leaderboard" as UC15
+  usecase "UC-16 Change settings" as UC16
+  usecase "UC-17 Learn the controls" as UC17
+  usecase "UC-18 Bot plays a match" as UC18
+}
+
+Player --> UC01
+Player --> UC02
+Player --> UC04
+Player --> UC06
+Player --> UC08
+Player --> UC09
+Player --> UC10
+Player --> UC11
+Player --> UC12
+Player --> UC14
+Player --> UC15
+Player --> UC16
+Player --> UC17
+Host --> UC03
+Host --> UC05
+Host --> UC07
+
+UC01 --> BE
+UC05 --> UGS
+UC06 --> UGS
+UC07 --> UGS
+UC14 --> BE
+UC15 --> BE
+Bot --> UC18
+
+UC09 ..> UC08 : <<include>>
+UC10 ..> UC08 : <<include>>
+UC02 ..> UC07 : <<include>>
+UC13 ..> UC09 : <<extend>>\n(connection lost)
+UC13 ..> UC10 : <<extend>>\n(connection lost)
+UC14 ..> UC11 : <<extend>>\n(match finished)
+@enduml
