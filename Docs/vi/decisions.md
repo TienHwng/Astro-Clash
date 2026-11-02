@@ -5,6 +5,22 @@
 
 | Ngày | Quyết định | Lý do | Người quyết |
 | --- | --- | --- | --- |
+| 2026-11-02 | **Đã merge `feature/ios-port` vào `dev`** qua PR #1 (merge commit `f3f280d`); `dev` giờ là bản mobile, `feature/ios-port` và `feature/android-core` không nhận việc mới | Mọi nhánh mới bắt đầu từ bản chạy được trên điện thoại; A01 mô tả `dev` | Hwng |
+| 2026-11-02 | **Cấu trúc docs:** tài liệu tiếng Anh chuyển vào `Docs/en/` (bản tiếng Việt vẫn ở `Docs/vi/`); `Docs/worklog/` và các file gốc `game-design.md`, `README_Install_And_Play.md`, `maps/` tạm để ở `Docs/` | Mỗi ngôn ngữ một thư mục; worklog không theo ngôn ngữ và đường dẫn của nó được hook SessionStart dùng | Hwng |
+| 2026-11-02 | **Tên trong code khớp tài liệu:** `MatchMode.Deathmatch` / `Rounds` đổi thành `MatchMode.QuickMatch` / `Classic` (giữ giá trị 0 và 1, nên tin nhắn mạng, dữ liệu lobby và cài đặt đã lưu vẫn chạy); các tên liên quan như `QuickMatchSeconds`, `ClassicHull`; key lưu thời lượng trận giờ là `Match.QuickMatchSeconds`, key cũ `Match.DeathmatchSeconds` vẫn được đọc khi chưa có key mới | Lập trình viên đọc cùng tên với đặc tả; người chơi không mất cài đặt đã lưu | Hwng |
+| 2026-11-02 | **Android tối thiểu: 8.0 (API 26)** (O-9). Đổi Player Settings từ API 25 lên 26 | Khớp NFR-08 đã viết; máy Android 7.1 rất hiếm, và một phiên bản tối thiểu duy nhất dễ test hơn | Hwng |
+| 2026-11-02 | **Định danh (O-8):** đăng nhập ẩn danh vào backend lưu player ID của Unity Authentication, nên mỗi thiết bị có một hồ sơ; liên kết email là Could | Lobby/Relay đã dùng player ID của Unity; không cần màn đăng nhập mới chơi được | Hwng |
+| 2026-11-02 | **Phạm vi Classic (O-7):** Classic là đúng những gì code đang làm (1 hull, pilot, hồi 4 s, tính điểm, sudden death, đổi map mỗi round, đếm ngược 3 s, bảo vệ 0,5 s khi hồi sinh). Phần chọn tàu/nâng cấp, Armor, xem trận, tinh vân, thiên thạch và bộ map do host chọn trong GDD là Could hoặc Won't | Mọi Must phải qua A02; các phần GDD này chưa làm | Hwng |
+| 2026-11-02 | **Số cân bằng (O-6):** số của bot, luật trận, dash và aim assist chuyển vào ScriptableObject (`BotProfileSO`, `MatchRulesSO`, `DashStatsSO`) trước A02; tham số bot theo `ai-features.md` cộng thêm `leadFactor` | Quy tắc `AGENTS.md`; chỉnh không cần sửa code; rubric 2.2 | Hwng |
+| 2026-11-02 | **Offline vs Bot (O-5):** Practice dùng lại bảng Match Settings (số bot, độ khó, mode), và Unity Services chỉ khởi động khi mở lobby online | NFR-05 yêu cầu chơi trọn trận ở chế độ máy bay | Hwng |
+| 2026-11-02 | **Nhà cung cấp backend (O-4): Supabase** (Postgres, Auth, REST tự sinh, Row Level Security) | Có gói miễn phí, không phải tự dựng server, có sẵn đăng nhập ẩn danh | Hwng |
+| 2026-11-02 | **Số người mỗi trận (O-3):** tối đa 8 tàu (người + bot), như trong code (`LobbyManager.MAX_PLAYERS = 8`); NFR-01 đo với 8 tàu | Đã chạy được; không cần sửa code | Hwng |
+| 2026-11-02 | **Power-up (O-2):** 7 power-up trong code (Missile, Repair, Shield, Laser, Shockwave, Spread Shot, Black Hole) là Must; Mine và Clone là Won't (thay đổi thiết kế của commit `097be2a`) | Đã làm trong commit `097be2a`; spec theo những gì đã làm | Hwng |
+| 2026-11-02 | **Dash (O-1):** dash thẳng 6 đơn vị với 3 lượt năng lượng thay cho bay vòng ArcDash (thay đổi thiết kế của commit `097be2a`; giữ tên class và RPC `ArcDash`) | Khoi Pham làm trong commit `097be2a`; spec theo những gì đã làm. `TODO(team)`: Khoi bổ sung lý do thiết kế gốc | Hwng |
+| 2026-11-02 | **Bot AI: code theo spec.** Bot thành FSM rõ ràng với sáu state của `ai-features.md` (Roam, Chase, Attack, Evade, Collect, Reload); AI-01 và AI-02, gồm cả Evade, là **Must**. `BotBrain.Think()` (danh sách ưu tiên, không có Evade) phải viết lại trước A02 | FSM là phần AI giảng viên chấm và nhóm giải thích khi vấn đáp; danh sách ưu tiên không biết né đạn là game AI yếu hơn | Hwng |
+| 2026-11-02 | **MoSCoW:** Quick Match, Classic và AI-03 (bot trong phòng LAN/Online) đều là **Must** | Cả ba đã chạy trên `feature/ios-port`, nên qua được nghiệm thu A02 | Hwng |
+| 2026-11-02 | **Tên chính thức của hai mode: Quick Match và Classic** (trong code: `MatchMode.Deathmatch`, `MatchMode.Rounds`). Đổi nhãn UI `DEATHMATCH` / `ROUNDS`, và nút `QUICK MATCH` trong lobby (vào nhanh phòng bất kỳ) đổi sang tên khác (gợi ý `QUICK JOIN`) | Giữ tên đã dùng trong mọi tài liệu | Hwng |
+| 2026-11-02 | **A01 viết bằng tiếng Anh** | Khớp tài liệu cho agent và thuật ngữ rubric; form khảo sát cho người trả lời vẫn bằng tiếng Việt | Hwng |
 | 2026-10-31 | Mục tiêu: **full điểm cả đồ án**, A01 100/100 và A02 100/100 (mở rộng mục tiêu chỉ cho A01 ngày 2026-10-27) | Nhóm nhắm mức Excellent ở mọi tiêu chí CO3043 | Hwng |
 | 2026-10-31 | **Yêu cầu AI:** game phải tích hợp AI (quy định của giảng viên cho cả CO3043 và CO3045), và có bot là đủ. Bot (AI-01, AI-02, AI-03) là phạm vi AI hiện tại; AI Coach (AI-04) và bot học máy (AI-05) là **hướng phát triển**, chưa làm bây giờ | Trên văn bản đề chỉ nhắc AI ở hướng 3, nhưng giảng viên yêu cầu với game; bot đã có trong code, còn AI Coach cần LLM, endpoint backend và phí API | Hwng (yêu cầu của giảng viên) |
 | 2026-10-31 | Astro Clash **không** phải đồ án CO3045 của nhóm; chỉ dùng cho CO3043. Rubric CO3045 và template GDD chỉ là tài liệu tham khảo | Hwng xác nhận lại sau khi đọc rubric CO3045 | Hwng |
@@ -21,9 +37,4 @@
 
 | Đề xuất | Trạng thái |
 | --- | --- |
-| Quick Match là Must, Classic là Should (vì mọi Must bị nghiệm thu ở A02) | Chờ nhóm duyệt |
-| Bot AI (AI-01, AI-02) là Must | Chờ nhóm duyệt (AI-04 và AI-05 đã chốt là hướng phát triển ngày 2026-10-31) |
-| AI-03 (bot trong phòng online) để Must hay Should | Chờ ước lượng độ khó |
-| Nhà cung cấp backend (nhà cung cấp LLM chỉ khi sau này làm AI Coach) | Chưa chốt |
-| Tên chính thức của hai mode | Chưa chốt |
-| Thời điểm merge `feature/ios-port` vào `dev` | Chưa chốt |
+| Hiện không có đề xuất nào | — |

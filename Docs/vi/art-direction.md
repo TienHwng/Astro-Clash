@@ -31,8 +31,8 @@
 
 ## Bản quyền
 
-- Asset tải về phải ghi nguồn và license trong `Docs/credits.md` (tạo khi có asset đầu tiên).
-- Asset do AI tạo phải khai báo trong `Docs/ai-usage-log.md`.
+- Asset tải về phải ghi nguồn và license trong `Docs/en/credits.md` (tạo khi có asset đầu tiên).
+- Asset do AI tạo phải khai báo trong `Docs/en/ai-usage-log.md`.
 
 ## Đã có
 

@@ -20,8 +20,8 @@ public class ShipController : MonoBehaviour {
 		movement.Init(this);
 		combat.Init(this);
 		abilities.Init(this);
-		// Rounds mode plays with a single hull point; the pilot is the second life.
-		health.Init(MatchRules.Mode == MatchMode.Rounds ? MatchRules.RoundsHull : stats.maxHealth);
+		// Classic mode plays with a single hull point; the pilot is the second life.
+		health.Init(MatchRules.Mode == MatchMode.Classic ? MatchRules.ClassicHull : stats.maxHealth);
 	}
 
 	public PlayerSnapshot CaptureSnapshot() {

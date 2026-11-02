@@ -2,33 +2,35 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public enum MatchMode : byte {
-	// 120-second match, 3 health, respawn after 3 seconds, most kills wins.
-	Deathmatch,
-	// The design document's rules: 1 hull, a destroyed ship ejects its pilot, only pilot kills score,
+	// Quick Match: 120-second match, 3 health, respawn after 3 seconds, most kills wins.
+	// The numbers 0 and 1 go over the network and into lobby data and PlayerPrefs, so keep them.
+	QuickMatch = 0,
+	// Classic, the design document's rules: 1 hull, a destroyed ship ejects its pilot, only pilot kills score,
 	// last pilot standing ends the round, first to 5 points wins the match.
-	Rounds
+	Classic = 1
 }
 
-// Which mode the host plays, and the Rounds score that has to survive loading the next round's map.
+// Which mode the host plays, and the Classic score that has to survive loading the next round's map.
 // Everything here is decided on the host; clients learn the mode from the match state message.
 public static class MatchRules {
 	public const int TargetScore = 5;
 	public const float PilotRecoverySeconds = 4f;
 	public const float RoundEndGraceSeconds = 1f;
-	public const int RoundsHull = 1;
+	public const int ClassicHull = 1;
 
 	private const string SavedModeKey = "Match.Mode";
-	private const string SavedTimeKey = "Match.DeathmatchSeconds";
+	private const string SavedTimeKey = "Match.QuickMatchSeconds";
+	private const string OldSavedTimeKey = "Match.DeathmatchSeconds"; // key used by earlier versions; read only while the new key is missing
 
-	// Deathmatch length choices, in seconds.
-	public static readonly int[] DeathmatchTimes = { 30, 60, 90, 120 };
+	// Quick Match length choices, in seconds.
+	public static readonly int[] QuickMatchTimes = { 30, 60, 90, 120 };
 
-	// Deathmatch length for the next match. Set by the lobby or the LAN window before hosting.
-	public static int DeathmatchSeconds { get; set; } = 120;
+	// Quick Match length for the next match. Set by the lobby or the LAN window before hosting.
+	public static int QuickMatchSeconds { get; set; } = 120;
 
-	// The Deathmatch length last chosen on this device.
-	public static int SavedDeathmatchSeconds {
-		get => ClampTime(PlayerPrefs.GetInt(SavedTimeKey, 120));
+	// The Quick Match length last chosen on this device.
+	public static int SavedQuickMatchSeconds {
+		get => ClampTime(PlayerPrefs.GetInt(SavedTimeKey, PlayerPrefs.GetInt(OldSavedTimeKey, 120)));
 		set {
 			PlayerPrefs.SetInt(SavedTimeKey, ClampTime(value));
 			PlayerPrefs.Save();
@@ -36,24 +38,24 @@ public static class MatchRules {
 	}
 
 	public static int ClampTime(int seconds) {
-		return System.Array.IndexOf(DeathmatchTimes, seconds) >= 0 ? seconds : 120;
+		return System.Array.IndexOf(QuickMatchTimes, seconds) >= 0 ? seconds : 120;
 	}
 
 	public static int NextTime(int seconds) {
-		int index = System.Array.IndexOf(DeathmatchTimes, seconds);
-		return DeathmatchTimes[(index + 1) % DeathmatchTimes.Length];
+		int index = System.Array.IndexOf(QuickMatchTimes, seconds);
+		return QuickMatchTimes[(index + 1) % QuickMatchTimes.Length];
 	}
 
-	public static MatchMode Mode { get; set; } = MatchMode.Deathmatch;
+	public static MatchMode Mode { get; set; } = MatchMode.QuickMatch;
 
-	// Rounds mode, host only: points per player and the current round, kept across scene loads.
+	// Classic mode, host only: points per player and the current round, kept across scene loads.
 	public static readonly Dictionary<ulong, int> Scores = new Dictionary<ulong, int>();
 	public static int RoundNumber { get; set; }
 
-	// Rounds mode: names from earlier rounds, so the scoreboard can list players who are sitting a round out.
+	// Classic mode: names from earlier rounds, so the scoreboard can list players who are sitting a round out.
 	public static readonly Dictionary<ulong, string> Names = new Dictionary<ulong, string>();
 
-	// Rounds mode sudden death: when several players tie at the target score, only they play the next round.
+	// Classic mode sudden death: when several players tie at the target score, only they play the next round.
 	public static readonly HashSet<ulong> SuddenDeathPlayers = new HashSet<ulong>();
 	public static bool SuddenDeath => SuddenDeathPlayers.Count > 0;
 	public static bool IsSittingOut(ulong playerId) => SuddenDeath && !SuddenDeathPlayers.Contains(playerId);
@@ -63,9 +65,9 @@ public static class MatchRules {
 
 	// The mode last picked in a LAN window, remembered on this device.
 	public static MatchMode SavedMode {
-		get => PlayerPrefs.GetInt(SavedModeKey, 0) == 1 ? MatchMode.Rounds : MatchMode.Deathmatch;
+		get => PlayerPrefs.GetInt(SavedModeKey, 0) == 1 ? MatchMode.Classic : MatchMode.QuickMatch;
 		set {
-			PlayerPrefs.SetInt(SavedModeKey, value == MatchMode.Rounds ? 1 : 0);
+			PlayerPrefs.SetInt(SavedModeKey, value == MatchMode.Classic ? 1 : 0);
 			PlayerPrefs.Save();
 		}
 	}
@@ -81,16 +83,16 @@ public static class MatchRules {
 	}
 
 	public static string Label(MatchMode mode) {
-		return mode == MatchMode.Rounds ? "ROUNDS" : "DEATHMATCH";
+		return mode == MatchMode.Classic ? "CLASSIC" : "QUICK MATCH";
 	}
 
 	public static string Description(MatchMode mode) {
-		return mode == MatchMode.Rounds
+		return mode == MatchMode.Classic
 			? "1 hull. Destroyed ships eject a pilot who rebuilds in 4 s. Only pilot kills score. First to 5 wins."
-			: $"{DeathmatchSeconds} seconds, 3 health, respawn after 3 s. Most kills wins.";
+			: $"{QuickMatchSeconds} seconds, 3 health, respawn after 3 s. Most kills wins.";
 	}
 
-	// The next map for Rounds mode: the following entry in MapCatalog, wrapping around.
+	// The next map for Classic mode: the following entry in MapCatalog, wrapping around.
 	public static string NextMapScene(string currentScene) {
 		int index = -1;
 		for (int i = 0; i < MapCatalog.Maps.Length; i++) {

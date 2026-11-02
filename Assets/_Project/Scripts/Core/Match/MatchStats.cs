@@ -4,7 +4,7 @@ using UnityEngine;
 
 // The local player's numbers for the result screen: kills, deaths, accuracy and favourite item, plus a small
 // title such as SHARPSHOOTER. Everything is counted on this device from events it already sees, so nothing
-// new goes over the network. Rounds mode adds up the whole match; Deathmatch starts again each match.
+// new goes over the network. Classic mode adds up the whole match; Quick Match starts again each match.
 public static class MatchStats {
 	// A bullet that disappears this close to another ship counted as a hit (bullet hits are decided on the host).
 	private const float HitDistance = 1.3f;
@@ -60,7 +60,7 @@ public static class MatchStats {
 			ShipNetwork victim = ShipNetwork.Find(victimId);
 			if (victim != null) GameEffects.FloatingText((Vector2)victim.transform.position + Vector2.up * 0.8f, "+1", PixelUI.Yellow);
 		}
-		// In Rounds a destroyed hull only ejects the pilot; that is not a death yet.
+		// In Classic a destroyed hull only ejects the pilot; that is not a death yet.
 		if (victimId == me && kind != KillKind.ShipDown) {
 			Deaths++;
 			Haptics.Play(Haptics.Strength.Heavy);
@@ -125,9 +125,9 @@ public class MatchStatsTracker : MonoBehaviour {
 	}
 
 	private static void OnStateChanged(MatchSnapshot snapshot) {
-		// A new match starts: Deathmatch every time, Rounds only on round 1 (later rounds keep adding up).
+		// A new match starts: Quick Match every time, Classic only on round 1 (later rounds keep adding up).
 		bool starting = snapshot.phase == MatchPhase.Playing && lastPhase != MatchPhase.Playing;
-		if (starting && (snapshot.mode == MatchMode.Deathmatch || snapshot.round <= 1)) MatchStats.Reset();
+		if (starting && (snapshot.mode == MatchMode.QuickMatch || snapshot.round <= 1)) MatchStats.Reset();
 		lastPhase = snapshot.phase;
 	}
 

@@ -11,9 +11,9 @@ The BK-LMS page "Proposal" (last modified 2026-10-09) is the whole written brief
 2. **A mobile game.** Astro Clash takes this option.
 3. An app for autistic children containing some AI modules.
 
-- **A game must integrate AI.** The written page lists AI only under option 3, but the lecturer requires every game, in this course and in CO3045, to integrate AI. Game AI such as **bots is enough**; deeper AI (an LLM coach, machine learning) is allowed but not required. Astro Clash meets the requirement with its bots (AI-01 to AI-03 in `Docs/ai-features.md`) and keeps deeper AI as a future direction. Every AI feature marked Must in A01 is accepted in A02 like any other Must.
+- **A game must integrate AI.** The written page lists AI only under option 3, but the lecturer requires every game, in this course and in CO3045, to integrate AI. Game AI such as **bots is enough**; deeper AI (an LLM coach, machine learning) is allowed but not required. Astro Clash meets the requirement with its bots (AI-01 to AI-03 in `Docs/en/ai-features.md`) and keeps deeper AI as a future direction. Every AI feature marked Must in A01 is accepted in A02 like any other Must.
 - The brief does not state team size, 2D/3D, deadlines or a document format. "Team of 3" and "2D or 3D allowed" come from the lecturer, not from a written page.
-- The brief says nothing about AI tools, and the rubric allows them "to the extent stated in the assignment brief", so no written limit exists; declaring every use in `Docs/ai-usage-log.md` is still required.
+- The brief says nothing about AI tools, and the rubric allows them "to the extent stated in the assignment brief", so no written limit exists; declaring every use in `Docs/en/ai-usage-log.md` is still required.
 
 ## Scoring
 
@@ -76,7 +76,7 @@ The application is accepted against the acceptance criteria and architecture the
 - Never put an API key or secret into the app or the repo.
 - Commit small and often, through branches and PRs; each person commits their own part. Commits dumped at the end are named under 2.2 Unsatisfactory.
 - Keep the Android build instructions in the README always correct.
-- Every design change after A01 (for example the straight dash replacing the ArcDash orbit) goes into `Docs/decisions.md` with its reason; that file is the change log the rubric asks for.
+- Every design change after A01 (for example the straight dash replacing the ArcDash orbit) goes into `Docs/en/decisions.md` with its reason; that file is the change log the rubric asks for.
 
 ## Gaps to Verify (not yet in the course materials we have)
 

@@ -42,10 +42,10 @@ public class ShipFx : MonoBehaviour {
 			GameEffects.Afterimage(network.BodyRenderer, ghost);
 		}
 
-		// Last health in Deathmatch (Rounds always has a single hull point, so no smoke there).
+		// Last health in Quick Match (Classic always has a single hull point, so no smoke there).
 		MatchSnapshot snapshot = MatchManager.LatestSnapshot;
-		bool deathmatch = snapshot == null || snapshot.mode == MatchMode.Deathmatch;
-		bool lastLife = deathmatch && ship.health.CurrentHealth.Value == 1 && !ship.health.IsPilot.Value;
+		bool quickMatch = snapshot == null || snapshot.mode == MatchMode.QuickMatch;
+		bool lastLife = quickMatch && ship.health.CurrentHealth.Value == 1 && !ship.health.IsPilot.Value;
 		if (lastLife && Time.time >= nextSmokeAt) {
 			nextSmokeAt = Time.time + SmokeInterval;
 			float grey = Random.Range(0.35f, 0.6f);

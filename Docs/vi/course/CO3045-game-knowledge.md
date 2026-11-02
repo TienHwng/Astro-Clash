@@ -20,7 +20,7 @@ Astro Clash đã có vật lý (recoil, đạn nảy), module AI (bot chạy tr�
 
 ## Rubric đồ án CO3045 (chỉ để tham khảo)
 
-> Ghi lại để nhóm biết giảng viên coi trọng gì ở một game. Astro Clash **không** phải đồ án CO3045 của nhóm (quyết định 2026-10-31 trong `Docs/decisions.md`), nên không mục nào ở đây là yêu cầu của repo này.
+> Ghi lại để nhóm biết giảng viên coi trọng gì ở một game. Astro Clash **không** phải đồ án CO3045 của nhóm (quyết định 2026-10-31 trong `Docs/en/decisions.md`), nên không mục nào ở đây là yêu cầu của repo này.
 
 - Điểm đồ án = **60% A01 (Game Design Document)** + **40% A02 (làm game)**; mỗi bài thang 100, quy về thang 10. A02 được nghiệm thu theo chính GDD của nhóm.
 - Các mức chấm giống CO3043: Excellent 90–100%, Good 75–89%, Satisfactory 60–74%, Unsatisfactory 0–59%.
@@ -106,7 +106,7 @@ Phần đầu: tên game, thể loại, game elements (người chơi làm gì c
 | 1.4 Kiến trúc | Kiến trúc tổng thể và trong app, sequence diagram cho luồng chính, lý giải chọn công nghệ | Game loop (Input → Update → Render) đặt vào 3 lớp; state machine của bot và của trận; sequence host-authoritative (input → host → client); lý giải chọn Unity so với Flutter/React Native theo tiêu chí của slide so sánh trong bài giảng |
 | 1.5 Dữ liệu và API | ERD, chiến lược lưu cục bộ, API contract có mã lỗi | Tham số cân bằng là dữ liệu ScriptableObject tách khỏi logic (danh từ/động từ/tham số/ràng buộc); thống kê trận là data model cho lịch sử và bảng xếp hạng |
 | 1.6 UI/UX và mockup | User flow, mockup hi-fi (Material/HIG), trạng thái loading/empty/error, prototype bấm được, accessibility | Mockup HUD và nút cảm ứng gắn với hành động trong game; cảm giác chơi (phản hồi trúng đạn, rung, rung màn hình) là micro-interaction; storyboard giấy hoặc greybox là giai đoạn lo-fi |
-| 1.7 Truy vết, chất lượng | Ma trận yêu cầu → use case → màn hình → thành phần; trình bày nhất quán | Mỗi luật chơi truy vết tới component và trường ScriptableObject hiện thực nó; thay đổi thiết kế ghi ngày trong `Docs/decisions.md` (thiết kế là tài liệu sống) |
+| 1.7 Truy vết, chất lượng | Ma trận yêu cầu → use case → màn hình → thành phần; trình bày nhất quán | Mỗi luật chơi truy vết tới component và trường ScriptableObject hiện thực nó; thay đổi thiết kế ghi ngày trong `Docs/en/decisions.md` (thiết kế là tài liệu sống) |
 
 **A02 (hiện thực và vấn đáp):**
 

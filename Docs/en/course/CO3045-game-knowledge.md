@@ -20,7 +20,7 @@ Astro Clash already covers physics (recoil, ricochet), the AI module (host-side 
 
 ## CO3045 Project Rubric (for reference only)
 
-> Recorded so the team knows what this lecturer values in a game. Astro Clash is **not** the team's CO3045 project (decision 2026-10-31 in `Docs/decisions.md`), so nothing here is a requirement for this repo.
+> Recorded so the team knows what this lecturer values in a game. Astro Clash is **not** the team's CO3045 project (decision 2026-10-31 in `Docs/en/decisions.md`), so nothing here is a requirement for this repo.
 
 - Project grade = **60% A01 (Game Design Document)** + **40% A02 (game implementation)**; each out of 100, converted to a 10-point scale. A02 is accepted against the team's own GDD.
 - Same grade bands as CO3043: Excellent 90–100%, Good 75–89%, Satisfactory 60–74%, Unsatisfactory 0–59%.
@@ -106,7 +106,7 @@ Header: game name, genre, game elements (what the player does for fun), number o
 | 1.4 Architecture | Overall and in-app architecture, sequence diagrams for main flows, justified technology choices | Game loop (Input → Update → Render) placed in the three layers; bot and match state machines; host-authoritative sequence (input → host → clients); Unity justified against Flutter/React Native with the criteria of the lecture's comparison slide |
 | 1.5 Data and API | ERD, local storage strategy, API contract with error codes | Balance parameters as ScriptableObject data separated from logic (nouns/verbs/parameters/constraints); match statistics as the data model for history and leaderboard |
 | 1.6 UI/UX and mockups | User flows, hi-fi mockups (Material/HIG), loading/empty/error states, clickable prototype, accessibility | HUD and touch-control mockups mapped to game actions; game feel (hit feedback, haptics, screen shake) as micro-interactions; paper storyboard or greybox as the low-fidelity stage |
-| 1.7 Traceability, quality | Requirement → use case → screen → component matrix; consistent presentation | Each game rule traced to the component and ScriptableObject field that implements it; dated design changes in `Docs/decisions.md` (the design as a living document) |
+| 1.7 Traceability, quality | Requirement → use case → screen → component matrix; consistent presentation | Each game rule traced to the component and ScriptableObject field that implements it; dated design changes in `Docs/en/decisions.md` (the design as a living document) |
 
 **A02 (implementation and defense):**
 

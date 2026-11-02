@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The small astronaut shown when a ship is destroyed in Rounds mode. Drawn once from a text map.
+// The small astronaut shown when a ship is destroyed in Classic mode. Drawn once from a text map.
 public static class PilotSprite {
 	private static Sprite sprite;
 

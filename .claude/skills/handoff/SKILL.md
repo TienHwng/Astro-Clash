@@ -35,9 +35,9 @@ Use what happened in this session, then confirm it with git rather than memory:
 
 Only when it applies:
 
-- The code state changed in a way `Docs/current-state.md` describes (a feature added, a gap closed, a new risk): update it and its copy in `Docs/vi/`, and update the "Last checked against commit" line.
-- A decision was made: add a row to `Docs/decisions.md` and its copy in `Docs/vi/`.
-- AI produced a significant part: add a row to `Docs/ai-usage-log.md` and its copy in `Docs/vi/`, using the entry's "AI Use" line, unless a row for this work is already there. Commits carry no AI credit, so this row is the only declaration. Set "Checked and understood by" to `pending` for the member to fill in.
+- The code state changed in a way `Docs/en/current-state.md` describes (a feature added, a gap closed, a new risk): update it and its copy in `Docs/vi/`, and update the "Last checked against commit" line.
+- A decision was made: add a row to `Docs/en/decisions.md` and its copy in `Docs/vi/`.
+- AI produced a significant part: add a row to `Docs/en/ai-usage-log.md` and its copy in `Docs/vi/`, using the entry's "AI Use" line, unless a row for this work is already there. Commits carry no AI credit, so this row is the only declaration. Set "Checked and understood by" to `pending` for the member to fill in.
 
 ## 5. Report
 

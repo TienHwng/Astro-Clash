@@ -65,8 +65,8 @@ public class ShipNameTag : MonoBehaviour {
 		pips.enabled = true;
 
 		MatchSnapshot snapshot = MatchManager.LatestSnapshot;
-		bool rounds = snapshot != null ? snapshot.mode == MatchMode.Rounds : MatchRules.Mode == MatchMode.Rounds;
-		int max = Mathf.Clamp(rounds ? MatchRules.RoundsHull : Mathf.Max(health.MaxHealth, health.CurrentHealth.Value), 1, 9);
+		bool classic = snapshot != null ? snapshot.mode == MatchMode.Classic : MatchRules.Mode == MatchMode.Classic;
+		int max = Mathf.Clamp(classic ? MatchRules.ClassicHull : Mathf.Max(health.MaxHealth, health.CurrentHealth.Value), 1, 9);
 		int current = Mathf.Clamp(health.CurrentHealth.Value, 0, max);
 		int key = max * 10 + current;
 		if (key == shownPips) return;

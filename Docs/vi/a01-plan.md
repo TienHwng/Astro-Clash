@@ -3,7 +3,7 @@
 > Mục tiêu: 100/100 (thuộc mục tiêu full điểm cho cả A01 và A02), hạn khoảng 2026-11-10 (chưa xác nhận ngày chính xác).
 > Bản cộng tác có thể tick checklist: https://claude.ai/artifact/GX2gzHyvQJ195FQunpmaV5
 > Tiêu chí gốc: `course/CO3043-rubric.md`.
-> Trong Claude Code, viết từng chương bằng `/a01-chapter N` (0 = dàn ý và bảng ID, 1–7 = các chương; mỗi phiên một chương). Kết quả nằm trong `Docs/a01/`.
+> Trong Claude Code, viết từng chương bằng `/a01-chapter N` (0 = dàn ý và bảng ID, 1–7 = các chương; mỗi phiên một chương). Kết quả nằm trong `Docs/en/a01/`.
 
 A01 là **một tài liệu duy nhất**. Mỗi chương khớp đúng một tiêu chí để giảng viên chấm tới đâu tìm thấy tới đó. Mọi mục có mã riêng từ đầu: FR-xx, NFR-xx, UC-xx, US-xx, SCR-xx, CMP-xx, API-xx.
 

@@ -7,7 +7,7 @@
 | --- | --- | --- |
 | AI-01 | Opponent bot | Must |
 | AI-02 | 3 difficulty levels | Must |
-| AI-03 | Add bots to LAN/Online rooms | Must or Should (not decided) |
+| AI-03 | Add bots to LAN/Online rooms | Must (decided 2026-11-02) |
 | AI-04 | AI Coach after a match (LLM via backend) | Won't (this version; future direction) |
 | AI-05 | Machine-learning bot (ML-Agents) | Won't (this version) |
 
@@ -15,7 +15,7 @@
 
 The bot controls one ship like a player: same recoil rules, ArcDash, limited ammo, power-ups. The bot **does not cheat**: it only uses information that the player can also see, and it goes through the same input path as a human (aiming, firing, dashing, using power-ups).
 
-**Finite State Machine (FSM):**
+**Finite State Machine (FSM):** Must, including Evade (decided 2026-11-02). The current `BotBrain.Think()` uses a priority list without Evade and is rewritten to these states before A02.
 
 | State | When it enters | What it does |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ These parameters are stored in ScriptableObjects so they can be tuned without ch
 
 - The host adds or removes bots in the lobby and chooses the difficulty for each bot.
 - Bots run on the host's device (host-authoritative) and are synchronized to clients like normal players.
-- A bot takes one slot within the 6-player limit.
+- A bot takes one slot within the limit of 8 ships per match (decided 2026-11-02).
 - If the host leaves the room, the bots disappear with the match.
 
 ## AI-04 — AI Coach After a Match (future direction, not built now)

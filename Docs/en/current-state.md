@@ -1,30 +1,24 @@
-# Current Code State (as of 2026-10-29)
+# Current Code State (as of 2026-11-02)
 
 > A snapshot of the repo state so agents don't have to guess. Update this file when a large branch is merged.
-> Last checked against commit `097be2a` on `feature/ios-port`.
+> Last checked against commit `f3f280d` on `dev` (PR #1, which brought in `feature/ios-port` up to `13f3ede`), plus the mode renames on `feat/a01-outline`.
 
 ## Branches
 
 | Branch | Role | Notes |
 | --- | --- | --- |
 | `main` | Stable version | Merged from `dev` only after testing |
-| `dev` | Main working branch | All new branches are split from here |
-| `feature/ios-port` | Working mobile build | 20 commits ahead of `dev`, not merged, not behind `dev` |
-| `feature/android-core` | The first 3 commits of `feature/ios-port` | Can be removed after ios-port is merged |
+| `dev` | Main working branch | All new branches are split from here. Contains `feature/ios-port` since PR #1 (merged 2026-11-02) |
+| `feature/ios-port` | Former mobile build branch | Fully merged into `dev`; no new work goes here |
+| `feature/android-core` | The first 3 commits of `feature/ios-port` | Merged through ios-port; can be deleted |
 | `feature/sound-effects` | Shooting/hit/bomb sounds | Already merged into `feature/ios-port` |
 | Other `feature/*` | Older features | Most have been merged into `dev` |
 
 Branch naming convention for new work: `feat/<name>`, `fix/<name>`, `chore/<name>` (the old README wrote `feature/*`).
 
-## On `dev`
+## On `dev` (since `feature/ios-port` was merged on 2026-11-02)
 
-- Unity 6000.3.10f1, URP 2D, Input System, Cinemachine, Netcode for GameObjects 2.9.2, Unity Lobby + Relay.
-- About 60 C# files, ~2,660 lines in `Assets/_Project/Scripts`.
-- Already has: Striker ship, recoil shooting, ArcDash, Health, MatchManager, power-ups (ScriptableObject + prefab + inventory), lobby UI, Relay.
-- Documents: `Docs/game-design.md` (GDD 1.0, Classic rules), `README.md` (old Windows guide).
-- Controls: mouse and keyboard (PC).
-
-## On `feature/ios-port` (additions compared to `dev`)
+The older `dev` (Unity 6000.3.10f1, NGO 2.9.2, PC mouse and keyboard, ~60 files) no longer applies; everything below is now on `dev`.
 
 About 101 C# files, ~15,600 lines in `Assets/_Project/Scripts`.
 
@@ -44,12 +38,12 @@ About 101 C# files, ~15,600 lines in `Assets/_Project/Scripts`.
 - Settings (`Core/GameSettings.cs`: language, master volume, aim assist, button size), haptics (`Core/Haptics.cs`), player name tags.
 - Game feel (`Effects/GameEffects.cs`, `LaserFlash.cs`, `ShipFx.cs`, `ScreenFx.cs`): hit markers, red edge glow toward where a hit came from (`UI/Match/HitDirectionIndicator.cs`), "+1" on kills, bullet trails, explosion shockwave, warp-in on spawn, dash afterimages.
 
-**Rule sets** (`Core/Match/MatchRules.cs`, `MatchManager.cs`). The code names differ from the documents:
+**Rule sets** (`Core/Match/MatchRules.cs`, `MatchManager.cs`). Since 2026-11-02 the code uses the document names (`MatchMode.QuickMatch`, `MatchMode.Classic`; the saved match length moved to the PlayerPrefs key `Match.QuickMatchSeconds`, with the old key still read), the UI shows Quick Match / Classic (Vietnamese TRẬN NHANH / CỔ ĐIỂN), and the lobby button that joins any open room is QUICK JOIN:
 
 | Documents | Code (`MatchMode`) | State |
 | --- | --- | --- |
-| Quick Match | `Deathmatch` | 3 HP, respawn after 3 s, 120-second match, most kills wins, result screen, rematch vote (`RematchVotes.cs`) |
-| Classic | `Rounds` | 1 hull, a destroyed ship ejects a pilot that rebuilds after 4 s, only pilot kills score, suicide costs a point, last pilot standing ends the round, first to 5 wins, sudden death for ties, next map each round (`MapCatalog.cs`) |
+| Quick Match | `QuickMatch` | 3 HP, respawn after 3 s, 120-second match, most kills wins, result screen, rematch vote (`RematchVotes.cs`) |
+| Classic | `Classic` | 1 hull, a destroyed ship ejects a pilot that rebuilds after 4 s, only pilot kills score, suicide costs a point, last pilot standing ends the round, first to 5 wins, sudden death for ties, next map each round (`MapCatalog.cs`) |
 
 Match statistics are collected in `MatchStats.cs` (could feed the AI Coach, a future direction).
 
@@ -80,7 +74,7 @@ Match statistics are collected in `MatchStats.cs` (could feed the AI Coach, a fu
 - **Unit tests**: no test scripts yet (only the Test Framework package).
 - Bot differences from `ai-features.md`: the bot uses a priority list in `Think()`, not a named-state FSM, and has no Evade state that predicts incoming bullets (it only dashes by chance when an enemy is close). Either the code or the spec must change before A01 is final.
 - Balance numbers for bots (`Bots.Profile`, constants in `BotBrain`), `MatchRules`, dash stamina (`ShipArcDash`) and aim assist (`ShipInputHandler`) are hard-coded, not in ScriptableObjects as `AGENTS.md` requires.
-- Design changes in `097be2a` are not in `decisions.md`: the straight dash replaces the ArcDash orbit, and Shockwave/Spread Shot/Black Hole replace Mine/Clone. `PROJECT_BRIEF.md`, `game-design.md` and `ai-features.md` still describe ArcDash as an orbit.
+- The design changes of `097be2a` (straight dash instead of the ArcDash orbit; Shockwave/Spread Shot/Black Hole instead of Mine/Clone) were logged in `decisions.md` on 2026-11-02. `game-design.md` (GDD 1.0) still describes the orbit and the old power-ups; the A01 spec in `Docs/en/a01/` supersedes it where they differ.
 - `AGENTS.md`, `CLAUDE.md` and the `Docs/` agent document set are not committed yet.
 
 ## Known Technical Risks

@@ -11,9 +11,9 @@ Trang BK-LMS "Proposal" (sửa lần cuối 2026-10-09) là toàn bộ đề bà
 2. **Một game mobile.** Astro Clash chọn hướng này.
 3. App cho trẻ tự kỷ có một số module AI.
 
-- **Game bắt buộc phải tích hợp AI.** Trên văn bản, AI chỉ được nhắc ở hướng 3, nhưng giảng viên yêu cầu mọi game, ở môn này lẫn CO3045, đều phải tích hợp AI. AI trong game như **bot là đủ**; AI sâu hơn (coach dùng LLM, học máy) được phép nhưng không bắt buộc. Astro Clash đáp ứng yêu cầu bằng bot (AI-01 tới AI-03 trong `Docs/ai-features.md`) và để AI sâu hơn làm hướng phát triển. Mọi tính năng AI ghi Must trong A01 đều bị nghiệm thu ở A02 như các Must khác.
+- **Game bắt buộc phải tích hợp AI.** Trên văn bản, AI chỉ được nhắc ở hướng 3, nhưng giảng viên yêu cầu mọi game, ở môn này lẫn CO3045, đều phải tích hợp AI. AI trong game như **bot là đủ**; AI sâu hơn (coach dùng LLM, học máy) được phép nhưng không bắt buộc. Astro Clash đáp ứng yêu cầu bằng bot (AI-01 tới AI-03 trong `Docs/en/ai-features.md`) và để AI sâu hơn làm hướng phát triển. Mọi tính năng AI ghi Must trong A01 đều bị nghiệm thu ở A02 như các Must khác.
 - Đề không ghi số người mỗi nhóm, 2D/3D, hạn nộp hay định dạng tài liệu. "Nhóm 3 người" và "được làm 2D hoặc 3D" là do giảng viên nói, không có trên văn bản.
-- Đề không nói gì về công cụ AI, mà rubric cho dùng "trong phạm vi đề bài cho phép", nên không có giới hạn bằng văn bản; vẫn bắt buộc khai báo mọi lần dùng trong `Docs/ai-usage-log.md`.
+- Đề không nói gì về công cụ AI, mà rubric cho dùng "trong phạm vi đề bài cho phép", nên không có giới hạn bằng văn bản; vẫn bắt buộc khai báo mọi lần dùng trong `Docs/en/ai-usage-log.md`.
 
 ## Cách tính điểm
 
@@ -76,7 +76,7 @@ Nghiệm thu theo acceptance criteria và kiến trúc nhóm đã viết trong A
 - Không bao giờ đưa API key hay secret vào app hoặc repo.
 - Commit nhỏ, đều, qua nhánh và PR; mỗi người tự commit phần mình làm. Dồn commit vào cuối là mức Unsatisfactory của 2.2.
 - Giữ README build Android luôn đúng.
-- Mọi thay đổi thiết kế sau A01 (ví dụ dash thẳng thay cho bay vòng ArcDash) phải ghi vào `Docs/decisions.md` kèm lý do; file đó chính là change log mà rubric yêu cầu.
+- Mọi thay đổi thiết kế sau A01 (ví dụ dash thẳng thay cho bay vòng ArcDash) phải ghi vào `Docs/en/decisions.md` kèm lý do; file đó chính là change log mà rubric yêu cầu.
 
 ## Cần xác minh (chưa có trong tài liệu môn học hiện có)
 

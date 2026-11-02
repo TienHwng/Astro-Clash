@@ -24,7 +24,7 @@ public class PlayerStatusHud : MonoBehaviour {
 	private static readonly Color LostColor = new Color32(0x1a, 0x20, 0x33, 255);
 	private static readonly Color PilotColor = new Color32(0xff, 0x9a, 0x2e, 255);
 
-	// Red screen edges while you are on your last health point (Deathmatch).
+	// Red screen edges while you are on your last health point (Quick Match).
 	private Image dangerVignette;
 
 	// Health and dash
@@ -38,7 +38,7 @@ public class PlayerStatusHud : MonoBehaviour {
 	private Image stateText;
 	private string shownState;
 
-	private MatchMode mode = MatchMode.Deathmatch;
+	private MatchMode mode = MatchMode.QuickMatch;
 	private bool wasPilot;
 	private float pilotStartedAt;
 
@@ -220,7 +220,7 @@ public class PlayerStatusHud : MonoBehaviour {
 	}
 
 	private void UpdateVignette(ShipController local) {
-		bool lastLife = local != null && local.health != null && mode == MatchMode.Deathmatch
+		bool lastLife = local != null && local.health != null && mode == MatchMode.QuickMatch
 			&& local.health.CurrentHealth.Value == 1 && !local.health.IsPilot.Value;
 		dangerVignette.enabled = lastLife;
 		if (!lastLife) return;
@@ -300,7 +300,7 @@ public class PlayerStatusHud : MonoBehaviour {
 		SetBarsVisible(hasShip);
 		if (!hasShip) {
 			bool watching = CameraHandler.Instance != null && CameraHandler.Instance.SpectatingName != null;
-			SetState(mode == MatchMode.Rounds ? (watching ? "SPECTATING" : "ELIMINATED") : "RESPAWNING");
+			SetState(mode == MatchMode.Classic ? (watching ? "SPECTATING" : "ELIMINATED") : "RESPAWNING");
 			wasPilot = false;
 			return;
 		}
@@ -324,14 +324,14 @@ public class PlayerStatusHud : MonoBehaviour {
 		PixelUI.SetPixelText(stateText, text, 5f, PixelUI.Yellow, PixelUI.Orange);
 	}
 
-	// One block per life; in Rounds the single hull block becomes an orange pilot block that fills as the ship rebuilds.
+	// One block per life; in Classic the single hull block becomes an orange pilot block that fills as the ship rebuilds.
 	private void UpdateHealth(ShipController local) {
 		Health health = local.health;
 		bool pilot = health.IsPilot.Value;
 		if (pilot && !wasPilot) pilotStartedAt = Time.time;
 		wasPilot = pilot;
 
-		int lives = mode == MatchMode.Rounds ? MatchRules.RoundsHull : Mathf.Max(1, local.stats != null ? local.stats.maxHealth : health.MaxHealth);
+		int lives = mode == MatchMode.Classic ? MatchRules.ClassicHull : Mathf.Max(1, local.stats != null ? local.stats.maxHealth : health.MaxHealth);
 		lives = Mathf.Min(lives, MaxSegments);
 		int current = health.CurrentHealth.Value;
 

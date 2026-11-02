@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // One window for every match option, with all choices visible at once instead of buttons that cycle:
-// two mode cards (with what each mode means), the Deathmatch length, the number of bots and their level.
+// two mode cards (with what each mode means), the Quick Match length, the number of bots and their level.
 // Used by the lobby room (synced to everyone through the lobby) and by the LAN windows (saved on this device).
 public class MatchSettingsPanel : MonoBehaviour {
 	private const int SortingOrder = 270;
@@ -17,9 +17,9 @@ public class MatchSettingsPanel : MonoBehaviour {
 		public int maxBots;
 	}
 
-	// One line for a lobby or LAN window, e.g. "Deathmatch 90s  -  2 hard bots".
+	// One line for a lobby or LAN window, e.g. "Quick Match 90s  -  2 hard bots".
 	public static string Summary(Values values) {
-		string mode = values.mode == MatchMode.Rounds ? Loc.F("Rounds, first to {0}", MatchRules.TargetScore) : Loc.F("Deathmatch {0}s", values.seconds);
+		string mode = values.mode == MatchMode.Classic ? Loc.F("Classic, first to {0}", MatchRules.TargetScore) : Loc.F("Quick Match {0}s", values.seconds);
 		string level = Loc.T(Bots.LevelLabel(values.level)).ToLowerInvariant();
 		string bots = values.bots == 0 ? Loc.T("no bots") : Loc.F(values.bots > 1 ? "{0} {1} bots" : "{0} {1} bot", values.bots, level);
 		return $"{mode}  -  {bots}";
@@ -32,10 +32,10 @@ public class MatchSettingsPanel : MonoBehaviour {
 	private bool editable;
 	private Action<Values> changed;
 
-	private Image deathmatchCard;
-	private Image roundsCard;
+	private Image quickMatchCard;
+	private Image classicCard;
 	private PixelButton[] timeButtons;
-	private TextMeshProUGUI roundsNote;
+	private TextMeshProUGUI classicNote;
 	private Image botCount;
 	private PixelButton botMinus;
 	private PixelButton botPlus;
@@ -70,22 +70,22 @@ public class MatchSettingsPanel : MonoBehaviour {
 
 		// Mode: two cards side by side.
 		AddSectionLabel(panel, "MODE", -120f);
-		deathmatchCard = AddModeCard(panel, MatchMode.Deathmatch, -330f, "DEATHMATCH", PixelUI.Blue,
+		quickMatchCard = AddModeCard(panel, MatchMode.QuickMatch, -330f, "QUICK MATCH", PixelUI.Blue,
 			"Most kills when time runs out.\n3 health, respawn after 3 s.", ShipSkins.Get(ShipSkins.SelectedIndex));
-		roundsCard = AddModeCard(panel, MatchMode.Rounds, 330f, "ROUNDS", PixelUI.Orange,
+		classicCard = AddModeCard(panel, MatchMode.Classic, 330f, "CLASSIC", PixelUI.Orange,
 			Loc.F("Last pilot standing wins the round.\nFirst to {0} points wins. 1 hull + pilot.", MatchRules.TargetScore), PilotSprite.Get());
 
-		// Time (Deathmatch) or a note (Rounds).
+		// Time (Quick Match) or a note (Classic).
 		AddSectionLabel(panel, "TIME", -430f);
 		timeRow = PixelUI.NewRect(panel, "TimeRow");
 		PixelUI.Place(timeRow, new Vector2(0.5f, 1f), new Vector2(60f, -410f), new Vector2(1000f, 84f));
-		timeButtons = new PixelButton[MatchRules.DeathmatchTimes.Length];
+		timeButtons = new PixelButton[MatchRules.QuickMatchTimes.Length];
 		for (int i = 0; i < timeButtons.Length; i++) {
-			int seconds = MatchRules.DeathmatchTimes[i];
+			int seconds = MatchRules.QuickMatchTimes[i];
 			timeButtons[i] = AddChoice(timeRow, $"{seconds}S", i, timeButtons.Length, 210f, () => Change(v => { v.seconds = seconds; return v; }));
 		}
-		roundsNote = PixelUI.Label(panel, "No clock: rounds go on until one pilot is left.", 30f, PixelUI.Muted, TextAlignmentOptions.Left);
-		PixelUI.Place(roundsNote.rectTransform, new Vector2(0.5f, 1f), new Vector2(60f, -430f), new Vector2(1000f, 44f));
+		classicNote = PixelUI.Label(panel, "No clock: rounds go on until one pilot is left.", 30f, PixelUI.Muted, TextAlignmentOptions.Left);
+		PixelUI.Place(classicNote.rectTransform, new Vector2(0.5f, 1f), new Vector2(60f, -430f), new Vector2(1000f, 44f));
 
 		// Bots: how many, and how good.
 		AddSectionLabel(panel, "BOTS", -560f);
@@ -164,16 +164,16 @@ public class MatchSettingsPanel : MonoBehaviour {
 	}
 
 	private void Refresh() {
-		bool deathmatch = values.mode == MatchMode.Deathmatch;
-		PixelUI.ApplyFrame(deathmatchCard, deathmatch ? Color.Lerp(PixelUI.PanelLight, PixelUI.Blue, 0.35f) : PixelUI.PanelLight,
-			deathmatch ? PixelUI.Cyan : PixelUI.Border);
-		PixelUI.ApplyFrame(roundsCard, !deathmatch ? Color.Lerp(PixelUI.PanelLight, PixelUI.Orange, 0.3f) : PixelUI.PanelLight,
-			!deathmatch ? PixelUI.Yellow : PixelUI.Border);
+		bool quickMatch = values.mode == MatchMode.QuickMatch;
+		PixelUI.ApplyFrame(quickMatchCard, quickMatch ? Color.Lerp(PixelUI.PanelLight, PixelUI.Blue, 0.35f) : PixelUI.PanelLight,
+			quickMatch ? PixelUI.Cyan : PixelUI.Border);
+		PixelUI.ApplyFrame(classicCard, !quickMatch ? Color.Lerp(PixelUI.PanelLight, PixelUI.Orange, 0.3f) : PixelUI.PanelLight,
+			!quickMatch ? PixelUI.Yellow : PixelUI.Border);
 
-		timeRow.gameObject.SetActive(deathmatch);
-		roundsNote.gameObject.SetActive(!deathmatch);
+		timeRow.gameObject.SetActive(quickMatch);
+		classicNote.gameObject.SetActive(!quickMatch);
 		for (int i = 0; i < timeButtons.Length; i++) {
-			bool selected = MatchRules.DeathmatchTimes[i] == values.seconds;
+			bool selected = MatchRules.QuickMatchTimes[i] == values.seconds;
 			timeButtons[i].SetFill(selected ? PixelUI.Cyan : PixelUI.PanelLight);
 			timeButtons[i].SetInteractable(editable);
 		}

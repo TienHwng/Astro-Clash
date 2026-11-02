@@ -25,13 +25,13 @@ public class MatchSnapshot {
 	public MatchPhase phase;
 	public MatchMode mode;
 	public float timeLeft;
-	// Deathmatch: the match winner. Rounds: the round's survivor, or the match winner when matchOver is set.
+	// Quick Match: the match winner. Classic: the round's survivor, or the match winner when matchOver is set.
 	public ulong winnerId = NoWinner;
 	public int round;
 	public bool matchOver;
 	public float arenaScale = 1f;
 	public float countdown;     // seconds of the start countdown left when this was sent
-	public bool suddenDeath;    // Rounds: a sudden death is being played or comes next
+	public bool suddenDeath;    // Classic: a sudden death is being played or comes next
 	public string[] names = Array.Empty<string>();
 
 	// The display name for a player id, falling back to "Player N" / "Bot N".
@@ -53,15 +53,15 @@ public class MatchSnapshot {
 }
 
 public enum KillKind : byte {
-	Kill,      // a player took out another player (Deathmatch kill or Rounds pilot kill)
-	ShipDown,  // Rounds: a ship's hull was destroyed and its pilot ejected
+	Kill,      // a player took out another player (Quick Match kill or Classic pilot kill)
+	ShipDown,  // Classic: a ship's hull was destroyed and its pilot ejected
 	Self,      // a player destroyed themselves
 	Crash      // no player gets the credit
 }
 
 public class MatchManager : MonoBehaviour {
-	// Deathmatch length comes from MatchRules.DeathmatchSeconds (30 to 120 seconds).
-	private static float MatchDuration => MatchRules.DeathmatchSeconds;
+	// Quick Match length comes from MatchRules.QuickMatchSeconds (30 to 120 seconds).
+	private static float MatchDuration => MatchRules.QuickMatchSeconds;
 	private const string StateMessageName = "MatchState";
 	private const string KillMessageName = "KillFeed";
 	private const int MaxSnapshotPlayers = 64;
@@ -93,7 +93,7 @@ public class MatchManager : MonoBehaviour {
 	private int lastBroadcastSecond = -1;
 	private CustomMessagingManager registeredMessaging;
 
-	// Rounds mode
+	// Classic mode
 	private bool matchOver;
 	private bool restarting;
 	private float roundStartedAt;
@@ -151,7 +151,7 @@ public class MatchManager : MonoBehaviour {
 			BroadcastState();
 		}
 
-		if (MatchRules.Mode == MatchMode.Rounds) {
+		if (MatchRules.Mode == MatchMode.Classic) {
 			CheckRoundEnd();
 			if (phase == MatchPhase.Playing && Time.time >= nextKeepAliveAt) BroadcastState();
 			return;
@@ -203,7 +203,7 @@ public class MatchManager : MonoBehaviour {
 		}
 		BroadcastKill(killerId, playerId, kind, streak);
 
-		if (MatchRules.Mode == MatchMode.Rounds) {
+		if (MatchRules.Mode == MatchMode.Classic) {
 			// The pilot is gone: the player is out until the next round. A pilot kill scores; killing yourself costs a point.
 			if (killerId == playerId) {
 				MatchRules.Scores[playerId] = Mathf.Max(0, MatchRules.Scores[playerId] - 1);
@@ -221,7 +221,7 @@ public class MatchManager : MonoBehaviour {
 		StartCoroutine(PlayerSpawner.Instance.RespawnPlayer(playerId));
 	}
 
-	// Rounds: a hull was destroyed (the pilot ejected). Only shown in the kill feed; it does not score.
+	// Classic: a hull was destroyed (the pilot ejected). Only shown in the kill feed; it does not score.
 	public void ReportShipDown(ulong playerId, ulong killerId) {
 		if (!NetworkManager.Singleton.IsServer || phase != MatchPhase.Playing) return;
 		BroadcastKill(killerId, playerId, killerId == playerId ? KillKind.Self : players.ContainsKey(killerId) ? KillKind.ShipDown : KillKind.Crash, 0);
@@ -256,7 +256,7 @@ public class MatchManager : MonoBehaviour {
 		RaiseKill(killerId, victimId, (KillKind)kind, streak);
 	}
 
-	// Rounds: the round ends one second after only one pilot (or none) is left.
+	// Classic: the round ends one second after only one pilot (or none) is left.
 	private void CheckRoundEnd() {
 		if (restarting || players.Count < 2 || Time.time - roundStartedAt < 2f) return;
 
@@ -327,10 +327,10 @@ public class MatchManager : MonoBehaviour {
 		if (phase != MatchPhase.Waiting) BroadcastState();
 	}
 
-	// Host only, Rounds: carry the scores over and play the next round on the next map.
+	// Host only, Classic: carry the scores over and play the next round on the next map.
 	public void ServerNextRound() {
 		NetworkManager nm = NetworkManager.Singleton;
-		if (!nm.IsServer || MatchRules.Mode != MatchMode.Rounds || phase != MatchPhase.Ended || matchOver) return;
+		if (!nm.IsServer || MatchRules.Mode != MatchMode.Classic || phase != MatchPhase.Ended || matchOver) return;
 
 		MatchRules.RoundNumber++;
 		MatchRules.ContinueRounds = true;
@@ -372,7 +372,7 @@ public class MatchManager : MonoBehaviour {
 		foreach (var data in playerMatchData.Values) {
 			data.kills = 0;
 		}
-		// Play Again in Rounds mode starts a whole new match: round 1, everyone back to 0 points.
+		// Play Again in Classic mode starts a whole new match: round 1, everyone back to 0 points.
 		MatchRules.ContinueRounds = false;
 		MatchRules.SuddenDeathPlayers.Clear();
 		streaks.Clear();
@@ -406,7 +406,7 @@ public class MatchManager : MonoBehaviour {
 		roundEndsAt = -1f;
 		streaks.Clear();
 
-		if (MatchRules.Mode == MatchMode.Rounds) {
+		if (MatchRules.Mode == MatchMode.Classic) {
 			if (MatchRules.ContinueRounds) {
 				MatchRules.ContinueRounds = false;
 				// Players sitting out a sudden death have no ship here; keep them on the scoreboard anyway.
@@ -456,23 +456,23 @@ public class MatchManager : MonoBehaviour {
 	}
 
 	private MatchSnapshot BuildSnapshot() {
-		bool rounds = MatchRules.Mode == MatchMode.Rounds;
+		bool classic = MatchRules.Mode == MatchMode.Classic;
 		MatchSnapshot snapshot = new MatchSnapshot {
 			phase = phase,
 			mode = MatchRules.Mode,
-			timeLeft = rounds ? 0f : Mathf.Max(0f, timeLeft),
+			timeLeft = classic ? 0f : Mathf.Max(0f, timeLeft),
 			winnerId = winnerId,
-			round = rounds ? MatchRules.RoundNumber : 0,
+			round = classic ? MatchRules.RoundNumber : 0,
 			arenaScale = ArenaBounds.CurrentScale,
 			countdown = phase == MatchPhase.Playing ? Mathf.Max(0f, countdownEndsAt - Time.time) : 0f,
-			suddenDeath = rounds && MatchRules.SuddenDeath,
-			matchOver = rounds ? matchOver : phase == MatchPhase.Ended,
+			suddenDeath = classic && MatchRules.SuddenDeath,
+			matchOver = classic ? matchOver : phase == MatchPhase.Ended,
 			playerIds = new ulong[playerMatchData.Count],
 			kills = new int[playerMatchData.Count],
 			names = new string[playerMatchData.Count]
 		};
 
-		// `kills` holds kills in Deathmatch and points in Rounds.
+		// `kills` holds kills in Quick Match and points in Classic.
 		int i = 0;
 		foreach (var pair in playerMatchData) {
 			// Keep the last known name, so a player who is respawning still shows up by name.
@@ -480,7 +480,7 @@ public class MatchManager : MonoBehaviour {
 			if (!string.IsNullOrEmpty(pair.Value.name)) MatchRules.Names[pair.Key] = pair.Value.name;
 			snapshot.names[i] = string.IsNullOrEmpty(pair.Value.name) ? Bots.DisplayName(pair.Key) : pair.Value.name;
 			snapshot.playerIds[i] = pair.Key;
-			snapshot.kills[i] = rounds ? (MatchRules.Scores.TryGetValue(pair.Key, out int score) ? score : 0) : pair.Value.kills;
+			snapshot.kills[i] = classic ? (MatchRules.Scores.TryGetValue(pair.Key, out int score) ? score : 0) : pair.Value.kills;
 			i++;
 		}
 		return snapshot;

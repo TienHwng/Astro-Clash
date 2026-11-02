@@ -3,7 +3,7 @@
 > Goal: 100/100 (part of the full-marks goal for A01 and A02), due around 2026-11-10 (exact date not yet confirmed).
 > Collaborative checklist that can be ticked: https://claude.ai/artifact/GX2gzHyvQJ195FQunpmaV5
 > Original criteria: `course/CO3043-rubric.md`.
-> In Claude Code, write each chapter with `/a01-chapter N` (0 = outline and ID table, 1–7 = chapters; one chapter per session). Output goes to `Docs/a01/`.
+> In Claude Code, write each chapter with `/a01-chapter N` (0 = outline and ID table, 1–7 = chapters; one chapter per session). Output goes to `Docs/en/a01/`.
 
 A01 is **one single document**. Each chapter matches exactly one criterion so the lecturer can find each item where it is graded. Every item has its own code from the start: FR-xx, NFR-xx, UC-xx, US-xx, SCR-xx, CMP-xx, API-xx.
 

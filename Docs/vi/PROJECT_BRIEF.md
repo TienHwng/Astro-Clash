@@ -1,7 +1,7 @@
 # Astro Clash — Project Brief (nguồn sự thật cho người và AI agent)
 
 > **Trạng thái:** Bản nháp v0.1, 2026-10-27, chờ nhóm duyệt.
-> **Vị trí đề xuất:** `Docs/PROJECT_BRIEF.md` trong repo, được `AGENTS.md` trỏ tới (`CLAUDE.md` import `AGENTS.md`).
+> **Vị trí đề xuất:** `Docs/en/PROJECT_BRIEF.md` trong repo, được `AGENTS.md` trỏ tới (`CLAUDE.md` import `AGENTS.md`).
 > **Quy tắc:** Mọi agent đọc file này TRƯỚC khi làm bất kỳ việc gì. Nếu file này mâu thuẫn với tài liệu khác, file này thắng; nếu nó mâu thuẫn với chỉ thị trực tiếp của người dùng, người dùng thắng và file này phải được cập nhật.
 
 ---
@@ -11,11 +11,11 @@
 | Mục | Giá trị |
 | --- | --- |
 | Môn nộp | **CO3043 Mobile App Development** (HCMUT). Chỉ nộp môn này. |
-| Đề bài | Hướng 2 của đề: **một game mobile**, giảng viên yêu cầu phải **tích hợp AI**; có bot là đủ (xem `Docs/course/CO3043-rubric.md`). |
+| Đề bài | Hướng 2 của đề: **một game mobile**, giảng viên yêu cầu phải **tích hợp AI**; có bot là đủ (xem `Docs/en/course/CO3043-rubric.md`). |
 | Nhóm | 3 người. |
 | Bài nộp | **A01** = tài liệu đặc tả phần mềm (50%), hạn khoảng 2026-11-10. **A02** = sản phẩm (50%), chấm theo đúng A01. |
 | Mục tiêu | **Full điểm:** A01 100/100 và A02 100/100 (đồ án 10/10). Mọi tiêu chí đều nhắm mức Excellent. |
-| Rubric | `Docs/course/CO3043-rubric.md` (tóm tắt trong repo); bản gốc PDF ở project files `course/app-dev/`. |
+| Rubric | `Docs/en/course/CO3043-rubric.md` (tóm tắt trong repo); bản gốc PDF ở project files `course/app-dev/`. |
 | Môn Game (CO3045) | **Không phải tiêu chí chấm.** Tài liệu và báo cáo chỉ theo CO3043, không theo template GDD hay tiêu chí của CO3045. Kiến thức game (game AI, FSM, game loop, toán vật lý, netcode, playtest) được thêm làm chiều sâu bên trong các phần CO3043 của A01 và A02, sau khi mỗi tiêu chí CO3043 đã được đáp ứng đầy đủ. |
 
 **Hệ quả cho agent:**
@@ -26,9 +26,9 @@
 
 ## 2. Game là gì
 
-**Astro Clash** là game PvP bắn súng không gian 2D, góc nhìn từ trên xuống, cho 2–6 người, chạy trên Android (iOS là mục tiêu phụ).
+**Astro Clash** là game PvP bắn súng không gian 2D, góc nhìn từ trên xuống, cho 2–8 tàu mỗi trận (người chơi và bot), chạy trên Android (iOS là mục tiêu phụ).
 
-Điểm đặc trưng: **tàu không có nút di chuyển.** Mỗi phát bắn đẩy tàu ngược hướng đạn (recoil), nên bắn, di chuyển, né và quản lý đạn là cùng một quyết định. Cách di chuyển thứ hai là **ArcDash**: lướt theo cung tròn quanh một điểm.
+Điểm đặc trưng: **tàu không có nút di chuyển.** Mỗi phát bắn đẩy tàu ngược hướng đạn (recoil), nên bắn, di chuyển, né và quản lý đạn là cùng một quyết định. Cách di chuyển thứ hai là **dash** (trong code là `ArcDash`): lao thẳng 6 đơn vị, có 3 lượt năng lượng tự hồi theo thời gian. Nó thay cho kiểu bay vòng quanh một điểm trước đây (chốt ngày 2026-11-02).
 
 **Trụ cột thiết kế:**
 - Mỗi phát bắn là một cam kết: tấn công, tốn đạn, đổi vị trí.
@@ -44,26 +44,26 @@ Game có **2 bộ luật** và **3 cách kết nối**. Hai trục này độc l
 
 ### 3.1 Hai bộ luật
 
-Tên mode là đề xuất, nhóm có thể đổi.
+Tên chính thức (chốt ngày 2026-11-02): **Quick Match** và **Classic**. Trong code là `MatchMode.QuickMatch` và `MatchMode.Classic`.
 
-| | **Quick Match** (luật nhánh `feature/ios-port`) | **Classic** (luật GDD trên `dev`) |
+| | **Quick Match** (luật từ nhánh `feature/ios-port`) | **Classic** (luật GDD) |
 | --- | --- | --- |
 | Máu | 3 HP mỗi tàu | 1 Hull + Armor theo nâng cấp |
 | Khi tàu nổ | Hồi sinh sau ~3 giây | Thành phi công nhỏ; sống đủ 4 giây thì tàu được dựng lại, bị bắn thì bị loại khỏi round |
 | Tính điểm | +1 kill khi hạ đối thủ | +1 khi giết phi công; −1 khi tự sát; điểm không âm |
 | Kết thúc | Hết **120 giây**; nhiều kill nhất thắng; bằng nhau là hòa | Nhiều round; round hết khi còn 1 người; ai đạt **Target Score 5** trước thắng; hòa thì sudden death |
 | Độ dài | ~2 phút | Nhiều phút |
-| Trạng thái code | **Đã chạy** trên `feature/ios-port` | Có một phần trên `dev`; pilot, nhiều round, sudden death chưa làm |
+| Trạng thái code | **Đã chạy** trên `dev` | **Đã chạy** trên `dev` (pilot, nhiều round, sudden death); phần chọn nâng cấp, Armor và xem trận của GDD chưa làm (O-7) |
 
-Luật chi tiết của Classic: `Docs/game-design.md` (GDD 1.0). Luật chi tiết của Quick Match: `Docs/README_Install_And_Play.md` và code `MatchManager.cs` trên `feature/ios-port`.
+Luật chi tiết của Classic: `Docs/game-design.md` (GDD 1.0). Luật chi tiết của Quick Match: `Docs/README_Install_And_Play.md` và code `MatchManager.cs`.
 
 ### 3.2 Ba cách kết nối
 
 | Cách | Mô tả | Cần mạng | Trạng thái code |
 | --- | --- | --- | --- |
-| **Offline vs Bot** | Chơi một mình với 1–5 bot AI. Không cần đăng nhập, không cần mạng. | Không | Chưa có bot |
-| **LAN** | Cùng Wi-Fi; host hiện IP, người khác nhập IP để vào. | Wi-Fi nội bộ | Đã có trên `feature/ios-port` |
-| **Online (Lobby + Relay)** | Host tạo phòng có mã; người chơi ở mạng bất kỳ nhập mã để vào, qua dịch vụ Unity Lobby + Relay. | Internet | Có code Lobby/Relay trên `dev` |
+| **Offline vs Bot** | Chơi một mình với 1–5 bot AI. Không cần đăng nhập, không cần mạng. | Không | PRACTICE với 3 bot trên `dev`; chưa thử khi điện thoại tắt hẳn mạng (O-5) |
+| **LAN** | Cùng Wi-Fi; host hiện IP, người khác nhập IP để vào. | Wi-Fi nội bộ | Đã có trên `dev` |
+| **Online (Lobby + Relay)** | Host tạo phòng có mã; người chơi ở mạng bất kỳ nhập mã để vào, qua dịch vụ Unity Lobby + Relay. | Internet | Đã chạy trên `dev` (`LobbyManager`, `RelayManager`) |
 
 **Bot trong phòng:** ở cả LAN và Online, host được **thêm bot vào phòng** để chơi chung với người. Bot chạy trên máy host (host-authoritative).
 
@@ -71,9 +71,9 @@ Luật chi tiết của Classic: `Docs/game-design.md` (GDD 1.0). Luật chi ti�
 
 | Mã | Tính năng | Loại AI | MoSCoW đề xuất |
 | --- | --- | --- | --- |
-| AI-01 | Bot đối thủ cho chế độ Offline | Game AI: máy trạng thái hữu hạn (Patrol, Chase, Attack, Evade, Collect power-up), ngắm có dự đoán, dùng recoil và ArcDash để di chuyển | Must |
+| AI-01 | Bot đối thủ cho chế độ Offline | Game AI: máy trạng thái hữu hạn (Roam, Chase, Attack, Evade, Collect, Reload), ngắm có dự đoán, dùng recoil và ArcDash để di chuyển | Must |
 | AI-02 | 3 mức độ khó (Easy, Normal, Hard) | Tham số: thời gian phản xạ, sai số ngắm, tần suất né | Must |
-| AI-03 | Thêm bot vào phòng LAN/Online | Bot chạy trên host, đồng bộ như người chơi thường | Must (nhóm đã chọn; cần cân nhắc độ khó với Netcode) |
+| AI-03 | Thêm bot vào phòng LAN/Online | Bot chạy trên host, đồng bộ như người chơi thường | Must (chốt ngày 2026-11-02; đã chạy trong code) |
 | AI-04 | AI Coach sau trận | App gửi thống kê trận lên backend; backend gọi LLM; trả về 3 lời khuyên. Không có mạng thì hiện lời khuyên dựng sẵn | Won't (bản này; hướng phát triển) |
 | AI-05 | Bot học máy (ML-Agents) | Reinforcement learning | Won't (bản này) |
 
@@ -85,7 +85,7 @@ Bot (AI-01 tới AI-03) đáp ứng yêu cầu AI. AI sâu hơn (AI-04 AI Coach,
 
 ## 5. Backend riêng
 
-Nhóm đã chọn **có backend riêng**. Đề xuất: **Supabase** (Postgres + Auth + Edge Functions), gọi bằng REST từ Unity. Nhóm chưa chốt nhà cung cấp.
+Nhóm đã chọn **có backend riêng**. Nhà cung cấp: **Supabase** (Postgres + Auth + Edge Functions), gọi bằng REST từ Unity (chốt ngày 2026-11-02).
 
 Backend dùng cho:
 - **Tài khoản và hồ sơ:** đăng nhập (ẩn danh hoặc email), tên hiển thị, skin, cài đặt.
@@ -111,15 +111,17 @@ Relay **không** thay thế backend: Relay chỉ chuyển dữ liệu trong lúc
 ```
 
 - Mô hình mạng: **host-authoritative** (máy host chạy logic trận và bot; client gửi input).
-- Engine: Unity 6000.3.26f1 (bản trên `feature/ios-port`), URP 2D, Input System, Netcode for GameObjects 2.13.3.
+- Engine: Unity 6000.3.26f1 (bản trên `dev` từ PR #1), URP 2D, Input System, Netcode for GameObjects 2.13.3.
 - Điều khiển mobile: joystick ngắm bên trái; nút FIRE, DASH, POWER bên phải; vị trí nút chỉnh được.
 
 ## 7. Phạm vi (MoSCoW tạm thời, chờ nhóm chốt trong A01)
 
+> Đề xuất A01 trong `Docs/en/a01/00-outline.md` (Bảng 4.1) chi tiết hơn và thay thế danh sách này ở những chỗ khác nhau.
+
 **Must**
 - Build Android cài được (APK), màn hình ngang, chạy tốt trên nhiều kích thước màn hình.
-- Điều khiển cảm ứng, recoil, ArcDash.
-- Mode Quick Match đầy đủ.
+- Điều khiển cảm ứng, recoil, dash thẳng có thanh năng lượng.
+- Mode Quick Match và Classic (đều là Must, chốt ngày 2026-11-02).
 - 3 cách kết nối: Offline vs Bot, LAN, Online qua Lobby + Relay.
 - Bot AI với 3 mức độ khó; thêm bot vào phòng.
 - Backend: đăng nhập, hồ sơ, lưu lịch sử trận.
@@ -127,7 +129,6 @@ Relay **không** thay thế backend: Relay chỉ chuyển dữ liệu trong lúc
 - Ít nhất 1 map, ít nhất 1 tàu (Striker), các power-up đã có.
 
 **Should**
-- Mode Classic (pilot, nhiều round, Target Score).
 - Bảng xếp hạng.
 - Skin tàu.
 
@@ -170,7 +171,7 @@ Relay **không** thay thế backend: Relay chỉ chuyển dữ liệu trong lúc
 
 ## 11. Bản đồ tài liệu
 
-Mục lục đầy đủ và thứ tự đọc: [`Docs/README.md`](README.md). Tóm tắt:
+Mục lục đầy đủ và thứ tự đọc: [`Docs/en/README.md`](README.md). Tóm tắt:
 
 | Tài liệu | Dùng cho |
 | --- | --- |
@@ -179,7 +180,7 @@ Mục lục đầy đủ và thứ tự đọc: [`Docs/README.md`](README.md). T
 | `decisions.md` | Quyết định đã chốt, đề xuất chờ chốt, change log |
 | `ai-features.md` | Đặc tả bot AI và AI Coach |
 | `game-design.md` | Luật chi tiết mode Classic (GDD 1.0) |
-| `README_Install_And_Play.md` | Luật Quick Match, build, điều khiển (nhánh `feature/ios-port`) |
+| `README_Install_And_Play.md` | Luật Quick Match, build, điều khiển |
 | `art-direction.md` | Pixel art, UI, âm thanh |
 | `a01-plan.md` | Kế hoạch viết A01 |
 | `course/CO3043-lecture-notes.md` | Lý thuyết môn Mobile App |
@@ -188,8 +189,4 @@ Mục lục đầy đủ và thứ tự đọc: [`Docs/README.md`](README.md). T
 
 ## 12. Câu hỏi còn mở
 
-- Tên chính thức của hai mode.
-- Nhà cung cấp backend (Supabase hay khác). Nhà cung cấp LLM chỉ cần chọn nếu sau này làm AI Coach.
-- AI-03 (bot trong phòng online) để Must hay Should, sau khi ước lượng độ khó.
 - Ngày nộp A01 chính xác.
-- Thời điểm merge `feature/ios-port` vào `dev`.
