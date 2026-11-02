@@ -31,8 +31,8 @@
 
 ## Copyright
 
-- Downloaded assets must list their source and license in `Docs/credits.md` (create it when the first asset arrives).
-- AI-generated assets must be declared in `Docs/ai-usage-log.md`.
+- Downloaded assets must list their source and license in `Docs/en/credits.md` (create it when the first asset arrives).
+- AI-generated assets must be declared in `Docs/en/ai-usage-log.md`.
 
 ## Already Done
 

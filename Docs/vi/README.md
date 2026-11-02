@@ -1,6 +1,8 @@
 # Astro Clash — Mục lục tài liệu
 
 > Mục lục và thứ tự đọc cho thư mục `Docs/`, dành cho thành viên nhóm và AI agent.
+>
+> **Cấu trúc thư mục:** `Docs/en/` chứa tài liệu tiếng Anh (bản agent làm theo, gồm cả mục lục gốc); `Docs/vi/` chứa bản tiếng Việt cùng tên file; `Docs/worklog/` là nhật ký chung của nhóm (không theo ngôn ngữ, hook SessionStart đọc thư mục này). Các file gốc `game-design.md`, `README_Install_And_Play.md` và `maps/` tạm để ở `Docs/`.
 > `AGENTS.md` ở gốc repo (được `CLAUDE.md` import) trỏ tới đây. Nếu hai tài liệu mâu thuẫn, `PROJECT_BRIEF.md` thắng; chỉ dẫn trực tiếp của người dùng thắng cả hai, và khi đó phải cập nhật tài liệu.
 
 ## Thứ tự đọc cho agent
@@ -23,9 +25,10 @@ Sau đó chỉ đọc những gì việc đang làm cần, theo bảng dưới.
 | [`current-state.md`](current-state.md) | Nhánh, những gì đã làm trên `dev` và `feature/ios-port`, phần còn thiếu, rủi ro kỹ thuật | Luôn luôn; cập nhật sau mỗi lần merge lớn |
 | [`decisions.md`](decisions.md) | Nhật ký quyết định và các đề xuất còn mở | Luôn luôn; thêm một dòng cho mỗi quyết định mới |
 | [`a01-plan.md`](a01-plan.md) | Checklist viết A01 theo từng chương | Khi viết tài liệu đặc tả |
+| [`a01/`](../en/a01/00-outline.md) | Bản thân tài liệu A01 (tiếng Anh): dàn ý và bảng ID gốc (`00-outline.md`), mỗi chương một file, công cụ khảo sát trong `a01/survey/` | Khi viết bất kỳ chương A01 nào (`/a01-chapter N`) |
 | [`ai-features.md`](ai-features.md) | Đặc tả bot AI (FSM, mức độ khó) và AI Coach | Khi làm bot hoặc AI Coach |
-| [`game-design.md`](../game-design.md) | GDD 1.0: luật Classic chi tiết (`Rounds` trong code); chưa có bản tiếng Việt, link tới bản gốc | Khi làm luật Classic, tàu, power-up |
-| [`README_Install_And_Play.md`](README_Install_And_Play.md) | Luật Quick Match (`Deathmatch` trong code), cách build, điều khiển, known issues | Khi build, test, làm Quick Match |
+| [`game-design.md`](../game-design.md) | GDD 1.0: luật Classic chi tiết (`MatchMode.Classic` trong code; cũ hơn đặc tả A01); chưa có bản tiếng Việt, link tới bản gốc | Khi làm luật Classic, tàu, power-up |
+| [`README_Install_And_Play.md`](README_Install_And_Play.md) | Luật Quick Match (`MatchMode.QuickMatch` trong code), cách build, điều khiển, known issues | Khi build, test, làm Quick Match |
 | [`art-direction.md`](art-direction.md) | Pixel art, cài đặt sprite trong Unity, UI, âm thanh, bản quyền asset | Khi thêm hình ảnh, UI hoặc âm thanh |
 | [`ai-usage-log.md`](ai-usage-log.md) | Khai báo dùng công cụ AI (rubric bắt buộc) | Sau khi tạo ra phần đáng kể bằng AI |
 | [`worklog/`](worklog/README.md) | Nhật ký tiến độ của nhóm: mỗi việc lớn một mục, agent đọc khi bắt đầu phiên | Khi bắt đầu phiên; sau khi xong việc lớn (`/handoff`) |
@@ -35,7 +38,7 @@ Sau đó chỉ đọc những gì việc đang làm cần, theo bảng dưới.
 
 ## Bản tiếng Việt
 
-Thư mục `Docs/vi/` là bản dịch tiếng Việt của cùng bộ tài liệu, cùng tên file (thêm `vi/AGENTS.vi.md`, bản dịch của `AGENTS.md` ở gốc repo, đặt tên như vậy để không công cụ nào tự nạp nó làm chỉ dẫn). Agent làm theo bản tiếng Anh. Khi sửa một tài liệu tiếng Anh, cập nhật bản tiếng Việt trong cùng commit.
+Thư mục `Docs/vi/` là bản dịch tiếng Việt của cùng bộ tài liệu, cùng tên file (thêm `vi/AGENTS.vi.md`, bản dịch của `AGENTS.md` ở gốc repo, đặt tên như vậy để không công cụ nào tự nạp nó làm chỉ dẫn). Agent làm theo bản tiếng Anh trong `Docs/en/`. Khi sửa một tài liệu tiếng Anh, cập nhật bản tiếng Việt trong cùng commit.
 
 ## Quy tắc giữ tài liệu hữu ích
 

@@ -44,12 +44,12 @@ Khoảng 101 file C#, ~15.600 dòng trong `Assets/_Project/Scripts`.
 - Cài đặt (`Core/GameSettings.cs`: ngôn ngữ, âm lượng tổng, hỗ trợ ngắm, cỡ nút), rung (`Core/Haptics.cs`), bảng tên người chơi.
 - Cảm giác chơi (`Effects/GameEffects.cs`, `LaserFlash.cs`, `ShipFx.cs`, `ScreenFx.cs`): dấu trúng đạn, viền đỏ chỉ hướng bị bắn (`UI/Match/HitDirectionIndicator.cs`), chữ "+1" khi hạ địch, vệt đạn, sóng nổ, hiệu ứng xuất hiện, bóng mờ khi dash.
 
-**Bộ luật** (`Core/Match/MatchRules.cs`, `MatchManager.cs`). Tên trong code khác tên trong tài liệu:
+**Bộ luật** (`Core/Match/MatchRules.cs`, `MatchManager.cs`). Từ ngày 2026-11-02 code dùng đúng tên trong tài liệu (`MatchMode.QuickMatch`, `MatchMode.Classic`; thời lượng trận đã lưu chuyển sang key PlayerPrefs `Match.QuickMatchSeconds`, key cũ vẫn được đọc), UI hiện Quick Match / Classic (tiếng Việt TRẬN NHANH / CỔ ĐIỂN), và nút vào nhanh phòng bất kỳ trong lobby là QUICK JOIN:
 
 | Tài liệu | Code (`MatchMode`) | Tình trạng |
 | --- | --- | --- |
-| Quick Match | `Deathmatch` | 3 HP, hồi sinh sau 3 giây, trận 120 giây, nhiều kill nhất thắng, màn kết quả, bỏ phiếu đấu lại (`RematchVotes.cs`) |
-| Classic | `Rounds` | 1 hull, tàu nổ thì bật ra pilot, sống 4 giây thì dựng lại tàu, chỉ giết pilot mới tính điểm, tự sát trừ 1 điểm, còn 1 pilot thì hết round, ai đạt 5 điểm trước thắng, hoà thì sudden death, mỗi round đổi map (`MapCatalog.cs`) |
+| Quick Match | `QuickMatch` | 3 HP, hồi sinh sau 3 giây, trận 120 giây, nhiều kill nhất thắng, màn kết quả, bỏ phiếu đấu lại (`RematchVotes.cs`) |
+| Classic | `Classic` | 1 hull, tàu nổ thì bật ra pilot, sống 4 giây thì dựng lại tàu, chỉ giết pilot mới tính điểm, tự sát trừ 1 điểm, còn 1 pilot thì hết round, ai đạt 5 điểm trước thắng, hoà thì sudden death, mỗi round đổi map (`MapCatalog.cs`) |
 
 Thống kê trận được thu trong `MatchStats.cs` (có thể làm đầu vào cho AI Coach, một hướng phát triển).
 
@@ -80,7 +80,7 @@ Thống kê trận được thu trong `MatchStats.cs` (có thể làm đầu và
 - **Unit test**: chưa có script test nào (mới có package Test Framework).
 - Bot lệch so với `ai-features.md`: bot dùng danh sách ưu tiên trong `Think()`, không phải FSM có trạng thái đặt tên, và không có trạng thái Evade dự đoán đạn bay tới (chỉ dash ngẫu nhiên khi địch ở gần). Phải sửa code hoặc sửa đặc tả trước khi chốt A01.
 - Số cân bằng của bot (`Bots.Profile`, hằng số trong `BotBrain`), `MatchRules`, thanh năng lượng dash (`ShipArcDash`) và hỗ trợ ngắm (`ShipInputHandler`) đang ghi cứng trong code, chưa đưa vào ScriptableObject như `AGENTS.md` yêu cầu.
-- Các thay đổi thiết kế trong `097be2a` chưa có trong `decisions.md`: dash thẳng thay cho bay vòng ArcDash, và Shockwave/Spread Shot/Black Hole thay cho Mine/Clone. `PROJECT_BRIEF.md`, `game-design.md` và `ai-features.md` vẫn mô tả ArcDash là bay vòng.
+- Các thay đổi thiết kế của `097be2a` (dash thẳng thay cho bay vòng ArcDash; Shockwave/Spread Shot/Black Hole thay cho Mine/Clone) đã ghi vào `decisions.md` ngày 2026-11-02. `game-design.md` (GDD 1.0) vẫn mô tả kiểu bay vòng và các power-up cũ; đặc tả A01 trong `Docs/en/a01/` thay thế nó ở những chỗ khác nhau.
 - `AGENTS.md`, `CLAUDE.md` và bộ tài liệu `Docs/` cho agent chưa được commit.
 
 ## Rủi ro kỹ thuật đã thấy

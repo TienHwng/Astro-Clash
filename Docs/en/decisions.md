@@ -5,6 +5,21 @@
 
 | Date | Decision | Reason | Decided by |
 | --- | --- | --- | --- |
+| 2026-11-02 | **Docs layout:** English documents move to `Docs/en/` (Vietnamese copies stay in `Docs/vi/`); `Docs/worklog/` and the original files `game-design.md`, `README_Install_And_Play.md`, `maps/` stay in `Docs/` for now | One folder per language; the worklog is language-neutral and its path is used by the SessionStart hook | Hwng |
+| 2026-11-02 | **Code names match the documents:** `MatchMode.Deathmatch` / `Rounds` renamed `MatchMode.QuickMatch` / `Classic` (values 0 and 1 kept, so network messages, lobby data and saved settings still work); related names such as `QuickMatchSeconds`, `ClassicHull`; the saved length key is now `Match.QuickMatchSeconds`, and the old `Match.DeathmatchSeconds` is still read when the new key is missing | Developers read the same names as the spec; no player loses a saved setting | Hwng |
+| 2026-11-02 | **Minimum Android version: 8.0 (API 26)** (O-9). Player Settings change from API 25 to 26 | Matches NFR-08 as already written; Android 7.1 phones are very rare, and one minimum version is easier to test | Hwng |
+| 2026-11-02 | **Identity (O-8):** backend anonymous sign-in stores the Unity Authentication player ID, so one device has one profile; linking an email is Could | Lobby/Relay already use the Unity player ID; no login screen is needed to play | Hwng |
+| 2026-11-02 | **Classic scope (O-7):** Classic is what the code does (1 hull, pilot, 4 s recovery, scoring, sudden death, next map each round, 3 s countdown, 0.5 s spawn protection). The GDD ship/upgrade selection, Armor, spectating, nebulae, asteroids and host map pool are Could or Won't | Every Must must pass A02; these GDD features are not built | Hwng |
+| 2026-11-02 | **Balance data (O-6):** bot, match-rule, dash and aim-assist numbers move into ScriptableObjects (`BotProfileSO`, `MatchRulesSO`, `DashStatsSO`) before A02; the bot parameters are those of `ai-features.md` plus `leadFactor` | `AGENTS.md` rule; tuning without code changes; rubric 2.2 | Hwng |
+| 2026-11-02 | **Offline vs Bot (O-5):** Practice reuses the Match Settings panel (bot count, level, mode), and Unity Services start only when the online lobby opens | NFR-05 requires a full match in airplane mode | Hwng |
+| 2026-11-02 | **Backend provider (O-4): Supabase** (Postgres, Auth, auto REST, Row Level Security) | Free tier, no server to host, anonymous auth built in | Hwng |
+| 2026-11-02 | **Players per match (O-3):** up to 8 ships (players + bots), as in code (`LobbyManager.MAX_PLAYERS = 8`); NFR-01 is measured with 8 ships | Already works; no code change | Hwng |
+| 2026-11-02 | **Power-ups (O-2):** the 7 power-ups in code (Missile, Repair, Shield, Laser, Shockwave, Spread Shot, Black Hole) are Must; Mine and Clone are Won't (design change of commit `097be2a`) | Built in commit `097be2a`; the spec follows what is built | Hwng |
+| 2026-11-02 | **Dash (O-1):** a straight 6-unit dash with 3 stamina charges replaces the ArcDash orbit (design change of commit `097be2a`; class and RPC names `ArcDash` kept) | Built by Khoi Pham in commit `097be2a`; the spec follows what is built. `TODO(team)`: Khoi adds the original design reason | Hwng |
+| 2026-11-02 | **Bot AI: the code follows the spec.** The bot becomes an explicit FSM with the six states of `ai-features.md` (Roam, Chase, Attack, Evade, Collect, Reload); AI-01 and AI-02, including Evade, are **Must**. `BotBrain.Think()` (priority list, no Evade) must be rewritten before A02 | The FSM is the AI the lecturer grades and the team explains in the defense; a priority list without dodging is weaker game AI | Hwng |
+| 2026-11-02 | **MoSCoW:** Quick Match, Classic and AI-03 (bots in LAN/Online rooms) are all **Must** | All three already run on `feature/ios-port`, so they can pass A02 acceptance | Hwng |
+| 2026-11-02 | **Official mode names: Quick Match and Classic** (code: `MatchMode.Deathmatch`, `MatchMode.Rounds`). The UI labels `DEATHMATCH` / `ROUNDS` are renamed, and the lobby button `QUICK MATCH` (join any open room) gets another name (suggested `QUICK JOIN`) | Keep the names already used in every document | Hwng |
+| 2026-11-02 | **A01 is written in English** | Matches the agent documents and the rubric terms; survey forms for respondents stay in Vietnamese | Hwng |
 | 2026-10-31 | Goal: **full marks for the whole project**, A01 100/100 and A02 100/100 (extends the A01-only goal of 2026-10-27) | The team aims for the Excellent band on every CO3043 criterion | Hwng |
 | 2026-10-31 | **AI requirement:** a game must integrate AI (lecturer's rule for both CO3043 and CO3045), and bots are enough. Bots (AI-01, AI-02, AI-03) are the AI scope now; AI Coach (AI-04) and the machine-learning bot (AI-05) are **future directions**, not built now | The written brief lists AI only under option 3, but the lecturer requires it for games; bots already exist in code, while the AI Coach needs an LLM, backend endpoint and API fees | Hwng (lecturer's requirement) |
 | 2026-10-31 | Astro Clash is **not** the team's CO3045 project; it is used only for CO3043. The CO3045 rubric and GDD template stay reference material | Reconfirmed by Hwng after reading the CO3045 rubric | Hwng |
@@ -21,9 +36,4 @@
 
 | Proposal | Status |
 | --- | --- |
-| Quick Match is Must, Classic is Should (because every Must is accepted in A02) | Awaiting team approval |
-| Bot AI (AI-01, AI-02) is Must | Awaiting team approval (AI-04 and AI-05 settled as future directions on 2026-10-31) |
-| AI-03 (bots in online rooms) as Must or Should | Awaiting difficulty estimate |
-| Backend provider (the LLM provider only if the AI Coach is built later) | Not decided |
-| Official names of the two modes | Not decided |
 | When `feature/ios-port` is merged into `dev` | Not decided |

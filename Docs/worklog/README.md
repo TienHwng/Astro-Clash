@@ -45,7 +45,7 @@ Keep an entry under about 25 lines. Write in English so every agent reads the sa
 - <What is left, who should pick it up, what others should watch out for.>
 
 ## AI Use
-- <Tool and what it produced, or "None". Copy this into ../ai-usage-log.md.>
+- <Tool and what it produced, or "None". Copy this into ../en/ai-usage-log.md.>
 ```
 
 ## Rules

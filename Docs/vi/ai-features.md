@@ -7,7 +7,7 @@
 | --- | --- | --- |
 | AI-01 | Bot đối thủ | Must |
 | AI-02 | 3 mức độ khó | Must |
-| AI-03 | Thêm bot vào phòng LAN/Online | Must hoặc Should (chưa chốt) |
+| AI-03 | Thêm bot vào phòng LAN/Online | Must (chốt ngày 2026-11-02) |
 | AI-04 | AI Coach sau trận (LLM qua backend) | Won't (bản này; hướng phát triển) |
 | AI-05 | Bot học máy (ML-Agents) | Won't (bản này) |
 
@@ -15,7 +15,7 @@
 
 Bot điều khiển một tàu như người chơi: cùng luật recoil, ArcDash, đạn giới hạn, power-up. Bot **không gian lận**: chỉ dùng thông tin người chơi cũng thấy được, và đi qua cùng đường input (ngắm, bắn, dash, dùng power-up) như người.
 
-**Máy trạng thái hữu hạn (FSM):**
+**Máy trạng thái hữu hạn (FSM):** Là Must, kể cả Evade (chốt ngày 2026-11-02). `BotBrain.Think()` hiện dùng danh sách ưu tiên, không có Evade, và sẽ được viết lại theo các state này trước A02.
 
 | Trạng thái | Khi nào vào | Làm gì |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ Các tham số này để trong ScriptableObject để chỉnh không cần sử
 
 - Host thêm hoặc xóa bot trong phòng chờ, chọn độ khó cho từng bot.
 - Bot chạy trên máy host (host-authoritative), được đồng bộ tới client như một người chơi thường.
-- Bot chiếm một chỗ trong giới hạn 6 người.
+- Bot chiếm một chỗ trong giới hạn 8 tàu mỗi trận (chốt ngày 2026-11-02).
 - Host rời phòng thì bot biến mất cùng trận.
 
 ## AI-04 — AI Coach sau trận (hướng phát triển, chưa làm bây giờ)

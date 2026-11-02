@@ -131,7 +131,7 @@ Assets/
 ├── Settings/                  # Cấu hình URP global
 └── TextMesh Pro/
 
-Docs/                          # Tài liệu thiết kế game (game-design.md)
+Docs/                          # en/ (tài liệu tiếng Anh, bản chính), vi/ (bản tiếng Việt), worklog/, game-design.md
 ```
 
 ---
