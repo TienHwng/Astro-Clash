@@ -2,7 +2,7 @@
 
 - **Date:** 2026-11-02
 - **Member:** Hwng
-- **Branch:** feat/a01-outline (from feat/agent-docs-a01-skill; not committed yet)
+- **Branch:** feat/a01-outline (split from feat/agent-docs-a01-skill)
 - **Status:** in progress
 
 ## What Changed
