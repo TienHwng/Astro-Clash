@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Lý do | Người quyết |
 | --- | --- | --- | --- |
+| 2026-11-02 | **Đã merge `feature/ios-port` vào `dev`** qua PR #1 (merge commit `f3f280d`); `dev` giờ là bản mobile, `feature/ios-port` và `feature/android-core` không nhận việc mới | Mọi nhánh mới bắt đầu từ bản chạy được trên điện thoại; A01 mô tả `dev` | Hwng |
 | 2026-11-02 | **Cấu trúc docs:** tài liệu tiếng Anh chuyển vào `Docs/en/` (bản tiếng Việt vẫn ở `Docs/vi/`); `Docs/worklog/` và các file gốc `game-design.md`, `README_Install_And_Play.md`, `maps/` tạm để ở `Docs/` | Mỗi ngôn ngữ một thư mục; worklog không theo ngôn ngữ và đường dẫn của nó được hook SessionStart dùng | Hwng |
 | 2026-11-02 | **Tên trong code khớp tài liệu:** `MatchMode.Deathmatch` / `Rounds` đổi thành `MatchMode.QuickMatch` / `Classic` (giữ giá trị 0 và 1, nên tin nhắn mạng, dữ liệu lobby và cài đặt đã lưu vẫn chạy); các tên liên quan như `QuickMatchSeconds`, `ClassicHull`; key lưu thời lượng trận giờ là `Match.QuickMatchSeconds`, key cũ `Match.DeathmatchSeconds` vẫn được đọc khi chưa có key mới | Lập trình viên đọc cùng tên với đặc tả; người chơi không mất cài đặt đã lưu | Hwng |
 | 2026-11-02 | **Android tối thiểu: 8.0 (API 26)** (O-9). Đổi Player Settings từ API 25 lên 26 | Khớp NFR-08 đã viết; máy Android 7.1 rất hiếm, và một phiên bản tối thiểu duy nhất dễ test hơn | Hwng |
@@ -36,4 +37,4 @@
 
 | Đề xuất | Trạng thái |
 | --- | --- |
-| Thời điểm merge `feature/ios-port` vào `dev` | Chưa chốt |
+| Hiện không có đề xuất nào | — |

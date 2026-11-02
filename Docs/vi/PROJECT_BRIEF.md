@@ -46,24 +46,24 @@ Game có **2 bộ luật** và **3 cách kết nối**. Hai trục này độc l
 
 Tên chính thức (chốt ngày 2026-11-02): **Quick Match** và **Classic**. Trong code là `MatchMode.QuickMatch` và `MatchMode.Classic`.
 
-| | **Quick Match** (luật nhánh `feature/ios-port`) | **Classic** (luật GDD trên `dev`) |
+| | **Quick Match** (luật từ nhánh `feature/ios-port`) | **Classic** (luật GDD) |
 | --- | --- | --- |
 | Máu | 3 HP mỗi tàu | 1 Hull + Armor theo nâng cấp |
 | Khi tàu nổ | Hồi sinh sau ~3 giây | Thành phi công nhỏ; sống đủ 4 giây thì tàu được dựng lại, bị bắn thì bị loại khỏi round |
 | Tính điểm | +1 kill khi hạ đối thủ | +1 khi giết phi công; −1 khi tự sát; điểm không âm |
 | Kết thúc | Hết **120 giây**; nhiều kill nhất thắng; bằng nhau là hòa | Nhiều round; round hết khi còn 1 người; ai đạt **Target Score 5** trước thắng; hòa thì sudden death |
 | Độ dài | ~2 phút | Nhiều phút |
-| Trạng thái code | **Đã chạy** trên `feature/ios-port` | Có một phần trên `dev`; pilot, nhiều round, sudden death chưa làm |
+| Trạng thái code | **Đã chạy** trên `dev` | **Đã chạy** trên `dev` (pilot, nhiều round, sudden death); phần chọn nâng cấp, Armor và xem trận của GDD chưa làm (O-7) |
 
-Luật chi tiết của Classic: `Docs/game-design.md` (GDD 1.0). Luật chi tiết của Quick Match: `Docs/README_Install_And_Play.md` và code `MatchManager.cs` trên `feature/ios-port`.
+Luật chi tiết của Classic: `Docs/game-design.md` (GDD 1.0). Luật chi tiết của Quick Match: `Docs/README_Install_And_Play.md` và code `MatchManager.cs`.
 
 ### 3.2 Ba cách kết nối
 
 | Cách | Mô tả | Cần mạng | Trạng thái code |
 | --- | --- | --- | --- |
-| **Offline vs Bot** | Chơi một mình với 1–5 bot AI. Không cần đăng nhập, không cần mạng. | Không | Chưa có bot |
-| **LAN** | Cùng Wi-Fi; host hiện IP, người khác nhập IP để vào. | Wi-Fi nội bộ | Đã có trên `feature/ios-port` |
-| **Online (Lobby + Relay)** | Host tạo phòng có mã; người chơi ở mạng bất kỳ nhập mã để vào, qua dịch vụ Unity Lobby + Relay. | Internet | Có code Lobby/Relay trên `dev` |
+| **Offline vs Bot** | Chơi một mình với 1–5 bot AI. Không cần đăng nhập, không cần mạng. | Không | PRACTICE với 3 bot trên `dev`; chưa thử khi điện thoại tắt hẳn mạng (O-5) |
+| **LAN** | Cùng Wi-Fi; host hiện IP, người khác nhập IP để vào. | Wi-Fi nội bộ | Đã có trên `dev` |
+| **Online (Lobby + Relay)** | Host tạo phòng có mã; người chơi ở mạng bất kỳ nhập mã để vào, qua dịch vụ Unity Lobby + Relay. | Internet | Đã chạy trên `dev` (`LobbyManager`, `RelayManager`) |
 
 **Bot trong phòng:** ở cả LAN và Online, host được **thêm bot vào phòng** để chơi chung với người. Bot chạy trên máy host (host-authoritative).
 
@@ -111,7 +111,7 @@ Relay **không** thay thế backend: Relay chỉ chuyển dữ liệu trong lúc
 ```
 
 - Mô hình mạng: **host-authoritative** (máy host chạy logic trận và bot; client gửi input).
-- Engine: Unity 6000.3.26f1 (bản trên `feature/ios-port`), URP 2D, Input System, Netcode for GameObjects 2.13.3.
+- Engine: Unity 6000.3.26f1 (bản trên `dev` từ PR #1), URP 2D, Input System, Netcode for GameObjects 2.13.3.
 - Điều khiển mobile: joystick ngắm bên trái; nút FIRE, DASH, POWER bên phải; vị trí nút chỉnh được.
 
 ## 7. Phạm vi (MoSCoW tạm thời, chờ nhóm chốt trong A01)
@@ -180,7 +180,7 @@ Mục lục đầy đủ và thứ tự đọc: [`Docs/en/README.md`](README.md)
 | `decisions.md` | Quyết định đã chốt, đề xuất chờ chốt, change log |
 | `ai-features.md` | Đặc tả bot AI và AI Coach |
 | `game-design.md` | Luật chi tiết mode Classic (GDD 1.0) |
-| `README_Install_And_Play.md` | Luật Quick Match, build, điều khiển (nhánh `feature/ios-port`) |
+| `README_Install_And_Play.md` | Luật Quick Match, build, điều khiển |
 | `art-direction.md` | Pixel art, UI, âm thanh |
 | `a01-plan.md` | Kế hoạch viết A01 |
 | `course/CO3043-lecture-notes.md` | Lý thuyết môn Mobile App |
@@ -190,4 +190,3 @@ Mục lục đầy đủ và thứ tự đọc: [`Docs/en/README.md`](README.md)
 ## 12. Câu hỏi còn mở
 
 - Ngày nộp A01 chính xác.
-- Thời điểm merge `feature/ios-port` vào `dev`.

@@ -5,6 +5,7 @@
 
 | Date | Decision | Reason | Decided by |
 | --- | --- | --- | --- |
+| 2026-11-02 | **`feature/ios-port` merged into `dev`** through PR #1 (merge commit `f3f280d`); `dev` is now the mobile build, and `feature/ios-port` and `feature/android-core` take no new work | Every new branch starts from the build that runs on phones; A01 describes `dev` | Hwng |
 | 2026-11-02 | **Docs layout:** English documents move to `Docs/en/` (Vietnamese copies stay in `Docs/vi/`); `Docs/worklog/` and the original files `game-design.md`, `README_Install_And_Play.md`, `maps/` stay in `Docs/` for now | One folder per language; the worklog is language-neutral and its path is used by the SessionStart hook | Hwng |
 | 2026-11-02 | **Code names match the documents:** `MatchMode.Deathmatch` / `Rounds` renamed `MatchMode.QuickMatch` / `Classic` (values 0 and 1 kept, so network messages, lobby data and saved settings still work); related names such as `QuickMatchSeconds`, `ClassicHull`; the saved length key is now `Match.QuickMatchSeconds`, and the old `Match.DeathmatchSeconds` is still read when the new key is missing | Developers read the same names as the spec; no player loses a saved setting | Hwng |
 | 2026-11-02 | **Minimum Android version: 8.0 (API 26)** (O-9). Player Settings change from API 25 to 26 | Matches NFR-08 as already written; Android 7.1 phones are very rare, and one minimum version is easier to test | Hwng |
@@ -36,4 +37,4 @@
 
 | Proposal | Status |
 | --- | --- |
-| When `feature/ios-port` is merged into `dev` | Not decided |
+| None open right now | — |

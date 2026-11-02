@@ -1,30 +1,24 @@
-# Hiện trạng code (tính đến 2026-10-29)
+# Hiện trạng code (tính đến 2026-11-02)
 
 > Ảnh chụp tình trạng repo để agent không phải đoán. Cập nhật file này khi merge nhánh lớn.
-> Lần kiểm tra cuối: commit `097be2a` trên `feature/ios-port`.
+> Lần kiểm tra cuối: commit `f3f280d` trên `dev` (PR #1, đưa `feature/ios-port` tới `13f3ede` vào `dev`), cộng phần đổi tên mode trên `feat/a01-outline`.
 
 ## Nhánh
 
 | Nhánh | Vai trò | Ghi chú |
 | --- | --- | --- |
 | `main` | Bản ổn định | Chỉ merge từ `dev` sau khi test |
-| `dev` | Nhánh làm việc chính | Mọi nhánh mới tách từ đây |
-| `feature/ios-port` | Bản mobile chạy được | Hơn `dev` 20 commit, chưa merge, không bị tụt sau `dev` |
-| `feature/android-core` | 3 commit đầu của `feature/ios-port` | Có thể bỏ sau khi merge ios-port |
+| `dev` | Nhánh làm việc chính | Mọi nhánh mới tách từ đây. Đã chứa `feature/ios-port` từ PR #1 (merge ngày 2026-11-02) |
+| `feature/ios-port` | Nhánh bản mobile trước đây | Đã merge hết vào `dev`; không làm việc mới ở đây |
+| `feature/android-core` | 3 commit đầu của `feature/ios-port` | Đã vào `dev` qua ios-port; có thể xóa |
 | `feature/sound-effects` | Âm thanh bắn, trúng đạn, bom | Đã merge vào `feature/ios-port` |
 | Các `feature/*` khác | Tính năng cũ | Phần lớn đã merge vào `dev` |
 
 Quy ước tên nhánh cho việc mới: `feat/<tên>`, `fix/<tên>`, `chore/<tên>` (README cũ ghi `feature/*`).
 
-## Trên `dev`
+## Trên `dev` (từ khi merge `feature/ios-port` ngày 2026-11-02)
 
-- Unity 6000.3.10f1, URP 2D, Input System, Cinemachine, Netcode for GameObjects 2.9.2, Unity Lobby + Relay.
-- Khoảng 60 file C#, ~2.660 dòng trong `Assets/_Project/Scripts`.
-- Đã có: tàu Striker, bắn có recoil, ArcDash, Health, MatchManager, power-up (ScriptableObject + prefab + inventory), lobby UI, Relay.
-- Tài liệu: `Docs/game-design.md` (GDD 1.0, luật Classic), `README.md` (hướng dẫn cũ cho Windows).
-- Điều khiển: chuột và bàn phím (PC).
-
-## Trên `feature/ios-port` (bổ sung so với `dev`)
+`dev` cũ (Unity 6000.3.10f1, NGO 2.9.2, chuột và bàn phím trên PC, khoảng 60 file) không còn đúng; toàn bộ nội dung dưới đây giờ đã có trên `dev`.
 
 Khoảng 101 file C#, ~15.600 dòng trong `Assets/_Project/Scripts`.
 

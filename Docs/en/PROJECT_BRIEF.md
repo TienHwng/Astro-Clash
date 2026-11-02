@@ -46,24 +46,24 @@ The game has **2 rule sets** and **3 connection methods**. These two axes are in
 
 Official names (decided 2026-11-02): **Quick Match** and **Classic**. In code they are `MatchMode.QuickMatch` and `MatchMode.Classic`.
 
-| | **Quick Match** (rules on `feature/ios-port`) | **Classic** (GDD rules on `dev`) |
+| | **Quick Match** (rules from `feature/ios-port`) | **Classic** (GDD rules) |
 | --- | --- | --- |
 | Health | 3 HP per ship | 1 Hull + Armor by upgrade |
 | When a ship explodes | Respawns after ~3 seconds | Becomes a small pilot; if it survives 4 seconds the ship is rebuilt; if shot, it is removed from the round |
 | Scoring | +1 kill when an opponent is destroyed | +1 when a pilot is killed; −1 for suicide; points never go negative |
 | Ending | Ends after **120 seconds**; most kills wins; a tie is a draw | Multiple rounds; a round ends when 1 player is left; the first to reach **Target Score 5** wins; a tie goes to sudden death |
 | Length | ~2 minutes | Several minutes |
-| Code status | **Working** on `feature/ios-port` | Partly on `dev`; pilot, multi-round and sudden death not done yet |
+| Code status | **Working** on `dev` | **Working** on `dev` (pilot, multi-round, sudden death); the GDD upgrade selection, Armor and spectating are not built (O-7) |
 
-Detailed Classic rules: `Docs/game-design.md` (GDD 1.0). Detailed Quick Match rules: `Docs/README_Install_And_Play.md` and the code `MatchManager.cs` on `feature/ios-port`.
+Detailed Classic rules: `Docs/game-design.md` (GDD 1.0). Detailed Quick Match rules: `Docs/README_Install_And_Play.md` and the code `MatchManager.cs`.
 
 ### 3.2 Three Connection Methods
 
 | Method | Description | Needs network | Code status |
 | --- | --- | --- | --- |
-| **Offline vs Bot** | Play alone against 1–5 AI bots. No login, no network needed. | No | No bots yet |
-| **LAN** | Same Wi-Fi; the host shows an IP, others enter it to join. | Local Wi-Fi | Done on `feature/ios-port` |
-| **Online (Lobby + Relay)** | The host creates a room with a code; players on any network enter the code to join, via Unity Lobby + Relay services. | Internet | Lobby/Relay code on `dev` |
+| **Offline vs Bot** | Play alone against 1–5 AI bots. No login, no network needed. | No | PRACTICE vs 3 bots on `dev`; not yet checked with the phone fully offline (O-5) |
+| **LAN** | Same Wi-Fi; the host shows an IP, others enter it to join. | Local Wi-Fi | Done on `dev` |
+| **Online (Lobby + Relay)** | The host creates a room with a code; players on any network enter the code to join, via Unity Lobby + Relay services. | Internet | Working on `dev` (`LobbyManager`, `RelayManager`) |
 
 **Bots in a room:** in both LAN and Online, the host can **add bots to the room** to play together with people. Bots run on the host's device (host-authoritative).
 
@@ -111,7 +111,7 @@ Relay does **not** replace the backend: Relay only carries data during play; the
 ```
 
 - Network model: **host-authoritative** (the host device runs match logic and bots; clients send inputs).
-- Engine: Unity 6000.3.26f1 (the version on `feature/ios-port`), URP 2D, Input System, Netcode for GameObjects 2.13.3.
+- Engine: Unity 6000.3.26f1 (the version on `dev` since PR #1), URP 2D, Input System, Netcode for GameObjects 2.13.3.
 - Mobile controls: aiming joystick on the left; FIRE, DASH and POWER buttons on the right; button positions are adjustable.
 
 ## 7. Scope (temporary MoSCoW, pending team confirmation in A01)
@@ -180,7 +180,7 @@ Full table of contents and reading order: [`Docs/en/README.md`](README.md). Summ
 | `decisions.md` | Confirmed decisions, proposals awaiting confirmation, change log |
 | `ai-features.md` | Bot AI and AI Coach specification |
 | `game-design.md` | Detailed Classic mode rules (GDD 1.0) |
-| `README_Install_And_Play.md` | Quick Match rules, build, controls (branch `feature/ios-port`) |
+| `README_Install_And_Play.md` | Quick Match rules, build, controls |
 | `art-direction.md` | Pixel art, UI, sound |
 | `a01-plan.md` | Plan for writing A01 |
 | `course/CO3043-lecture-notes.md` | Mobile App course theory |
@@ -190,4 +190,3 @@ Full table of contents and reading order: [`Docs/en/README.md`](README.md). Summ
 ## 12. Open Questions
 
 - The exact A01 due date.
-- When to merge `feature/ios-port` into `dev`.

@@ -1,30 +1,24 @@
-# Current Code State (as of 2026-10-29)
+# Current Code State (as of 2026-11-02)
 
 > A snapshot of the repo state so agents don't have to guess. Update this file when a large branch is merged.
-> Last checked against commit `097be2a` on `feature/ios-port`.
+> Last checked against commit `f3f280d` on `dev` (PR #1, which brought in `feature/ios-port` up to `13f3ede`), plus the mode renames on `feat/a01-outline`.
 
 ## Branches
 
 | Branch | Role | Notes |
 | --- | --- | --- |
 | `main` | Stable version | Merged from `dev` only after testing |
-| `dev` | Main working branch | All new branches are split from here |
-| `feature/ios-port` | Working mobile build | 20 commits ahead of `dev`, not merged, not behind `dev` |
-| `feature/android-core` | The first 3 commits of `feature/ios-port` | Can be removed after ios-port is merged |
+| `dev` | Main working branch | All new branches are split from here. Contains `feature/ios-port` since PR #1 (merged 2026-11-02) |
+| `feature/ios-port` | Former mobile build branch | Fully merged into `dev`; no new work goes here |
+| `feature/android-core` | The first 3 commits of `feature/ios-port` | Merged through ios-port; can be deleted |
 | `feature/sound-effects` | Shooting/hit/bomb sounds | Already merged into `feature/ios-port` |
 | Other `feature/*` | Older features | Most have been merged into `dev` |
 
 Branch naming convention for new work: `feat/<name>`, `fix/<name>`, `chore/<name>` (the old README wrote `feature/*`).
 
-## On `dev`
+## On `dev` (since `feature/ios-port` was merged on 2026-11-02)
 
-- Unity 6000.3.10f1, URP 2D, Input System, Cinemachine, Netcode for GameObjects 2.9.2, Unity Lobby + Relay.
-- About 60 C# files, ~2,660 lines in `Assets/_Project/Scripts`.
-- Already has: Striker ship, recoil shooting, ArcDash, Health, MatchManager, power-ups (ScriptableObject + prefab + inventory), lobby UI, Relay.
-- Documents: `Docs/game-design.md` (GDD 1.0, Classic rules), `README.md` (old Windows guide).
-- Controls: mouse and keyboard (PC).
-
-## On `feature/ios-port` (additions compared to `dev`)
+The older `dev` (Unity 6000.3.10f1, NGO 2.9.2, PC mouse and keyboard, ~60 files) no longer applies; everything below is now on `dev`.
 
 About 101 C# files, ~15,600 lines in `Assets/_Project/Scripts`.
 

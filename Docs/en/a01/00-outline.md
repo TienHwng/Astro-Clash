@@ -13,7 +13,7 @@
 | Mode names | **Quick Match** and **Classic** (decided 2026-11-02). In code they are `MatchMode.QuickMatch` and `MatchMode.Classic` (renamed from `Deathmatch` / `Rounds` on 2026-11-02). |
 | Diagrams | PlantUML for the use case diagram; Mermaid for sequence, state, flow, ER and architecture diagrams. Source kept in the chapter file. |
 | Numbering | Figures `Figure <chapter>.<n>`, tables `Table <chapter>.<n>`. |
-| Code status words | **Built** = works on `feature/ios-port`; **Partial** = exists but differs from this spec; **Planned** = not in code yet. |
+| Code status words | **Built** = works on `dev` (merged from `feature/ios-port`); **Partial** = exists but differs from this spec; **Planned** = not in code yet. |
 
 ### ID Scheme
 
