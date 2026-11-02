@@ -98,3 +98,6 @@ Thumbs.db
 # Unity AutoSave / Backups
 /[Aa]ssets/[Aa]uto[Ss]ave/
 /[Aa]ssets/[Bb]ackups/
+
+# Claude Code personal settings (the shared .claude/settings.json is committed)
+.claude/settings.local.json
