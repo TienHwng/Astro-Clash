@@ -1,6 +1,6 @@
 # Interview and Playtest Script
 
-> Elicitation tool for A01 chapter 1 (criterion 1.1) and the usability evaluation in chapter 6 (section 6.11). Owner: TV1, with TV3 as note-taker when possible.
+> Elicitation tool for A01 chapter 1 (criterion 1.1) and the usability evaluation in chapter 6 (section 6.11). Owner: Huy, with another member as note-taker when possible.
 > Target: **5 sessions by 2026-11-06**, about 20 minutes each, with people outside the team. Pick at least one iOS user, one person who rarely plays games, and one who plays PvP games every day.
 > Run the sessions in Vietnamese; write the notes in English or Vietnamese, but translate the quotes used in A01 into English.
 
@@ -82,7 +82,7 @@ Observed problems (screen, what happened, severity 1–3):
 
 ## After All Sessions
 
-Summarise in `survey/interview-results.md` (TV1):
+Summarise in `survey/interview-notes.md` (Huy; it becomes Appendix F):
 
 - A table of the 5 participants (code, age group, OS, play frequency).
 - Task completion rate and average time for T1–T7, and the observed problems with their severity: these feed A01 section 6.11 and any change to the screens.

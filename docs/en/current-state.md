@@ -25,7 +25,7 @@ About 101 C# files, ~15,600 lines in `Assets/_Project/Scripts`.
 **Platform and versions**
 - Unity **6000.3.26f1**, Netcode **2.13.3**, Input System 1.20.0, Multiplayer Services 2.3.3. The whole team must use the same versions.
 - Android build profile, package `com.astroclash.mobile`, version 1.1 (code 2), pixel-art app icon, landscape screen, INTERNET permission. iOS has a post-build script and a haptics plugin (`Assets/Plugins/iOS/AstroHaptics.mm`) but has not been tested on a real iPhone.
-- Build scenes in order: `LobbyScene` (start), `LoadingScene`, `GameScene_Quang`, `GameScene_AstroStation`.
+- Build scenes in order: `LobbyScene` (start), `GameScene_Quang`, `GameScene_AstroStation`. `LoadingScene` and `LoadingSceneControl` were removed on 2026-11-03 (O-13); the `LobbyScreen` launch overlay covers map loading.
 
 **Controls and UI**
 - Touch controls (`UI/Mobile/MobileControls.cs`): aiming joystick on the left; FIRE, DASH, POWER on the right; button positions adjustable; safe-area handling.

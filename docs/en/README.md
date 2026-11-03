@@ -2,7 +2,7 @@
 
 > Table of contents and reading order for the `docs/` folder, for team members and AI agents.
 >
-> **Folder layout:** `docs/en/` holds the English documents (the ones agents follow, this index included); `docs/vi/` holds their Vietnamese copies with the same file names; `docs/worklog/` is the shared team log (language-neutral, read by the SessionStart hook). The original files `game-design.md`, `README_Install_And_Play.md` and `maps/` stay in `docs/` for now.
+> **Folder layout:** `docs/en/` holds the English documents (the ones agents follow, this index included); `docs/vi/` holds their Vietnamese copies with the same file names; `docs/worklog/` is the shared team log (language-neutral, read by the SessionStart hook); `docs/report/` holds the LaTeX reports (`report/a01/` for A01). The original files `game-design.md`, `README_Install_And_Play.md` and `maps/` stay in `docs/` for now.
 > `AGENTS.md` at the repo root (imported by `CLAUDE.md`) points here. If two documents disagree, `PROJECT_BRIEF.md` wins; a direct instruction from the user wins over both, and the documents must then be updated.
 
 ## Reading Order for Agents
@@ -25,7 +25,8 @@ Then read only what the task needs, from the table below.
 | [`current-state.md`](current-state.md) | Branches, what is built on `dev` and `feature/ios-port`, gaps, technical risks | Always; update after a large merge |
 | [`decisions.md`](decisions.md) | Decision log and open proposals | Always; add a row for every new decision |
 | [`a01-plan.md`](a01-plan.md) | Chapter-by-chapter checklist for writing A01 | Writing the specification |
-| [`a01/`](a01/outline.md) | The A01 document itself: outline and master ID table (`outline.md`), one file per chapter, survey tools in `a01/survey/`, task split in `a01/task-split.md`, LaTeX report and slides in `a01/latex/` | Writing any A01 chapter (`/a01-chapter N`), splitting A01 work, building the report |
+| [`a01/`](a01/outline.md) | The A01 document itself: outline and master ID table (`outline.md`), one file per chapter, survey tools in `a01/survey/`, task split in `a01/task-split.md`, test devices in `a01/test-devices.md` | Writing any A01 chapter (`/a01-chapter N`), splitting A01 work |
+| [`report/a01/`](../report/a01/README.md) | LaTeX report and slides of A01, generated from the chapter Markdown by `tools/build.mjs` | Building or submitting the report |
 | [`ai-features.md`](ai-features.md) | Bot AI (FSM, difficulty levels) and AI Coach specification | Working on bots or the AI Coach |
 | [`game-design.md`](../game-design.md) | GDD 1.0: detailed Classic rules (`MatchMode.Classic` in code; older than the A01 spec) | Working on Classic rules, ships, power-ups |
 | [`README_Install_And_Play.md`](../README_Install_And_Play.md) | Quick Match rules (`MatchMode.QuickMatch` in code), build steps, controls, known issues | Building, testing, Quick Match work |

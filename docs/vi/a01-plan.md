@@ -68,6 +68,8 @@ Xem `course/CO3045-game-knowledge.md`, mục "Lồng kiến thức game vào CO3
 
 ## Lịch 2 tuần
 
+> Đã thay ngày 2026-11-03: nhóm chia A01 theo loại việc (Huy thu thập, Khôi vẽ, Hưng viết, phần báo cáo cả nhóm làm chung); việc theo ngày nằm trong `a01/task-split.md`. Bảng dưới là kế hoạch ban đầu, giữ lại để đối chiếu.
+
 | Ngày | TV1 (yêu cầu) | TV2 (kiến trúc, dữ liệu) | TV3 (UI/UX) |
 | --- | --- | --- | --- |
 | 28/10 – 29/10 | Viết và phát Google Form | Sơ đồ tổng thể, bảng lựa chọn công nghệ | User flow, wireframe lo-fi |

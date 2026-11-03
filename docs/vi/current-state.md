@@ -25,7 +25,7 @@ Khoảng 101 file C#, ~15.600 dòng trong `Assets/_Project/Scripts`.
 **Nền tảng và phiên bản**
 - Unity **6000.3.26f1**, Netcode **2.13.3**, Input System 1.20.0, Multiplayer Services 2.3.3. Cả nhóm phải dùng cùng phiên bản.
 - Build profile Android, package `com.astroclash.mobile`, phiên bản 1.1 (code 2), icon app pixel art, màn hình ngang, quyền INTERNET. iOS có post-build script và plugin rung (`Assets/Plugins/iOS/AstroHaptics.mm`) nhưng chưa test trên iPhone thật.
-- Scene trong build theo thứ tự: `LobbyScene` (mở đầu), `LoadingScene`, `GameScene_Quang`, `GameScene_AstroStation`.
+- Scene trong build theo thứ tự: `LobbyScene` (mở đầu), `GameScene_Quang`, `GameScene_AstroStation`. `LoadingScene` và `LoadingSceneControl` đã bị gỡ ngày 2026-11-03 (O-13); lớp phủ khởi chạy của `LobbyScreen` lo phần tải map.
 
 **Điều khiển và UI**
 - Điều khiển cảm ứng (`UI/Mobile/MobileControls.cs`): joystick ngắm bên trái; FIRE, DASH, POWER bên phải; chỉnh vị trí nút được; xử lý safe area.

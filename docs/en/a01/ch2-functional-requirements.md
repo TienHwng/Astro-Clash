@@ -115,7 +115,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 
 ### UC-01 Set up the pilot profile
 
-**Table 2.2 — UC-01**
+**Table 2.2 — UC-01 specification: Set up the pilot profile**
 
 | Field | Content |
 | --- | --- |
@@ -132,7 +132,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 
 ### UC-02 Play Offline vs Bot
 
-**Table 2.3 — UC-02**
+**Table 2.3 — UC-02 specification: Play Offline vs Bot**
 
 | Field | Content |
 | --- | --- |
@@ -142,21 +142,21 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | Screens | SCR-01 Title, SCR-05 Match settings, SCR-09 Loading, SCR-10 HUD, SCR-12 Result |
 | Preconditions | No network is required (airplane mode allowed). |
 | Trigger | The player taps PRACTICE on the title screen (or PRACTICE FIRST in the welcome window). |
-| Main flow | 1. The app opens the Match Settings panel with the values used last time. 2. The player picks the mode (Quick Match or Classic), the Quick Match length, the number of bots (1–7) and their level (include UC-07, configuration part). 3. The player taps START. 4. The app hosts a private session on `127.0.0.1` without contacting any online service. 5. The loading screen shows a gameplay tip and loads the map. 6. The bots spawn and the match runs (UC-09 or UC-10, with UC-18 for every bot). 7. The result screen opens (UC-11). |
+| Main flow | 1. The app opens the Match Settings panel with the values used last time. 2. The player picks the mode (Quick Match or Classic), the Quick Match length, the number of bots (1–7) and their level (include UC-07, configuration part). 3. The player taps START. 4. The app hosts a private session on `127.0.0.1` without contacting any online service. 5. The launch screen (SCR-09) shows a gameplay tip while the map loads. 6. The bots spawn and the match runs (UC-09 or UC-10, with UC-18 for every bot). 7. The result screen opens (UC-11). |
 | Alternative flows | 2a. The player taps BACK: nothing is hosted and the title screen returns. 6a. The player opens the pause menu: because no other human is in the match, the game freezes until RESUME (UC-12). |
 | Error flows | **E4a.** The local port is busy or the session cannot start: the message "Could not start practice. Try again in a moment." shows for 4 s and the title screen stays usable. |
 | Postconditions | A complete match was played without any network traffic; the result is saved locally (UC-14). |
 
 ### UC-03 Host a LAN match
 
-**Table 2.4 — UC-03**
+**Table 2.4 — UC-03 specification: Host a LAN match**
 
 | Field | Content |
 | --- | --- |
 | Actors | Host (primary) |
 | Requirements | FR-05 |
 | Priority | Must |
-| Screens | SCR-06 LAN dialog, SCR-05 Match settings, SCR-09 Loading |
+| Screens | SCR-06 LAN dialog, SCR-05 Match settings, SCR-09 Launch screen |
 | Preconditions | The device is on a Wi-Fi network (or a hotspot) that other players can reach. |
 | Trigger | The host taps LAN in the lobby and then HOST. |
 | Main flow | 1. The LAN dialog shows the port field (default 7777, last value remembered) and a summary of the match settings. 2. The host optionally changes the settings (UC-07). 3. The host taps HOST. 4. The app listens on the device's IP and port and loads the map. 5. Other players join (UC-04) and spawn as they connect. |
@@ -166,14 +166,14 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 
 ### UC-04 Join a LAN match
 
-**Table 2.5 — UC-04**
+**Table 2.5 — UC-04 specification: Join a LAN match**
 
 | Field | Content |
 | --- | --- |
 | Actors | Player (primary) |
 | Requirements | FR-06 |
 | Priority | Must |
-| Screens | SCR-06 LAN dialog, SCR-09 Launch overlay and loading |
+| Screens | SCR-06 LAN dialog, SCR-09 Launch screen |
 | Preconditions | A host is running UC-03 on the same network. |
 | Trigger | The player taps LAN in the lobby and then JOIN. |
 | Main flow | 1. The dialog shows the IP and port fields filled with the last values used. 2. The player types the host's IP. 3. The player taps JOIN. 4. The launch overlay shows "connecting" and a tip. 5. The app connects, loads the host's map and spawns the player's ship. |
@@ -183,7 +183,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 
 ### UC-05 Create an online room
 
-**Table 2.6 — UC-05**
+**Table 2.6 — UC-05 specification: Create an online room**
 
 | Field | Content |
 | --- | --- |
@@ -200,7 +200,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 
 ### UC-06 Find and join an online room
 
-**Table 2.7 — UC-06**
+**Table 2.7 — UC-06 specification: Find and join an online room**
 
 | Field | Content |
 | --- | --- |
@@ -217,24 +217,24 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 
 ### UC-07 Configure and start the match
 
-**Table 2.8 — UC-07**
+**Table 2.8 — UC-07 specification: Configure and start the match**
 
 | Field | Content |
 | --- | --- |
 | Actors | Host (primary); Unity Lobby/Relay, AI Bot (secondary) |
 | Requirements | FR-10, FR-11, FR-22, FR-23, FR-32 (Should) |
 | Priority | Must (FR-32: Should) |
-| Screens | SCR-04 Room, SCR-05 Match settings, SCR-06 LAN dialog, SCR-08 Map picker, SCR-09 Loading |
+| Screens | SCR-04 Room, SCR-05 Match settings, SCR-06 LAN dialog, SCR-08 Map picker, SCR-09 Launch screen |
 | Preconditions | The host owns a session: a Practice setup (UC-02), a LAN dialog (UC-03) or an online room (UC-05). |
 | Trigger | The host opens Match Settings or the map picker, or taps START. |
-| Main flow | 1. The host picks the mode: Quick Match or Classic. 2. For Quick Match the host picks the length: 30, 60, 90 or 120 s. 3. The host picks the map. 4. The host sets the number of bots (players + bots ≤ 8) and their level (Easy, Normal, Hard). 5. The app saves the choices on the device and, online, writes them to the room data (API-28) so every member sees them. 6. The host taps START: online, the app creates a Relay allocation and shares its join code through the room; every member connects. 7. Every device shows the loading screen and loads the same map; the host spawns one ship per player and per bot. |
+| Main flow | 1. The host picks the mode: Quick Match or Classic. 2. For Quick Match the host picks the length: 30, 60, 90 or 120 s. 3. The host picks the map. 4. The host sets the number of bots (players + bots ≤ 8) and their level (Easy, Normal, Hard). 5. The app saves the choices on the device and, online, writes them to the room data (API-28) so every member sees them. 6. The host taps START: online, the app creates a Relay allocation and shares its join code through the room; every member connects. 7. Every device shows the launch screen (SCR-09) and loads the same map; the host spawns one ship per player and per bot. |
 | Alternative flows | 1a. Classic is chosen: the length option is hidden ("No clock: rounds go on until one pilot is left."). 4a. Should (FR-32): the host sets a different level for each bot. 4b. The host removes a bot or kicks a player from the room list. 3a. A non-host opens the map picker: it is read-only ("The host picks the map"). |
 | Error flows | **E6a.** Relay allocation or the connection fails: "The game did not start. Check your connection and try again." and every member returns to the room screen. **E4a.** Adding a bot would exceed 8 ships: the + button is disabled. |
 | Postconditions | Every device is in the same map with the same mode, length and bots; the 3-second countdown begins (FR-17). |
 
 ### UC-08 Control the ship
 
-**Table 2.9 — UC-08**
+**Table 2.9 — UC-08 specification: Control the ship**
 
 | Field | Content |
 | --- | --- |
@@ -251,7 +251,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 
 ### UC-09 Play a Quick Match
 
-**Table 2.10 — UC-09**
+**Table 2.10 — UC-09 specification: Play a Quick Match**
 
 | Field | Content |
 | --- | --- |
@@ -268,7 +268,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 
 ### UC-10 Play a Classic match
 
-**Table 2.11 — UC-10**
+**Table 2.11 — UC-10 specification: Play a Classic match**
 
 | Field | Content |
 | --- | --- |
@@ -285,7 +285,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 
 ### UC-11 View results and vote for a rematch
 
-**Table 2.12 — UC-11**
+**Table 2.12 — UC-11 specification: View results and vote for a rematch**
 
 | Field | Content |
 | --- | --- |
@@ -302,7 +302,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 
 ### UC-12 Pause or leave a match
 
-**Table 2.13 — UC-12**
+**Table 2.13 — UC-12 specification: Pause or leave a match**
 
 | Field | Content |
 | --- | --- |
@@ -319,7 +319,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 
 ### UC-13 Recover from a lost connection
 
-**Table 2.14 — UC-13**
+**Table 2.14 — UC-13 specification: Recover from a lost connection**
 
 | Field | Content |
 | --- | --- |
@@ -336,7 +336,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 
 ### UC-14 Sync and view match history
 
-**Table 2.15 — UC-14**
+**Table 2.15 — UC-14 specification: Sync and view match history**
 
 | Field | Content |
 | --- | --- |
@@ -353,7 +353,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 
 ### UC-15 View the leaderboard (Should)
 
-**Table 2.16 — UC-15**
+**Table 2.16 — UC-15 specification: View the leaderboard (Should)**
 
 | Field | Content |
 | --- | --- |
@@ -370,7 +370,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 
 ### UC-16 Change settings
 
-**Table 2.17 — UC-16**
+**Table 2.17 — UC-16 specification: Change settings**
 
 | Field | Content |
 | --- | --- |
@@ -387,7 +387,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 
 ### UC-17 Learn the controls
 
-**Table 2.18 — UC-17**
+**Table 2.18 — UC-17 specification: Learn the controls**
 
 | Field | Content |
 | --- | --- |
@@ -404,7 +404,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 
 ### UC-18 Bot plays a match
 
-**Table 2.19 — UC-18**
+**Table 2.19 — UC-18 specification: Bot plays a match**
 
 | Field | Content |
 | --- | --- |
@@ -437,7 +437,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | FR-08 | The app shall list public rooms with free slots, refresh the list every 5 s, and filter it by mode. | Must | Built | UC-06 |
 | FR-09 | The app shall join a room by code, from the list, or with QUICK JOIN (any open room). | Must | Built | UC-06 |
 | FR-10 | The host shall configure mode, Quick Match length (30/60/90/120 s), map, bot count and bot level, and kick players and remove bots. | Must | Built | UC-07 |
-| FR-11 | The host shall start the match, and every device shall load the same map through the loading screen. | Must | Built | UC-07 |
+| FR-11 | The host shall start the match, and every device shall load the same map behind the launch screen. | Must | Built | UC-07 |
 | FR-12 | The player shall aim with the joystick and fire; each shot shall push the ship backwards (recoil); ammo shall be limited to 5 and refill one bullet every 0.8 s. | Must | Built | UC-08 |
 | FR-13 | The player shall dash 6 units in a straight line using one of 3 stamina charges that refill over 2.5 s; a dash shall stop at walls. | Must | Built | UC-08 |
 | FR-14 | The player shall collect one of 7 power-ups (Missile, Repair, Shield, Laser, Shockwave, Spread Shot, Black Hole), hold one at a time, and use it with POWER, aiming those that need a direction. | Must | Built | UC-08 |
@@ -553,7 +553,7 @@ FR-31 and FR-32 were added on 2026-11-02; the decisions and their reasons are in
 | AC-10.3 | The host chose Classic | The settings panel shows | The length option is hidden and "No clock: rounds go on until one pilot is left." shows |
 | AC-10.4 | A client in the room | The host taps the client's kick button | The client returns to the list with "You are no longer in that lobby." |
 | AC-10.5 | A client opens the map picker | — | It is read-only and shows "The host picks the map" |
-| AC-11.1 | Online room with 2 clients | The host taps START | All 3 phones show the loading screen and then the same map within 15 s |
+| AC-11.1 | Online room with 2 clients | The host taps START | All 3 phones show the launch screen and then the same map within 15 s |
 | AC-11.2 | Relay fails during START (network cut on the host) | — | Every member returns to the room screen with "The game did not start. Check your connection and try again." |
 | AC-23.1 | Online room with host + 1 client | The host adds 6 bots and starts | 8 ships spawn; the + button is disabled at 6 bots |
 | AC-23.2 | A match with bots | A client watches a bot fire | The bot's ship, shots and score appear on the client exactly like a human player's |

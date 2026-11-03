@@ -1,0 +1,43 @@
+sequenceDiagram
+    autonumber
+    actor H as Host player
+    participant HL as Host app: LobbyScreen, LobbyManager
+    participant HS as Host app: GameSessionManager, RelayManager, NGO
+    participant UL as Unity Lobby
+    participant UR as Unity Relay
+    participant CL as Client app: LobbyManager, RelayManager, NGO
+    actor C as Client player
+    Note over HL,CL: Both apps are signed in anonymously (NetworkBootstrap). Today at launch, after O-5 when the online lobby opens
+    H->>HL: CREATE with room name, max players, public or private
+    HL->>UL: CreateLobbyAsync with room data: map, bots, mode, bot level, time, StartedGame = 0
+    UL-->>HL: lobby and lobby code
+    loop every 15 s while hosting
+        HL->>UL: SendHeartbeatPingAsync
+    end
+    C->>CL: type the code, JOIN
+    CL->>UL: JoinLobbyByCodeAsync
+    UL-->>CL: lobby with players and room data
+    loop every 1.1 s while in the room
+        CL->>UL: GetLobbyAsync
+        UL-->>CL: room data and players
+    end
+    H->>HL: START
+    HL->>HS: HostStartGame()
+    HS->>UR: CreateAllocationAsync(7)
+    UR-->>HS: allocation
+    HS->>UR: GetJoinCodeAsync
+    UR-->>HS: Relay join code
+    HS->>HS: SetRelayServerData, StartHost, bots and rules from the room data
+    HS->>UL: SetRelayCode: UpdateLobbyAsync with StartedGame = join code, members only
+    HS->>HS: NGO SceneManager.LoadScene(map) for every peer
+    CL->>UL: GetLobbyAsync (next poll)
+    UL-->>CL: StartedGame = join code
+    CL->>UR: JoinAllocationAsync(join code)
+    UR-->>CL: join allocation
+    CL->>CL: SetClientRelayData, StartClient
+    CL->>UR: connect over UDP
+    UR->>HS: forward the connection
+    HS-->>CL: accept, load the same map, spawn the client's ship (PlayerSpawner)
+    alt a Lobby or Relay call fails
+        HS-->>H: message on the room screen, the room stays open
+    end

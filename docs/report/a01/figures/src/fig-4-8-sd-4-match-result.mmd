@@ -1,0 +1,34 @@
+sequenceDiagram
+    autonumber
+    participant MM as MatchManager and MatchHud
+    participant MS as MatchStats
+    participant HS as MatchHistoryStore (Planned)
+    participant AC as ApiClient (Planned)
+    participant SA as Supabase Auth
+    participant API as Backend REST API
+    MM->>MS: phase Ended (MatchState)
+    MS-->>HS: local player's result: mode, score, kills, deaths, accuracy, favourite item
+    HS->>HS: new client match ID (UUID), append to history and queue files before any upload
+    HS->>AC: Flush() after a match, at launch, and when the network comes back
+    alt no network
+        AC-->>HS: keep the queue, try again later
+    else network available
+        opt no valid session
+            AC->>SA: anonymous sign-in (API-01)
+            SA-->>AC: session token, kept in app-private storage
+        end
+        AC->>API: POST /matches (API-04) with the client match ID, bearer token, 10 s timeout
+        alt 201 created, or 409 already stored
+            API-->>AC: stored
+            AC->>HS: remove from the queue, mark as synced
+        else 401
+            API-->>AC: session expired
+            AC->>SA: sign in again, then retry once
+        else 429, 5xx or timeout
+            API-->>AC: try later
+            AC->>HS: keep in the queue, retry with a growing delay
+        else 400
+            API-->>AC: record rejected
+            AC->>HS: keep it in local history as not synced, remove it from the queue
+        end
+    end

@@ -1,0 +1,27 @@
+\chapter*{Executive Summary}
+\addcontentsline{toc}{chapter}{Executive Summary}
+
+\textbf{Astro Clash} is a 2D pixel-art space-shooter for Android phones in which every shot pushes the ship backwards, so shooting is also how players move and dodge. Two to eight ships fight in short matches under two rule sets, \emph{Quick Match} (timed, most kills wins) and \emph{Classic} (rounds, a destroyed ship ejects a pilot, first to five points), over three connection methods: Offline against AI bots, LAN on the same Wi-Fi, and Online through a room code (Unity Lobby and Relay). The game integrates AI through bots driven by a finite state machine at three difficulty levels, and keeps profiles and match history on a Supabase backend with an offline-first upload queue.
+
+This document is the specification against which the product (A02) will be accepted. It is organised so that each chapter answers exactly one criterion of the CO3043 rubric:
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.1\linewidth}>{\raggedright\arraybackslash}p{0.46\linewidth}@{}}
+\caption*{Where each rubric criterion is answered} \\
+\toprule
+\textbf{Chapter} & \textbf{Criterion} & \textbf{Main content} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\ref{ch:1} Problem Analysis and Requirements Elicitation & 1.1 & Problem statement, stakeholders, personas, survey and interview results, competitor analysis, SWOT, USP \\
+\ref{ch:2} Functional Requirements & 1.2 & Use case diagram and 18 specifications, 32 requirements, user stories, acceptance criteria, MoSCoW \\
+\ref{ch:3} Non-Functional Requirements and Mobile Constraints & 1.3 & 22 measurable NFRs with their sources, methods and reference devices, ISO/IEC 25010 coverage, permissions, OWASP MASVS security, Data safety, offline and network behaviour \\
+\ref{ch:4} System Architecture & 1.4 & C4 context, container and component views, host-authoritative network model, three layers mapped to the code, five sequence and three state diagrams, technology choices with the options rejected, security architecture \\
+\ref{ch:5} Data and API Design & 1.5 & ERD, local storage and sync, REST API contract with error codes, in-game network messages \\
+\ref{ch:6} UI/UX and Mockups & 1.6 & User flows, design system, screen specifications with loading, empty and error states, mockups, prototype, accessibility \\
+\ref{ch:7} Traceability and Document Quality & 1.7 & Requirement $\rightarrow$ use case $\rightarrow$ screen $\rightarrow$ component matrix, glossary, work committed before A02 \\
+\end{longtable}
+
+Identifiers are used consistently across chapters: FR (functional requirement), NFR, UC (use case), US and AC (user story and acceptance criterion), SCR (screen), CMP (architecture component), API (interface), AI (AI feature).
+
+\teamtodo{chapter 7 adds the key numbers here once all chapters are written: survey sample size, the problem statement in one sentence, the MVP scope, and the state of the code.}

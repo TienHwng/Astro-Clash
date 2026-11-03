@@ -1,0 +1,16 @@
+flowchart LR
+    subgraph client["Client phone: owner of its ship"]
+        input["Touch input<br/>MobileControls, ShipInputHandler"]
+        csim["Local physics, 120 Hz<br/>moves ships and bullets between events"]
+        view["HUD and effects<br/>MatchHud, GameEffects"]
+    end
+    subgraph hostp["Host phone: server and its own player"]
+        rules["Authority over rules and results<br/>ammo, hits, health, shield, pilot, deaths,<br/>scores, timer, power-ups, bots"]
+        hsim["Authoritative physics, 120 Hz"]
+    end
+    input -->|"ServerRpc: look direction, shoot, dash, use item"| rules
+    rules -->|"NetworkVariables: health, shield, pilot, ammo,<br/>held item, name, skin, bot ID"| view
+    rules -->|"ClientRpc with PlayerSnapshot:<br/>position and velocity at each shot, dash, hit"| csim
+    rules -->|"Named messages: MatchState, KillFeed,<br/>ItemState, rematch votes"| view
+    hsim -->|"NetworkTransform: rotation, 80 ticks/s"| csim
+    rules --- hsim

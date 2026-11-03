@@ -1,6 +1,6 @@
 # Survey Form (Google Form)
 
-> Elicitation tool for A01 chapter 1 (criterion 1.1). Owner: TV1. Target: **≥ 30 responses by 2026-11-05**.
+> Elicitation tool for A01 chapter 1 (criterion 1.1). Owner: Huy. Target: **≥ 30 responses by 2026-11-05**.
 > Copy the Vietnamese questions into Google Forms as written. The English copy goes into Appendix C of A01; the results go into Appendix E (`results.md`, task COL-02).
 > Do not change a question after the form is sent; if a change is needed, note it in the results file with the date.
 
@@ -62,7 +62,7 @@ Each question lists the requirement it helps to confirm or change, so the result
 
 ## After Closing
 
-Fill in `survey/results.md` (created by TV1 when the form closes) with:
+Fill in `survey/results.md` (created by Huy when the form closes) with:
 
 - Number of responses, collection dates and channels.
 - A count table and a chart for every question; the mean and the distribution for each row of question 12 and for question 13.

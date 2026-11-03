@@ -42,7 +42,7 @@ Settled with Hwng on 2026-11-02 and recorded in `docs/en/decisions.md`:
 
 5. Open items O-1–O-8 below are **decided as suggested**, and O-9 is decided as **Android 8.0 (API 26)** (Hwng, 2026-11-02; rows in `docs/en/decisions.md`).
 
-## 3. Docs-vs-Code Items (all decided 2026-11-02)
+## 3. Docs-vs-Code Items (decided 2026-11-02; O-13 on 2026-11-03)
 
 Kept for the record: each conflict found while building this outline and how it was settled. The "Decision" column is final; chapters follow it.
 
@@ -60,6 +60,7 @@ Kept for the record: each conflict found while building this outline and how it 
 | O-11 | Bot level per bot: `ai-features.md` AI-03 said the host picks a level for each bot; code uses one level for all bots (`Bots.Level`) | `Bots.cs`, `LobbyManager.cs` | **Should** (FR-32); FR-22 (Must) is one level per match (Hwng, 2026-11-02) | Ch2 |
 | O-12 | Connection-loss time: NFR-04 and FR-24 require ≤ 5 s, but Unity Transport's disconnect timeout is 30 000 ms in every scene, so a silent Wi-Fi drop shows the panel only after 30 s | `m_DisconnectTimeoutMS: 30000` in the scenes | Set the timeout to 5 000 ms (in the Editor on the `UnityTransport` component, or from code before connecting) before A02; FR-24 is Partial until then | Ch2, Ch3 |
 | O-9 | Minimum Android version: `PROJECT_BRIEF.md` NFR-08 says Android 8.0 (API 26); Player Settings use `AndroidMinSdkVersion: 25` (Android 7.1) | `ProjectSettings/ProjectSettings.asset` | **Android 8.0 (API 26)**: Player Settings change from 25 to 26 (the suggested API 25 was not chosen); the test plan includes one Android 8.x device or emulator | Ch3 |
+| O-13 | Loading scene: `LoadingSceneControl` (added 2026-01-21) shows a timed 3 s progress bar, then loads `GameScene`, which is disabled in Build Settings; a merge on 2026-01-23 removed the only call to it, so Practice, LAN and Online load the map directly behind the `LobbyScreen` launch overlay, which already shows a tip | `LoadingSceneControl.cs`, `GameSessionManager.cs`, `EditorBuildSettings` | **Remove** `LoadingScene` and `LoadingSceneControl`; the launch overlay is SCR-09 (Hwng, 2026-11-03; done in the Editor the same day) | Ch2, Ch4 |
 
 ## 4. Master ID Tables
 
@@ -79,7 +80,7 @@ MoSCoW was checked against the code and confirmed in chapter 2 (28 Must, 3 Shoul
 | FR-08 | Browse public rooms, filter by mode, refresh the list | Must | Built | UC-06 | SCR-02 | CMP-03, CMP-20 | API-28 |
 | FR-09 | Join a room by code, from the list, or with Quick Join (any open room) | Must | Built | UC-06 | SCR-02, SCR-04 | CMP-03, CMP-20 | API-28 |
 | FR-10 | Host configures the match: mode, Quick Match length (30/60/90/120 s), map, bot count and level; kicks players and removes bots | Must | Built (`MatchSettingsPanel`, `MapSelectMenu`) | UC-07 | SCR-04, SCR-05, SCR-06, SCR-08 | CMP-02, CMP-03, CMP-08, CMP-20 | API-28 |
-| FR-11 | Host starts the match; every device loads the same map through the loading screen | Must | Built (`LoadingSceneControl`) | UC-07 | SCR-04, SCR-09 | CMP-16, CMP-19, CMP-20 | API-20, API-28 |
+| FR-11 | Host starts the match; every device loads the same map behind the launch screen | Must | Built (`GameSessionManager`, `LobbyScreen.ShowLaunch`) | UC-07 | SCR-04, SCR-09 | CMP-16, CMP-19, CMP-20 | API-20, API-28 |
 | FR-12 | Aim with the joystick and fire; each shot pushes the ship backwards (recoil); ammo is limited and reloads | Must | Built (`ShipCombat`, `ShipMovement`) | UC-08 | SCR-10 | CMP-05, CMP-11, CMP-14 | API-24, API-27 |
 | FR-13 | Dash in a straight line with 3 stamina charges that refill over time; a dash stops at walls | Must | Built (`ShipArcDash`; O-1) | UC-08 | SCR-10 | CMP-05, CMP-11 | API-25 |
 | FR-14 | Collect power-ups on the map and use them with the POWER button, aiming those that need a direction | Must | Built (`ItemSystem`; O-2) | UC-08 | SCR-10, SCR-16 | CMP-05, CMP-13 | API-22, API-26, API-27 |
@@ -116,8 +117,8 @@ Thresholds are targets; chapter 3 adds the test device, tool and procedure for e
 | NFR-04 | Network | Playable at RTT ≤ 150 ms; a lost connection is shown within ≤ 5 s | Android network-shaping (developer options or Clumsy on the host PC); stopwatch | FR-05–FR-11, FR-24 |
 | NFR-05 | Offline | Offline vs Bot starts and finishes a match in airplane mode | Manual test in airplane mode | FR-04, FR-21, FR-22 |
 | NFR-06 | Security | No secrets in the app or repo; every backend call over HTTPS; the session token is stored only in device storage, never logged (OWASP MASVS-STORAGE, MASVS-NETWORK) | Secret scan of the repo; proxy check of traffic; code review | FR-03, FR-25–FR-27 |
-| NFR-07 | Permissions | Android asks only for INTERNET (and network state); iOS asks for Local Network only when LAN is first used | Merged AndroidManifest; iOS Info.plist | FR-05, FR-06 |
-| NFR-08 | Platform | Runs on Android 8.0 (API 26) or later and targets Android 16 (API 36), which Google Play requires of new apps and updates since 2026-08-31; landscape (Player Settings must change from API 25 to 26, see O-9) | Player Settings; merged manifest (`minSdkVersion`, `targetSdkVersion`); install on the oldest test device | All |
+| NFR-07 | Permissions | Android declares only normal (install-time) permissions: INTERNET, VIBRATE and the network-state permission Unity adds, no runtime permission; iOS asks for Local Network only when LAN is first used | `aapt dump permissions`; iOS Info.plist | FR-05, FR-06, FR-28 |
+| NFR-08 | Platform | Runs on Android 8.0 (API 26) or later and targets Android 16 (API 36), which Google Play requires of new apps and updates since 2026-08-31; ARM64; iOS (Could) minimum 15.0; landscape (the working copy has Minimum API Level 36 and Target Automatic, to fix in the Editor, chapter 3 section 3.9) | Player Settings; merged manifest (`minSdkVersion`, `targetSdkVersion`); install on the oldest test device | All |
 | NFR-09 | Accessibility | Touch targets ≥ 48 dp, text contrast ≥ 4.5:1 (WCAG 2.2 SC 1.4.3), icons, HUD, joysticks and button borders ≥ 3:1 against their background (SC 1.4.11), 6+ player colours distinguishable with deuteranopia/protanopia | Contrast checker on the design tokens and mockups; colour-blind simulator | SCR-01–SCR-18 |
 | NFR-10 | Battery | ≤ 8% battery per 15 minutes of play at the 60 FPS cap; a 30 FPS option exists | Android battery stats over 15 minutes, full brightness fixed | FR-12–FR-17, FR-28 |
 | NFR-11 | Screens | Every screen usable from 16:9 to 21:9 and on 4:3 tablets, inside the notch safe area, with no clipped text | Device Simulator presets + 2 real phones | SCR-01–SCR-18 |
@@ -129,6 +130,9 @@ Thresholds are targets; chapter 3 adds the test device, tool and procedure for e
 | NFR-17 | Reliability | 10 matches in a row without a crash or ANR, and memory grows ≤ 50 MB from match 1 to match 10; release target below the Android vitals bad-behaviour thresholds (user-perceived crash rate 1.09%, ANR rate 0.47%) | Unity Memory Profiler; `adb logcat` for crashes and ANRs | All |
 | NFR-18 | Input latency | Touch-to-shot on screen ≤ 100 ms on the host; ≤ RTT + 100 ms on a client | 240 FPS slow-motion video | FR-12–FR-14 |
 | NFR-19 | Store compliance | Every data type the app sends off the device (Unity Authentication, Lobby and Relay identifiers; backend profile and match data) is listed in a Google Play Data safety table with its purpose, and nothing outside the table leaves the device | Compare the table with Unity's data safety pages for each service in use and a proxy capture of one session | FR-03, FR-05–FR-11, FR-25–FR-27 |
+| NFR-20 | Maintainability | 100% of the balance values of chapter 2 section 2.8 read from ScriptableObjects; every AC marked "unit test" has a passing EditMode test (added in chapter 3, 2026-11-03) | Code review; Unity Test Runner | FR-13, FR-15, FR-16, FR-21, FR-22 |
+| NFR-21 | Safety | No effect flashes more than 3 times per second over more than a quarter of the screen (WCAG 2.2 SC 2.3.1) (added in chapter 3) | Frame-by-frame review of a 60 FPS recording | FR-12, FR-14 |
+| NFR-22 | Interruptions | A client back from the background within 3 s stays in the match; later, it reaches the lobby without a crash; a host away > 5 s ends the match for clients within 5 s; Offline vs Bot resumes (added in chapter 3) | Stopwatch and screen recording | FR-04, FR-20, FR-24 |
 
 ### Table 4.3 — Use Cases
 
@@ -169,7 +173,7 @@ Relationships for the diagram (Figure 2.1): Host generalizes Player; UC-09 and U
 | SCR-06 | LAN play dialog | `LobbyScreen.BuildLanDialog` | Built | FR-05, FR-06, FR-10, FR-23 |
 | SCR-07 | Ship skin picker | `UI/Menu/ShipSkinMenu.cs` | Built | FR-02 |
 | SCR-08 | Map picker | `UI/Menu/MapSelectMenu.cs` | Built | FR-10 |
-| SCR-09 | Launch overlay and loading screen | `LobbyScreen.BuildLaunchOverlay`, `LoadingScene` | Built | FR-04, FR-06, FR-11 |
+| SCR-09 | Launch screen (overlay with a gameplay tip while the map loads) | `LobbyScreen.BuildLaunchOverlay`, `ShowLaunch` | Built | FR-04, FR-06, FR-11 |
 | SCR-10 | Match HUD and touch controls | `UI/Match/MatchHud.cs`, `PlayerStatusHud.cs`, `UI/Mobile/MobileControls.cs` | Built | FR-12–FR-17, FR-21, FR-31 |
 | SCR-11 | Pause menu | `UI/Menu/GameMenu.cs` | Built | FR-20 |
 | SCR-12 | Result screen | `MatchHud` (ResultWindow) | Built | FR-15, FR-16, FR-18, FR-19, FR-25 |
@@ -186,13 +190,13 @@ Paths are under `Assets/_Project/Scripts/`.
 
 | ID | Component | Layer | Code location | Status |
 | --- | --- | --- | --- | --- |
-| CMP-01 | Pixel UI kit (drawing, font, buttons, windows) | Presentation | `UI/Common/PixelUI.cs`, `PixelFont.cs`, `ScreenFx.cs` | Built |
+| CMP-01 | Pixel UI kit (drawing, font, buttons, windows) | Presentation | `UI/Common/PixelUI.cs`, `PixelFont.cs`, `ScreenFx.cs` (and the other helpers in `UI/Common/`) | Built |
 | CMP-02 | Menu screens | Presentation | `UI/Menu/*` | Built |
 | CMP-03 | Lobby UI | Presentation | `UI/Lobby/*` | Built |
 | CMP-04 | Match HUD, result and connection-lost panels | Presentation | `UI/Match/*` | Built |
 | CMP-05 | Touch controls and hints | Presentation | `UI/Mobile/*` | Built |
 | CMP-06 | Localization | Presentation | `UI/Common/Loc.cs` | Built |
-| CMP-07 | Game feel (effects, haptics) | Presentation | `Effects/*`, `Ships/ShipBase/ShipFx.cs`, `Core/Haptics.cs` | Built |
+| CMP-07 | Game feel (effects, haptics, sound, camera) | Presentation | `Effects/*`, `Camera/CameraHandler.cs`, `Ships/ShipBase/ShipFx.cs` and the ship visuals beside it, `Core/Haptics.cs`, `Assets/_Project/Audio/AudioManager.cs` | Built |
 | CMP-08 | Match manager and rules | Domain | `Core/Match/MatchManager.cs`, `MatchRules.cs` | Built |
 | CMP-09 | Rematch votes | Domain | `Core/Match/RematchVotes.cs` | Built |
 | CMP-10 | Match statistics | Domain | `Core/Match/MatchStats.cs` | Built |
@@ -204,8 +208,8 @@ Paths are under `Assets/_Project/Scripts/`.
 | CMP-16 | Maps and arena | Domain | `Core/MapCatalog.cs`, `Environment/*` | Built |
 | CMP-17 | Local settings and profile | Data | `Core/GameSettings.cs`, `Core/PlayerProfile.cs` (PlayerPrefs) | Built |
 | CMP-18 | Balance data (ScriptableObjects) | Data | `Data/*` (`ShipStatsSO`, `PowerUpSO`, `ProjectileDatabaseSO`); planned `BotProfileSO`, `MatchRulesSO`, `DashStatsSO` | Partial (O-6) |
-| CMP-19 | Network session (NGO, Unity Transport, spawning, scene loading) | Data | `Networking/NetworkBootstrap.cs`, `NetworkManagerGuard.cs`, `PlayerSpawner.cs`, `SceneManagement/LoadingSceneControl.cs` | Built |
-| CMP-20 | Lobby and Relay client | Data | `Networking/Lobby/LobbyManager.cs`, `Networking/Relay/RelayManager.cs` | Built |
+| CMP-19 | Network session (NGO, Unity Transport, spawning, scene loading, leaving) | Data | `Networking/NetworkBootstrap.cs`, `NetworkManagerGuard.cs`, `PlayerSpawner.cs`, `SessionExit` in `Core/Match/MatchRules.cs` | Built |
+| CMP-20 | Lobby and Relay client | Data | `Networking/Lobby/LobbyManager.cs`, `Networking/Relay/RelayManager.cs`, `Core/GameSessionManager.cs` (starts an online match) | Built |
 | CMP-21 | Ship network state | Data | `Ships/ShipBase/ShipNetwork.cs`, `Networking/Data/PlayerSnapshot.cs` | Built |
 | CMP-22 | Backend API client | Data | planned `Backend/ApiClient.cs` | Planned |
 | CMP-23 | Local match history and sync queue (JSON) | Data | planned `Backend/MatchHistoryStore.cs` | Planned |
@@ -239,20 +243,20 @@ Backend paths are provider-neutral here; chapter 5 maps them to Supabase (O-4).
 
 ## 5. Chapter Outlines
 
-Each row names the Excellent phrase of the rubric it serves. `TODO(team)` marks content that needs real data; the owner follows the team split in `a01-plan.md` (TV1 requirements, TV2 architecture and data, TV3 UI/UX).
+Each row names the Excellent phrase of the rubric it serves. `TODO(team)` marks content that needs real data; the owner follows `task-split.md` (Huy collects data, Khôi draws, Hưng writes; REP work is the whole team's).
 
 ### Chapter 1 — Problem Analysis and Requirements Elicitation (1.1, 15 points)
 
 | Section | Content | Excellent phrase | Needs from the team |
 | --- | --- | --- | --- |
-| 1.1 Context | Mobile gaming in Vietnam and worldwide; why a phone PvP game with short sessions | Clear problem statement | `TODO(team)`: figures from GSMA Mobile Economy and Digital 2025 (TV1), with sources |
+| 1.1 Context | Mobile gaming in Vietnam and worldwide; why a phone PvP game with short sessions | Clear problem statement | `TODO(team)`: figures from GSMA Mobile Economy and Digital 2025 (Huy), with sources |
 | 1.2 Problem statement | Concrete and verifiable: friends who meet in person or online lack a PvP game that starts in under a minute, needs no account, works on the same Wi-Fi or with no network, and fits a 2–5-minute break. Final wording after the survey | Clear problem statement | Survey numbers that confirm or change it |
 | 1.3 Stakeholders | Casual players, players with friends, room hosts, development team, lecturer, Unity Gaming Services, backend provider | Stakeholders | — |
 | 1.4 Elicitation method | Survey (n ≥ 30), 5 interviews with a moderated playtest, competitor play sessions; why each method | Evidence of real elicitation | — |
-| 1.5 Survey results | Charts and tables per question (Table 1.x) | Evidence of real elicitation (surveys) | `TODO(team)`: ≥ 30 responses to `survey/google-form.md` (TV1) |
-| 1.6 Interviews and playtest | Key quotes, task completion and time per task, observed problems | Evidence of real elicitation (interviews) | `TODO(team)`: 5 sessions with `survey/interview-script.md` (TV1) |
+| 1.5 Survey results | Charts and tables per question (Table 1.x) | Evidence of real elicitation (surveys) | `TODO(team)`: ≥ 30 responses to `survey/google-form.md` (Huy) |
+| 1.6 Interviews and playtest | Key quotes, task completion and time per task, observed problems | Evidence of real elicitation (interviews) | `TODO(team)`: 5 sessions with `survey/interview-script.md` (Huy) |
 | 1.7 Personas | 2–3 personas: demographics, goals, pain points, mobile usage behaviour, built from 1.5–1.6 | Personas | Survey and interview data |
-| 1.8 Competitor analysis | Astro Party (direct, same-device party game), Mini Militia (direct, Wi-Fi/online PvP shooter on phones), Brawl Stars (indirect, online PvP with long sessions and accounts); feature comparison table; why each works | Competitor app analysis | `TODO(team)`: play each for 30 min, screenshots (TV1) |
+| 1.8 Competitor analysis | Astro Party (direct, same-device party game), Mini Militia (direct, Wi-Fi/online PvP shooter on phones), Brawl Stars (indirect, online PvP with long sessions and accounts); feature comparison table; why each works | Competitor app analysis | `TODO(team)`: play each for 30 min, screenshots (Huy) |
 | 1.9 SWOT | Internal/external, ending with a strategic move | Competitor analysis | — |
 | 1.10 USP | Lecture's USP zones; USP from the winning zone (e.g. recoil-only movement + instant LAN/offline play with bots) | Clear problem statement (value) | Survey importance ratings |
 | 1.11 Findings → requirements | Each finding traced to the FR/NFR it produced | Evidence of real elicitation | — |
@@ -279,12 +283,16 @@ Game depth: recoil `v' = v − d̂·F/m`, ricochet `r = d − 2(d·n)n`, lead ta
 | Section | Content | Excellent phrase |
 | --- | --- | --- |
 | 3.1 Mobile constraints | Short sessions, unstable networks, battery, hardware range (lecture Chapter 1) and how each shaped the NFRs | Mobile constraints |
-| 3.2 NFR table | NFR-01–NFR-19: category, metric, threshold, method, tool, device, FR, and the outside standard behind the threshold where one exists; baseline measured on today's build next to each threshold | Measurable NFRs | `TODO(team)`: baseline numbers (task COL-09, TV2) |
-| 3.3 Coverage of ISO/IEC 25010:2023 | The nine product quality characteristics, each with its NFRs or the reason it is out of scope | Measurable NFRs (completeness) |
-| 3.4 Test devices | Reference phones (low-end, mid-range, tablet) | Platform/OS versions | `TODO(team)`: models and Android versions (TV2) |
-| 3.5 Permissions | Each permission, why, and when it is requested | Permissions |
-| 3.6 Security and privacy | Secrets, HTTPS, token storage, data minimisation, backend row-level security, mapped to OWASP MASVS v2.1 (STORAGE, NETWORK, PRIVACY); Google Play Data safety table (NFR-19) | Security | `TODO(team)`: data each Unity service sends (task COL-11, TV2) |
-| 3.7 Offline and network behaviour | Per connection method: what works with no network, poor network, lost network | Offline behaviour, battery/network |
+| 3.2 NFR table | NFR-01–NFR-22: category, metric, threshold, the outside standard or reason behind it, FR | Measurable NFRs |
+| 3.3 Test devices and methods | Reference devices DEV-01–DEV-05 (chapter 2 T-1 refers here); tool, procedure, device and runs per NFR; baseline of today's build | Measurable NFRs; platform/OS versions | `TODO(team)`: DEV-03, DEV-04 models (COL-06); baselines (COL-09, Huy) |
+| 3.4 Coverage of ISO/IEC 25010:2023 | The nine product quality characteristics, each with its NFRs | Measurable NFRs (completeness) |
+| 3.5 Permissions | Each permission, type, why, and when it is requested | Permissions |
+| 3.6 Security and privacy | OWASP MASVS v2.1 controls, secrets, LAN decision; Google Play Data safety table (NFR-19) | Security | `TODO(team)`: data each Unity service sends (task COL-11, Huy) |
+| 3.7 Offline and network behaviour | Per connection method: no network, weak network, lost network, network back, app in background | Offline behaviour, battery/network |
+| 3.8 Performance and battery | Frame budget, frame cap, fixed timestep, tick rate, pooling, Sprite Atlas | Battery/network (depth) |
+| 3.9 Gaps before A02 | Where the build misses an NFR today; feeds section 7.4 | (honest status) |
+
+**Written** in `ch3-non-functional-requirements.md` (2026-11-03).
 
 Game depth: frame budget 16.6 ms, fixed timestep for physics, object pooling and Sprite Atlas as the means to meet NFR-01 and NFR-10.
 
@@ -300,6 +308,8 @@ Game depth: frame budget 16.6 ms, fixed timestep for physics, object pooling and
 | 4.6 State diagrams | ST-1 bot FSM (6 states); ST-2 match phases; ST-3 Classic ship → pilot → rebuilt/eliminated | (supports sequence and in-app design) |
 | 4.7 Technology choices | Unity vs Flutter / React Native / native (lecture comparison criteria); NGO vs Mirror / Photon; Relay vs dedicated server; backend (O-4) vs Firebase / own Node server; PlayerPrefs + JSON vs SQLite; each with rejected options and reasons | Justified technology choices |
 | 4.8 Security architecture | Keys only on the backend; anonymous auth; row-level security | Justified technology choices |
+
+**Written** in `ch4-architecture.md` (2026-11-03), with a section 4.9 on the gaps between the code and the design.
 
 ### Chapter 5 — Data and API Design (1.5, 10 points)
 
@@ -320,15 +330,15 @@ Game depth: frame budget 16.6 ms, fixed timestep for physics, object pooling and
 | --- | --- | --- | --- |
 | 6.1 Information architecture | Navigation map of SCR-01–SCR-18 | Complete user flows | — |
 | 6.2 User flows | Figure 6.x: first launch → name → title → Practice / LAN / Online → room → match → result → rematch or leave; error branches | Complete user flows | — |
-| 6.3 Low-fidelity stage | Paper wireframes of key screens | (process evidence) | `TODO(team)`: photos (TV3) |
+| 6.3 Low-fidelity stage | Paper wireframes of key screens | (process evidence) | `TODO(team)`: photos (Khôi) |
 | 6.4 Design system | Tokens: palette hex values from `PixelUI`, VT323 type scale, 8-unit grid; components and their states (default, pressed, disabled, error, empty) | Consistent hi-fi mockups | — |
 | 6.5 Screen specifications | Per SCR: purpose, elements, actions → FR, loading / empty / error states | Loading/empty/error states | — |
-| 6.6 Hi-fi mockups | One figure per SCR | Consistent hi-fi mockups following Material/HIG | `TODO(team)`: Figma frames (TV3) |
-| 6.7 Clickable prototype | Link and the flows it covers | Clickable prototype | `TODO(team)`: Figma prototype link (TV3) |
+| 6.6 Hi-fi mockups | One figure per SCR | Consistent hi-fi mockups following Material/HIG | `TODO(team)`: Figma frames (Khôi) |
+| 6.7 Clickable prototype | Link and the flows it covers | Clickable prototype | `TODO(team)`: Figma prototype link (Khôi) |
 | 6.8 Material/HIG mapping | Which guideline each pattern follows, and where pixel art deviates and why | Following Material/HIG | — |
 | 6.9 Accessibility | Checklist: text contrast 4.5:1 and non-text contrast 3:1 (WCAG 2.2), touch targets, colour-blind palette, left-handed layout, button size, language; system font scaling and TalkBack labels, which a Unity canvas does not get for free, stated as known limits with the reason and what the game does instead | Accessibility considered | — |
 | 6.10 Micro-interactions and game feel | Trigger → rules → feedback for hits, kills, dash, low ammo; haptics | (supports hi-fi quality) | — |
-| 6.11 Usability evaluation | Moderated test on the prototype or build; Nielsen heuristics pass/fail | (supports Excellent) | `TODO(team)`: results (task REP-02, TV1) |
+| 6.11 Usability evaluation | Moderated test on the prototype or build; Nielsen heuristics pass/fail | (supports Excellent) | `TODO(team)`: results (task REP-02, team, to split) |
 
 ### Chapter 7 — Traceability and Document Quality (1.7, 10 points)
 
@@ -338,7 +348,7 @@ Game depth: frame budget 16.6 ms, fixed timestep for physics, object pooling and
 | 7.2 Consistency check | Names, numbers and IDs checked across chapters | Consistent, professional presentation |
 | 7.3 Glossary | Game and technical terms (recoil, host, Relay, FSM, NGO...) | Professional presentation |
 | 7.4 Work committed before A02 | Every Must that is Partial or Planned, with its FR, size and owner (from section 7 of this outline); chapter 2 refers to it as "section 7.4" | A02 acceptance scope |
-| Report rule | The report is LaTeX in `docs/en/a01/latex/`, generated from the chapter Markdown by `tools/build.mjs`; chapters refer to appendices and sections, never to repo files such as `decisions.md` | Professional presentation |
+| Report rule | The report is LaTeX in `docs/report/a01/`, generated from the chapter Markdown by `tools/build.mjs`; chapters refer to appendices and sections, never to repo files such as `decisions.md` | Professional presentation |
 | Front matter | Title page, team and roles, revision history, table of contents, list of figures and tables | Professional presentation |
 | Appendix A | AI usage declaration from `docs/en/ai-usage-log.md` | (course rule) |
 | Appendix B | Change log from `docs/en/decisions.md` | (course rule) |
@@ -353,16 +363,16 @@ Game depth: frame budget 16.6 ms, fixed timestep for physics, object pooling and
 | What | For | Owner | Suggested deadline |
 | --- | --- | --- | --- |
 | A01 format, page limit, deadline from the lecturer | Whole document | All | As soon as possible |
-| ≥ 30 survey responses (`survey/google-form.md`) | 1.5, 1.7, 1.10 | TV1 | 2026-11-05 |
-| 5 interviews with playtest (`survey/interview-script.md`) | 1.6, 1.7, 6.11 | TV1 | 2026-11-06 |
-| Market figures with sources | 1.1 | TV1 | 2026-11-06 |
-| Competitor play sessions and screenshots | 1.8 | TV1 | 2026-11-06 |
-| Test device models and Android versions | 3.4 | TV2 | 2026-11-05 |
-| Baseline measurements of today's build (startup, FPS, APK size, RTT, battery) | 3.2 | TV2 | 2026-11-06 |
-| Data each Unity service and the backend send off the device | 3.6 (NFR-19) | TV2 | 2026-11-05 |
-| Lo-fi wireframe photos | 6.3 | TV3 | 2026-11-04 |
-| Figma hi-fi mockups for SCR-01–SCR-18 and the prototype link | 6.6, 6.7 | TV3 | 2026-11-08 |
-| Usability test results | 6.11 | TV1 | 2026-11-09 |
+| ≥ 30 survey responses (`survey/google-form.md`) | 1.5, 1.7, 1.10 | Huy | 2026-11-05 |
+| 5 interviews with playtest (`survey/interview-script.md`) | 1.6, 1.7, 6.11 | Huy | 2026-11-06 |
+| Market figures with sources | 1.1 | Huy | 2026-11-06 |
+| Competitor play sessions and screenshots | 1.8 | Huy | 2026-11-06 |
+| Test device models and Android versions | 3.4 | Huy | 2026-11-05 |
+| Baseline measurements of today's build (startup, FPS, APK size, RTT, battery) | 3.2 | Huy | 2026-11-06 |
+| Data each Unity service and the backend send off the device | 3.6 (NFR-19) | Huy | 2026-11-05 |
+| Lo-fi wireframe photos | 6.3 | Khôi | 2026-11-04 |
+| Figma hi-fi mockups for SCR-01–SCR-18 and the prototype link | 6.6, 6.7 | Khôi | 2026-11-08 |
+| Usability test results | 6.11 | Team (REP-02, to split) | 2026-11-09 |
 
 ## 7. Code Work This Specification Commits To (before A02)
 
@@ -375,6 +385,10 @@ Every Must below is Partial or Planned, so A02 criterion 2.1 fails if it is not 
 | Set Minimum API Level to 26 and Target API Level to 36 in Player Settings (in the Unity Editor, not by editing the `.asset` file) | NFR-08 | Small |
 | Rewrite `BotBrain` as an explicit 6-state FSM with Evade (predicted bullet collision) and a development-build overlay that shows each bot's state (AC-21.8) | FR-21, FR-22 | Large |
 | Set the Unity Transport disconnect timeout to 5 s (O-12) | FR-24, NFR-04 | Small |
+| Relay over DTLS (`isSecure`) on host and client; remove the player-ID log line from `NetworkBootstrap` | NFR-06 | Small |
+| Check what Unity's hardware statistics and engine diagnostics send; turn them off or declare them (COL-11) | NFR-19 | Small |
+| Test the app going to the background; resume Offline vs Bot where it was | NFR-22 | Small |
+| EditMode unit tests for the ACs marked "unit test" in chapter 2 | NFR-20 | Medium |
 | Should: ricochet bullets (one bounce) and Hard one-bounce shots (O-10) | FR-31 | Medium |
 | Should: a level per bot in the room (O-11) | FR-32 | Small |
 | Move bot, match, dash and aim-assist numbers into ScriptableObjects | FR-22, O-6 | Medium |
@@ -393,11 +407,11 @@ Every Must below is Partial or Planned, so A02 criterion 2.1 fails if it is not 
 | 1.2 | Use case diagram | 2.2, Table 4.3 | Written (`ch2-functional-requirements.md`, 2026-11-02) |
 | 1.2 | Use case specs / user stories with testable acceptance criteria | 2.3, 2.5 | Written |
 | 1.2 | MoSCoW prioritization | 2.6, 2.7, Table 4.1 | Written |
-| 1.3 | Measurable NFRs: response time, offline, security, permissions, platform/OS, battery/network | 3.2–3.7, Table 4.2 (NFR-02, 04–08, 10, 12–14, 16, 19) | Proposed here |
-| 1.4 | Overall architecture (app ↔ backend ↔ external services) | 4.1, 4.2 | Planned (backend: Supabase) |
-| 1.4 | In-app architecture | 4.3, 4.4, Table 4.5 | Planned |
-| 1.4 | Sequence diagrams for main flows | 4.5 (SD-1–SD-5) | Planned |
-| 1.4 | Justified technology choices | 4.7 | Planned |
+| 1.3 | Measurable NFRs: response time, offline, security, permissions, platform/OS, battery/network | 3.1–3.9, Table 4.2 (NFR-01–NFR-22) | Written (`ch3-non-functional-requirements.md`, 2026-11-03); baselines and DEV-03/04 `TODO(team)` |
+| 1.4 | Overall architecture (app ↔ backend ↔ external services) | 4.1, 4.2 | Written (`ch4-architecture.md`, 2026-11-03); figures to export (DRW-08–DRW-12) |
+| 1.4 | In-app architecture | 4.3, 4.4, Table 4.5 | Written |
+| 1.4 | Sequence diagrams for main flows | 4.5 (SD-1–SD-5), 4.6 (ST-1–ST-3) | Written |
+| 1.4 | Justified technology choices | 4.7, 4.8 | Written |
 | 1.5 | ERD/data model | 5.1, 5.2 | Planned |
 | 1.5 | Local storage strategy | 5.3, 5.4 | Planned |
 | 1.5 | API contract (endpoints, request/response, error codes) | 5.5–5.7, Table 4.6 | Planned |

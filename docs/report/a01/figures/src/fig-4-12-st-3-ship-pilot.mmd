@@ -1,0 +1,12 @@
+stateDiagram-v2
+    [*] --> Protected: spawned or rebuilt
+    Protected --> Hull: 0.5 s pass
+    Hull --> Hull: hit with health left, or a shield absorbs it
+    state Destroyed <<choice>>
+    Hull --> Destroyed: health reaches 0
+    Destroyed --> Pilot: Classic, EnterPilot with 1 health
+    Destroyed --> Down: Quick Match, ship despawned
+    Pilot --> Protected: 4 s survived, hull rebuilt at full health
+    Pilot --> Eliminated: pilot hit, own shots included
+    Down --> Protected: respawn after 3 s (PlayerSpawner.RespawnPlayer)
+    Eliminated --> [*]: out until the next round

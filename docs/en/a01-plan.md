@@ -68,6 +68,8 @@ See `course/CO3045-game-knowledge.md`, section "Weaving Game Knowledge into CO30
 
 ## 2-Week Schedule
 
+> Superseded on 2026-11-03: the team now splits A01 by kind of work (Huy collects, Khôi draws, Hưng writes, the whole team reports); the dated tasks are in `a01/task-split.md`. The table below is the first plan, kept for the record.
+
 | Date | TV1 (requirements) | TV2 (architecture, data) | TV3 (UI/UX) |
 | --- | --- | --- | --- |
 | 28/10 – 29/10 | Write and distribute Google Form | Overall diagram, technology choice table | User flow, lo-fi wireframe |

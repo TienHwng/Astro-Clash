@@ -1,0 +1,31 @@
+sequenceDiagram
+    autonumber
+    actor P as Client player
+    participant CI as Client: MobileControls, ShipInputHandler, ShipNetwork
+    participant HC as Host: ShipCombat
+    participant HB as Host: BulletNetwork (ProjectileBase)
+    participant HH as Host: Health, ShipNetwork, MatchManager
+    participant AP as Every peer, host included
+    P->>CI: thumb on FIRE, aim from the joystick
+    CI->>HC: ShootServerRpc(target)
+    Note over HC: Checks: countdown over, ship is not a pilot (a pilot gets thrust instead), Ammo above 0
+    HC->>HC: Ammo.Value minus 1 (NetworkVariable)
+    HC->>HB: Instantiate at the nose, NetworkObject.Spawn, Init(target, shooter ID)
+    HB->>AP: InitClientRpc(direction, owner): velocity 20 units/s, shooter's colour
+    HC->>AP: ShootClientRpc(target, PlayerSnapshot)
+    AP->>AP: SyncPlayerSnapshot, ApplyRecoil (impulse 8 against the aim), muzzle flash, sound, MatchStats.ShotFired
+    HC-->>AP: Ammo update at the next tick (ammo ring on FIRE)
+    Note over HB: Host physics only: OnTriggerEnter2D or OnCollisionEnter2D
+    alt the bullet hits a ship that is not protected
+        HB->>HH: TakeDamage(1, shooter ID)
+        HH->>HH: a shield absorbs the hit, otherwise CurrentHealth minus 1
+        HH-->>AP: CurrentHealth or HasShield update (sparks, flash, vibration on the victim's phone)
+        HB->>AP: ServerSyncPlayerSnapshot of the hit ship
+        opt health reaches 0
+            HH->>HH: HandleDeath: Classic hull ejects the pilot, otherwise OnPlayerDied
+            HH->>AP: KillFeed and MatchState named messages
+        end
+    else it hits a wall, or its 2 s lifetime ends
+        HB->>HB: Despawn
+    end
+    HB->>AP: bullet removed on every peer
