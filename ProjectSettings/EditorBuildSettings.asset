@@ -6,24 +6,8 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/_Project/Scenes/LobbyScene.unity
-    guid: 37dc35d57ae964e42a7f6cda5144ebaf
-  - enabled: 1
-    path: Assets/_Project/Scenes/LoadingScene.unity
-    guid: e091a641eb61d4e4a9b4a7943434fbde
-  - enabled: 1
-    path: Assets/_Project/Scenes/GameScene_Quang.unity
-    guid: b5fc1912711637c409d39d638c724a9c
-  - enabled: 1
-    path: Assets/_Project/Scenes/GameScene_AstroStation.unity
-    guid: 840bd7a2a91a4b7aa9f427ef06bd8b67
-  - enabled: 0
     path: Assets/_Project/Scenes/GameScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
-  - enabled: 0
-    path: Assets/_Project/Scenes/GameScene_Huy.unity
-    guid: afcf784508645564e85aff30e5ba437e
   m_configObjects:
-    com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
