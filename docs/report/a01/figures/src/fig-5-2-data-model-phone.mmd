@@ -1,0 +1,59 @@
+erDiagram
+    DEVICE_PROFILE ||--|| PLAYER_SETTINGS : "configures"
+    DEVICE_PROFILE ||--|| ROOM_PREFERENCES : "remembers"
+    DEVICE_PROFILE ||--o| BACKEND_SESSION : "signed in as"
+    DEVICE_PROFILE ||--o{ LOCAL_MATCH_RECORD : "finished"
+    LOCAL_MATCH_RECORD ||--|| SYNC_STATE : "tracks upload of"
+    DEVICE_PROFILE {
+        string pilot_name "PlayerPrefs Player.Name"
+        int skin_index "PlayerPrefs ShipSkinIndex"
+        bool profile_dirty "Planned: name or skin not uploaded yet"
+    }
+    PLAYER_SETTINGS {
+        float master_volume
+        float music_volume
+        float sfx_volume
+        int frame_rate_cap "30, 60, 120"
+        bool vibration
+        float control_scale "0.8 to 1.3"
+        bool left_handed
+        int language "0 EN, 1 VI"
+        bool aim_assist
+        float control_positions "x and y per control"
+    }
+    ROOM_PREFERENCES {
+        int mode
+        int quick_match_seconds
+        int bot_level
+        int lan_bot_count
+        int selected_map
+        string last_lan_ip
+        int last_lan_port
+    }
+    BACKEND_SESSION {
+        string user_id PK "Planned"
+        string access_token
+        string refresh_token
+        long expires_at
+    }
+    LOCAL_MATCH_RECORD {
+        string match_id PK "UUID from the host"
+        int mode
+        int connection
+        string map_scene
+        string started_at
+        int duration_s
+        string result
+        int score
+        int kills
+        int deaths
+        int shots
+        int hits
+        string finished_at
+    }
+    SYNC_STATE {
+        string state "pending, synced, rejected, local_only"
+        int attempts
+        string next_attempt_at
+        int last_status
+    }

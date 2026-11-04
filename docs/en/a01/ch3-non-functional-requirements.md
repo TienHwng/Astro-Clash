@@ -139,7 +139,7 @@ ISO/IEC 25010:2023 describes product quality with nine characteristics. Table 3.
 
 | Characteristic (ISO/IEC 25010:2023) | Sub-characteristics that matter here | Requirements |
 | --- | --- | --- |
-| Functional suitability | Completeness, correctness, appropriateness | FR-01–FR-32 and their acceptance criteria (chapter 2) |
+| Functional suitability | Completeness, correctness, appropriateness | FR-01–FR-33 and their acceptance criteria (chapter 2) |
 | Performance efficiency | Time behaviour, resource utilisation, capacity | NFR-01, NFR-02, NFR-03, NFR-10, NFR-12, NFR-13, NFR-18 |
 | Compatibility | Co-existence (other apps, calls, notifications), interoperability (Android and iOS in one room) | NFR-08, NFR-22; FR-05–FR-09 run across platforms |
 | Interaction capability | Learnability, operability, user error protection, inclusivity, self-descriptiveness | NFR-09, NFR-11, NFR-15; FR-29 (tutorial); chapter 6 states and accessibility |
@@ -162,7 +162,7 @@ Astro Clash needs no permission that Android shows to the player: every permissi
 | Android | `INTERNET` | Normal, install time | Online rooms (Lobby, Relay), backend sync, and LAN sockets | Granted at install; the player is never asked. Forced on in Player Settings |
 | Android | `ACCESS_NETWORK_STATE` | Normal, install time | Checking whether a network is available before going online | Granted at install; added by Unity when the build uses it (`TODO(team)`: confirm in the merged manifest of the A02 build, task COL-10) |
 | Android | `VIBRATE` | Normal, install time | Short vibrations on hit, kill and dash (FR-28, can be turned off) | Granted at install; added by Unity because the code calls `Handheld.Vibrate` as a fallback |
-| iOS | Local Network (`NSLocalNetworkUsageDescription`) | User prompt | Finding and joining a host on the same Wi-Fi (LAN, FR-05, FR-06) | Shown by iOS the first time the player hosts or joins a LAN match, not at launch; the text "Astro Clash uses the local network for multiplayer games" is set by the post-build script. If the player refuses, LAN shows an error and Practice and Online still work |
+| iOS | Local Network (`NSLocalNetworkUsageDescription`) | User prompt | Finding and joining a host on the same Wi-Fi (LAN, FR-05, FR-06) | Shown by iOS the first time the player opens LAN PLAY (the room finder sends its first probe) or hosts a LAN room, not at launch; the text "Astro Clash uses the local network for multiplayer games" is set by the post-build script. If the player refuses, LAN shows an error and Practice and Online still work |
 
 **Why so few.** The lecture asks for *transparent* permissions: each one explained and requested only when needed. A game that asks for nothing at install and explains its one iOS prompt at the moment of use meets that bar, and also keeps the Data safety table of section 3.6 short.
 
@@ -184,14 +184,15 @@ Astro Clash holds no payment data and no real identity, so the risks are small b
 | MASVS-AUTH-1 | Each player can change only their own data | Anonymous sign-in; Row Level Security on every table so a user writes only rows with their own ID (chapter 5) | Planned (FR-03, FR-25) |
 | MASVS-NETWORK-1 (all traffic secured) | Backend over HTTPS; Online traffic through Relay over DTLS | Supabase accepts HTTPS only; Relay set up with the DTLS endpoint (`isSecure`) | Backend Planned; Relay Partial (UDP today) |
 | MASVS-PLATFORM-1 | Minimal platform interaction | No WebView, no exported component besides the launcher, no deep link | Met by design |
-| MASVS-CODE-1, CODE-2 | Up-to-date platform and libraries | Target API 36 (NFR-08); Unity 6000.3 and current package versions | Partial (Player Settings, section 3.9) |
+| MASVS-CODE-1, CODE-2 | Up-to-date platform and libraries | Target API 36 (NFR-08); Unity 6000.3 and current package versions | Met in Player Settings (minimum API 26, target API 36); the build is checked with `aapt dump badging` (Table 3.4) |
 | MASVS-CODE-4 (input validation) | Everything typed or received is checked | Pilot name filtered to allowed characters (AC-01.2); room code and IP validated before use; the host validates every client input against the rules before applying it (host-authoritative, chapter 4) | Built |
 | MASVS-PRIVACY-1 (data minimisation) | Only the data of NFR-16 leaves the device | Data dictionary in chapter 5; Table 3.9 | Planned (backend) |
 | MASVS-PRIVACY-2, PRIVACY-3 | No tracking across apps; the player knows what is collected | No advertising or analytics SDK; Data safety table below | Met by design (check the Unity settings in 3.9) |
+| MASVS-PRIVACY-4 (user control over their data) | The player can delete what the backend stores about them | DELETE ONLINE DATA in Settings (FR-33, API-09) | Planned |
 
 **Secrets.** The Supabase *anon* key is a publishable key, meant to be in the app: what protects the data is Row Level Security, not the key. The *service role* key, which bypasses Row Level Security, never enters the app or the repository; anything that needs more rights than a player, such as the leaderboard, is done inside the database (chapter 5), so the app never needs it. The Unity project ID in Project Settings is an identifier, not a secret.
 
-**LAN traffic.** LAN matches run over plain UDP on the local network. They carry only game inputs, positions and pilot names, never a token, and the players are in the same room; encrypting them would add latency for no real gain. This is a stated decision, not an oversight.
+**LAN traffic.** LAN matches run over plain UDP on the local network. They carry only game inputs, positions and pilot names, never a token, and the players are in the same room; encrypting them would add latency for no real gain. This is a stated decision, not an oversight. The same holds for the LAN room finder (API-31): a phone with LAN PLAY open sends an 18-byte probe to each of the 254 addresses of its /24 network every 2.5 s on UDP port 47777, and a hosting phone answers anyone who asks with the host's pilot name, player and bot counts and the match settings. Anyone on that Wi-Fi can therefore see that a room exists and who hosts it, which is the purpose of the finder; nothing else is exposed, and replies are parsed defensively (wrong prefix or too few fields are ignored). Unicast is used instead of broadcast because iOS allows broadcast only with a special Apple entitlement. The probes stop when the dialog closes or the phone enters a room, so they cost about 12 KB every 2.5 s only while the player is choosing a room, which does not affect NFR-10.
 
 ### 3.6.2 Google Play Data safety
 
@@ -207,7 +208,7 @@ Google Play requires every app to declare what data it collects and shares. Tabl
 | App info and performance | `TODO(team)`: crash logs, diagnostics or hardware statistics the Unity engine sends (see 3.9: "HW statistics" and engine diagnostics are on in the project settings) | Unity | `TODO(team)` (task COL-11) | | |
 | Device or other IDs; approximate location from IP | `TODO(team)`: whatever Unity Authentication and Relay record (installation ID, IP address), from Unity's Data safety pages | Unity | `TODO(team)` (task COL-11) | | |
 
-Declared for every row: data is **encrypted in transit** (once NFR-06 is met) and the player can **ask for deletion** by deleting the profile (chapter 5, `TODO(team)`: deletion endpoint in the API table if the team keeps this promise).
+Declared for every row: data is **encrypted in transit** (once NFR-06 is met) and the player can **delete it**: DELETE ONLINE DATA in Settings removes the anonymous backend account, the profile and every uploaded result (FR-33, endpoint API-09 in chapter 5, decision O-14). The data Unity's services keep is deleted through Unity's own process, which the declaration links to (task COL-11).
 
 ---
 
@@ -252,7 +253,6 @@ Each row below is a place where the code or the project settings do not yet meet
 
 | ID | Gap found on 2026-11-03 | Change before A02 | Effort |
 | --- | --- | --- | --- |
-| NFR-08 | In the working copy, Minimum API Level is set to 36 (only Android 16 phones could install the game) and Target API Level is "Automatic", which builds against API 37 on the machine that has it | In the Unity Editor: Minimum API Level 26, Target API Level 36 chosen by number; check `aapt dump badging` | Small |
 | NFR-04, FR-24 | Unity Transport disconnect timeout is 30 000 ms in every scene, so a silent drop shows the connection-lost panel after about 30 s, not 5 s (decision O-12) | Set the timeout to 5 000 ms on the `UnityTransport` component of each scene (or from code before connecting) | Small |
 | NFR-05, FR-04 | `NetworkBootstrap` initialises Unity Services and signs in at launch, so the app makes network requests even when the player only wants Practice (decision O-5) | Start Unity Services only when the player opens the online lobby | Small |
 | NFR-06 | Online traffic through Relay uses plain UDP; the transport is set up without the secure (DTLS) option | Request the DTLS endpoint and pass `isSecure: true` to the Relay server data, on host and client | Small |

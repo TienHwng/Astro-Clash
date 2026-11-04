@@ -120,14 +120,14 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | Field | Content |
 | --- | --- |
 | Actors | Player (primary); Backend (secondary) |
-| Requirements | FR-01, FR-02, FR-03, FR-30 (Could) |
+| Requirements | FR-01, FR-02, FR-03, FR-30 (Could), FR-33 |
 | Priority | Must (FR-30: Could) |
-| Screens | SCR-01 Title (welcome prompt), SCR-02 Lobby (name field), SCR-07 Skin picker |
+| Screens | SCR-01 Title (welcome prompt), SCR-02 Lobby (name field), SCR-07 Skin picker, SCR-14 Settings (DELETE ONLINE DATA) |
 | Preconditions | The app is installed and launched. |
-| Trigger | First launch (no saved name), or the player edits the PILOT name or opens the skin picker. |
+| Trigger | First launch (no saved name), or the player edits the PILOT name or opens the skin picker, or taps DELETE ONLINE DATA in Settings. |
 | Main flow | 1. On first launch the title screen opens a welcome window with a suggested name `Player####`. 2. The player types a name and taps PRACTICE FIRST or LATER. 3. The app removes characters other than letters, digits, space, `.`, `-`, `_`, trims to 20 characters and saves the name on the device. 4. The player opens the skin picker and taps a ship. 5. The app saves the skin index on the device. 6. When the device is online, the app signs in anonymously to the Backend (API-01) with the Unity player ID and saves name and skin to the profile (API-03). |
-| Alternative flows | 3a. Nothing usable is left after cleaning: the suggested name is kept. 4a. The player skips the skin picker: the default skin (index 0) is used. 6a. The profile already exists on the Backend: the device's name and skin overwrite it (last write wins, chapter 5). |
-| Error flows | **E6a.** No network or the Backend fails (timeout 10 s, NFR-13): the profile stays local, no dialog blocks the menu, and sign-in is retried the next time the online lobby or the history screen opens. |
+| Alternative flows | 3a. Nothing usable is left after cleaning: the suggested name is kept. 4a. The player skips the skin picker: the default skin is used (index 5, the grey ship, `ShipSkins.DefaultIndex`). 6a. The profile already exists on the Backend: the device's name and skin overwrite it (last write wins, chapter 5). 7a. FR-33: the player taps DELETE ONLINE DATA in Settings and confirms; the app asks the Backend to delete the account, profile and uploaded results (API-09), and only after the Backend confirms it erases the match history on the phone and shows "Your online data was deleted."; settings, name and skin stay on the phone. 7b. The player cancels the confirmation: nothing is deleted. |
+| Error flows | **E6a.** No network or the Backend fails (timeout 10 s, NFR-13): the profile stays local, no dialog blocks the menu, and sign-in is retried the next time the online lobby or the history screen opens. **E7a.** The deletion fails (no network, timeout or Backend error): "Could not delete your online data. Check your connection and try again. Nothing was deleted."; nothing is erased on the phone or the Backend. |
 | Postconditions | A valid name and skin are saved on the device and used by every later match; when online, the Backend profile matches them. |
 
 ### UC-02 Play Offline vs Bot
@@ -156,13 +156,13 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | Actors | Host (primary) |
 | Requirements | FR-05 |
 | Priority | Must |
-| Screens | SCR-06 LAN dialog, SCR-05 Match settings, SCR-09 Launch screen |
+| Screens | SCR-06 LAN dialog, SCR-05 Match settings, SCR-19 LAN room |
 | Preconditions | The device is on a Wi-Fi network (or a hotspot) that other players can reach. |
-| Trigger | The host taps LAN in the lobby and then HOST. |
-| Main flow | 1. The LAN dialog shows the port field (default 7777, last value remembered) and a summary of the match settings. 2. The host optionally changes the settings (UC-07). 3. The host taps HOST. 4. The app listens on the device's IP and port and loads the map. 5. Other players join (UC-04) and spawn as they connect. |
-| Alternative flows | 2a. The host leaves the settings unchanged: the values saved last time are used. |
-| Error flows | **E4a.** The port is already in use: "Could not host. Is the port already in use?" shows in the dialog and nothing is loaded. |
-| Postconditions | A LAN session is running with the host's device as the authority. |
+| Trigger | The host taps LAN PLAY in the lobby and then HOST A ROOM. |
+| Main flow | 1. The LAN dialog shows the rooms found on this Wi-Fi and a summary of the match settings. 2. The host optionally changes the settings (UC-07). 3. The host taps HOST A ROOM. 4. The app listens on every network interface on port 7777 and opens the LAN room (SCR-19), which shows the host's address and answers the room finder of other phones (API-31). 5. Other players join (UC-04); the room lists every name in join order, the bots and the match settings, refreshed every second (API-30). 6. With at least one other player or one bot, the host taps START: the room shows LAUNCHING..., the screen fades and every device loads the same map (UC-07 step 7). |
+| Alternative flows | 2a. The host leaves the settings unchanged: the values saved last time are used. 5a. The host taps CHANGE in the room: the settings panel opens (UC-07) and every phone in the room sees the new summary within 1 s. 5b. A friend's phone does not list the room (some guest or school Wi-Fi blocks the finder): the host reads out the address shown in the room ("Not showing up? Address … (tap to copy)") and the friend joins by address (UC-04 2b). 6a. Alone with no bots: START stays disabled and the room says "Waiting for players to join...". |
+| Error flows | **E4a.** The port is already in use: "Could not host. Is the port already in use?" shows in the dialog and no room opens. **E6a.** The host taps LEAVE or Back: the session stops and every client returns to its LAN dialog with "The host closed the room." |
+| Postconditions | A LAN session is running with the host's device as the authority, and every player in the room is in the match. |
 
 ### UC-04 Join a LAN match
 
@@ -173,12 +173,12 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | Actors | Player (primary) |
 | Requirements | FR-06 |
 | Priority | Must |
-| Screens | SCR-06 LAN dialog, SCR-09 Launch screen |
+| Screens | SCR-06 LAN dialog, SCR-19 LAN room |
 | Preconditions | A host is running UC-03 on the same network. |
-| Trigger | The player taps LAN in the lobby and then JOIN. |
-| Main flow | 1. The dialog shows the IP and port fields filled with the last values used. 2. The player types the host's IP. 3. The player taps JOIN. 4. The launch overlay shows "connecting" and a tip. 5. The app connects, loads the host's map and spawns the player's ship. |
-| Alternative flows | 2a. The IP field is empty: `127.0.0.1` is used (a second instance on the same device, for testing). |
-| Error flows | **E5a.** The host cannot be reached: "Could not reach the host. Check the IP and that both devices are on the same Wi-Fi." shows, and the dialog stays open for another try. **E5b.** The session is full (8 ships): the host refuses the connection and the same message path shows the reason. |
+| Trigger | The player taps LAN PLAY in the lobby. |
+| Main flow | 1. The dialog looks for rooms on this Wi-Fi (API-31) and lists each one with the host's name, players, bots and match settings, refreshed every 2.5 s. 2. The player taps JOIN next to the friend's room. 3. The app connects to that host on port 7777 and opens the LAN room (SCR-19) with "Connecting to the host...", then the list of players and "Waiting for the host to start...". 4. The host starts the match: the host's map loads and the player's ship spawns. |
+| Alternative flows | 1a. No room found yet: the list says "Looking for rooms... Ask a friend on the same Wi-Fi to press HOST." 2b. Join by address (the Wi-Fi blocks the finder): the address field already holds this network's part (for example `192.168.1.`) or the last address used on this network; the player types the host's last number, shown in the host's room, and taps JOIN. |
+| Error flows | **E2a.** The typed address is not a full IPv4 address: "Type the host's full address, shown in its LAN room." and nothing connects. **E3a.** The host cannot be reached within 15 s: "Could not reach the host. Check the IP and that both devices are on the same Wi-Fi." shows in the LAN dialog for another try. **E3b.** The session is full (8 ships): the host refuses the connection and the same message shows. **E3c.** The host leaves the room: "The host closed the room." shows in the LAN dialog. |
 | Postconditions | The player is in the host's match with the same map and rules. |
 
 ### UC-05 Create an online room
@@ -224,8 +224,8 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | Actors | Host (primary); Unity Lobby/Relay, AI Bot (secondary) |
 | Requirements | FR-10, FR-11, FR-22, FR-23, FR-32 (Should) |
 | Priority | Must (FR-32: Should) |
-| Screens | SCR-04 Room, SCR-05 Match settings, SCR-06 LAN dialog, SCR-08 Map picker, SCR-09 Launch screen |
-| Preconditions | The host owns a session: a Practice setup (UC-02), a LAN dialog (UC-03) or an online room (UC-05). |
+| Screens | SCR-04 Room, SCR-05 Match settings, SCR-06 LAN dialog, SCR-19 LAN room, SCR-08 Map picker, SCR-09 Launch screen |
+| Preconditions | The host owns a session: a Practice setup (UC-02), a LAN room (UC-03) or an online room (UC-05). |
 | Trigger | The host opens Match Settings or the map picker, or taps START. |
 | Main flow | 1. The host picks the mode: Quick Match or Classic. 2. For Quick Match the host picks the length: 30, 60, 90 or 120 s. 3. The host picks the map. 4. The host sets the number of bots (players + bots ≤ 8) and their level (Easy, Normal, Hard). 5. The app saves the choices on the device and, online, writes them to the room data (API-28) so every member sees them. 6. The host taps START: online, the app creates a Relay allocation and shares its join code through the room; every member connects. 7. Every device shows the launch screen (SCR-09) and loads the same map; the host spawns one ship per player and per bot. |
 | Alternative flows | 1a. Classic is chosen: the length option is hidden ("No clock: rounds go on until one pilot is left."). 4a. Should (FR-32): the host sets a different level for each bot. 4b. The host removes a bot or kicks a player from the room list. 3a. A non-host opens the map picker: it is read-only ("The host picks the map"). |
@@ -346,8 +346,8 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | Screens | SCR-12 Result, SCR-17 Match history |
 | Preconditions | At least one match has finished on this device. |
 | Trigger | A match ends (save and upload), or the player opens HISTORY. |
-| Main flow | 1. When a match ends, the app writes one record (client match ID, mode, map, duration, result, kills, deaths, accuracy, favourite item) to a local JSON file and to an upload queue. 2. When the device is online and signed in (UC-01), the app uploads queued records one by one (API-04). 3. The player opens HISTORY: the app shows the local records at once with a loading indicator, then merges the server list (API-05). 4. The screen shows the last 20 matches, newest first, and totals per mode (matches, wins, kills). 5. Scrolling to the end loads the next 20. |
-| Alternative flows | 4a. No match yet: the empty state "No matches yet. Play one!" with a PRACTICE button. 2a. A record was already uploaded (same client match ID): the Backend answers 409 or returns the existing row and the app removes it from the queue. |
+| Main flow | 1. When a match ends, the app writes one record (the match ID chosen by the host, mode, map, duration, result, kills, deaths, accuracy, favourite item) to a local JSON file and to an upload queue. 2. When the device is online and signed in (UC-01), the app uploads queued records one by one (API-04). 3. The player opens HISTORY: the app shows the local records at once with a loading indicator, then merges the server list (API-05). 4. The screen shows the last 20 matches, newest first, and totals per mode (matches, wins, kills). 5. Scrolling to the end loads the next 20. |
+| Alternative flows | 4a. No match yet: the empty state "No matches yet. Play one!" with a PRACTICE button. 2a. A record was already uploaded (same match ID and player): the Backend answers 409 and the app removes it from the queue. |
 | Error flows | **E2a.** No network or the Backend fails: the record stays in the queue and is retried when the network returns (NFR-14). **E3a.** The server list cannot be loaded: the local list stays visible with the banner "Showing matches saved on this phone" and a RETRY button. |
 | Postconditions | Every finished match is on the device and, once online, on the Backend exactly once. |
 
@@ -431,13 +431,13 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | FR-02 | The app shall let the player choose a ship skin before a match, save the choice, and show that skin to every player in the match. | Must | Built | UC-01 |
 | FR-03 | The app shall sign in anonymously to the Backend, keyed by the Unity player ID, and sync name and skin; the game shall stay fully playable when sign-in fails. | Must | Planned | UC-01 |
 | FR-04 | The app shall start an Offline vs Bot match with no network, letting the player choose bot count (1–7), bot level and mode. | Must | Partial (fixed 3 bots; Unity Services start at launch) | UC-02 |
-| FR-05 | The app shall host a LAN match on the device's IP and a port (default 7777). | Must | Built | UC-03 |
-| FR-06 | The app shall join a LAN match by the host's IP and port, remembering the last values. | Must | Built | UC-04 |
+| FR-05 | The app shall host a LAN room on the device's Wi-Fi (port 7777) that other phones on the network can find, list the players who joined, and start the match for the whole room when the host taps START. | Must | Built | UC-03 |
+| FR-06 | The app shall list the LAN rooms found on the same Wi-Fi and join one with a tap; joining by the host's address stays as a fallback, with the network part filled in. | Must | Built | UC-04 |
 | FR-07 | The app shall create an online room with a name, a maximum of 2–8 players and public/private visibility, and show its room code. | Must | Built | UC-05 |
 | FR-08 | The app shall list public rooms with free slots, refresh the list every 5 s, and filter it by mode. | Must | Built | UC-06 |
 | FR-09 | The app shall join a room by code, from the list, or with QUICK JOIN (any open room). | Must | Built | UC-06 |
 | FR-10 | The host shall configure mode, Quick Match length (30/60/90/120 s), map, bot count and bot level, and kick players and remove bots. | Must | Built | UC-07 |
-| FR-11 | The host shall start the match, and every device shall load the same map behind the launch screen. | Must | Built | UC-07 |
+| FR-11 | The host shall start the match, and every device shall load the same map, behind the launch screen online or with a fade from the LAN room. | Must | Built | UC-07 |
 | FR-12 | The player shall aim with the joystick and fire; each shot shall push the ship backwards (recoil); ammo shall be limited to 5 and refill one bullet every 0.8 s. | Must | Built | UC-08 |
 | FR-13 | The player shall dash 6 units in a straight line using one of 3 stamina charges that refill over 2.5 s; a dash shall stop at walls. | Must | Built | UC-08 |
 | FR-14 | The player shall collect one of 7 power-ups (Missile, Repair, Shield, Laser, Shockwave, Spread Shot, Black Hole), hold one at a time, and use it with POWER, aiming those that need a direction. | Must | Built | UC-08 |
@@ -459,8 +459,9 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | FR-30 | The player shall link the anonymous profile to an email address to keep it on another device. | Could | Planned | UC-01 |
 | FR-31 | Bullets shall bounce once off walls (reflection `r = d − 2(d·n)n`) and Hard bots shall plan one-bounce shots. | Should | Planned | UC-08, UC-18 |
 | FR-32 | The host shall set a different level for each bot in a room. | Should | Planned | UC-07 |
+| FR-33 | The player shall delete their online data (anonymous account, profile and uploaded match results) from Settings after a confirmation; the match history on the phone shall be erased with it, while settings, name and skin stay on the phone. | Must | Planned | UC-01 |
 
-FR-31 and FR-32 were added on 2026-11-02; the decisions and their reasons are in the decision log (Appendix B).
+FR-31 and FR-32 were added on 2026-11-02, and FR-33 on 2026-11-03 with chapter 5, so that the Data safety declaration of chapter 3 (Table 3.9) can promise deletion; the decisions and their reasons are in the decision log (Appendix B).
 
 ---
 
@@ -485,6 +486,7 @@ FR-31 and FR-32 were added on 2026-11-02; the decisions and their reasons are in
 - **US-02** — As a player, I want to pick a ship skin, so that my ship looks like mine and is easy to spot in a crowded arena.
 - **US-03** — As a player, I want my profile kept on a server without creating an account, so that my history and ranking follow my device without a login screen.
 - **US-30** (Could) — As a player who changes phone, I want to link my profile to my email, so that I keep my history on the new phone.
+- **US-33** — As a player who cares about privacy, I want to delete everything the game stored about me online, so that no data of mine remains on a server once I stop playing.
 
 **Table 2.22 — Acceptance criteria: profile**
 
@@ -502,12 +504,16 @@ FR-31 and FR-32 were added on 2026-11-02; the decisions and their reasons are in
 | AC-03.2 | The profile exists | The player changes the name and reopens the lobby | The Backend row holds the new name within 10 s |
 | AC-03.3 | Airplane mode | The app starts and the player plays Practice | No error dialog appears and the match can be played; sign-in is retried when the network returns |
 | AC-30.1 (Could) | A signed-in anonymous profile | The player links an email and confirms the link on a second device | The second device shows the same name and history |
+| AC-33.1 | A profile with 3 uploaded matches, online | The player taps DELETE ONLINE DATA in Settings and confirms | Within 10 s the Backend holds no account, profile or result row for that player ID, the history screen shows its empty state, and "Your online data was deleted." appears; settings, name and skin are unchanged |
+| AC-33.2 | The confirmation is shown | The player taps CANCEL | Nothing is deleted on the Backend or the phone |
+| AC-33.3 | Airplane mode | The player confirms the deletion | "Could not delete your online data. Check your connection and try again. Nothing was deleted." shows within 1 s; Backend rows and local history are unchanged |
+| AC-33.4 | AC-33.1 has passed | The player finishes one online match | The match is uploaded under a new player ID, and none of the 3 deleted matches reappears on the Backend or in the history |
 
 ### 2.5.2 Connection methods
 
 - **US-04** — As a player with no Internet (on a bus, in class), I want to play against bots, so that I can still enjoy a match.
 - **US-05** — As a host, I want to host a match on my Wi-Fi, so that friends next to me can join without the Internet.
-- **US-06** — As a player, I want to join my friend's LAN match by IP, so that we can play together in the same room.
+- **US-06** — As a player, I want my friend's LAN room to appear on my phone so I can join it with one tap, so that we can play together without typing an address.
 - **US-07** — As a host, I want to create an online room with a code, so that friends far away can join me.
 - **US-08** — As a player, I want to browse and filter open rooms, so that I can find a match in the mode I like.
 - **US-09** — As a player, I want to join by code or with one tap, so that I get into a match quickly.
@@ -520,11 +526,15 @@ FR-31 and FR-32 were added on 2026-11-02; the decisions and their reasons are in
 | AC-04.2 | The Practice settings panel | The player sets 5 Hard bots, Classic | Exactly 5 bots named Bot 1–Bot 5 spawn and the HUD shows "ROUND 1" |
 | AC-04.3 | The Practice settings panel | The player tries to set 0 or 8 bots | The value stays within 1–7 |
 | AC-04.4 | Airplane mode | The app runs from launch to the end of a Practice match | No request to Unity Services or the Backend is made (checked in the device log) |
-| AC-05.1 | Phone A on Wi-Fi, LAN dialog | Host taps HOST with port 7777 | Phone A loads the map within 10 s and accepts connections on its Wi-Fi IP |
-| AC-05.2 | Port 7777 is already used on phone A | Host taps HOST | "Could not host. Is the port already in use?" shows and the dialog stays open |
-| AC-06.1 | Phone A hosting, phone B on the same Wi-Fi | B enters A's IP and taps JOIN | B is in A's match within 10 s and both phones show both ships |
-| AC-06.2 | B joined A once | B reopens the LAN dialog | A's IP and port are already filled in |
-| AC-06.3 | No host at the entered IP | B taps JOIN | Within 10 s "Could not reach the host. Check the IP and that both devices are on the same Wi-Fi." shows |
+| AC-05.1 | Phone A on Wi-Fi, LAN dialog | A taps HOST A ROOM | Within 2 s the LAN room opens on A, lists A as host and shows A's Wi-Fi address |
+| AC-05.2 | Port 7777 is already used on phone A | A taps HOST A ROOM | "Could not host. Is the port already in use?" shows and the dialog stays open |
+| AC-05.3 | A's room with B joined, 0 bots | A taps START | Both phones load the same map within 10 s and both show both ships |
+| AC-05.4 | A's room, nobody joined, 0 bots | — | START is disabled and the room says "Waiting for players to join..." |
+| AC-05.5 | A's room with B joined | A taps LEAVE | Within 5 s B is back in its LAN dialog with "The host closed the room." |
+| AC-06.1 | Phone A hosting a room, phone B on the same Wi-Fi | B opens LAN PLAY | A's room (A's name, players, match settings) is listed within 5 s; B taps JOIN and appears in A's room on both phones within 5 s |
+| AC-06.2 | B joined A once, both still on that Wi-Fi | B reopens the LAN dialog | A's address is already in the address field |
+| AC-06.3 | No host at the typed address | B taps JOIN | Within 15 s "Could not reach the host. Check the IP and that both devices are on the same Wi-Fi." shows |
+| AC-06.4 | The address field holds `192.168.1.` | B taps JOIN | "Type the host's full address, shown in its LAN room." shows and no connection starts |
 | AC-07.1 | Online, services signed in | Host creates a public room "Test", max 4 | The room screen shows "Test" and `CODE` followed by the room code; the room appears on a second phone's list within 6 s |
 | AC-07.2 | The create dialog | Host enters a 40-character name | Only 30 characters are accepted |
 | AC-07.3 | Host creates a private room | A second phone opens the list | The room does not appear, but joining by its code succeeds |
@@ -693,13 +703,14 @@ The bot is a **finite state machine** decided every *decision cycle* (not every 
 | --- | --- | --- | --- |
 | AC-25.1 | Airplane mode | The player finishes 3 Practice matches and restarts the app | All 3 matches are in the local history and in the upload queue |
 | AC-25.2 | 3 queued matches | The network returns | All 3 rows exist on the Backend within 30 s (NFR-14) and the queue is empty |
-| AC-25.3 | An upload whose response is lost (connection cut after sending) | The app retries | The Backend still holds exactly one row for that client match ID |
+| AC-25.3 | An upload whose response is lost (connection cut after sending) | The app retries | The Backend still holds exactly one result row for that match ID and player (the retry is answered 409 and the record is marked synced) |
 | AC-26.1 | 25 saved matches | The player opens HISTORY | The 20 newest show, newest first, with mode, map, result, kills, deaths and date; scrolling to the end shows the other 5 |
 | AC-26.2 | Known matches: Quick Match 4 played, 2 won, 9 kills | The totals area | Shows exactly those numbers for Quick Match |
 | AC-26.3 | No match ever played | The player opens HISTORY | The empty state "No matches yet. Play one!" shows with a PRACTICE button |
 | AC-26.4 | Online, Backend unreachable | The player opens HISTORY | A loading indicator shows within 100 ms, then the local list with "Showing matches saved on this phone" and RETRY; no screen freezes |
 | AC-27.1 (Should) | 60 profiles with Quick Match results | The player opens LEADERBOARD | The top 50 show by wins, then kills; the player's own row is highlighted or shown below at its rank |
 | AC-27.2 (Should) | Offline | The player opens LEADERBOARD | "Leaderboard needs an Internet connection." with RETRY shows |
+| AC-27.3 (Should) | A player whose only results are 3 Practice wins against bots, uploaded | The player opens LEADERBOARD | The player's row counts those 3 wins: matches against bots count (decision of 2026-11-04, chapter 5, section 5.7.7) |
 | AC-28.1 | Settings | The player sets Vietnamese | Every menu text that has a Vietnamese entry switches immediately (for example QUICK MATCH → TRẬN NHANH) |
 | AC-28.2 | Settings | The player sets the frame-rate cap to 30 | The game runs at 30 FPS or less (checked with the Profiler or the GPU overlay) |
 | AC-28.3 | Settings | The player sets button size to 130% and left-handed | The joystick moves to the right side, the buttons to the left, both 1.3× larger, without overlapping |
@@ -730,6 +741,7 @@ The rule the team used (from the CO3043 grading rubric, where A02 accepts every 
 | Must | FR-24 | Unstable mobile networks (lecture chapter 1): a dead match must never trap the player |
 | Must | FR-25, FR-26 | Offline-first sync and history make the backend useful to the player and give the data layer a real job (rubric 1.5, 2.4) |
 | Must | FR-28, FR-29 | Accessibility and onboarding (rubric 1.6); recoil movement is unusual, so teaching it is essential; built |
+| Must | FR-33 | A player must be able to remove the data the game stored online (OWASP MASVS-PRIVACY-4, user control over data; Google Play expects apps that create accounts to offer deletion); small once the backend exists: one database function and one confirmation (decision O-14) |
 | Should | FR-27 Leaderboard | Adds motivation, but needs enough players to be meaningful; history (Must) already proves the backend |
 | Should | FR-31 Ricochet bullets and Hard one-bounce shots | Deepens tactics and shows reflection math, but the game is complete without it and it changes game feel, so it needs playtesting (decision 2026-11-02) |
 | Should | FR-32 Level per bot | Useful for mixed groups; one level per match already covers the AI-02 requirement (decision 2026-11-02) |
@@ -743,7 +755,7 @@ The rule the team used (from the CO3043 grading rubric, where A02 accepts every 
 | Won't | Team mode, spectator mode, host migration | Each needs large netcode work; free-for-all modes fit short sessions |
 | Won't | Nebulae, asteroids, breakable blocks | GDD map objects not built; the two maps are complete without them |
 
-**Count:** 28 Must, 3 Should (FR-27, FR-31, FR-32) and 1 Could (FR-30) among FR-01–FR-32. Rubric 2.1 asks for 100% of Musts and "most" Shoulds, so at least 2 of the 3 Shoulds must pass in A02.
+**Count:** 29 Must, 3 Should (FR-27, FR-31, FR-32) and 1 Could (FR-30) among FR-01–FR-33. Rubric 2.1 asks for 100% of Musts and "most" Shoulds, so at least 2 of the 3 Shoulds must pass in A02.
 
 ---
 
@@ -761,10 +773,11 @@ The lecture's Impact/Effort matrix ranks the work that is **not built yet**, so 
 | Bot FSM with Evade and state overlay | FR-21 | Must | High | High | Major project | 4 |
 | Backend sign-in, profile, match upload queue | FR-03, FR-25 | Must | High | High | Major project | 5 |
 | Match history screen | FR-26 | Must | Medium | Medium | Major project (small) | 6 |
-| Leaderboard | FR-27 | Should | Medium | Low (the backend exists by then) | Quick win | 7 |
-| Level per bot | FR-32 | Should | Low | Low | Fill-in | 8 |
-| Ricochet bullets and Hard one-bounce shots | FR-31 | Should | Medium | Medium | Fill-in | 9 |
-| Email link | FR-30 | Could | Low | Medium | Fill-in | 10 |
+| Delete online data | FR-33 | Must | Medium | Low (the backend exists by then) | Quick win | 7 |
+| Leaderboard | FR-27 | Should | Medium | Low (the backend exists by then) | Quick win | 8 |
+| Level per bot | FR-32 | Should | Low | Low | Fill-in | 9 |
+| Ricochet bullets and Hard one-bounce shots | FR-31 | Should | Medium | Medium | Fill-in | 10 |
+| Email link | FR-30 | Could | Low | Medium | Fill-in | 11 |
 | ML bot (AI-05) | — | Won't | Low for players | Very high | Thankless task | — |
 
 ```mermaid
@@ -782,6 +795,7 @@ quadrantChart
     Bot FSM FR-21: [0.80, 0.90]
     Backend sync FR-03 FR-25: [0.85, 0.80]
     History screen FR-26: [0.55, 0.60]
+    Delete data FR-33: [0.20, 0.60]
     Leaderboard FR-27: [0.25, 0.55]
     Level per bot FR-32: [0.20, 0.25]
     Ricochet FR-31: [0.45, 0.40]
@@ -791,12 +805,12 @@ quadrantChart
 
 ### MVP
 
-Following the lecture's lifecycle (Idea → Prototype → **MVP** → User feedback → Improvement → Release), the MVP is **exactly the 28 Must requirements**: a player can open the app, play alone with no network, play with friends on Wi-Fi or online with a code, against fair bots at three levels, in both modes, and find every match in their history. Everything else is left out of the first release.
+Following the lecture's lifecycle (Idea → Prototype → **MVP** → User feedback → Improvement → Release), the MVP is **exactly the 29 Must requirements**: a player can open the app, play alone with no network, play with friends on Wi-Fi or online with a code, against fair bots at three levels, in both modes, and find every match in their history. Everything else is left out of the first release.
 
 | Stage | Contents | State on 2026-11-02 |
 | --- | --- | --- |
 | Prototype | Recoil movement, one map, LAN | Done (GDD vertical slice) |
-| MVP (A02 acceptance) | All Must FRs: three connection methods, two modes, bot FSM, backend history | 21 of 28 Musts built; 7 Partial or Planned: FR-03, FR-04, FR-21, FR-22, FR-24, FR-25, FR-26 (section 7.4) |
+| MVP (A02 acceptance) | All Must FRs: three connection methods, two modes, bot FSM, backend history | 21 of 29 Musts built; 8 Partial or Planned: FR-03, FR-04, FR-21, FR-22, FR-24, FR-25, FR-26, FR-33 (section 7.4) |
 | Improvement after feedback | Shoulds FR-27, FR-31, FR-32; tuning of every † value from playtests | Planned |
 | Future directions | AI-04 AI Coach, iOS release, more maps | Not in this version |
 
@@ -835,6 +849,6 @@ The acceptance criteria above use exact numbers so that A02 can be graded object
 | --- | --- | --- |
 | Use case diagram | 2.1 actors, 2.2 Figure 2.1 (18 use cases, include/extend, actor generalisation, external services) | Met (render the PlantUML image for the exported document) |
 | Use case specs | 2.3, Tables 2.2–2.19: actors, FR, priority, screens, preconditions, trigger, main, alternative and error flows, postconditions for every UC | Met |
-| User stories | 2.5, one "As a…, I want…, so that…" story per FR (US-01–US-32) | Met |
+| User stories | 2.5, one "As a…, I want…, so that…" story per FR (US-01–US-33) | Met |
 | Testable acceptance criteria | 2.5, Tables 2.22–2.30: Given/When/Then with numbers and tolerances; general test conditions Table 2.21; constants traced to code in Table 2.33 | Met; a few thresholds (AC-21.5, AC-22.2, AC-22.3) are targets to confirm in the first playtest under T-5 |
 | MoSCoW prioritisation | 2.6 Table 2.31 with a reason per item, including Won't and the future directions AI-04, AI-05; 2.7 Impact/Effort matrix and MVP (lecture chapter 2) | Met |

@@ -2,7 +2,7 @@ flowchart TB
     player(["Player [Person]"])
     subgraph phone["Player's phone"]
         app["Astro Clash app<br/>[Container: Unity 6, C#, IL2CPP, Android ARM64]<br/>UI, game rules, bots, network session"]
-        local[("Local storage<br/>[Container: PlayerPrefs and JSON files]<br/>settings, profile, match history, upload queue")]
+        local[("Local storage<br/>[Container: PlayerPrefs and a JSON file]<br/>settings, profile, match history, upload queue")]
     end
     subgraph hostphone["Host's phone: LAN, Online, or the same phone in Practice"]
         hostapp["Astro Clash app as host<br/>[Container: the same build, NGO host]<br/>authoritative simulation, bots"]
@@ -21,6 +21,7 @@ flowchart TB
     llm["LLM provider [External, future AI-04]"]
     player --> app
     app --- local
+    app -->|"LAN room finder: UDP probe to port 47777"| hostapp
     app -->|"LAN: UDP to IP:7777"| hostapp
     app -->|"HTTPS"| auth
     app -->|"HTTPS, poll every 1.1 s"| lobby

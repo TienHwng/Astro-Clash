@@ -1,0 +1,22 @@
+flowchart TD
+  T["Title (SCR-01)"] -->|SETTINGS| S["Settings (SCR-14)"]
+  S -->|"change any value"| S1["Applied and saved at once"]
+  S -->|"DELETE ONLINE DATA (Planned)"| S2{"Signed in with online data?"}
+  S2 -- no --> S3["Button disabled: Nothing is stored online yet."]
+  S2 -- yes --> S4["Confirmation window: what is deleted, what stays; DELETE / CANCEL"]
+  S4 -->|CANCEL| S
+  S4 -->|DELETE| S5["Deleting... (≤ 10 s)"]
+  S5 -- ok --> S6["Your online data was deleted."]
+  S5 -- "offline / error" --> S7["Could not delete your online data. Check your connection and try again. Nothing was deleted."]
+  T -->|"HISTORY (Planned)"| H["Match history (SCR-17)"]
+  H --> H1{"Any match on this phone?"}
+  H1 -- no --> H2["No matches yet. Play one! PRACTICE"]
+  H1 -- yes --> H3["Local list at once, Updating... while the server list loads"]
+  H3 -- "server ok" --> H4["Merged list, totals per mode"]
+  H3 -- "offline / error" --> H5["Banner: Showing matches saved on this phone. RETRY"]
+  T -->|"LEADERBOARD (Planned, Should)"| B["Leaderboard (SCR-18)"]
+  B --> B1["Loading rows"]
+  B1 -- ok --> B2["Top 50, own row highlighted"]
+  B1 -- "no scores" --> B3["No scores yet for this mode."]
+  B1 -- "offline" --> B4["Leaderboard needs an Internet connection. RETRY"]
+  T -->|"PLAY: PILOT field"| N["Name edited; invalid characters removed, 20 max"]

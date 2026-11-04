@@ -1,0 +1,26 @@
+flowchart TD
+  A([Launch]) --> B{"Name saved on this phone?"}
+  B -- no --> C["Welcome window: suggested name Player####"]
+  C -->|PRACTICE FIRST| P["Practice setup (SCR-05)"]
+  C -->|LATER| T["Title screen (SCR-01)"]
+  B -- yes --> T
+  T -->|PRACTICE| P
+  T -->|PLAY| L["Lobby (SCR-02)"]
+  L --> M{"How to play?"}
+  M -->|QUICK JOIN or JOIN| R["Room (SCR-04)"]
+  M -->|CREATE| R
+  M -->|LAN PLAY| N["LAN dialog (SCR-06)"]
+  R -->|host: START| G["Launch screen with tip (SCR-09)"]
+  N -->|HOST A ROOM or JOIN| NR["LAN room (SCR-19): players, bots, settings"]
+  NR -->|"host: START (screen fades)"| H
+  P -->|START| G
+  G --> H["Countdown 3-2-1, FIGHT! (SCR-10)"]
+  H --> I["Play: aim, fire, dash, power-ups"]
+  I --> J{"Match over?"}
+  J -- "no: Classic round ends" --> H
+  J -- yes --> K["Result screen (SCR-12): winner, scores, own stats; result saved"]
+  K --> Q{"Again?"}
+  Q -->|"PLAY AGAIN / READY"| H
+  Q -->|LEAVE| X{"Practice?"}
+  X -- yes --> T
+  X -- no --> L

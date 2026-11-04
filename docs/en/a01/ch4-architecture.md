@@ -60,7 +60,7 @@ flowchart TB
     player(["Player [Person]"])
     subgraph phone["Player's phone"]
         app["Astro Clash app<br/>[Container: Unity 6, C#, IL2CPP, Android ARM64]<br/>UI, game rules, bots, network session"]
-        local[("Local storage<br/>[Container: PlayerPrefs and JSON files]<br/>settings, profile, match history, upload queue")]
+        local[("Local storage<br/>[Container: PlayerPrefs and a JSON file]<br/>settings, profile, match history, upload queue")]
     end
     subgraph hostphone["Host's phone: LAN, Online, or the same phone in Practice"]
         hostapp["Astro Clash app as host<br/>[Container: the same build, NGO host]<br/>authoritative simulation, bots"]
@@ -79,6 +79,7 @@ flowchart TB
     llm["LLM provider [External, future AI-04]"]
     player --> app
     app --- local
+    app -->|"LAN room finder: UDP probe to port 47777"| hostapp
     app -->|"LAN: UDP to IP:7777"| hostapp
     app -->|"HTTPS"| auth
     app -->|"HTTPS, poll every 1.1 s"| lobby
@@ -102,7 +103,7 @@ flowchart TB
 | Container | Technology | Responsibility | CMP | Status |
 | --- | --- | --- | --- | --- |
 | Astro Clash app | Unity 6000.3.26f1, C#, URP 2D, Input System, Netcode for GameObjects (NGO) 2.13.3, IL2CPP ARM64 build | Every screen, the game rules, the bots, the network session; the same build is client and host | CMP-01–CMP-23 | Built (backend client Planned) |
-| Local storage | Unity `PlayerPrefs` (app-private); JSON files in `Application.persistentDataPath` | Settings, pilot name, skin, last LAN address, saved room choices; match history and upload queue | CMP-17, CMP-23 | PlayerPrefs Built; JSON Planned |
+| Local storage | Unity `PlayerPrefs` (app-private); one JSON file, `match-history.json`, in `Application.persistentDataPath` | Settings, pilot name, skin, last LAN address, saved room choices; match history and upload queue | CMP-17, CMP-23 | PlayerPrefs Built; JSON Planned |
 | Unity Authentication | Unity Gaming Services, package `com.unity.services.multiplayer` 2.3.3 | Anonymous sign-in; the player ID Lobby and Relay require | CMP-24 | Built |
 | Unity Lobby | Same package | Public and private rooms, room data, member list; hands the Relay join code to the members when the host starts | CMP-24 | Built |
 | Unity Relay | Same package, through Unity Transport | Forwards UDP packets between the host and clients on different networks, so nobody opens a port | CMP-24 | Built |
@@ -116,7 +117,7 @@ flowchart TB
 | Connection method | Host | Unity Authentication | Unity Lobby | Unity Relay | Backend |
 | --- | --- | --- | --- | --- | --- |
 | Offline vs Bot (Practice) | The player's own phone, listening only on `127.0.0.1:7790`, with 3 bots today and 1–7 after O-5 | — (after O-5; today it signs in at launch) | — | — | Results queued, uploaded later (FR-25) |
-| LAN | A phone on the same Wi-Fi, listening on `0.0.0.0:7777` | — | — | — | Results queued, uploaded later |
+| LAN | A phone on the same Wi-Fi, listening on `0.0.0.0:7777`; it answers the room finder on UDP 47777 while its LAN room is open | — | — | — | Results queued, uploaded later |
 | Online | The room owner's phone | ✓ | ✓ | ✓ | Results uploaded after the match |
 
 This split is what makes NFR-05 possible: the offline path touches no external container, and the only network call it could make, the backend upload, waits in the local queue.
@@ -154,11 +155,12 @@ flowchart LR
 | --- | --- | --- | --- |
 | Where a player aims; when they press FIRE, DASH, POWER | The owner's phone (input only) | ServerRpc to the host; NGO rejects a call on a ship the caller does not own | API-24, API-25, API-26 |
 | Whether a shot, dash or item use is allowed (ammo, countdown, pilot, stamina) | Host | The effect happens, or nothing happens | API-24–API-26 |
-| Ammo, health, shield, pilot state, held item | Host | NetworkVariables, written only by the server | API-27 |
+| Ammo, health, shield, pilot state, held item, bot ID | Host | NetworkVariables written only by the server | API-27 |
+| Pilot name and skin | The owner's phone (the player's own choice) | NetworkVariables written by the owner; cosmetic, no rule depends on them | API-27 |
 | Whether a bullet hit something | Host (collisions are handled only where `IsServer`) | Health NetworkVariable changes; bullet despawned on every peer | API-27 |
 | A ship's position and velocity | Every peer simulates it; the host's value wins | `PlayerSnapshot` sent with every velocity-changing event (shot, dash, hit, knockback, item) | API-24, API-25 |
 | Ship rotation | Host | `NetworkTransform` (position sync off, rotation on, interpolated) | — |
-| Match phase, timer, scores, winner, round | Host (`MatchManager`) | `MatchState` named message, kept in `MatchSnapshot` | API-20 |
+| Match phase, timer, scores, winner, round, match ID (Planned, decision O-15) | Host (`MatchManager`) | `MatchState` named message, kept in `MatchSnapshot` | API-20 |
 | Kills and suicides | Host | `KillFeed` named message | API-21 |
 | Power-ups on the map and in use | Host (`ItemSystem`) | `ItemState`, `ItemSound` named messages | API-22 |
 | What every bot does | Host (`BotBrain` runs only where `IsServer`) | Same as a human ship | API-24–API-27 |
@@ -309,7 +311,7 @@ Each piece of state has **one source of truth**; everything else is a copy that 
 
 | State | Source of truth | Stored in | Copies learn it through | Survives |
 | --- | --- | --- | --- | --- |
-| Match phase, timer, round, scores, winner | Host `MatchManager` (scores of Classic in `MatchRules.Scores`) | Host memory | `MatchState` message → `MatchSnapshot` (`MatchManager.LatestSnapshot`) → `StateChanged` event | The match; Classic scores survive the scene change between rounds (static `MatchRules`) |
+| Match phase, timer, round, scores, winner, match ID (Planned) | Host `MatchManager` (scores of Classic in `MatchRules.Scores`) | Host memory | `MatchState` message → `MatchSnapshot` (`MatchManager.LatestSnapshot`) → `StateChanged` event | The match; Classic scores survive the scene change between rounds (static `MatchRules`) |
 | Ship health, shield, pilot, ammo, held item, name, skin, bot ID | Host | NetworkVariables on the ship | `OnValueChanged` on every peer | The ship's life |
 | Ship position and velocity | Host physics | `Rigidbody2D` on each peer | `PlayerSnapshot` with each event (section 4.2) | — |
 | Bullets in flight | Host (spawn, hit, despawn) | Networked bullet objects | `InitClientRpc` sets each peer's local velocity; despawn removes it everywhere | 2 s lifetime |
@@ -318,7 +320,7 @@ Each piece of state has **one source of truth**; everything else is a copy that 
 | The local player's match statistics | The local phone | `MatchStats` (static) | Read by the result screen | Until the next match |
 | Settings, pilot name, skin, last LAN address, room choices | The local phone | PlayerPrefs (`GameSettings`, `PlayerProfile`, `ShipSkins`, `Bots.SavedLevel`, `MatchRules.SavedMode`) | `GameSettings.Changed`, `PlayerProfile` name event | App restarts |
 | Balance values | The build | ScriptableObjects (`ShipStatsSO`; planned `BotProfileSO`, `MatchRulesSO`, `DashStatsSO`) | Read at spawn | — |
-| Match history and upload queue (Planned) | The local phone until uploaded, then the backend | JSON files (`MatchHistoryStore`), backend tables | Upload (SD-4) | App restarts and reinstalls (backend) |
+| Match history and upload queue (Planned) | The local phone until uploaded, then the backend | One JSON file, `match-history.json` (`MatchHistoryStore`), each record with its upload state; backend tables | Upload (SD-4) | App restarts; reinstalls (backend) until the player deletes it (FR-33) |
 
 ---
 
@@ -332,12 +334,12 @@ Table 4.10 gives each component of Figure 4.4 its responsibility, its real class
 | --- | --- | --- | --- | --- | --- |
 | CMP-01 | Pixel UI kit | Draws every window, button, label and fade in the pixel style; palette constants | `PixelUI`, `PixelFont`, `ScreenFx`, `BackButton`, `InputWindowUI` | All SCR; NFR-09, NFR-11 | Built |
 | CMP-02 | Menu screens | Title, pause, settings, match settings, map and skin pickers, tutorial, power-up guide | `MainMenu`, `GameMenu`, `SettingsPanel`, `MatchSettingsPanel`, `MapSelectMenu`, `ShipSkinMenu`, `TutorialPanel`, `PowerUpGuideMenu` | FR-01, FR-02, FR-10, FR-20, FR-28, FR-29 | Built |
-| CMP-03 | Lobby UI | Room list, create and join dialogs, waiting room, LAN dialog, launch overlay, Practice start | `LobbyScreen` | FR-01, FR-04–FR-10, FR-32 | Built |
+| CMP-03 | Lobby UI | Room list, create and join dialogs, waiting room, LAN dialog with the room finder, LAN room, launch overlay, Practice start | `LobbyScreen`, `LanRoom`, `LanDiscovery`, `CopyOnTap` | FR-01, FR-04–FR-10, FR-32 | Built |
 | CMP-04 | Match HUD, result and connection-lost panels | Timer, scores, kill feed, toasts, result window, rematch buttons, HOST LEFT panel | `MatchHud`, `PlayerStatusHud`, `HitDirectionIndicator`, `EdgeIndicators` | FR-15–FR-19, FR-24 | Built |
 | CMP-05 | Touch controls and hints | Aim joystick, FIRE, DASH, POWER with drag-to-aim and cancel; safe area; left-handed mirror; control hints | `MobileControls`, `ControlHintOverlay`, `FireAmmoRing` | FR-12–FR-14, FR-28, FR-29; NFR-09, NFR-18 | Built |
 | CMP-06 | Localization | English and Vietnamese strings | `Loc` | FR-28; NFR-15 | Built |
 | CMP-07 | Game feel | Pooled effects, screen shake, haptics, sound, camera follow | `GameEffects`, `LaserFlash`, `ShipFx`, `Haptics`, `AudioManager`, `CameraHandler` | FR-12–FR-14, FR-28; NFR-01, NFR-21 | Built |
-| CMP-08 | Match manager and rules | Match phases, countdown, timer, scoring, round end, sudden death, next round, rematch restart | `MatchManager`, `MatchSnapshot`, `MatchRules` | FR-10, FR-15–FR-17 | Built |
+| CMP-08 | Match manager and rules | Match phases, countdown, timer, scoring, round end, sudden death, next round, rematch restart | `MatchManager`, `MatchSnapshot`, `MatchRules` | FR-10, FR-15–FR-17, FR-25 | Built |
 | CMP-09 | Rematch votes | READY votes from clients, count sent to everyone | `RematchVotes` | FR-19 | Built |
 | CMP-10 | Match statistics | The local player's kills, deaths, shots, accuracy, favourite item, title; the source of the uploaded result | `MatchStats` | FR-18, FR-25 | Built |
 | CMP-11 | Ship control | Look direction, firing and recoil, ammo reload, straight dash with stamina, aim guide and aim assist | `ShipController`, `ShipInputHandler`, `ShipMovement`, `ShipCombat`, `ShipArcDash`, `ShipAbilities`, `ShipAimGuide` | FR-12, FR-13, FR-21 | Built |
@@ -351,10 +353,10 @@ Table 4.10 gives each component of Figure 4.4 its responsibility, its real class
 | CMP-19 | Network session | Unity Services start, one `NetworkManager` per session, spawning players and bots, respawn, leaving a session | `NetworkBootstrap`, `NetworkManagerGuard`, `PlayerSpawner`, `SessionExit` | FR-04–FR-06, FR-11, FR-20, FR-24; NFR-05, NFR-22 | Built (O-5, O-12 changes Planned) |
 | CMP-20 | Lobby and Relay client | Create, list, join, quick-join and leave rooms; room data; heartbeat and polling; Relay allocation and join; starting an online match | `LobbyManager`, `RelayManager`, `GameSessionManager` | FR-07–FR-11, FR-23, FR-32 | Built |
 | CMP-21 | Ship network state | Pilot name, skin and bot ID as NetworkVariables; input sending; position and velocity snapshots | `ShipNetwork`, `PlayerSnapshot` | FR-02, FR-12; NFR-04, NFR-12 | Built |
-| CMP-22 | Backend API client | Anonymous sign-in, profile, match upload, history, leaderboard over HTTPS with a 10 s timeout | planned `ApiClient` | FR-03, FR-25–FR-27, FR-30; NFR-06, NFR-13 | Planned |
-| CMP-23 | Local match history and sync queue | Saves every finished match as JSON before any upload; queue with client match IDs | planned `MatchHistoryStore` | FR-25, FR-26; NFR-14 | Planned |
+| CMP-22 | Backend API client | Anonymous sign-in, profile, match upload, history, leaderboard over HTTPS with a 10 s timeout | planned `ApiClient` | FR-03, FR-25–FR-27, FR-30, FR-33; NFR-06, NFR-13 | Planned |
+| CMP-23 | Local match history and sync queue | Saves every finished match to one JSON file before any upload; each record keeps its upload state, so the file is also the queue | planned `MatchHistoryStore` | FR-25, FR-26, FR-33; NFR-14 | Planned |
 | CMP-24 | Unity Gaming Services | Authentication, Lobby, Relay | package `com.unity.services.multiplayer` | FR-07–FR-11; NFR-06, NFR-19 | Built |
-| CMP-25 | Backend service | Supabase Auth, REST, Postgres with Row Level Security | outside the repository | FR-03, FR-25–FR-27, FR-30; NFR-06, NFR-16 | Planned |
+| CMP-25 | Backend service | Supabase Auth, REST, Postgres with Row Level Security | outside the repository | FR-03, FR-25–FR-27, FR-30, FR-33; NFR-06, NFR-16 | Planned |
 | CMP-26 | LLM provider | AI Coach tips, called only by the backend | — | AI-04 | Future |
 
 ---
@@ -497,41 +499,43 @@ How to read it: the bot *thinks* on a decision cycle and *acts* every frame, whi
 ```mermaid
 sequenceDiagram
     autonumber
-    participant MM as MatchManager and MatchHud
+    participant HM as Host: MatchManager
+    participant MM as This phone: MatchManager and MatchHud
     participant MS as MatchStats
     participant HS as MatchHistoryStore (Planned)
     participant AC as ApiClient (Planned)
     participant SA as Supabase Auth
     participant API as Backend REST API
-    MM->>MS: phase Ended (MatchState)
-    MS-->>HS: local player's result: mode, score, kills, deaths, accuracy, favourite item
-    HS->>HS: new client match ID (UUID), append to history and queue files before any upload
+    HM->>MM: MatchState with the match ID the host created at the start (API-20, decision O-15)
+    HM->>MM: MatchState, phase Ended
+    MS-->>HS: local player's result: mode, score, kills, deaths, shots, hits, favourite item
+    HS->>HS: append the record (match ID, sync state pending) to match-history.json before any upload
     HS->>AC: Flush() after a match, at launch, and when the network comes back
     alt no network
-        AC-->>HS: keep the queue, try again later
+        AC-->>HS: keep the record pending, try again later
     else network available
-        opt no valid session
+        opt no session yet
             AC->>SA: anonymous sign-in (API-01)
-            SA-->>AC: session token, kept in app-private storage
+            SA-->>AC: session, kept in app-private storage
         end
-        AC->>API: POST /matches (API-04) with the client match ID, bearer token, 10 s timeout
-        alt 201 created, or 409 already stored
+        AC->>API: POST rpc/submit_match_result (API-04): match ID, result, bearer token, 10 s timeout
+        alt 200 stored, or 409 already stored
             API-->>AC: stored
-            AC->>HS: remove from the queue, mark as synced
+            AC->>HS: mark the record synced
         else 401
-            API-->>AC: session expired
-            AC->>SA: sign in again, then retry once
+            API-->>AC: access token expired
+            AC->>SA: refresh the session (API-10), then retry once
         else 429, 5xx or timeout
             API-->>AC: try later
-            AC->>HS: keep in the queue, retry with a growing delay
+            AC->>HS: keep it pending, retry with a growing delay
         else 400
             API-->>AC: record rejected
-            AC->>HS: keep it in local history as not synced, remove it from the queue
+            AC->>HS: mark it rejected: kept in local history as not synced, never retried
         end
     end
 ```
 
-How to read it: the result is written to the phone *before* any network call, so a crash, airplane mode or a dead backend loses nothing (offline-first, NFR-14). The client match ID makes the upload idempotent: a retry after a lost response returns 409 or stores nothing new, so the backend never holds a duplicate (AC-25.3). Each phone uploads its own player's result, because `MatchStats` holds the local player's view. Chapter 5 gives the payload, the table it lands in and the full error handling (sections 5.5, 5.6).
+How to read it: the result is written to the phone *before* any network call, so a crash, airplane mode or a dead backend loses nothing (offline-first, NFR-14). Every phone of the match uploads its own player's result, because only it knows its `MatchStats`, but all of them use the **same match ID**, created by the host when the match starts and sent in `MatchState` (decision O-15); the backend therefore stores one match with one result row per signed-in player. The pair (match ID, player) is the key of the result row, so a retry after a lost response returns 409 and never stores a duplicate (AC-25.3). On 401 the app *refreshes* the session instead of signing in again, because a new anonymous sign-in would create a new, empty profile. Chapter 5 gives the payload, the tables it lands in and the full error handling (sections 5.5, 5.7.4, 5.8).
 
 ### SD-5 Connection lost during a match (UC-13, FR-24)
 
@@ -722,7 +726,7 @@ The lecture compares mobile frameworks by language, performance, UI, community, 
 | Play across networks | Unity Relay with Unity Lobby | Port forwarding to the host's IP; Photon cloud; an own matchmaking server | Phones on mobile data or campus Wi-Fi are behind NAT and cannot accept connections; Relay forwards packets without opening ports, and Lobby gives room lists and codes. An own server would add hosting and security work for no gain | FR-07–FR-09; NFR-04 |
 | Backend (decision O-4) | Supabase: Postgres, Auth, auto-generated REST, Row Level Security, Edge Functions | Firebase (Firestore); an own Node.js server; Unity Cloud Save and Leaderboards | Relational tables fit the match and participant data and a leaderboard query (chapter 5); anonymous sign-in is built in; Row Level Security lets the app talk to the database safely with only the publishable key; nothing to host; plain HTTPS, so no native SDK in the APK (NFR-03). Firestore makes aggregate leaderboard queries harder and its Unity SDK adds native libraries; an own server puts hosting, uptime and security on the team; Unity's services would lock the data model to Unity and leave no own API to design (criterion 1.5) | FR-03, FR-25–FR-27; NFR-06, NFR-13 |
 | HTTP client (Planned) | `UnityWebRequest` with JSON | A community Supabase C# SDK | Built into Unity, works with IL2CPP on Android and iOS, no extra dependency to audit; the REST calls are few (API-01–API-07) | FR-03, FR-25–FR-27 |
-| Local storage | `PlayerPrefs` for small settings; JSON files for history and the queue (Planned) | SQLite; Realm | The data is small (settings, at most a few hundred match records) and read whole. SQLite needs a native plugin per platform and a schema migration story; MongoDB deprecated the Realm SDKs in 2024 | FR-01, FR-02, FR-25, FR-26, FR-28; NFR-14 |
+| Local storage | `PlayerPrefs` for small settings; one JSON file for the history, which is also the upload queue (Planned) | SQLite; Realm | The data is small (settings, at most a few hundred match records) and read whole. SQLite needs a native plugin per platform and a schema migration story; MongoDB deprecated the Realm SDKs in 2024 | FR-01, FR-02, FR-25, FR-26, FR-28; NFR-14 |
 | Balance data | ScriptableObjects (`ShipStatsSO` today; `BotProfileSO`, `MatchRulesSO`, `DashStatsSO` planned) | Constants in scripts; remote config | Values are tuned in the Editor without touching code and reviewed as assets (project rule, decision O-6). Constants mix tuning with logic; remote config needs a network and would break NFR-05 | FR-22; NFR-20 |
 | UI technology | uGUI canvases built from code (`PixelUI`) with TextMeshPro and the VT323 font | UI Toolkit; screens laid out by hand in scenes and prefabs | Building screens in code keeps one pixel style, merges cleanly in Git (scenes and prefabs are not edited by hand in this project) and makes localization and button scaling one code path. UI Toolkit's runtime styling of pixel fonts and the team's experience were weaker | FR-28, FR-29; NFR-09, NFR-11, NFR-15 |
 | Input | Input System 1.20 with on-screen controls (`MobileControls`) | Legacy Input Manager | Multi-touch and on-screen sticks are first-class; the old Input Manager is kept by Unity only for compatibility | FR-12–FR-14; NFR-18 |
@@ -740,7 +744,7 @@ Chapter 3 states the security requirements (NFR-06, NFR-16, NFR-19, OWASP MASVS 
 
 | Boundary | Threat | Control in the architecture | Status |
 | --- | --- | --- | --- |
-| Client ↔ host (game traffic) | A modified client claims hits, infinite ammo or another player's ship | Clients send only intentions (ServerRpc); NGO accepts a ServerRpc only from the ship's owner; NetworkVariables are writable only by the server; ammo, hits and scores are decided on the host (Table 4.4) | Built |
+| Client ↔ host (game traffic) | A modified client claims hits, infinite ammo or another player's ship | Clients send only intentions (ServerRpc); NGO accepts a ServerRpc only from the ship's owner; every NetworkVariable that affects the rules is writable only by the server (the owner writes only its pilot name and skin, which are cosmetic); ammo, hits and scores are decided on the host (Table 4.4) | Built |
 | Phone ↔ Unity Relay | Someone on the same network reads or alters online game packets | Relay over DTLS (`isSecure`), on host and client | Partial: plain UDP today (NFR-06, section 4.9) |
 | Phone ↔ Unity Lobby and Authentication | Stolen session | Handled by the Unity SDK over HTTPS; the Relay join code is visible only to room members | Built |
 | Phone ↔ backend | Reading or changing other players' data; leaked keys | HTTPS only; the app holds only Supabase's *publishable* anon key; each player signs in anonymously and gets a session token; Row Level Security lets a player write only rows with their own user ID; the leaderboard is computed in the database | Planned |
@@ -761,7 +765,8 @@ Each row is a place where the code does not yet match this chapter. All are list
 | --- | --- | --- | --- |
 | The bot is a priority list without Evade and with an approximate lead (Table 4.12) | CMP-15 | Rewrite `BotBrain` as the FSM of ST-1 with a state overlay; move `Bots.LevelColor` and `Bots.LevelLabel` to the match settings screen (section 4.3.3) | FR-21, FR-22, AC-21.1–AC-21.9 |
 | Bot, match-rule, dash, respawn and aim-assist numbers are constants in scripts (`Bots.Profile`, `MatchRules`, `ShipArcDash`, `PlayerSpawner`, `ShipInputHandler`) | CMP-18 | `BotProfileSO`, `MatchRulesSO`, `DashStatsSO` read at spawn | FR-22, NFR-20 (decision O-6) |
-| No backend client or local history store | CMP-22, CMP-23 | `Backend/ApiClient` and `Backend/MatchHistoryStore` as in SD-4 | FR-03, FR-25, FR-26, NFR-13, NFR-14 |
+| No backend client or local history store | CMP-22, CMP-23 | `Backend/ApiClient` and `Backend/MatchHistoryStore` as in SD-4 and chapter 5 | FR-03, FR-25, FR-26, FR-33, NFR-13, NFR-14 |
+| `MatchState` carries no match ID, so the results of one match cannot be grouped | CMP-08 | The host creates a UUID when the match starts (Classic: at round 1, kept across rounds) and sends it in `MatchState` | FR-25 (decision O-15) |
 | `NetworkBootstrap` signs in to Unity Services when the app starts | CMP-19 | Initialise and sign in only when the online lobby opens | FR-04, NFR-05 (decision O-5) |
 | Unity Transport disconnect timeout is 30 000 ms in every scene | CMP-19 | 5 000 ms | FR-24, NFR-04 (decision O-12) |
 | Relay uses plain UDP; the player ID is logged at sign-in | CMP-20, CMP-19 | DTLS endpoint with `isSecure` on host and client; remove the log line from release builds | NFR-06 |

@@ -272,9 +272,9 @@
 \begin{frame}{Data model and API}
   \begin{columns}[c]
     \column{0.5\textwidth}\centering
-    \astroimage[\linewidth]{slide-erd}{chapter 5: replace this name with the fig-5-... name of the ERD (task DRW-13)}
+    \astroimage[\linewidth]{fig-5-1-erd-backend-database}{Figure 5.1, ERD of the backend database (task DRW-13)}
     \column{0.47\textwidth}
-    \footnotesize
+    \scriptsize
     \begin{tabular}{@{}l l@{}}
       \toprule
       \textbf{ID} & \textbf{Endpoint} \\
@@ -285,10 +285,13 @@
       API-04 & \texttt{POST /matches} (idempotent) \\
       API-05 & \texttt{GET /matches?limit=20} \\
       API-06 & \texttt{GET /leaderboard?mode=} \\
+      API-09 & \texttt{DELETE /profiles/me} \\
+      API-10 & \texttt{POST /auth/refresh} \\
+      API-11 & \texttt{GET /profiles/me/totals} \\
       \bottomrule
     \end{tabular}
     \par\vspace{6pt}
-    Offline-first: every match is saved on the phone and uploaded when the network returns, never twice.
+    Offline-first: every match is saved on the phone and uploaded when the network returns, never twice; all phones of a match share the host's match ID.
   \end{columns}
 \end{frame}
 
@@ -302,33 +305,33 @@
 % Presenter: TV3
 \begin{frame}{User flow}
   \centering
-  \astroimage[0.9\linewidth]{slide-user-flow}{chapter 6: replace this name with the fig-6-... name of the main user flow (task DRW-16)}
+  \astroimage[0.9\linewidth]{fig-6-2-main-user-flow-from}{Figure 6.2, main user flow (task DRW-16)}
 \end{frame}
 
 % Presenter: TV3
 \begin{frame}{Mockups and prototype}
   \begin{columns}[c]
     \column{0.32\textwidth}\centering
-    \astroimage[\linewidth]{slide-mockup-lobby}{mockup: lobby}
+    \astroimage[\linewidth]{fig-6-10-mockup-scr-02-lobby}{Figure 6.10, lobby mockup (DRW-19)}
     \column{0.32\textwidth}\centering
-    \astroimage[\linewidth]{slide-mockup-hud}{mockup: match HUD}
+    \astroimage[\linewidth]{fig-6-18-mockup-scr-10-match}{Figure 6.18, match HUD mockup (DRW-19)}
     \column{0.32\textwidth}\centering
-    \astroimage[\linewidth]{slide-mockup-result}{mockup: result}
+    \astroimage[\linewidth]{fig-6-20-mockup-scr-12-result}{Figure 6.20, result mockup (DRW-19)}
   \end{columns}
   \vspace{8pt}
-  \teamtodo{Figma prototype link and a short live demo of the prototype.}
+  \teamtodo{Figma prototype link (task DRW-20) and a short live demo of prototype flow P-1 (chapter 6, Table 6.30).}
 \end{frame}
 
 % Presenter: TV3
 \begin{frame}{Accessibility}
   \begin{itemize}
-    \item Touch targets $\ge$ 48 dp; button size adjustable from 80\% to 130\%
-    \item Text contrast $\ge$ 4.5:1 (WCAG AA) on the dark palette
-    \item Player colours checked for deuteranopia and protanopia
-    \item Left-handed layout; English and Vietnamese
-    \item Loading, empty and error state for every screen
+    \item Text contrast $\ge$ 4.5:1: every text token passes (4.6--16.1:1, computed from the hex values)
+    \item Touch targets $\ge$ 48 dp: match controls 57--107 dp pass; menu buttons 21--37 dp, fix proposed (O-16)
+    \item Ship colours under colour-blindness simulation: today blue and purple differ by only 2.7 (CIEDE2000); proposed palette $\ge$ 12 (O-17)
+    \item Left-handed layout, button size 80--130\%, movable controls; English and Vietnamese
+    \item Loading, empty and error states specified for all 19 screens
   \end{itemize}
-  \teamtodo{add the measured contrast ratios and the colour-blind check (task DRW-21).}
+  \teamtodo{confirm the numbers on the Figma mockups (task DRW-21) and state the decisions on O-16 and O-17.}
 \end{frame}
 
 \section{Traceability}
@@ -363,14 +366,14 @@
 \begin{frame}{Road to A02}
   \begin{columns}[T]
     \column{0.5\textwidth}
-    \textbf{Already built:} 21 of 28 Musts\\[4pt]
+    \textbf{Already built:} 21 of 29 Musts\\[4pt]
     \textbf{Committed before A02:}
     \begin{itemize}\footnotesize
       \item Disconnect timeout 30 s $\rightarrow$ 5 s (FR-24)
       \item Practice setup, fully offline (FR-04)
       \item Balance values in ScriptableObjects (FR-22)
       \item Bot FSM with Evade (FR-21)
-      \item Supabase sign-in, match sync, history (FR-03, FR-25, FR-26)
+      \item Supabase sign-in, match sync, history, data deletion (FR-03, FR-25, FR-26, FR-33)
     \end{itemize}
     \column{0.45\textwidth}
     \textbf{Shoulds if time allows:}

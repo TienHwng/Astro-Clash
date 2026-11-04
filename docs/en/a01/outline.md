@@ -42,7 +42,7 @@ Settled with Hwng on 2026-11-02 and recorded in `docs/en/decisions.md`:
 
 5. Open items O-1–O-8 below are **decided as suggested**, and O-9 is decided as **Android 8.0 (API 26)** (Hwng, 2026-11-02; rows in `docs/en/decisions.md`).
 
-## 3. Docs-vs-Code Items (decided 2026-11-02; O-13 on 2026-11-03)
+## 3. Docs-vs-Code Items (decided 2026-11-02; O-13–O-15 on 2026-11-03; O-16–O-17 open)
 
 Kept for the record: each conflict found while building this outline and how it was settled. The "Decision" column is final; chapters follow it.
 
@@ -61,26 +61,30 @@ Kept for the record: each conflict found while building this outline and how it 
 | O-12 | Connection-loss time: NFR-04 and FR-24 require ≤ 5 s, but Unity Transport's disconnect timeout is 30 000 ms in every scene, so a silent Wi-Fi drop shows the panel only after 30 s | `m_DisconnectTimeoutMS: 30000` in the scenes | Set the timeout to 5 000 ms (in the Editor on the `UnityTransport` component, or from code before connecting) before A02; FR-24 is Partial until then | Ch2, Ch3 |
 | O-9 | Minimum Android version: `PROJECT_BRIEF.md` NFR-08 says Android 8.0 (API 26); Player Settings use `AndroidMinSdkVersion: 25` (Android 7.1) | `ProjectSettings/ProjectSettings.asset` | **Android 8.0 (API 26)**: Player Settings change from 25 to 26 (the suggested API 25 was not chosen); the test plan includes one Android 8.x device or emulator | Ch3 |
 | O-13 | Loading scene: `LoadingSceneControl` (added 2026-01-21) shows a timed 3 s progress bar, then loads `GameScene`, which is disabled in Build Settings; a merge on 2026-01-23 removed the only call to it, so Practice, LAN and Online load the map directly behind the `LobbyScreen` launch overlay, which already shows a tip | `LoadingSceneControl.cs`, `GameSessionManager.cs`, `EditorBuildSettings` | **Remove** `LoadingScene` and `LoadingSceneControl`; the launch overlay is SCR-09 (Hwng, 2026-11-03; done in the Editor the same day) | Ch2, Ch4 |
+| O-14 | Deleting the profile: chapter 3 Table 3.9 (Data safety) promised that a player can delete their data, but no endpoint or FR did it | Chapter 3 section 3.6.2 | **Keep the promise**: new FR-33 (Must) DELETE ONLINE DATA in Settings, endpoint API-09 (Hwng, 2026-11-03) | Ch2, Ch3, Ch5 |
+| O-15 | Match ID: SD-4 had each phone generate its own match ID, so one match of 4 players became 4 unrelated matches on the backend | Chapter 4 SD-4; chapter 5 ERD | **The host generates one UUID per match** and sends it in `MatchState` (API-20); each phone still uploads only its own result, keyed by (match ID, player) (Hwng, 2026-11-03) | Ch4, Ch5 |
+| O-16 | Touch targets: NFR-09 promises ≥ 48 dp, but at the 360 dp design floor (3 reference units per dp) menu buttons are 64–110 units = 21–37 dp tall, DASH/POWER at 80% size 45 dp, captions 24–28 units ≈ 10 sp | `PixelUI.Button` callers, `MobileControls`, chapter 6 Table 6.35 | **Proposal, awaiting Hwng:** keep 48 dp / 12 sp; hit area ≥ 144 units via raycast padding, visible frame ≥ 112, centre pitch ≥ 144, captions ≥ 30, PixelFont ≥ p 4 | Ch3, Ch6 |
+| O-17 | Ship tints: blue and purple ships differ by CIEDE2000 2.7 under deuteranopia (3.8 protanopia), green–teal 5.4 under tritanopia; NFR-09 says "8 player colours" but there are 6 skins | `ShipSkins.Tints`, `Ships.png`, chapter 6 Table 6.36 | **Proposal, awaiting Hwng:** recolour 4 sprites to red, yellow, green, pink, blue, grey (min 12.0 under all simulations); NFR-09 reworded to "the 6 ship tints, with the pilot name on every ship" | Ch3, Ch6 |
 
 ## 4. Master ID Tables
 
 ### Table 4.1 — Functional Requirements
 
-MoSCoW was checked against the code and confirmed in chapter 2 (28 Must, 3 Should, 1 Could); Must items marked Partial or Planned are work the team commits to before A02 (section 7).
+MoSCoW was checked against the code and confirmed in chapter 2 (29 Must, 3 Should, 1 Could; FR-33 added with chapter 5); Must items marked Partial or Planned are work the team commits to before A02 (section 7).
 
 | ID | Requirement (short) | MoSCoW | Code status | UC | SCR | CMP | API |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | FR-01 | Set a pilot name (1–20 letters, digits, space, `. - _`), saved on the device; a random name on first launch | Must | Built (`PlayerProfile`) | UC-01 | SCR-01, SCR-02 | CMP-02, CMP-03, CMP-17 | API-03 |
 | FR-02 | Choose a ship skin, shown to every player in the match | Must | Built (`ShipSkinMenu`, `ShipSkins`) | UC-01 | SCR-07 | CMP-02, CMP-17, CMP-21 | API-03, API-27 |
-| FR-03 | Sign in anonymously to the backend and sync the profile (name, skin); the game stays playable when sign-in fails | Must | Planned | UC-01 | SCR-01 | CMP-22, CMP-25 | API-01, API-02, API-03 |
+| FR-03 | Sign in anonymously to the backend and sync the profile (name, skin); the game stays playable when sign-in fails | Must | Planned | UC-01 | SCR-01 | CMP-22, CMP-25 | API-01, API-02, API-03, API-10 |
 | FR-04 | Play Offline vs Bot without any network, choosing bot count, level and mode | Must | Partial (O-5) | UC-02 | SCR-01, SCR-05, SCR-09 | CMP-03, CMP-15, CMP-19 | — |
-| FR-05 | Host a LAN match on the device's IP and port | Must | Built (`GameMenu`, LAN dialog) | UC-03 | SCR-06 | CMP-03, CMP-19 | — |
-| FR-06 | Join a LAN match by entering the host's IP (last IP remembered) | Must | Built | UC-04 | SCR-06, SCR-09 | CMP-03, CMP-19 | — |
+| FR-05 | Host a LAN room on the Wi-Fi (port 7777) that others find; the room lists who joined and the host starts the match for everyone | Must | Built (`LobbyScreen.HostLan`, `LanRoom`, `LanDiscovery`) | UC-03 | SCR-06, SCR-19 | CMP-03, CMP-19 | API-30, API-31 |
+| FR-06 | Join a LAN room from the list found on the same Wi-Fi with one tap; by address as a fallback (network part filled in, last address remembered) | Must | Built (`LobbyScreen.JoinLan`, `LanDiscovery`) | UC-04 | SCR-06, SCR-19 | CMP-03, CMP-19 | API-30, API-31 |
 | FR-07 | Create an online room (name, max players, public/private) that gets a room code | Must | Built (`LobbyManager.CreateLobby`) | UC-05 | SCR-02, SCR-03, SCR-04 | CMP-03, CMP-20, CMP-24 | API-28 |
 | FR-08 | Browse public rooms, filter by mode, refresh the list | Must | Built | UC-06 | SCR-02 | CMP-03, CMP-20 | API-28 |
 | FR-09 | Join a room by code, from the list, or with Quick Join (any open room) | Must | Built | UC-06 | SCR-02, SCR-04 | CMP-03, CMP-20 | API-28 |
 | FR-10 | Host configures the match: mode, Quick Match length (30/60/90/120 s), map, bot count and level; kicks players and removes bots | Must | Built (`MatchSettingsPanel`, `MapSelectMenu`) | UC-07 | SCR-04, SCR-05, SCR-06, SCR-08 | CMP-02, CMP-03, CMP-08, CMP-20 | API-28 |
-| FR-11 | Host starts the match; every device loads the same map behind the launch screen | Must | Built (`GameSessionManager`, `LobbyScreen.ShowLaunch`) | UC-07 | SCR-04, SCR-09 | CMP-16, CMP-19, CMP-20 | API-20, API-28 |
+| FR-11 | Host starts the match; every device loads the same map behind the launch screen (online) or with a fade from the LAN room | Must | Built (`GameSessionManager`, `LobbyScreen.ShowLaunch`, `LanRoom.StartMatch`) | UC-07 | SCR-04, SCR-09, SCR-19 | CMP-16, CMP-19, CMP-20 | API-20, API-28 |
 | FR-12 | Aim with the joystick and fire; each shot pushes the ship backwards (recoil); ammo is limited and reloads | Must | Built (`ShipCombat`, `ShipMovement`) | UC-08 | SCR-10 | CMP-05, CMP-11, CMP-14 | API-24, API-27 |
 | FR-13 | Dash in a straight line with 3 stamina charges that refill over time; a dash stops at walls | Must | Built (`ShipArcDash`; O-1) | UC-08 | SCR-10 | CMP-05, CMP-11 | API-25 |
 | FR-14 | Collect power-ups on the map and use them with the POWER button, aiming those that need a direction | Must | Built (`ItemSystem`; O-2) | UC-08 | SCR-10, SCR-16 | CMP-05, CMP-13 | API-22, API-26, API-27 |
@@ -94,14 +98,15 @@ MoSCoW was checked against the code and confirmed in chapter 2 (28 Must, 3 Shoul
 | FR-22 | AI-02: three bot levels (Easy, Normal, Hard) set by ScriptableObject parameters; one level for every bot in the match | Must | Partial (O-6) | UC-18, UC-07 | SCR-05 | CMP-15, CMP-18 | — |
 | FR-23 | AI-03: the host adds bots to LAN and Online rooms; bots run on the host and sync like players | Must | Built (`LobbyManager`, `Bots.SavedLanCount`) | UC-07 | SCR-04, SCR-05, SCR-06 | CMP-15, CMP-20 | API-28 |
 | FR-24 | Detect a lost connection within 5 s, show the connection-lost panel and return to the menu without a crash; announce players who leave | Must | Partial (`MatchHud.UpdateConnectionLost`, `NetworkManagerGuard`; transport disconnect timeout is 30 s, O-12) | UC-13 | SCR-13 | CMP-04, CMP-19 | — |
-| FR-25 | Save every finished match locally and upload it to the backend when online (offline-first queue, no duplicates) | Must | Planned | UC-14 | SCR-12, SCR-17 | CMP-22, CMP-23 | API-04 |
-| FR-26 | View one's own match history and totals (matches, wins, kills per mode) | Must | Planned | UC-14 | SCR-17 | CMP-22, CMP-23 | API-05 |
+| FR-25 | Save every finished match locally and upload it to the backend when online (offline-first queue, no duplicates) | Must | Planned | UC-14 | SCR-12, SCR-17 | CMP-08, CMP-22, CMP-23 | API-04, API-20 |
+| FR-26 | View one's own match history and totals (matches, wins, kills per mode) | Must | Planned | UC-14 | SCR-17 | CMP-22, CMP-23 | API-05, API-11 |
 | FR-27 | View a leaderboard per mode | Should | Planned | UC-15 | SCR-18 | CMP-22 | API-06 |
 | FR-28 | Settings saved on the device: language (EN/VI), master/music/SFX volume, frame-rate cap (30/60/120), vibration, button size (80–130%), left-handed layout, aim assist | Must | Built (`GameSettings`, `SettingsPanel`) | UC-16 | SCR-14 | CMP-02, CMP-06, CMP-17 | — |
 | FR-29 | Learn the game: tutorial pages, on-screen control hints, power-up guide | Must | Built (`TutorialPanel`, `ControlHintOverlay`, `PowerUpGuideMenu`) | UC-17 | SCR-15, SCR-16 | CMP-02, CMP-05 | — |
 | FR-30 | Link the anonymous profile to an email account to keep it on another device | Could | Planned | UC-01 | SCR-14 | CMP-22, CMP-25 | API-07 |
 | FR-31 | Bullets bounce once off walls (`r = d − 2(d·n)n`) and Hard bots plan one-bounce shots (O-10) | Should | Planned | UC-08, UC-18 | SCR-10 | CMP-14, CMP-15 | API-24 |
 | FR-32 | The host sets a different level for each bot in a room (O-11) | Should | Planned | UC-07 | SCR-04, SCR-05 | CMP-03, CMP-15, CMP-20 | API-28 |
+| FR-33 | Delete one's online data (anonymous account, profile, uploaded results) from Settings after a confirmation; the match history on the phone is erased with it (O-14) | Must | Planned | UC-01 | SCR-14 | CMP-02, CMP-22, CMP-23, CMP-25 | API-09 |
 
 **Won't (this version), listed in the MoSCoW table of chapter 2 without an FR:** AI-04 AI Coach (future direction), AI-05 machine-learning bot (future direction), The Twin / Spectre / Nova ships, Team mode, spectator mode, host migration, lobby upgrade system and Armor, Mine and Clone power-ups, nebulae, asteroids and breakable blocks. **Could:** iOS on a real device, email link (FR-30), Classic map pool chosen by the host, more maps.
 
@@ -118,10 +123,10 @@ Thresholds are targets; chapter 3 adds the test device, tool and procedure for e
 | NFR-05 | Offline | Offline vs Bot starts and finishes a match in airplane mode | Manual test in airplane mode | FR-04, FR-21, FR-22 |
 | NFR-06 | Security | No secrets in the app or repo; every backend call over HTTPS; the session token is stored only in device storage, never logged (OWASP MASVS-STORAGE, MASVS-NETWORK) | Secret scan of the repo; proxy check of traffic; code review | FR-03, FR-25–FR-27 |
 | NFR-07 | Permissions | Android declares only normal (install-time) permissions: INTERNET, VIBRATE and the network-state permission Unity adds, no runtime permission; iOS asks for Local Network only when LAN is first used | `aapt dump permissions`; iOS Info.plist | FR-05, FR-06, FR-28 |
-| NFR-08 | Platform | Runs on Android 8.0 (API 26) or later and targets Android 16 (API 36), which Google Play requires of new apps and updates since 2026-08-31; ARM64; iOS (Could) minimum 15.0; landscape (the working copy has Minimum API Level 36 and Target Automatic, to fix in the Editor, chapter 3 section 3.9) | Player Settings; merged manifest (`minSdkVersion`, `targetSdkVersion`); install on the oldest test device | All |
+| NFR-08 | Platform | Runs on Android 8.0 (API 26) or later and targets Android 16 (API 36), which Google Play requires of new apps and updates since 2026-08-31; ARM64; iOS (Could) minimum 15.0; landscape (Player Settings set to minimum 26 and target 36 on 2026-11-04) | Player Settings; merged manifest (`minSdkVersion`, `targetSdkVersion`); install on the oldest test device | All |
 | NFR-09 | Accessibility | Touch targets ≥ 48 dp, text contrast ≥ 4.5:1 (WCAG 2.2 SC 1.4.3), icons, HUD, joysticks and button borders ≥ 3:1 against their background (SC 1.4.11), 6+ player colours distinguishable with deuteranopia/protanopia | Contrast checker on the design tokens and mockups; colour-blind simulator | SCR-01–SCR-18 |
 | NFR-10 | Battery | ≤ 8% battery per 15 minutes of play at the 60 FPS cap; a 30 FPS option exists | Android battery stats over 15 minutes, full brightness fixed | FR-12–FR-17, FR-28 |
-| NFR-11 | Screens | Every screen usable from 16:9 to 21:9 and on 4:3 tablets, inside the notch safe area, with no clipped text | Device Simulator presets + 2 real phones | SCR-01–SCR-18 |
+| NFR-11 | Screens | Every screen usable from 16:9 to 21:9 and on 4:3 tablets, inside the notch safe area, with no clipped text | Device Simulator presets + 2 real phones | SCR-01–SCR-19 |
 | NFR-12 | Network data | Online play uses ≤ 3 MB per client for a 2-minute Quick Match | Android data usage per app | FR-07–FR-11 |
 | NFR-13 | Responsiveness | Backend calls p95 ≤ 800 ms, timeout 10 s, never block a menu or a match; every wait shows a loading state within 100 ms | Request timing logs; screen recording | FR-03, FR-25–FR-27 |
 | NFR-14 | Offline-first sync | Queued results upload within 30 s after the network returns; a retried upload never creates a duplicate | Toggle airplane mode; check backend rows | FR-25 |
@@ -140,7 +145,7 @@ Actors: **Player** (primary), **Host** (a Player who owns the room; generalizes 
 
 | ID | Use case | Primary actor | Secondary actors | FR |
 | --- | --- | --- | --- | --- |
-| UC-01 | Set up the pilot profile | Player | Backend | FR-01, FR-02, FR-03, FR-30 |
+| UC-01 | Set up the pilot profile | Player | Backend | FR-01, FR-02, FR-03, FR-30, FR-33 |
 | UC-02 | Play Offline vs Bot | Player | AI Bot | FR-04, FR-21, FR-22 |
 | UC-03 | Host a LAN match | Host | — | FR-05 |
 | UC-04 | Join a LAN match | Player | — | FR-06 |
@@ -170,19 +175,20 @@ Relationships for the diagram (Figure 2.1): Host generalizes Player; UC-09 and U
 | SCR-03 | Create room dialog | `LobbyScreen.BuildCreateDialog` | Built | FR-07 |
 | SCR-04 | Room (waiting room) | `LobbyScreen.ShowRoom` | Built | FR-07, FR-09, FR-10, FR-11, FR-23, FR-32 |
 | SCR-05 | Match settings panel | `UI/Menu/MatchSettingsPanel.cs` | Built | FR-04, FR-10, FR-22, FR-23, FR-32 |
-| SCR-06 | LAN play dialog | `LobbyScreen.BuildLanDialog` | Built | FR-05, FR-06, FR-10, FR-23 |
+| SCR-06 | LAN play dialog (rooms found on this Wi-Fi, HOST A ROOM, join by address) | `LobbyScreen.BuildLanDialog` | Built | FR-05, FR-06, FR-10, FR-23 |
 | SCR-07 | Ship skin picker | `UI/Menu/ShipSkinMenu.cs` | Built | FR-02 |
 | SCR-08 | Map picker | `UI/Menu/MapSelectMenu.cs` | Built | FR-10 |
-| SCR-09 | Launch screen (overlay with a gameplay tip while the map loads) | `LobbyScreen.BuildLaunchOverlay`, `ShowLaunch` | Built | FR-04, FR-06, FR-11 |
+| SCR-09 | Launch screen (overlay with a gameplay tip while the map loads) | `LobbyScreen.BuildLaunchOverlay`, `ShowLaunch` | Built | FR-04, FR-11 |
 | SCR-10 | Match HUD and touch controls | `UI/Match/MatchHud.cs`, `PlayerStatusHud.cs`, `UI/Mobile/MobileControls.cs` | Built | FR-12–FR-17, FR-21, FR-31 |
 | SCR-11 | Pause menu | `UI/Menu/GameMenu.cs` | Built | FR-20 |
 | SCR-12 | Result screen | `MatchHud` (ResultWindow) | Built | FR-15, FR-16, FR-18, FR-19, FR-25 |
 | SCR-13 | Connection-lost panel | `MatchHud` (ConnectionLostPanel) | Built | FR-24 |
-| SCR-14 | Settings | `UI/Menu/SettingsPanel.cs` | Built | FR-28, FR-30 |
+| SCR-14 | Settings | `UI/Menu/SettingsPanel.cs` | Built (DELETE ONLINE DATA Planned) | FR-28, FR-30, FR-33 |
 | SCR-15 | Tutorial and control hints | `UI/Menu/TutorialPanel.cs`, `UI/Mobile/ControlHintOverlay.cs` | Built | FR-29 |
 | SCR-16 | Power-up guide | `UI/Menu/PowerUpGuideMenu.cs` | Built | FR-14, FR-29 |
 | SCR-17 | Match history | — | Planned | FR-25, FR-26 |
 | SCR-18 | Leaderboard | — | Planned (Should) | FR-27 |
+| SCR-19 | LAN room (waiting room: players, bots, match settings, START, LEAVE; added 2026-11-04) | `UI/Lobby/LanRoom.cs` | Built | FR-05, FR-06, FR-10, FR-11, FR-23 |
 
 ### Table 4.5 — Architecture Components
 
@@ -192,7 +198,7 @@ Paths are under `Assets/_Project/Scripts/`.
 | --- | --- | --- | --- | --- |
 | CMP-01 | Pixel UI kit (drawing, font, buttons, windows) | Presentation | `UI/Common/PixelUI.cs`, `PixelFont.cs`, `ScreenFx.cs` (and the other helpers in `UI/Common/`) | Built |
 | CMP-02 | Menu screens | Presentation | `UI/Menu/*` | Built |
-| CMP-03 | Lobby UI | Presentation | `UI/Lobby/*` | Built |
+| CMP-03 | Lobby UI | Presentation | `UI/Lobby/*` (`LobbyScreen`, `LanRoom`, `LanDiscovery`), `UI/Common/CopyOnTap.cs` | Built |
 | CMP-04 | Match HUD, result and connection-lost panels | Presentation | `UI/Match/*` | Built |
 | CMP-05 | Touch controls and hints | Presentation | `UI/Mobile/*` | Built |
 | CMP-06 | Localization | Presentation | `UI/Common/Loc.cs` | Built |
@@ -219,27 +225,33 @@ Paths are under `Assets/_Project/Scripts/`.
 
 ### Table 4.6 — Interfaces
 
-Backend paths are provider-neutral here; chapter 5 maps them to Supabase (O-4).
+Backend paths are provider-neutral here; chapter 5 maps them to Supabase (O-4). API-09–API-11 and API-29 were added with chapter 5 (2026-11-03).
 
 | ID | Interface | Direction | Purpose | FR | Status |
 | --- | --- | --- | --- | --- | --- |
 | API-01 | `POST /auth/anonymous` | App → Backend | Anonymous sign-in, returns a session token | FR-03 | Planned |
 | API-02 | `GET /profiles/me` | App → Backend | Read the profile | FR-03 | Planned |
 | API-03 | `PUT /profiles/me` | App → Backend | Save name and skin | FR-01, FR-02, FR-03 | Planned |
-| API-04 | `POST /matches` | App → Backend | Upload one match result (client match ID makes it idempotent) | FR-25 | Planned |
+| API-04 | `POST /matches` | App → Backend | Upload one match result (the host's match ID plus the player makes it idempotent, O-15) | FR-25 | Planned |
 | API-05 | `GET /matches?limit=20&before=` | App → Backend | Own match history, paged | FR-26 | Planned |
 | API-06 | `GET /leaderboard?mode=&limit=` | App → Backend | Leaderboard per mode | FR-27 | Planned (Should) |
 | API-07 | `POST /auth/link-email` | App → Backend | Link the profile to an email | FR-30 | Planned (Could) |
 | API-08 | `POST /coach/analyze` | App → Backend → LLM | AI Coach tips | — (AI-04) | Future direction |
-| API-20 | Named message `MatchState` | Host → all | Match phase, mode, timer, countdown, scores | FR-11, FR-15–FR-18 | Built |
+| API-09 | `DELETE /profiles/me` | App → Backend | Delete the anonymous account, profile and uploaded results (O-14) | FR-33 | Planned |
+| API-10 | `POST /auth/refresh` | App → Backend | Renew the session with the refresh token, so the profile is kept when the access token expires | FR-03 | Planned |
+| API-11 | `GET /profiles/me/totals` | App → Backend | Own totals per mode (matches, wins, draws, kills, deaths) | FR-26 | Planned |
+| API-20 | Named message `MatchState` | Host → all | Match phase, mode, timer, countdown, scores; plus the match ID (O-15) | FR-11, FR-15–FR-18, FR-25 | Built (match ID Planned) |
 | API-21 | Named message `KillFeed` | Host → all | Kill and suicide announcements | FR-15, FR-16 | Built |
 | API-22 | Named messages `ItemState`, `ItemSound` | Host → all / owner | Power-ups on the map and in use | FR-14 | Built |
 | API-23 | Named messages `AstroClash.RematchReady`, `AstroClash.RematchCount` | Client → host, host → all | Rematch vote | FR-19 | Built |
-| API-24 | `ShipCombat.ShootServerRpc` / `ShootClientRpc`, `ShipMovement.SetLookDirectionServerRpc` | Client → host → all | Aim and fire | FR-12, FR-21 | Built |
-| API-25 | `ShipArcDash.ServerTryActivateServerRpc`, `ServerTryDeactivateServerRpc`, `ArcDashActivateClientRpc`, `ArcDashDeactivateClientRpc`, `InterruptKnockbackClientRpc` | Client → host → all | Dash | FR-13, FR-21 | Built |
+| API-24 | `ShipCombat.ShootServerRpc` / `ShootClientRpc` / `PilotThrustClientRpc`, `ProjectileBase.InitClientRpc`, `ShipMovement.SetLookDirectionServerRpc` | Client → host → all | Aim and fire | FR-12, FR-21 | Built |
+| API-25 | `ShipArcDash.ServerTryActivateServerRpc`, `ServerTryDeactivateServerRpc`, `SetDirectionServerRpc`, `ArcDashActivateClientRpc`, `ArcDashDeactivateClientRpc`, `InterruptKnockbackClientRpc` | Client → host → all | Dash | FR-13, FR-21 | Built |
 | API-26 | `ShipPowerUpInventory.TryConsumePowerUpServerRpc` | Client → host | Use the held power-up | FR-14, FR-21 | Built |
 | API-27 | NetworkVariables: `Health.CurrentHealth`, `HasShield`, `IsPilot`; `ShipCombat.Ammo`; `ShipNetwork.playerName`, `skinIndex`, `botId`; `ShipPowerUpInventory.heldPowerUp` | Host → all | Replicated ship state | FR-02, FR-12, FR-14–FR-16 | Built |
 | API-28 | Unity Lobby data (map, bots, bot level, mode, match length) and Relay join code | App ↔ Unity Lobby/Relay | Room setup and connection | FR-07–FR-11, FR-23 | Built |
+| API-29 | `ShipNetwork.SyncPlayerSnapshotClientRpc`, `PlayDeathEffectsClientRpc` | Host → all | A ship's authoritative position and velocity after a hit or item push; death effects | FR-12, FR-14–FR-16 | Built |
+| API-30 | Named messages `AstroClash.LanHello`, `AstroClash.LanRoster` | Client → host, host → all | LAN room: a joining player's name; the roster, bot count and match summary (every 1 s) | FR-05, FR-06 | Built |
+| API-31 | LAN room finder: UDP probe `ASTRO_CLASH_FIND_1` to every address of the local /24 on port 47777, reply `ASTRO_CLASH_ROOM_1\|name\|players\|bots\|summary\|port` | Phone ↔ LAN host (outside NGO) | Find LAN rooms without typing an address | FR-05, FR-06 | Built |
 
 ## 5. Chapter Outlines
 
@@ -315,20 +327,25 @@ Game depth: frame budget 16.6 ms, fixed timestep for physics, object pooling and
 
 | Section | Content | Excellent phrase |
 | --- | --- | --- |
-| 5.1 ERD | Figure 5.1: Player, PlayerSettings (local), Match, MatchParticipant, ShipSkin, LeaderboardEntry (view), SyncQueueItem (local); keys and cardinality | ERD/data model |
-| 5.2 Data dictionary | Every field: type, constraint, source FR | ERD/data model |
-| 5.3 Local storage strategy | Real PlayerPrefs keys (`Player.Name`, `Settings.*`, `Bots.*`, `Match.*`, last LAN IP/port); JSON files for history and the sync queue; ScriptableObjects for balance data; why each | Local storage strategy |
-| 5.4 Sync and conflict rules | Offline-first queue, idempotent upload, last-write-wins for the profile, server-computed leaderboard | Local storage strategy |
-| 5.5 REST API contract | API-01–API-07: method, URL, auth, request JSON, response JSON | API contract |
-| 5.6 Error codes | 400/401/404/409/429/500/503 per endpoint and how the app handles each (retry, re-sign-in, keep in queue, message) | Error codes |
-| 5.7 Internal network API | API-20–API-28: message, sender, receiver, payload fields, frequency | API contract (depth) |
-| 5.8 Balance data model | ScriptableObject fields for bots, match rules, dash, items (O-6) | Data model (depth) |
+| 5.1 Where the data lives | Build, PlayerPrefs, JSON file, network session, backend; source of truth of each | Local storage strategy |
+| 5.2 ERDs | Figure 5.1 backend (auth users, profiles, ship skins, matches, match participants) with keys and cardinality; Figure 5.2 data on the phone | ERD/data model |
+| 5.3 Data dictionary | Every field: type, constraint, source class, FR; read models; capacity | ERD/data model |
+| 5.4 Local storage strategy | Every real PlayerPrefs key; the match history JSON file and its safety rules; why each storage | Local storage strategy |
+| 5.5 Sync and conflict rules | Upload states (Figure 5.3), source of truth and conflict rule per data, shared match ID (O-15), flush, backoff, deletion (O-14) | Local storage strategy |
+| 5.6 Row Level Security | Access rules per table and function | API contract (auth) |
+| 5.7 REST API contract | API-01–API-11: neutral path, Supabase request, auth, request and response JSON | API contract |
+| 5.8 Error codes | Policy per status and handling of 400/401/429/500/503 per endpoint | Error codes |
+| 5.9 Internal network API | API-20–API-29: RPCs, NetworkVariables, named-message layouts, Lobby keys, bandwidth budget | API contract (depth) |
+| 5.10 Balance data model | ScriptableObject schemas (O-6) | Data model (depth) |
+| 5.11 Gaps before A02 | Feeds section 7.4 | (honest status) |
+
+**Written** in `ch5-data-and-api.md` (2026-11-03).
 
 ### Chapter 6 — UI/UX and Mockups (1.6, 15 points)
 
 | Section | Content | Excellent phrase | Needs from the team |
 | --- | --- | --- | --- |
-| 6.1 Information architecture | Navigation map of SCR-01–SCR-18 | Complete user flows | — |
+| 6.1 Information architecture | Navigation map of SCR-01–SCR-19 | Complete user flows | — |
 | 6.2 User flows | Figure 6.x: first launch → name → title → Practice / LAN / Online → room → match → result → rematch or leave; error branches | Complete user flows | — |
 | 6.3 Low-fidelity stage | Paper wireframes of key screens | (process evidence) | `TODO(team)`: photos (Khôi) |
 | 6.4 Design system | Tokens: palette hex values from `PixelUI`, VT323 type scale, 8-unit grid; components and their states (default, pressed, disabled, error, empty) | Consistent hi-fi mockups | — |
@@ -339,6 +356,9 @@ Game depth: frame budget 16.6 ms, fixed timestep for physics, object pooling and
 | 6.9 Accessibility | Checklist: text contrast 4.5:1 and non-text contrast 3:1 (WCAG 2.2), touch targets, colour-blind palette, left-handed layout, button size, language; system font scaling and TalkBack labels, which a Unity canvas does not get for free, stated as known limits with the reason and what the game does instead | Accessibility considered | — |
 | 6.10 Micro-interactions and game feel | Trigger → rules → feedback for hits, kills, dash, low ammo; haptics | (supports hi-fi quality) | — |
 | 6.11 Usability evaluation | Moderated test on the prototype or build; Nielsen heuristics pass/fail | (supports Excellent) | `TODO(team)`: results (task REP-02, team, to split) |
+| 6.12 Gaps before A02 | Where today's UI misses this design; feeds section 7.4 | (honest status) | — |
+
+**Written** in `ch6-ui-ux.md` (2026-11-04). Figures 6.1–6.6 are Mermaid flows (DRW-15, DRW-16); Figures 6.7–6.26 are image slots for the paper wireframes, the design system sheet and one mockup board per screen (DRW-17–DRW-19).
 
 ### Chapter 7 — Traceability and Document Quality (1.7, 10 points)
 
@@ -371,7 +391,7 @@ Game depth: frame budget 16.6 ms, fixed timestep for physics, object pooling and
 | Baseline measurements of today's build (startup, FPS, APK size, RTT, battery) | 3.2 | Huy | 2026-11-06 |
 | Data each Unity service and the backend send off the device | 3.6 (NFR-19) | Huy | 2026-11-05 |
 | Lo-fi wireframe photos | 6.3 | Khôi | 2026-11-04 |
-| Figma hi-fi mockups for SCR-01–SCR-18 and the prototype link | 6.6, 6.7 | Khôi | 2026-11-08 |
+| Figma hi-fi mockups for SCR-01–SCR-19 and the prototype link | 6.6, 6.7 | Khôi | 2026-11-08 |
 | Usability test results | 6.11 | Team (REP-02, to split) | 2026-11-09 |
 
 ## 7. Code Work This Specification Commits To (before A02)
@@ -382,7 +402,7 @@ Every Must below is Partial or Planned, so A02 criterion 2.1 fails if it is not 
 | --- | --- | --- |
 | ~~Rename UI labels `DEATHMATCH` / `ROUNDS` to Quick Match / Classic~~ **Done 2026-11-02** (UI labels, tutorial, power-up guide, `Loc`: TRẬN NHANH / CỔ ĐIỂN; enum names and PlayerPrefs keys unchanged) | FR-08, FR-10, FR-15, FR-16 | Small |
 | ~~Rename the lobby QUICK MATCH button to QUICK JOIN~~ **Done 2026-11-02** (`LobbyScreen`, `LobbyManager.QuickJoin`, `Loc`) | FR-09 | Small |
-| Set Minimum API Level to 26 and Target API Level to 36 in Player Settings (in the Unity Editor, not by editing the `.asset` file) | NFR-08 | Small |
+| ~~Set Minimum API Level to 26 and Target API Level to 36 in Player Settings~~ **Done 2026-11-04** (in the Unity Editor; the test build checks the manifest) | NFR-08 | Small |
 | Rewrite `BotBrain` as an explicit 6-state FSM with Evade (predicted bullet collision) and a development-build overlay that shows each bot's state (AC-21.8) | FR-21, FR-22 | Large |
 | Set the Unity Transport disconnect timeout to 5 s (O-12) | FR-24, NFR-04 | Small |
 | Relay over DTLS (`isSecure`) on host and client; remove the player-ID log line from `NetworkBootstrap` | NFR-06 | Small |
@@ -393,8 +413,13 @@ Every Must below is Partial or Planned, so A02 criterion 2.1 fails if it is not 
 | Should: a level per bot in the room (O-11) | FR-32 | Small |
 | Move bot, match, dash and aim-assist numbers into ScriptableObjects | FR-22, O-6 | Medium |
 | Practice setup (bot count, level, mode) and starting Unity Services only for the online lobby | FR-04, NFR-05 | Medium |
-| Backend: anonymous sign-in, profile, match upload, history, leaderboard | FR-03, FR-25–FR-27 | Large |
+| Backend: anonymous sign-in and refresh, profile, match upload, history and totals, leaderboard, deletion (chapter 5: tables, Row Level Security, functions, `ApiClient`, `MatchHistoryStore`) | FR-03, FR-25–FR-27, FR-33 | Large |
+| Host creates a match ID at match start and sends it in `MatchState` (O-15) | FR-25 | Small |
+| DELETE ONLINE DATA in Settings with a confirmation (O-14) | FR-33 | Small |
 | Match history screen with loading/empty/error states | FR-26 | Medium |
+| UI fixes of chapter 6 section 6.12: input, slider and joystick borders to 3:1; lobby offline state; LAN address check; HISTORY / LEADERBOARD buttons; result sync line, button order and victory/defeat sounds; hint for a room with only the host | NFR-09, NFR-13, FR-06, FR-18, FR-25–FR-27 | Small each |
+| If O-16 is accepted: menu touch targets and caption sizes | NFR-09 | Medium |
+| If O-17 is accepted: recolour 4 ship sprites and their tints | NFR-09 | Medium (art) |
 | Fix the README build instructions (the A02 build gate) | NFR-08 | Small |
 
 ## Rubric Check (coverage of every Excellent phrase)
@@ -412,13 +437,13 @@ Every Must below is Partial or Planned, so A02 criterion 2.1 fails if it is not 
 | 1.4 | In-app architecture | 4.3, 4.4, Table 4.5 | Written |
 | 1.4 | Sequence diagrams for main flows | 4.5 (SD-1–SD-5), 4.6 (ST-1–ST-3) | Written |
 | 1.4 | Justified technology choices | 4.7, 4.8 | Written |
-| 1.5 | ERD/data model | 5.1, 5.2 | Planned |
-| 1.5 | Local storage strategy | 5.3, 5.4 | Planned |
-| 1.5 | API contract (endpoints, request/response, error codes) | 5.5–5.7, Table 4.6 | Planned |
-| 1.6 | Complete user flows | 6.1, 6.2 | Planned |
-| 1.6 | Consistent hi-fi mockups following Material/HIG | 6.4, 6.6, 6.8 | `TODO(team)` Figma |
-| 1.6 | Loading/empty/error states | 6.5 | Planned |
-| 1.6 | Clickable prototype | 6.7 | `TODO(team)` Figma |
-| 1.6 | Accessibility considered | 6.9, NFR-09 | Planned |
+| 1.5 | ERD/data model | 5.2, 5.3, 5.10 | Written (`ch5-data-and-api.md`, 2026-11-03); figures to export (DRW-13, DRW-14) |
+| 1.5 | Local storage strategy | 5.1, 5.4, 5.5 | Written |
+| 1.5 | API contract (endpoints, request/response, error codes) | 5.6–5.9, Table 4.6 | Written |
+| 1.6 | Complete user flows | 6.1, 6.2 | Written (`ch6-ui-ux.md`, 2026-11-04); Figures 6.1–6.6 to export (DRW-15, DRW-16) |
+| 1.6 | Consistent hi-fi mockups following Material/HIG | 6.4, 6.6, 6.8 | Tokens, frame list and Material/HIG mapping written; images `TODO(team)` Figma (DRW-18, DRW-19) |
+| 1.6 | Loading/empty/error states | 6.5 | Written (all 19 screens) |
+| 1.6 | Clickable prototype | 6.7 | Six flows specified; link `TODO(team)` (DRW-20) |
+| 1.6 | Accessibility considered | 6.9, NFR-09 | Written; computed contrast and colour-blind checks; O-16, O-17 open |
 | 1.7 | Requirement → use case → screen → component matrix | 7.1, Table 4.1 columns | Skeleton done here |
 | 1.7 | Consistent, professional presentation | Section 1 settings, 7.2, 7.3, front matter | Planned |

@@ -52,7 +52,7 @@ Thống kê trận được thu trong `MatchStats.cs` (có thể làm đầu và
 | Cách | Tình trạng |
 | --- | --- |
 | Offline đấu bot | Nút **LUYỆN TẬP** ở màn hình chính mở một trận riêng trên `127.0.0.1` với 3 bot (`LobbyScreen.HostPractice`). Chưa kiểm chứng khi điện thoại tắt hẳn mạng (`NetworkBootstrap` khởi tạo Unity Services lúc mở app). |
-| LAN | Theo IP (và Tailscale); host thêm được bot (`Bots.SavedLanCount`). |
+| LAN | Từ commit `60f1dfa` trên `feature/ios-port` (04/11/2026, chưa vào `dev`): HOST A ROOM mở phòng chờ LAN (`LanRoom`: tên người chơi, bot, luật, START, LEAVE), còn LAN PLAY tự liệt kê các phòng cùng Wi-Fi (`LanDiscovery`, gửi gói UDP tới cả mạng /24 qua cổng 47777, unicast nên iOS chỉ cần quyền Local Network). Vào bằng địa chỉ vẫn còn làm đường dự phòng (cổng cố định 7777, tự điền phần mạng, địa chỉ thiếu bị chặn); Tailscale vẫn dùng được qua địa chỉ. Host thêm được bot (`Bots.SavedLanCount`). |
 | Online | Unity Lobby + Relay trong bản mobile (`LobbyManager`, `RelayManager`); host chọn số bot và mức bot trong lobby. |
 
 **Bot AI** (`Ships/Bots/BotBrain.cs`, `Bots.cs`)

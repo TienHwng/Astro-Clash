@@ -8,6 +8,9 @@
 //   "title Figure 2.2 - Title" line works too. The figure is named fig-<chapter>-<n>-<slug>, the slug made from the
 //   caption (figureName below), e.g. fig-2-1-use-case-diagram. Its source is written to figures/src/<name>.puml or
 //   .mmd, and the report shows figures/<name>.png (or .pdf) once someone exports it, or a TODO box until then.
+// - The same caption before an image line "![what to add](path)" makes a numbered figure for a picture with no
+//   text source (a mockup, a photo). It is named from the caption the same way, the path is ignored, and the
+//   TODO box shows the alt text until figures/<name>.png exists.
 // - Blockquotes before the first "##" heading are authoring notes and are dropped; later ones become quotes.
 // - A heading that starts with a number ("2.3 Use Case Specifications") is numbered by LaTeX; others are not.
 
@@ -124,7 +127,13 @@ function columnSpec(rows) {
 	const excess = fractions.reduce((a, b) => a + b, 0) - 1;
 	const flexible = fractions.map((f, col) => f - minimums[col]);
 	const slack = flexible.reduce((a, b) => a + b, 0);
-	if (excess > 0 && slack > 0) fractions = fractions.map((f, col) => f - excess * flexible[col] / slack);
+	if (excess > 0 && slack >= excess) fractions = fractions.map((f, col) => f - excess * flexible[col] / slack);
+	// When the minimums alone pass the line width (many columns of long words), share the line in their proportion
+	// instead; taking more than the slack would give a column a negative width.
+	else if (excess > 0) {
+		const minimumSum = minimums.reduce((a, b) => a + b, 0);
+		fractions = minimums.map(m => m / minimumSum);
+	}
 	return '@{}' + fractions.map(f =>
 		`>{\\raggedright\\arraybackslash}p{\\dimexpr ${f.toFixed(3)}\\linewidth-2\\tabcolsep\\relax}`).join('') + '@{}';
 }
@@ -143,7 +152,10 @@ function table(rows, caption, label) {
 	lines.push(`\\multicolumn{${n}}{@{}l}{\\textit{${caption ? 'Table \\thetable{} ' : ''}(continued)}} \\\\`);
 	lines.push('\\toprule', head, '\\midrule', '\\endhead', '\\bottomrule', '\\endlastfoot');
 	for (const r of body) lines.push(r.map(inline).join(' & ') + ' \\\\');
-	lines.push('\\end{longtable}', '\\endgroup', '');
+	lines.push('\\end{longtable}');
+	// longtable steps the table counter even without a caption; undo it so the numbers match the Markdown captions.
+	if (!caption) lines.push('\\addtocounter{table}{-1}');
+	lines.push('\\endgroup', '');
 	return lines.join('\n');
 }
 
@@ -274,6 +286,19 @@ export function convert(md, options) {
 				label = `tab:${pendingCaption.number}`;
 			}
 			out.push(table(rows, caption, label));
+			pendingCaption = null;
+			continue;
+		}
+
+		const image = /^!\[([^\]]*)\]\(([^)]*)\)\s*$/.exec(line.trim());
+		if (image) {
+			flushAll();
+			figureCount++;
+			const caption = pendingCaption && pendingCaption.kind === 'Figure' ? pendingCaption.title : image[1];
+			const name = figureName(chapter, figureCount, caption);
+			out.push('\\begin{figure}[htbp]', '  \\centering',
+				`  \\astroimage{${name}}{${inline(image[1] || 'add this image')}}`,
+				`  \\caption{${inline(caption || name)}}\\label{fig:${name}}`, '\\end{figure}', '');
 			pendingCaption = null;
 			continue;
 		}
