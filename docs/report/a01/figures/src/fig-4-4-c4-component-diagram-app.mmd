@@ -41,6 +41,17 @@ flowchart TB
     P -->|"plain data: settings, room list"| DA
     D -->|"reads balance data, sends network state"| DA
     DA -->|"HTTPS, UDP"| X
+    c05 -->|"aim, fire, dash"| c11
+    c04 -->|"reads MatchSnapshot"| c08
+    c15 -->|"same calls as a player"| c11
+    c11 -->|"ServerRpc, NetworkVariables"| c21
+    c08 -->|"MatchState message"| c19
+    c21 --> c19
+    c03 -->|"room list, join, start"| c20
+    c10 -->|"finished match"| c23
+    c23 --> c22
+    c22 -->|"HTTPS"| c25
+    c20 -->|"Lobby, Relay"| c24
     c25 -.-> c26
     classDef planned stroke-dasharray: 4 3
     classDef future stroke-dasharray: 10 5

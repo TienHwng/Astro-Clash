@@ -8,11 +8,11 @@ This chapter answers the question chapter 4 leaves open: \emph{what data does As
 
 \section{Where the Data Lives}
 
-Astro Clash keeps data in four places. Each kind of data has exactly one \emph{source of truth}; every other copy is derived from it and can be rebuilt (chapter 4, section 4.3.5).
+Astro Clash keeps data in five stores: one in the build, two on the phone, one in the running match and one on the backend. Each kind of data has exactly one \emph{source of truth}; every other copy is derived from it and can be rebuilt (chapter 4, section 4.3.5).
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.149\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.197\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.206\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.149\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.167\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.131\linewidth-2\tabcolsep\relax}@{}}
-\caption[The four data stores]{The four data stores}\label{tab:5.1} \\
+\caption[The five data stores]{The five data stores}\label{tab:5.1} \\
 \toprule
 \textbf{Store} & \textbf{Technology} & \textbf{What it holds} & \textbf{Lifetime} & \textbf{Source of truth for} & \textbf{Status} \\
 \midrule
@@ -76,7 +76,7 @@ Figure 5.2 is the data the app keeps on the phone. PlayerPrefs entries are group
 
 \astrofigure{fig-5-2-data-model-phone}{Data model on the phone}{src/fig-5-2-data-model-phone.mmd}
 
-Each \texttt{LOCAL\_\allowbreak{}MATCH\_\allowbreak{}RECORD} maps one to one onto a \texttt{MATCH\_\allowbreak{}PARTICIPANTS} row plus the shared fields of its \texttt{MATCHES} row; the field names are the same on both sides (Table 5.8), so the upload is a copy, not a translation.
+Each \texttt{LOCAL\_\allowbreak{}MATCH\_\allowbreak{}RECORD} maps one to one onto a \texttt{MATCH\_\allowbreak{}PARTICIPANTS} row plus the shared fields of its \texttt{MATCHES} row; the field names are the same on both sides (Tables 5.5 and 5.6), so the upload is a copy, not a translation.
 
 \section{Data Dictionary}
 
@@ -382,7 +382,7 @@ Why not let the host upload everyone's results: the host does not know the other
 The app reaches the database directly through PostgREST with Supabase's publishable \emph{anon} key, so the database itself must decide what each player may read and write. Row Level Security (RLS) is enabled on every table; \texttt{auth.\allowbreak{}uid()} is the account ID inside the caller's access token.
 
 \begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.181\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.272\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.161\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.131\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.256\linewidth-2\tabcolsep\relax}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.181\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.229\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.241\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.131\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.219\linewidth-2\tabcolsep\relax}@{}}
 \caption[Access rules per table]{Access rules per table}\label{tab:5.10} \\
 \toprule
 \textbf{Table or object} & \textbf{Read} & \textbf{Insert} & \textbf{Update} & \textbf{Delete} \\
@@ -397,8 +397,8 @@ The app reaches the database directly through PostgREST with Supabase's publisha
 \endlastfoot
 \texttt{profiles} & Own row (\texttt{id = auth.\allowbreak{}uid()}) & Own row only & Own row only; \texttt{id} cannot change & Only through \texttt{delete\_\allowbreak{}my\_\allowbreak{}account} (API-09) \\
 \texttt{ship\_\allowbreak{}skins} & Everyone, signed in or not & Nobody (seeded by the team) & Nobody & Nobody \\
-\texttt{matches} & Rows of matches the caller took part in & Only inside \texttt{submit\_\allowbreak{}match\_\allowbreak{}result}, with \texttt{created\_\allowbreak{}by = auth.\allowbreak{}uid()} & Nobody & Only through \texttt{delete\_\allowbreak{}my\_\allowbreak{}account} (matches left with no participant) \\
-\texttt{match\_\allowbreak{}participants} & Own rows (\texttt{player\_\allowbreak{}id = auth.\allowbreak{}uid()}) & Own rows only, inside \texttt{submit\_\allowbreak{}match\_\allowbreak{}result} & Nobody: results are immutable & Only through \texttt{delete\_\allowbreak{}my\_\allowbreak{}account} (cascade) \\
+\texttt{matches} & Rows of matches the caller took part in & Nobody directly (\texttt{insert} is revoked from players); only through \texttt{submit\_\allowbreak{}match\_\allowbreak{}result}, which sets \texttt{created\_\allowbreak{}by = auth.\allowbreak{}uid()} & Nobody & Only through \texttt{delete\_\allowbreak{}my\_\allowbreak{}account} (matches left with no participant) \\
+\texttt{match\_\allowbreak{}participants} & Own rows (\texttt{player\_\allowbreak{}id = auth.\allowbreak{}uid()}) & Nobody directly (\texttt{insert} is revoked from players); only through \texttt{submit\_\allowbreak{}match\_\allowbreak{}result}, which sets \texttt{player\_\allowbreak{}id = auth.\allowbreak{}uid()} after the rate limit and the plausibility check & Nobody: results are immutable & Only through \texttt{delete\_\allowbreak{}my\_\allowbreak{}account} (cascade) \\
 \texttt{player\_\allowbreak{}totals} (view) & Own rows (\texttt{security\_\allowbreak{}invoker}) & --- & --- & --- \\
 \texttt{get\_\allowbreak{}leaderboard} (function) & Everyone signed in; runs with the owner's rights but returns only rank, pilot name, skin and aggregates, never IDs of other players & --- & --- & --- \\
 \texttt{delete\_\allowbreak{}my\_\allowbreak{}account} (function) & --- & --- & --- & Deletes only \texttt{auth.\allowbreak{}uid()}'s account; runs with the owner's rights because \texttt{auth.\allowbreak{}users} is not writable by players \\
@@ -618,7 +618,7 @@ The core of the function, as it will be created in the Supabase SQL editor (Plan
 \begingroup\small
 \begin{verbatim}
 create function submit_match_result(p_match jsonb, p_result jsonb)
-returns jsonb language plpgsql security invoker as $$
+returns jsonb language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); stored smallint; fin timestamptz; play tstzrange;
 begin
   if (select count(*) from match_participants
@@ -648,8 +648,14 @@ begin
   return jsonb_build_object('match_id', p_match->>'id', 'player_id', uid,
                             'uploaded_at', now());
 end $$;
+
+revoke insert on matches, match_participants from anon, authenticated;
+revoke execute on function submit_match_result from public, anon;
+grant execute on function submit_match_result to authenticated;
 \end{verbatim}
 \endgroup
+
+\textbf{Why the function runs with the owner's rights.} Players have no \texttt{insert} right on \texttt{matches} or \texttt{match\_\allowbreak{}participants}, so a modified app cannot post a result straight to \texttt{/\allowbreak{}rest/\allowbreak{}v1/\allowbreak{}match\_\allowbreak{}participants} and skip the rate limit and the plausibility check below. The function runs as its owner (\texttt{security definer}) with a fixed \texttt{search\_\allowbreak{}path}, so that no object created by a player can replace a table it uses, and it writes only rows whose player is \texttt{auth.\allowbreak{}uid()}. The function is therefore the only way in, and the business rules of an upload live in the database: it is the server-side domain layer of the backend (chapter 4, Table 4.15).
 
 PostgREST turns the database errors into HTTP statuses: a check-constraint violation (\texttt{23514}) or the raised \texttt{P0001} becomes 400, a duplicate key (\texttt{23505}) becomes 409, an RLS violation (\texttt{42501}) becomes 403, and the \texttt{PGRST} error above becomes 429 with its \texttt{Retry-\allowbreak{}After} header. Because the duplicate check is the primary key, two uploads of the same result that race each other still store one row (AC-25.3).
 

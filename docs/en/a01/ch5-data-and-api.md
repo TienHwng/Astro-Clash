@@ -12,9 +12,9 @@ This chapter answers the question chapter 4 leaves open: *what data does Astro C
 
 ## 5.1 Where the Data Lives
 
-Astro Clash keeps data in four places. Each kind of data has exactly one *source of truth*; every other copy is derived from it and can be rebuilt (chapter 4, section 4.3.5).
+Astro Clash keeps data in five stores: one in the build, two on the phone, one in the running match and one on the backend. Each kind of data has exactly one *source of truth*; every other copy is derived from it and can be rebuilt (chapter 4, section 4.3.5).
 
-**Table 5.1 — The four data stores**
+**Table 5.1 — The five data stores**
 
 | Store | Technology | What it holds | Lifetime | Source of truth for | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -170,6 +170,16 @@ erDiagram
         int deaths
         int shots
         int hits
+        int rounds
+        int ship_count
+        int human_count
+        int bot_level
+        string pilot_name
+        int skin_index
+        int place
+        int items_used
+        int favourite_item
+        string title
         string finished_at
     }
     SYNC_STATE {
@@ -180,7 +190,7 @@ erDiagram
     }
 ```
 
-Each `LOCAL_MATCH_RECORD` maps one to one onto a `MATCH_PARTICIPANTS` row plus the shared fields of its `MATCHES` row; the field names are the same on both sides (Table 5.8), so the upload is a copy, not a translation.
+Each `LOCAL_MATCH_RECORD` maps one to one onto a `MATCH_PARTICIPANTS` row plus the shared fields of its `MATCHES` row; the field names are the same on both sides (Tables 5.5 and 5.6), so the upload is a copy, not a translation.
 
 ---
 
@@ -424,8 +434,8 @@ The app reaches the database directly through PostgREST with Supabase's publisha
 | --- | --- | --- | --- | --- |
 | `profiles` | Own row (`id = auth.uid()`) | Own row only | Own row only; `id` cannot change | Only through `delete_my_account` (API-09) |
 | `ship_skins` | Everyone, signed in or not | Nobody (seeded by the team) | Nobody | Nobody |
-| `matches` | Rows of matches the caller took part in | Only inside `submit_match_result`, with `created_by = auth.uid()` | Nobody | Only through `delete_my_account` (matches left with no participant) |
-| `match_participants` | Own rows (`player_id = auth.uid()`) | Own rows only, inside `submit_match_result` | Nobody: results are immutable | Only through `delete_my_account` (cascade) |
+| `matches` | Rows of matches the caller took part in | Nobody directly (`insert` is revoked from players); only through `submit_match_result`, which sets `created_by = auth.uid()` | Nobody | Only through `delete_my_account` (matches left with no participant) |
+| `match_participants` | Own rows (`player_id = auth.uid()`) | Nobody directly (`insert` is revoked from players); only through `submit_match_result`, which sets `player_id = auth.uid()` after the rate limit and the plausibility check | Nobody: results are immutable | Only through `delete_my_account` (cascade) |
 | `player_totals` (view) | Own rows (`security_invoker`) | — | — | — |
 | `get_leaderboard` (function) | Everyone signed in; runs with the owner's rights but returns only rank, pilot name, skin and aggregates, never IDs of other players | — | — | — |
 | `delete_my_account` (function) | — | — | — | Deletes only `auth.uid()`'s account; runs with the owner's rights because `auth.users` is not writable by players |
@@ -590,7 +600,7 @@ The core of the function, as it will be created in the Supabase SQL editor (Plan
 
 ```sql
 create function submit_match_result(p_match jsonb, p_result jsonb)
-returns jsonb language plpgsql security invoker as $$
+returns jsonb language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); stored smallint; fin timestamptz; play tstzrange;
 begin
   if (select count(*) from match_participants
@@ -620,7 +630,13 @@ begin
   return jsonb_build_object('match_id', p_match->>'id', 'player_id', uid,
                             'uploaded_at', now());
 end $$;
+
+revoke insert on matches, match_participants from anon, authenticated;
+revoke execute on function submit_match_result from public, anon;
+grant execute on function submit_match_result to authenticated;
 ```
+
+**Why the function runs with the owner's rights.** Players have no `insert` right on `matches` or `match_participants`, so a modified app cannot post a result straight to `/rest/v1/match_participants` and skip the rate limit and the plausibility check below. The function runs as its owner (`security definer`) with a fixed `search_path`, so that no object created by a player can replace a table it uses, and it writes only rows whose player is `auth.uid()`. The function is therefore the only way in, and the business rules of an upload live in the database: it is the server-side domain layer of the backend (chapter 4, Table 4.15).
 
 PostgREST turns the database errors into HTTP statuses: a check-constraint violation (`23514`) or the raised `P0001` becomes 400, a duplicate key (`23505`) becomes 409, an RLS violation (`42501`) becomes 403, and the `PGRST` error above becomes 429 with its `Retry-After` header. Because the duplicate check is the primary key, two uploads of the same result that race each other still store one row (AC-25.3).
 
@@ -882,7 +898,7 @@ Each row is work committed before A02 and is listed in section 7.4.
 | Excellent phrase (rubric 1.5) | Where this chapter meets it | Status |
 | --- | --- | --- |
 | ERD/data model | 5.2: backend ERD with PK, FK and crow's-foot cardinality (Figure 5.1), relationships and the rule behind each (Table 5.2), data model on the phone (Figure 5.2); 5.3: every field with type, constraint, source class and FR (Tables 5.3–5.6), read models, capacity; 5.10 balance data schema (Table 5.19) | Met; Figures 5.1–5.3 to export (DRW-13, DRW-14) |
-| Local storage strategy | 5.1 the four stores (Table 5.1); 5.4: what, where and why (Table 5.7), every real PlayerPrefs key with default, range and class (Table 5.8), the JSON history file with an example and six safety rules; 5.5: upload states (Figure 5.3), source of truth and conflict rule per data (Table 5.9), shared match ID, flush, backoff and deletion | Met |
+| Local storage strategy | 5.1 the five stores (Table 5.1); 5.4: what, where and why (Table 5.7), every real PlayerPrefs key with default, range and class (Table 5.8), the JSON history file with an example and six safety rules; 5.5: upload states (Figure 5.3), source of truth and conflict rule per data (Table 5.9), shared match ID, flush, backoff and deletion | Met |
 | API contract (endpoints) | 5.7: conventions, 11 endpoints with neutral path, Supabase mapping, auth, FR and priority (Table 5.11); request and response JSON for each; the upload function; 5.6 access rules (Table 5.10) | Met |
 | Request/response | 5.7.2–5.7.8: JSON bodies and responses for API-01–API-11; internal API with exact parameters and byte layouts (Tables 5.14–5.17) | Met |
 | Error codes | 5.8: policy for no network, 400, 401, 403, 404/406, 409, 429, 500, 503 (Table 5.12) and for each endpoint the handling and the message the player sees for 400, 401, 429, 500, 503 (Table 5.13) | Met |

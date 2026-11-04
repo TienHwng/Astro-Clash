@@ -2,9 +2,9 @@
 
 \chapter{UI/UX and Mockups}\label{ch:6}
 
-This chapter specifies what the player sees and touches. Section 6.1 lays out the information architecture: every screen, how it is reached and how it is left. Section 6.2 draws the user flows from launch to the end of a match, including every error branch. Section 6.3 records the low-fidelity stage. Section 6.4 is the design system: units, colour, type, spacing and motion tokens and the states of every component. Section 6.5 specifies each of the 18 screens with its loading, empty and error states. Sections 6.6 and 6.7 hold the high-fidelity mockups and the clickable prototype. Section 6.8 maps the design to Material Design 3 and Apple's Human Interface Guidelines, and says where pixel art deviates and why. Section 6.9 is the accessibility checklist, section 6.10 the micro-interactions that give the game its feel, section 6.11 the usability evaluation, and section 6.12 lists where today's UI differs from this design.
+This chapter specifies what the player sees and touches. Section 6.1 lays out the information architecture: every screen, how it is reached and how it is left. Section 6.2 draws the user flows from launch to the end of a match, including every error branch. Section 6.3 records the low-fidelity stage. Section 6.4 is the design system: units, colour, type, spacing and motion tokens and the states of every component. Section 6.5 specifies each of the 19 screens with its loading, empty and error states. Sections 6.6 and 6.7 hold the high-fidelity mockups and the clickable prototype. Section 6.8 maps the design to Material Design 3 and Apple's Human Interface Guidelines, and says where pixel art deviates and why. Section 6.9 is the accessibility checklist, section 6.10 the micro-interactions that give the game its feel, section 6.11 the usability evaluation, and section 6.12 lists where today's UI differs from this design.
 
-\textbf{Status words.} \emph{Built} = works on \texttt{dev}; \emph{Partial} = exists but differs from this design; \emph{Planned} = not in code yet; \emph{Proposal} = depends on O-16 or O-17, awaiting the user's confirmation.
+\textbf{Status words.} \emph{Built} = works on \texttt{dev}; \emph{Partial} = exists but differs from this design; \emph{Planned} = not in code yet; \emph{Proposal} = depends on O-16 or O-17, which the team has not decided yet.
 
 \section{Information Architecture}
 
@@ -109,7 +109,7 @@ Practice (Offline vs Bot) never touches the network (NFR-05); LAN needs only the
 \astrofigure{fig-6-6-profile-settings-history-leaderboard}{Profile, settings, history and leaderboard flows}{src/fig-6-6-profile-settings-history-leaderboard.mmd}
 
 \begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.402\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.404\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.194\linewidth-2\tabcolsep\relax}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.376\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.378\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.246\linewidth-2\tabcolsep\relax}@{}}
 \caption[Every use case has a flow]{Every use case has a flow}\label{tab:6.3} \\
 \toprule
 \textbf{Use case} & \textbf{Flow} & \textbf{Screens} \\
@@ -126,7 +126,7 @@ UC-01 Set up the pilot profile & Figures 6.2 (welcome), 6.6 (name, deletion) & S
 UC-02 Play Offline vs Bot & Figure 6.4 & SCR-01, SCR-05, SCR-09, SCR-10 \\
 UC-03 Host a LAN match / UC-04 Join a LAN match & Figure 6.4 & SCR-06, SCR-19 \\
 UC-05 Create an online room / UC-06 Find and join & Figure 6.3 & SCR-02, SCR-03, SCR-04 \\
-UC-07 Configure and start the match & Figures 6.3, 6.4 & SCR-04, SCR-05, SCR-08, SCR-09 \\
+UC-07 Configure and start the match & Figures 6.3, 6.4 & SCR-04, SCR-05, SCR-06, SCR-08, SCR-09, SCR-19 \\
 UC-08 Control the ship / UC-09 Quick Match / UC-10 Classic & Figure 6.5 & SCR-10 \\
 UC-11 Results and rematch & Figure 6.5 & SCR-12 \\
 UC-12 Pause or leave & Figure 6.5 & SCR-11 \\
@@ -774,16 +774,6 @@ Error & Offline: ``Leaderboard needs an Internet connection.'' with RETRY (AC-27
 \end{longtable}
 \endgroup
 
-\section{High-Fidelity Mockups}
-
-The hi-fi mockups are Figma frames built from the components of Figure 6.8, one frame per screen and state. They follow three rules so that A02 can compare the build with them screen by screen (criterion 2.3):
-
-\begin{enumerate}
-  \item \textbf{Same sizes as the build.} Frames are 1920 $\times$ 1080 (the reference canvas), with a 2340 $\times$ 1080 variant (19.5:9, DEV-02) for SCR-02, SCR-10 and SCR-12 and a 1920 $\times$ 1440 variant (4:3) for SCR-10, showing how anchors share the extra space (NFR-11). The safe area of a notched phone is drawn as a guide.
-  \item \textbf{Only tokens.} Every colour, font size, spacing and frame comes from section 6.4; a value that is not a token is a defect.
-  \item \textbf{Every state is a frame}, named \texttt{SCR-\allowbreak{}nn /\allowbreak{} State} (for example \texttt{SCR-\allowbreak{}17 /\allowbreak{} Empty}), using the exact messages of section 6.5.
-\end{enumerate}
-
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.121\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.879\linewidth-2\tabcolsep\relax}@{}}
 \caption[SCR-19 LAN room]{SCR-19 LAN room (\texttt{Lan\allowbreak{}Room}, Built)}\label{tab:6.28} \\
@@ -806,6 +796,16 @@ Empty & Host alone with no bots: START is disabled and the waiting line says ``W
 Error & Guest not connected after 15 s, or refused: back to SCR-06 with ``Could not reach the host. Check the IP and that both devices are on the same Wi-Fi.'' Host leaves: every guest is back in SCR-06 with ``The host closed the room.'' \\
 \end{longtable}
 \endgroup
+
+\section{High-Fidelity Mockups}
+
+The hi-fi mockups are Figma frames built from the components of Figure 6.8, one frame per screen and state. They follow three rules so that A02 can compare the build with them screen by screen (criterion 2.3):
+
+\begin{enumerate}
+  \item \textbf{Same sizes as the build.} Frames are 1920 $\times$ 1080 (the reference canvas), with a 2340 $\times$ 1080 variant (19.5:9, DEV-02) for SCR-02, SCR-10 and SCR-12 and a 1920 $\times$ 1440 variant (4:3) for SCR-10, showing how anchors share the extra space (NFR-11). The safe area of a notched phone is drawn as a guide.
+  \item \textbf{Only tokens.} Every colour, font size, spacing and frame comes from section 6.4; a value that is not a token is a defect.
+  \item \textbf{Every state is a frame}, named \texttt{SCR-\allowbreak{}nn /\allowbreak{} State} (for example \texttt{SCR-\allowbreak{}17 /\allowbreak{} Empty}), using the exact messages of section 6.5.
+\end{enumerate}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.119\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.565\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.119\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.196\linewidth-2\tabcolsep\relax}@{}}
@@ -1148,7 +1148,7 @@ LAN room-list JOIN, address JOIN (SCR-06) & 50 / 70 & 17 / 23 & 19 / 26 & Fail \
 \end{longtable}
 \endgroup
 
-The match controls, where speed matters most, pass at the default size; nearly every menu button is too short, although all are wide. \textbf{Proposal O-16} (awaiting the user): keep NFR-09 at 48 dp and change the menus. Every target gets a hit area of at least 144 $\times$ 144 units through transparent padding (\texttt{Graphic.\allowbreak{}raycast\allowbreak{}Padding}) on a visible frame at least 112 units tall; stacked buttons are spaced so that hit areas do not overlap (centre pitch $\ge$ 144); list rows grow to 144 units; DASH and POWER keep a 144-unit hit area at any button size, so 80\% shrinks only how they look. Lowering the bar instead (for example to WCAG 2.2's 24 px minimum) was not suggested, because the lecture teaches 48 dp and NFR-09 already promises it.
+The match controls, where speed matters most, pass at the default size; nearly every menu button is too short, although all are wide. \textbf{Proposal O-16} (open until the team decides): keep NFR-09 at 48 dp and change the menus. Every target gets a hit area of at least 144 $\times$ 144 units through transparent padding (\texttt{Graphic.\allowbreak{}raycast\allowbreak{}Padding}) on a visible frame at least 112 units tall; stacked buttons are spaced so that hit areas do not overlap (centre pitch $\ge$ 144); list rows grow to 144 units; DASH and POWER keep a 144-unit hit area at any button size, so 80\% shrinks only how they look. Lowering the bar instead (for example to WCAG 2.2's 24 px minimum) was not suggested, because the lecture teaches 48 dp and NFR-09 already promises it.
 
 \subsection{Colour-blind-safe player colours}
 
@@ -1173,7 +1173,7 @@ Proposal O-17 & red \texttt{\#FF5A5A}, yellow \texttt{\#F0E442}, green \texttt{\
 \end{longtable}
 \endgroup
 
-Today blue and purple look the same to about 1 in 12 men (red-green colour blindness), and green and teal are close for tritanopes. \textbf{Proposal O-17} (awaiting the user) keeps red and grey and recolours the other four ship sprites to the set above, built from the Okabe--Ito colour-blind-safe palette and lightened for the dark floor; every pair then stays at least 12 apart under all three simulations and above 5:1 against the floor. NFR-09 in chapter 3 speaks of ``8 player colours''; with 6 skins, its wording would become ``the 6 ship tints, with names on every ship'' (the user decides with O-17).
+Today blue and purple look the same to about 1 in 12 men (red-green colour blindness), and green and teal are close for tritanopes. \textbf{Proposal O-17} (open until the team decides) keeps red and grey and recolours the other four ship sprites to the set above, built from the Okabe--Ito colour-blind-safe palette and lightened for the dark floor; every pair then stays at least 12 apart under all three simulations and above 5:1 against the floor. NFR-09 in chapter 3 speaks of ``8 player colours''; with 6 skins, its wording would become ``the 6 ship tints, with names on every ship'' (decided with O-17).
 
 \subsection{One-handed and left-handed play}
 
@@ -1312,7 +1312,7 @@ U-1 to U-7 & TODO(team) & TODO(team) & TODO(team) & TODO(team) & TODO(team) \\
 
 \section{Gaps Between Today's UI and This Design}
 
-Each row is work committed before A02 and is listed in section 7.4; rows marked O-16 or O-17 depend on the user's answer to that proposal.
+Each row is work committed before A02 and is listed in section 7.4; rows marked O-16 or O-17 depend on the team's decision on that proposal.
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.230\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.290\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.181\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.121\linewidth-2\tabcolsep\relax}@{}}

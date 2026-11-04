@@ -5,9 +5,9 @@
 > Contrast ratios and colour distances in sections 6.4 and 6.9 were computed by the agent from the hex tokens with the WCAG 2.2 relative-luminance formula, the Machado et al. (2009) colour-vision-deficiency matrices and CIEDE2000; task DRW-21 re-checks them on the mockups with WebAIM and a Figma simulator. Mockup images, the prototype link, the lo-fi photos and the usability results are `TODO(team)`.
 > **A02 is accepted against this chapter** under criterion 2.3 (matches the mockups, handles loading/empty/error states, works across screen sizes).
 
-This chapter specifies what the player sees and touches. Section 6.1 lays out the information architecture: every screen, how it is reached and how it is left. Section 6.2 draws the user flows from launch to the end of a match, including every error branch. Section 6.3 records the low-fidelity stage. Section 6.4 is the design system: units, colour, type, spacing and motion tokens and the states of every component. Section 6.5 specifies each of the 18 screens with its loading, empty and error states. Sections 6.6 and 6.7 hold the high-fidelity mockups and the clickable prototype. Section 6.8 maps the design to Material Design 3 and Apple's Human Interface Guidelines, and says where pixel art deviates and why. Section 6.9 is the accessibility checklist, section 6.10 the micro-interactions that give the game its feel, section 6.11 the usability evaluation, and section 6.12 lists where today's UI differs from this design.
+This chapter specifies what the player sees and touches. Section 6.1 lays out the information architecture: every screen, how it is reached and how it is left. Section 6.2 draws the user flows from launch to the end of a match, including every error branch. Section 6.3 records the low-fidelity stage. Section 6.4 is the design system: units, colour, type, spacing and motion tokens and the states of every component. Section 6.5 specifies each of the 19 screens with its loading, empty and error states. Sections 6.6 and 6.7 hold the high-fidelity mockups and the clickable prototype. Section 6.8 maps the design to Material Design 3 and Apple's Human Interface Guidelines, and says where pixel art deviates and why. Section 6.9 is the accessibility checklist, section 6.10 the micro-interactions that give the game its feel, section 6.11 the usability evaluation, and section 6.12 lists where today's UI differs from this design.
 
-**Status words.** *Built* = works on `dev`; *Partial* = exists but differs from this design; *Planned* = not in code yet; *Proposal* = depends on O-16 or O-17, awaiting the user's confirmation.
+**Status words.** *Built* = works on `dev`; *Partial* = exists but differs from this design; *Planned* = not in code yet; *Proposal* = depends on O-16 or O-17, which the team has not decided yet.
 
 ---
 
@@ -271,7 +271,7 @@ flowchart TD
 | UC-02 Play Offline vs Bot | Figure 6.4 | SCR-01, SCR-05, SCR-09, SCR-10 |
 | UC-03 Host a LAN match / UC-04 Join a LAN match | Figure 6.4 | SCR-06, SCR-19 |
 | UC-05 Create an online room / UC-06 Find and join | Figure 6.3 | SCR-02, SCR-03, SCR-04 |
-| UC-07 Configure and start the match | Figures 6.3, 6.4 | SCR-04, SCR-05, SCR-08, SCR-09 |
+| UC-07 Configure and start the match | Figures 6.3, 6.4 | SCR-04, SCR-05, SCR-06, SCR-08, SCR-09, SCR-19 |
 | UC-08 Control the ship / UC-09 Quick Match / UC-10 Classic | Figure 6.5 | SCR-10 |
 | UC-11 Results and rematch | Figure 6.5 | SCR-12 |
 | UC-12 Pause or leave | Figure 6.5 | SCR-11 |
@@ -631,16 +631,6 @@ Each table lists the screen's elements with the FR they serve, then its three st
 | Empty | "No scores yet for this mode." |
 | Error | Offline: "Leaderboard needs an Internet connection." with RETRY (AC-27.2); 429: "Leaderboard is not available right now. Try again later." with RETRY; the rest of the app is unaffected |
 
----
-
-## 6.6 High-Fidelity Mockups
-
-The hi-fi mockups are Figma frames built from the components of Figure 6.8, one frame per screen and state. They follow three rules so that A02 can compare the build with them screen by screen (criterion 2.3):
-
-1. **Same sizes as the build.** Frames are 1920 × 1080 (the reference canvas), with a 2340 × 1080 variant (19.5:9, DEV-02) for SCR-02, SCR-10 and SCR-12 and a 1920 × 1440 variant (4:3) for SCR-10, showing how anchors share the extra space (NFR-11). The safe area of a notched phone is drawn as a guide.
-2. **Only tokens.** Every colour, font size, spacing and frame comes from section 6.4; a value that is not a token is a defect.
-3. **Every state is a frame**, named `SCR-nn / State` (for example `SCR-17 / Empty`), using the exact messages of section 6.5.
-
 **Table 6.28 — SCR-19 LAN room** (`LanRoom`, Built)
 
 | Item | Specification |
@@ -651,6 +641,16 @@ The hi-fi mockups are Figma frames built from the components of Figure 6.8, one 
 | Loading | Guest: "Connecting..." on the board and "Connecting to the host..." until connected, at most 15 s. START: the title becomes LAUNCHING..., START is disabled and the screen fades to the map |
 | Empty | Host alone with no bots: START is disabled and the waiting line says "Waiting for players to join...". A player who has just joined shows as "Player <n>" until their name arrives (under 1 s) |
 | Error | Guest not connected after 15 s, or refused: back to SCR-06 with "Could not reach the host. Check the IP and that both devices are on the same Wi-Fi." Host leaves: every guest is back in SCR-06 with "The host closed the room." |
+
+---
+
+## 6.6 High-Fidelity Mockups
+
+The hi-fi mockups are Figma frames built from the components of Figure 6.8, one frame per screen and state. They follow three rules so that A02 can compare the build with them screen by screen (criterion 2.3):
+
+1. **Same sizes as the build.** Frames are 1920 × 1080 (the reference canvas), with a 2340 × 1080 variant (19.5:9, DEV-02) for SCR-02, SCR-10 and SCR-12 and a 1920 × 1440 variant (4:3) for SCR-10, showing how anchors share the extra space (NFR-11). The safe area of a notched phone is drawn as a guide.
+2. **Only tokens.** Every colour, font size, spacing and frame comes from section 6.4; a value that is not a token is a defect.
+3. **Every state is a frame**, named `SCR-nn / State` (for example `SCR-17 / Empty`), using the exact messages of section 6.5.
 
 **Table 6.29 — Mockup frames to draw** (task DRW-19)
 
@@ -877,7 +877,7 @@ Ratios below were computed from the hex tokens with the WCAG 2.2 relative-lumina
 | Row buttons JOIN, KICK, REMOVE | 64 | 21 | 24 | Fail |
 | LAN room-list JOIN, address JOIN (SCR-06) | 50 / 70 | 17 / 23 | 19 / 26 | Fail |
 
-The match controls, where speed matters most, pass at the default size; nearly every menu button is too short, although all are wide. **Proposal O-16** (awaiting the user): keep NFR-09 at 48 dp and change the menus. Every target gets a hit area of at least 144 × 144 units through transparent padding (`Graphic.raycastPadding`) on a visible frame at least 112 units tall; stacked buttons are spaced so that hit areas do not overlap (centre pitch ≥ 144); list rows grow to 144 units; DASH and POWER keep a 144-unit hit area at any button size, so 80% shrinks only how they look. Lowering the bar instead (for example to WCAG 2.2's 24 px minimum) was not suggested, because the lecture teaches 48 dp and NFR-09 already promises it.
+The match controls, where speed matters most, pass at the default size; nearly every menu button is too short, although all are wide. **Proposal O-16** (open until the team decides): keep NFR-09 at 48 dp and change the menus. Every target gets a hit area of at least 144 × 144 units through transparent padding (`Graphic.raycastPadding`) on a visible frame at least 112 units tall; stacked buttons are spaced so that hit areas do not overlap (centre pitch ≥ 144); list rows grow to 144 units; DASH and POWER keep a 144-unit hit area at any button size, so 80% shrinks only how they look. Lowering the bar instead (for example to WCAG 2.2's 24 px minimum) was not suggested, because the lecture teaches 48 dp and NFR-09 already promises it.
 
 ### 6.9.4 Colour-blind-safe player colours
 
@@ -890,7 +890,7 @@ Each ship has one of six tints (`ShipSkins.Tints`, used for the ship, its bullet
 | Today | red `#FF5A5A`, green `#5AE07A`, blue `#5A9AFF`, purple `#C07AFF`, teal `#5AE0E6`, grey `#E8ECFF` | 24.0 | **3.8** (blue–purple) | **2.7** (blue–purple) | **5.4** (green–teal) | 5.5–14.3 |
 | Proposal O-17 | red `#FF5A5A`, yellow `#F0E442`, green `#1FBF8F`, pink `#E07AB8`, blue `#3C8CFF`, grey `#E8ECFF` | 23.3 | 12.0 | 14.8 | 12.7 | 5.1–14.3 |
 
-Today blue and purple look the same to about 1 in 12 men (red-green colour blindness), and green and teal are close for tritanopes. **Proposal O-17** (awaiting the user) keeps red and grey and recolours the other four ship sprites to the set above, built from the Okabe–Ito colour-blind-safe palette and lightened for the dark floor; every pair then stays at least 12 apart under all three simulations and above 5:1 against the floor. NFR-09 in chapter 3 speaks of "8 player colours"; with 6 skins, its wording would become "the 6 ship tints, with names on every ship" (the user decides with O-17).
+Today blue and purple look the same to about 1 in 12 men (red-green colour blindness), and green and teal are close for tritanopes. **Proposal O-17** (open until the team decides) keeps red and grey and recolours the other four ship sprites to the set above, built from the Okabe–Ito colour-blind-safe palette and lightened for the dark floor; every pair then stays at least 12 apart under all three simulations and above 5:1 against the floor. NFR-09 in chapter 3 speaks of "8 player colours"; with 6 skins, its wording would become "the 6 ship tints, with names on every ship" (decided with O-17).
 
 ### 6.9.5 One-handed and left-handed play
 
@@ -973,7 +973,7 @@ Measures per task: completion rate, time on task, misclicks (taps outside a targ
 
 ## 6.12 Gaps Between Today's UI and This Design
 
-Each row is work committed before A02 and is listed in section 7.4; rows marked O-16 or O-17 depend on the user's answer to that proposal.
+Each row is work committed before A02 and is listed in section 7.4; rows marked O-16 or O-17 depend on the team's decision on that proposal.
 
 **Table 6.41 — UI gaps to close before A02**
 

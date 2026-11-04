@@ -1,0 +1,34 @@
+flowchart LR
+    subgraph Sources
+        L[Lecture and rubric]
+        D[Market reports]
+        C[Competitor store pages and reviews]
+        S[Survey n ≥ 30]
+        I[5 interviews with playtest]
+        P[Running prototype]
+    end
+    subgraph Analysis
+        H[Hypotheses H-1–H-8]
+        F[Findings F, S, I]
+        PE[Personas PA–PC]
+        SW[SWOT and USP]
+    end
+    subgraph Requirements
+        FR[FR-01–FR-33, chapter 2]
+        NFR[NFR-01–NFR-22, chapter 3]
+        MO[MoSCoW and MVP]
+    end
+    L --> H
+    D --> H
+    C --> F
+    S --> F
+    I --> F
+    P --> I
+    H --> S
+    F --> PE
+    F --> SW
+    PE --> FR
+    SW --> MO
+    F --> FR
+    F --> NFR
+    FR --> MO

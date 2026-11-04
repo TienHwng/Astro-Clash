@@ -29,7 +29,7 @@ sequenceDiagram
         else 429, 5xx or timeout
             API-->>AC: try later
             AC->>HS: keep it pending, retry with a growing delay
-        else 400
+        else 400 or 403
             API-->>AC: record rejected
             AC->>HS: mark it rejected: kept in local history as not synced, never retried
         end

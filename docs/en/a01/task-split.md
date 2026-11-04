@@ -10,7 +10,7 @@
 | Member | Student ID | Kind of work | Task IDs | Feeds chapters |
 | --- | --- | --- | --- | --- |
 | Phạm Ngọc Huy | 2352404 | Collect and ask (Hưng helps with package 01): lecturer, survey, interviews, competitors, measurements on the phone | COL-01–COL-11 | 1, 2, 3 |
-| Phạm Lê Minh Khôi | 2352xxx `TODO(team)` | Draw: charts, personas, diagrams, Figma mockups and prototype | DRW-01–DRW-24 | 1, 2, 4, 5, 6 |
+| Phạm Lê Minh Khôi | 2352xxx `TODO(team)` | Draw: charts, personas, diagrams, Figma mockups and prototype | DRW-01–DRW-25 | 1, 2, 4, 5, 6 |
 | Nguyễn Tiến Hưng | 2352441 | Write: run the agent for each chapter, check it against the code, revise | WRT-01–WRT-07 | 1–7 |
 | Whole team | | Report build, usability test, proofreading, slides, submission (split later) | REP-01–REP-07 | 6.11, all |
 
@@ -27,7 +27,7 @@ The team works from packages, not single IDs. Only work that takes time to draw,
 | 05 | Huy | 11-06 | Measurements and Data safety table for chapter 3 | COL-09, COL-11 |
 | 06 | Khôi | 11-04 | Quick, in one sitting: build screenshots, export Figures 2.1–2.2, logo | DRW-24, DRW-06, DRW-07, DRW-22 |
 | 07 | Khôi | 11-05 | UI groundwork: paper wireframes, user flows, design system | DRW-17, DRW-16, DRW-18 |
-| 08 | Khôi | 11-07 | Chapter 1 figures: survey charts, personas, competitor table, SWOT, USP | DRW-01–DRW-05 |
+| 08 | Khôi | 11-07 | Chapter 1 figures: survey charts, personas, competitor screens, SWOT, USP, two Mermaid exports | DRW-01–DRW-05, DRW-25 |
 | 09 | Khôi | 11-07 | Chapter 4, 5, 6 diagrams: check the agent's Mermaid against the code, export | DRW-08–DRW-15 |
 | 10 | Khôi | 11-08 | Hi-fi mockups, prototype, accessibility check | DRW-19, DRW-20, DRW-21 |
 | 11 | Hưng | 11-05 | Settle chapter 2 (package 04 list, INVEST) | WRT-07 |
@@ -56,8 +56,8 @@ The individual grade is the team grade × 0.8–1.2, based partly on Git contrib
 | COL-01 | Ask the lecturer: file format, page limit, deadline, whether there is a presentation, its length and date, whether a template is required. Ask also for the slides of the later chapters (use case template, architecture, API, security), since only Chapters 1–2 are summarized | Answers recorded in `course/CO3043-rubric.md` "Gaps to Verify"; slides summarized in `course/CO3043-lecture-notes.md` | Whole A01 | Huy | 11-03 |
 | COL-02 | Send the Google Form, collect **≥ 30** responses, export CSV | `a01/survey/results.md`: collection period and n, one table per question (count and %), open answers grouped by theme; becomes Appendix E | 1.1 | Huy | 11-05 |
 | COL-03 | 5 interviews with a playtest, using the script | `a01/survey/interview-notes.md`: one section per person P1–P5 (no real names) with profile, consent, answers, quotes, and each playtest task's result and time; becomes Appendix F | 1.1 (and section 6.11) | Huy | 11-06 |
-| COL-04 | Play Astro Party, Mini Militia, Brawl Stars 30 min each; screenshots of menus, lobby, HUD | `figures/competitors/` | 1.1 | Huy | 11-06 |
-| COL-05 | Market figures with sources (GSMA Mobile Economy, DataReportal Digital 2025 Vietnam) | Numbers + URLs | 1.1 | Huy | 11-06 |
+| COL-04 | Play Astro Party, Mini Militia, Brawl Stars and today's Astro Clash build 30 min each on the same Android phone, from a fresh install; screenshots of the first menu, room screen and HUD. Fill chapter 1 Table 1.23 (size, time and taps from icon to first match, account prompt, ads, same-room play without Internet, bots in airplane mode). Re-check every † cell of Table 1.20 on Google Play; count the themes of the 30 newest 1–3-star Google Play reviews of each competitor (Table 1.22); set the access dates of the store entries in `references.bib` | `figures/competitors/`; Tables 1.20, 1.22, 1.23 | 1.1 | Huy | 11-06 |
+| COL-05 | Re-check the market figures of chapter 1 Table 1.1 (DataReportal Digital 2026 Vietnam, GSMA Mobile Economy Asia Pacific 2025, Newzoo 2025 via PocketGamer.biz) against the original pages, add one figure on mobile gaming in Vietnam with its source, set the access dates in `references.bib` | Table 1.1 checked; access dates | 1.1 | Huy | 11-06 |
 | COL-06 | Test devices: model, OS version, chip, RAM, screen; at least one Android 8.x phone or emulator. Available: Hưng's iPhone 17 and three friends' phones (2 Android, 1 iOS) | `a01/test-devices.md`, table for chapter 3 | 1.3 | Huy | 11-05 |
 | COL-07 | Team names, student IDs, roles, contribution % | `docs/report/a01/frontmatter/team.tex`, `docs/report/a01/frontmatter/cover.tex` | Cover, individual factor | Huy | 11-04 |
 | COL-08 | Read the acceptance criteria of chapter 2 for the code you wrote; report any wrong number | List to Hưng (package 04) | 1.2, A02 | Huy | 11-05 |
@@ -71,18 +71,18 @@ Diagrams with a text source (PlantUML, Mermaid) are drafted by the agent inside 
 
 | ID | Figure | Tool | Source | For | Owner | Due |
 | --- | --- | --- | --- | --- | --- | --- |
-| DRW-01 | Survey charts, one per key question (8–10) | Google Forms / Sheets | COL-02 | 1.1 | Khôi | 11-06 |
-| DRW-02 | 2–3 persona cards (photo icon, demographics, goals, pain points, phone usage) | Figma or Canva | COL-02, COL-03 | 1.1 | Khôi | 11-07 |
-| DRW-03 | Competitor comparison table with screenshots | Table in the report + COL-04 images | COL-04 | 1.1 | Khôi | 11-07 |
-| DRW-04 | SWOT 2×2, ending with a strategic move | Figma / draw.io | Chapter 1 | 1.1 | Khôi | 11-07 |
-| DRW-05 | USP Venn (our strengths, players' wants, competitors' strengths; winning zone) | Figma / draw.io | Chapter 1 | 1.1 | Khôi | 11-07 |
+| DRW-01 | Fig 1.2 survey charts on one board, one chart per key question (Q3, Q6, Q10, Q11, Q12, Q13, Q15), saved as `figures/fig-1-2-survey-results-key-questions.png` | Google Forms / Sheets | COL-02 | 1.1 | Khôi | 11-06 |
+| DRW-02 | Fig 1.3 three persona cards PA–PC from chapter 1 Tables 1.16–1.18 once the survey confirms them (an icon, not a photo of a real person; demographics, goals, pain points, phone usage), saved as `figures/fig-1-3-persona-cards.png` | Figma or Canva | COL-02, COL-03 | 1.1 | Khôi | 11-07 |
+| DRW-03 | Fig 1.4 competitor screens: first menu, room screen and HUD of each competitor next to Astro Clash's, saved as `figures/fig-1-4-competitor-screens-from-play.png` (the comparison itself is Table 1.20 in the report) | Figma / any editor | COL-04 images | 1.1 | Khôi | 11-07 |
+| DRW-04 | SWOT 2×2 from chapter 1 Table 1.24, ending with move M1 of Table 1.25; slide only (the report keeps the table), saved as `figures/slide-swot.png` | Figma / draw.io | Chapter 1 | Slides | Khôi | 11-07 |
+| DRW-05 | Fig 1.6 USP Venn (our strengths, players' wants, competitors' strengths) with the features of chapter 1 Table 1.26 in each zone and the winning zone highlighted, saved as `figures/fig-1-6-usp-zones.png` | Figma / draw.io | Chapter 1 | 1.1 | Khôi | 11-07 |
 | DRW-06 | Fig 2.1 Use case diagram | PlantUML (source ready) | `figures/src/fig-2-1-use-case-diagram.puml` | 1.2 | Khôi | 11-04 |
 | DRW-07 | Fig 2.2 Impact/Effort matrix | Mermaid (source ready) | `figures/src/fig-2-2-impact-effort-remaining-work.mmd` | 1.2 | Khôi | 11-04 |
 | DRW-08 | Figs 4.1–4.2 C4 system context and container diagrams (phone app, LAN host, Unity Authentication/Lobby/Relay, Supabase, LLM dashed). Keep the short dashes (Planned) and long dashes (future) of the source | Mermaid (source ready) | `figures/src/fig-4-1-c4-system-context-diagram.mmd`, `fig-4-2-c4-container-diagram.mmd` | 1.4 | Khôi | 11-06 |
 | DRW-09 | Fig 4.4 C4 component diagram: the app in three layers with CMP-01–CMP-26. Redraw in draw.io under the same file name only if the Mermaid export is hard to read | Mermaid (source ready) | `figures/src/fig-4-4-c4-component-diagram-app.mmd` | 1.4 | Khôi | 11-06 |
 | DRW-10 | Fig 4.3 Host-authoritative network model (who decides what) | Mermaid (source ready) | `figures/src/fig-4-3-host-authoritative-network-model.mmd` | 1.4 | Khôi | 11-06 |
-| DRW-11 | Figs 4.5–4.9 sequence diagrams SD-1–SD-5 (Relay room, one shot, bot cycle, offline sync, connection lost) | Mermaid (source ready) | `figures/src/fig-4-5-sd-1-create-join.mmd`, `fig-4-6-sd-2-one-shot.mmd`, `fig-4-7-sd-3-bot-decision.mmd`, `fig-4-8-sd-4-match-result.mmd`, `fig-4-9-sd-5-connection-lost.mmd` | 1.4 | Khôi | 11-06 |
-| DRW-12 | Figs 4.10–4.12 state diagrams ST-1 bot FSM, ST-2 match phases, ST-3 ship and pilot | Mermaid (source ready) | `figures/src/fig-4-10-st-1-bot-finite.mmd`, `fig-4-11-st-2-match-phases.mmd`, `fig-4-12-st-3-ship-pilot.mmd` | 1.4 | Khôi | 11-06 |
+| DRW-11 | Figs 4.5–4.10 sequence diagrams SD-1–SD-6 (Relay room, one shot, bot cycle, offline sync, connection lost, LAN room) | Mermaid (source ready) | `figures/src/fig-4-5-sd-1-create-join.mmd`, `fig-4-6-sd-2-one-shot.mmd`, `fig-4-7-sd-3-bot-decision.mmd`, `fig-4-8-sd-4-match-result.mmd`, `fig-4-9-sd-5-connection-lost.mmd`, `fig-4-10-sd-6-host-join.mmd` | 1.4 | Khôi | 11-06 |
+| DRW-12 | Figs 4.11–4.13 state diagrams ST-1 bot FSM, ST-2 match phases, ST-3 ship and pilot | Mermaid (source ready) | `figures/src/fig-4-11-st-1-bot-finite.mmd`, `fig-4-12-st-2-match-phases.mmd`, `fig-4-13-st-3-ship-pilot.mmd` | 1.4 | Khôi | 11-06 |
 | DRW-13 | Figs 5.1–5.2 ERD of the backend database (PK, FK, crow's-foot cardinality) and data model on the phone. If the Mermaid export is hard to read, redraw in dbdiagram.io under the same file name | Mermaid (source ready) | `figures/src/fig-5-1-erd-backend-database.mmd`, `fig-5-2-data-model-phone.mmd` | 1.5 | Khôi | 11-07 |
 | DRW-14 | Fig 5.3 upload states of a match record (offline-first sync) | Mermaid (source ready) | `figures/src/fig-5-3-upload-states-match-record.mmd` | 1.5 | Khôi | 11-07 |
 | DRW-15 | Fig 6.1 Navigation map of SCR-01–SCR-19 | Mermaid (source ready) | `figures/src/fig-6-1-navigation-map-screens.mmd` | 1.6 | Khôi | 11-07 |
@@ -95,6 +95,7 @@ Diagrams with a text source (PlantUML, Mermaid) are drafted by the agent inside 
 | DRW-22 | HCMUT logo for the cover, saved as `figures/logo-hcmut.png` | PNG | — | Cover | Khôi | 11-04 |
 | DRW-23 | Slide visuals: 3–4 gameplay screenshots, saved as `figures/slide-gameplay.png` and the mockup slides' files | From DRW-24 | Build | Slides | Khôi | 11-09 |
 | DRW-24 | Screenshots of every screen that exists in the build, on a phone in landscape, plus 3–4 gameplay moments | Phone screenshots | Build | 1.6, slides | Khôi | 11-04 |
+| DRW-25 | Figs 1.1 and 1.5: elicitation process and core loop | Mermaid (source ready) | `figures/src/fig-1-1-elicitation-process-from-sources.mmd`, `fig-1-5-core-loop-shoot-move.mmd` | 1.1 | Khôi | 11-07 |
 
 Count: about 30 figures plus 18+ mockup frames. DRW-08–DRW-16 come from the agent as Mermaid text; Khôi's job is to check them against the code and export the images. Chapter 6 (written 2026-11-04) holds the file name of every DRW-15–DRW-19 image, and the slides already point at Figures 6.2, 6.10, 6.18 and 6.20.
 
@@ -106,8 +107,8 @@ Count: about 30 figures plus 18+ mockup frames. DRW-08–DRW-16 come from the ag
 | WRT-02 | 4 Architecture | `/a01-chapter 4` | — | Hưng | 11-05 |
 | WRT-03 | 5 Data and API | `/a01-chapter 5` | — | Hưng | 11-06 |
 | WRT-04 | 6 UI/UX text and screen specs | `/a01-chapter 6` | DRW-16 (images can come later) | Hưng | 11-06 |
-| WRT-05 | 1 Problem analysis | `/a01-chapter 1` | COL-02–COL-05 | Hưng | 11-08 |
-| WRT-06 | 7 Traceability, consistency check, mock grading | `/a01-chapter 7` | All chapters, REP-02 results in section 6.11 | Hưng | 11-09 |
+| WRT-05 | 1 Problem analysis: drafted 2026-11-04 with every data slot marked; fill sections 1.5–1.7, Tables 1.1, 1.3, 1.20–1.23, 1.29 from the data | `/a01-chapter 1` | COL-02–COL-05 | Hưng | 11-08 |
+| WRT-06 | 7 Traceability, consistency check, mock grading: drafted 2026-11-04 (matrices, 18 defects fixed in their chapters, glossary, work list for A02, executive summary); re-run after the team data arrives so the matrices, Table 7.6 and the summary pick up the survey, interview and usability results | `/a01-chapter 7` | All chapters, REP-02 results in section 6.11 | Hưng | 11-09 |
 | WRT-07 | Revise chapter 2: apply the COL-08 comments and check every user story against INVEST (Independent, Negotiable, Valuable, Estimable, Small, Testable); an acceptance criterion that cannot be measured is rewritten | `/a01-chapter 2` (review mode) | COL-08 | Hưng | 11-05 |
 
 REP-02 and WRT-06 fall on the same day: run the usability test in the morning of 11-09 at the latest, so chapter 6 is final before chapter 7 assembles the report. If the prototype is late, write section 6.11 from the COL-03 playtests and add the prototype test afterwards.
@@ -143,7 +144,7 @@ Each member's tasks in the order they fall due. The REP tasks are listed once at
 | 11-04 | DRW-24 build screenshots; DRW-17 paper wireframes; DRW-06, DRW-07 export; DRW-22 logo |
 | 11-05 | DRW-16 user flows; DRW-18 design system (Hưng needs both for chapter 6) |
 | 11-06 | DRW-01 survey charts; DRW-08–DRW-12 check and export from Hưng's chapter 4 draft |
-| 11-07 | DRW-02 personas, DRW-03 competitor table, DRW-04 SWOT, DRW-05 USP; DRW-13, DRW-14, DRW-15 export |
+| 11-07 | DRW-02 personas, DRW-03 competitor screens, DRW-04 SWOT slide, DRW-05 USP; DRW-13, DRW-14, DRW-15, DRW-25 export |
 | 11-08 | DRW-19 hi-fi mockups with all states; DRW-20 clickable prototype (shared link checked); DRW-21 accessibility and Material/HIG check |
 | 11-09 | DRW-23 slide visuals, only if there is a presentation |
 
@@ -166,4 +167,4 @@ Each member's tasks in the order they fall due. The REP tasks are listed once at
 | 11-09 | REP-02 usability test (morning; not run by Khôi, since a designer should not test their own design); REP-03 every member's AI log names; REP-04 references |
 | 11-10 | REP-07 cross-reading; REP-05 if there is a presentation; REP-06 final PDF and submission |
 
-Biggest risks: for Huy, fewer than 30 survey responses (send the form today and share it in several groups); for Khôi, the load, the largest of the three: 24 DRW IDs including 18 mockups with their states, while the chapter 1 figures and the chapter 4–6 exports fall on 11-06 and 11-07 (if Khôi falls behind, the Mermaid exports DRW-08–DRW-15 are the easiest to hand to whoever is free); for Hưng, chapters 1, 6 and 7 wait on Huy's data and Khôi's figures, so chapters 3–5 come first. Everyone commits their own work (see "Commits").
+Biggest risks: for Huy, fewer than 30 survey responses (send the form today and share it in several groups); for Khôi, the load, the largest of the three: 25 DRW IDs including 18 mockups with their states, while the chapter 1 figures and the chapter 4–6 exports fall on 11-06 and 11-07 (if Khôi falls behind, the Mermaid exports DRW-08–DRW-15 are the easiest to hand to whoever is free); for Hưng, chapters 1, 6 and 7 wait on Huy's data and Khôi's figures, so chapters 3–5 come first. Everyone commits their own work (see "Commits").

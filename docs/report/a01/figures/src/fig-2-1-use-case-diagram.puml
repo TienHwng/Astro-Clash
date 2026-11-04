@@ -33,7 +33,6 @@ rectangle "Astro Clash (mobile app)" {
 }
 
 Player --> UC01
-Player --> UC02
 Player --> UC04
 Player --> UC06
 Player --> UC08
@@ -45,6 +44,7 @@ Player --> UC14
 Player --> UC15
 Player --> UC16
 Player --> UC17
+Host --> UC02
 Host --> UC03
 Host --> UC05
 Host --> UC07
@@ -62,5 +62,5 @@ UC10 ..> UC08 : <<include>>
 UC02 ..> UC07 : <<include>>
 UC13 ..> UC09 : <<extend>>\n(connection lost)
 UC13 ..> UC10 : <<extend>>\n(connection lost)
-UC14 ..> UC11 : <<extend>>\n(match finished)
+UC11 ..> UC14 : <<include>>\n(save the result)
 @enduml

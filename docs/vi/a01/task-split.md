@@ -10,7 +10,7 @@
 | Thành viên | MSSV | Loại việc | Mã việc | Phục vụ chương |
 | --- | --- | --- | --- | --- |
 | Phạm Ngọc Huy | 2352404 | Thu thập và hỏi (Hưng phụ gói 01): thầy, khảo sát, phỏng vấn, đối thủ, đo trên máy | COL-01–COL-11 | 1, 2, 3 |
-| Phạm Lê Minh Khôi | 2352xxx `TODO(team)` | Vẽ: biểu đồ, persona, sơ đồ, mockup và prototype Figma | DRW-01–DRW-24 | 1, 2, 4, 5, 6 |
+| Phạm Lê Minh Khôi | 2352xxx `TODO(team)` | Vẽ: biểu đồ, persona, sơ đồ, mockup và prototype Figma | DRW-01–DRW-25 | 1, 2, 4, 5, 6 |
 | Nguyễn Tiến Hưng | 2352441 | Viết: chạy agent cho từng chương, đối chiếu với code, sửa | WRT-01–WRT-07 | 1–7 |
 | Cả nhóm | | Build báo cáo, usability test, đọc soát, slide, nộp bài (chia sau) | REP-01–REP-07 | 6.11, toàn bộ |
 
@@ -27,7 +27,7 @@ Nhóm làm theo gói, không theo từng mã lẻ. Chỉ việc cần thời gia
 | 05 | Huy | 06/11 | Số đo và bảng Data safety cho chương 3 | COL-09, COL-11 |
 | 06 | Khôi | 04/11 | Việc nhanh, làm một buổi: chụp màn hình bản build, xuất Hình 2.1–2.2, logo | DRW-24, DRW-06, DRW-07, DRW-22 |
 | 07 | Khôi | 05/11 | Nền UI: wireframe giấy, user flow, design system | DRW-17, DRW-16, DRW-18 |
-| 08 | Khôi | 07/11 | Hình chương 1: biểu đồ khảo sát, persona, bảng đối thủ, SWOT, USP | DRW-01–DRW-05 |
+| 08 | Khôi | 07/11 | Hình chương 1: biểu đồ khảo sát, persona, ảnh màn hình đối thủ, SWOT, USP, hai hình Mermaid | DRW-01–DRW-05, DRW-25 |
 | 09 | Khôi | 07/11 | Sơ đồ chương 4, 5, 6: đối chiếu Mermaid của agent với code, xuất ảnh | DRW-08–DRW-15 |
 | 10 | Khôi | 08/11 | Mockup hi-fi, prototype, kiểm tra accessibility | DRW-19, DRW-20, DRW-21 |
 | 11 | Hưng | 05/11 | Chốt chương 2 (danh sách của gói 04, INVEST) | WRT-07 |
@@ -56,8 +56,8 @@ Với tiêu chí 1.1, thầy phải thấy chính bằng chứng chứ không ch
 | COL-01 | Hỏi thầy: định dạng file, giới hạn số trang, hạn nộp, có thuyết trình không, bao nhiêu phút, ngày nào, có bắt buộc template không. Xin luôn slide các chương sau (mẫu use case, kiến trúc, API, bảo mật), vì hiện mới tóm tắt được chương 1–2 | Ghi vào mục "Gaps to Verify" của `course/CO3043-rubric.md`; tóm tắt slide vào `course/CO3043-lecture-notes.md` | Cả A01 | Huy | 03/11 |
 | COL-02 | Gửi Google Form, thu **≥ 30** phản hồi, xuất CSV | `a01/survey/results.md`: thời gian thu và số người n, mỗi câu một bảng (số lượng và %), câu trả lời mở gom theo chủ đề; thành Phụ lục E | 1.1 | Huy | 05/11 |
 | COL-03 | Phỏng vấn 5 người kèm playtest theo kịch bản | `a01/survey/interview-notes.md`: mỗi người một mục P1–P5 (không ghi tên thật) gồm hồ sơ, đồng ý tham gia, câu trả lời, trích dẫn, kết quả và thời gian từng việc playtest; thành Phụ lục F | 1.1 (và mục 6.11) | Huy | 06/11 |
-| COL-04 | Chơi Astro Party, Mini Militia, Brawl Stars mỗi game 30 phút; chụp menu, phòng chờ, HUD | `figures/competitors/` | 1.1 | Huy | 06/11 |
-| COL-05 | Số liệu thị trường có nguồn (GSMA Mobile Economy, DataReportal Digital 2025 Việt Nam) | Số liệu + URL | 1.1 | Huy | 06/11 |
+| COL-04 | Chơi Astro Party, Mini Militia, Brawl Stars và bản build Astro Clash hiện tại, mỗi game 30 phút trên cùng một máy Android, bắt đầu từ lúc mới cài; chụp menu đầu tiên, màn hình phòng và HUD. Điền Bảng 1.23 của chương 1 (dung lượng, thời gian và số lần chạm từ biểu tượng tới trận đầu tiên, có bắt đăng nhập không, quảng cáo, chơi cùng phòng không cần Internet, đấu bot ở chế độ máy bay). Kiểm tra lại mọi ô † của Bảng 1.20 trên Google Play; đếm chủ đề trong 30 đánh giá 1–3 sao mới nhất trên Google Play của mỗi đối thủ (Bảng 1.22); ghi ngày truy cập các mục cửa hàng trong `references.bib` | `figures/competitors/`; Bảng 1.20, 1.22, 1.23 | 1.1 | Huy | 06/11 |
+| COL-05 | Đối chiếu số liệu thị trường ở Bảng 1.1 của chương 1 (DataReportal Digital 2026 Việt Nam, GSMA Mobile Economy Asia Pacific 2025, Newzoo 2025 qua PocketGamer.biz) với trang gốc, thêm một số liệu về game di động ở Việt Nam có nguồn, ghi ngày truy cập trong `references.bib` | Bảng 1.1 đã kiểm tra; ngày truy cập | 1.1 | Huy | 06/11 |
 | COL-06 | Máy test: model, hệ điều hành, chip, RAM, màn hình; ít nhất một máy hoặc emulator Android 8.x. Đang có: iPhone 17 của Hưng và máy của ba người bạn (2 Android, 1 iOS) | `a01/test-devices.md`, bảng cho chương 3 | 1.3 | Huy | 05/11 |
 | COL-07 | Họ tên, MSSV, vai trò, % đóng góp của từng người | `docs/report/a01/frontmatter/team.tex`, `docs/report/a01/frontmatter/cover.tex` | Bìa, hệ số cá nhân | Huy | 04/11 |
 | COL-08 | Đọc tiêu chí nghiệm thu chương 2 cho phần code mình viết; báo lại số nào sai | Danh sách gửi Hưng (gói 04) | 1.2, A02 | Huy | 05/11 |
@@ -71,18 +71,18 @@ Sơ đồ có mã nguồn dạng chữ (PlantUML, Mermaid) do agent viết sẵn
 
 | ID | Hình | Công cụ | Nguồn | Cho | Người làm | Hạn |
 | --- | --- | --- | --- | --- | --- | --- |
-| DRW-01 | Biểu đồ khảo sát, mỗi câu quan trọng một biểu đồ (8–10 cái) | Google Forms / Sheets | COL-02 | 1.1 | Khôi | 06/11 |
-| DRW-02 | 2–3 thẻ persona (ảnh đại diện, nhân khẩu học, mục tiêu, nỗi đau, thói quen dùng điện thoại) | Figma hoặc Canva | COL-02, COL-03 | 1.1 | Khôi | 07/11 |
-| DRW-03 | Bảng so sánh đối thủ kèm ảnh chụp | Bảng trong báo cáo + ảnh COL-04 | COL-04 | 1.1 | Khôi | 07/11 |
-| DRW-04 | SWOT 2×2, kết thúc bằng một nước đi chiến lược | Figma / draw.io | Chương 1 | 1.1 | Khôi | 07/11 |
-| DRW-05 | Venn USP (điểm mạnh của mình, điều người chơi muốn, điểm mạnh đối thủ; vùng thắng) | Figma / draw.io | Chương 1 | 1.1 | Khôi | 07/11 |
+| DRW-01 | Hình 1.2: biểu đồ khảo sát trên một bảng, mỗi câu quan trọng một biểu đồ (Q3, Q6, Q10, Q11, Q12, Q13, Q15), lưu thành `figures/fig-1-2-survey-results-key-questions.png` | Google Forms / Sheets | COL-02 | 1.1 | Khôi | 06/11 |
+| DRW-02 | Hình 1.3: ba thẻ persona PA–PC từ Bảng 1.16–1.18 của chương 1 sau khi khảo sát xác nhận (dùng biểu tượng, không dùng ảnh người thật; nhân khẩu học, mục tiêu, nỗi đau, thói quen dùng điện thoại), lưu thành `figures/fig-1-3-persona-cards.png` | Figma hoặc Canva | COL-02, COL-03 | 1.1 | Khôi | 07/11 |
+| DRW-03 | Hình 1.4: ảnh màn hình đối thủ (menu đầu tiên, màn hình phòng, HUD của từng đối thủ cạnh Astro Clash), lưu thành `figures/fig-1-4-competitor-screens-from-play.png` (bảng so sánh là Bảng 1.20 trong báo cáo) | Figma / trình chỉnh ảnh bất kỳ | Ảnh COL-04 | 1.1 | Khôi | 07/11 |
+| DRW-04 | SWOT 2×2 từ Bảng 1.24 của chương 1, kết thúc bằng nước đi M1 của Bảng 1.25; chỉ dùng cho slide (báo cáo giữ dạng bảng), lưu thành `figures/slide-swot.png` | Figma / draw.io | Chương 1 | Slide | Khôi | 07/11 |
+| DRW-05 | Hình 1.6: Venn USP (điểm mạnh của mình, điều người chơi muốn, điểm mạnh đối thủ) với các tính năng của Bảng 1.26 chương 1 đặt vào từng vùng, tô nổi vùng thắng, lưu thành `figures/fig-1-6-usp-zones.png` | Figma / draw.io | Chương 1 | 1.1 | Khôi | 07/11 |
 | DRW-06 | Hình 2.1 sơ đồ use case | PlantUML (đã có mã) | `figures/src/fig-2-1-use-case-diagram.puml` | 1.2 | Khôi | 04/11 |
 | DRW-07 | Hình 2.2 ma trận Impact/Effort | Mermaid (đã có mã) | `figures/src/fig-2-2-impact-effort-remaining-work.mmd` | 1.2 | Khôi | 04/11 |
 | DRW-08 | Hình 4.1–4.2 sơ đồ C4 system context và container (app điện thoại, host LAN, Unity Authentication/Lobby/Relay, Supabase, LLM nét đứt). Giữ nét đứt ngắn (Planned) và nét đứt dài (tương lai) như trong mã nguồn | Mermaid (đã có mã nguồn) | `figures/src/fig-4-1-c4-system-context-diagram.mmd`, `fig-4-2-c4-container-diagram.mmd` | 1.4 | Khôi | 06/11 |
 | DRW-09 | Hình 4.4 sơ đồ C4 component: app chia 3 lớp với CMP-01–CMP-26. Chỉ vẽ lại bằng draw.io (cùng tên file) nếu ảnh xuất từ Mermaid khó đọc | Mermaid (đã có mã nguồn) | `figures/src/fig-4-4-c4-component-diagram-app.mmd` | 1.4 | Khôi | 06/11 |
 | DRW-10 | Hình 4.3 mô hình mạng host-authoritative (ai quyết định cái gì) | Mermaid (đã có mã nguồn) | `figures/src/fig-4-3-host-authoritative-network-model.mmd` | 1.4 | Khôi | 06/11 |
-| DRW-11 | Hình 4.5–4.9 sơ đồ tuần tự SD-1–SD-5 (phòng qua Relay, một phát bắn, chu kỳ bot, đồng bộ offline, mất kết nối) | Mermaid (đã có mã nguồn) | `figures/src/fig-4-5-sd-1-create-join.mmd`, `fig-4-6-sd-2-one-shot.mmd`, `fig-4-7-sd-3-bot-decision.mmd`, `fig-4-8-sd-4-match-result.mmd`, `fig-4-9-sd-5-connection-lost.mmd` | 1.4 | Khôi | 06/11 |
-| DRW-12 | Hình 4.10–4.12 sơ đồ trạng thái ST-1 FSM bot, ST-2 các pha trận, ST-3 tàu và phi công | Mermaid (đã có mã nguồn) | `figures/src/fig-4-10-st-1-bot-finite.mmd`, `fig-4-11-st-2-match-phases.mmd`, `fig-4-12-st-3-ship-pilot.mmd` | 1.4 | Khôi | 06/11 |
+| DRW-11 | Hình 4.5–4.10 sơ đồ tuần tự SD-1–SD-6 (phòng qua Relay, một phát bắn, chu kỳ bot, đồng bộ offline, mất kết nối, phòng LAN) | Mermaid (đã có mã nguồn) | `figures/src/fig-4-5-sd-1-create-join.mmd`, `fig-4-6-sd-2-one-shot.mmd`, `fig-4-7-sd-3-bot-decision.mmd`, `fig-4-8-sd-4-match-result.mmd`, `fig-4-9-sd-5-connection-lost.mmd`, `fig-4-10-sd-6-host-join.mmd` | 1.4 | Khôi | 06/11 |
+| DRW-12 | Hình 4.11–4.13 sơ đồ trạng thái ST-1 FSM bot, ST-2 các pha trận, ST-3 tàu và phi công | Mermaid (đã có mã nguồn) | `figures/src/fig-4-11-st-1-bot-finite.mmd`, `fig-4-12-st-2-match-phases.mmd`, `fig-4-13-st-3-ship-pilot.mmd` | 1.4 | Khôi | 06/11 |
 | DRW-13 | Hình 5.1–5.2 ERD cơ sở dữ liệu backend (PK, FK, bội số kiểu chân chim) và mô hình dữ liệu trên máy. Nếu ảnh xuất từ Mermaid khó đọc, vẽ lại bằng dbdiagram.io cùng tên file | Mermaid (đã có mã nguồn) | `figures/src/fig-5-1-erd-backend-database.mmd`, `fig-5-2-data-model-phone.mmd` | 1.5 | Khôi | 07/11 |
 | DRW-14 | Hình 5.3 các trạng thái tải lên của một bản ghi trận (đồng bộ offline-first) | Mermaid (đã có mã nguồn) | `figures/src/fig-5-3-upload-states-match-record.mmd` | 1.5 | Khôi | 07/11 |
 | DRW-15 | Hình 6.1 bản đồ điều hướng SCR-01–SCR-19 | Mermaid (đã có nguồn) | `figures/src/fig-6-1-navigation-map-screens.mmd` | 1.6 | Khôi | 07/11 |
@@ -95,6 +95,7 @@ Sơ đồ có mã nguồn dạng chữ (PlantUML, Mermaid) do agent viết sẵn
 | DRW-22 | Logo HCMUT cho trang bìa, lưu thành `figures/logo-hcmut.png` | PNG | — | Bìa | Khôi | 04/11 |
 | DRW-23 | Hình cho slide: 3–4 ảnh gameplay, lưu thành `figures/slide-gameplay.png` và các file của slide mockup | Lấy từ DRW-24 | Bản build | Slide | Khôi | 09/11 |
 | DRW-24 | Chụp mọi màn hình đang có trong bản build, trên điện thoại để ngang, cùng 3–4 khoảnh khắc gameplay | Ảnh chụp điện thoại | Bản build | 1.6, slide | Khôi | 04/11 |
+| DRW-25 | Hình 1.1 và 1.5: quy trình thu thập yêu cầu và vòng lặp cốt lõi | Mermaid (đã có mã nguồn) | `figures/src/fig-1-1-elicitation-process-from-sources.mmd`, `fig-1-5-core-loop-shoot-move.mmd` | 1.1 | Khôi | 07/11 |
 
 Tổng cộng khoảng 30 hình và hơn 18 frame mockup. DRW-08–DRW-16 do agent viết sẵn bằng Mermaid; Khôi chỉ cần kiểm tra lại với code và xuất ảnh. Chương 6 (viết ngày 04/11) ghi sẵn tên file của mọi hình DRW-15–DRW-19, và slide đã trỏ tới Hình 6.2, 6.10, 6.18 và 6.20.
 
@@ -106,8 +107,8 @@ Tổng cộng khoảng 30 hình và hơn 18 frame mockup. DRW-08–DRW-16 do age
 | WRT-02 | 4 Kiến trúc | `/a01-chapter 4` | — | Hưng | 05/11 |
 | WRT-03 | 5 Dữ liệu và API | `/a01-chapter 5` | — | Hưng | 06/11 |
 | WRT-04 | 6 Nội dung UI/UX và đặc tả màn hình | `/a01-chapter 6` | DRW-16 (ảnh bổ sung sau) | Hưng | 06/11 |
-| WRT-05 | 1 Phân tích vấn đề | `/a01-chapter 1` | COL-02–COL-05 | Hưng | 08/11 |
-| WRT-06 | 7 Truy vết, kiểm tra nhất quán, chấm thử | `/a01-chapter 7` | Mọi chương, kết quả REP-02 trong mục 6.11 | Hưng | 09/11 |
+| WRT-05 | 1 Phân tích vấn đề: bản nháp viết ngày 04/11 với mọi chỗ chờ dữ liệu đã đánh dấu; điền mục 1.5–1.7, Bảng 1.1, 1.3, 1.20–1.23, 1.29 từ dữ liệu | `/a01-chapter 1` | COL-02–COL-05 | Hưng | 08/11 |
+| WRT-06 | 7 Truy vết, kiểm tra nhất quán, chấm thử: bản nháp viết ngày 04/11 (các ma trận, 18 lỗi đã sửa tại chương gốc, bảng thuật ngữ, danh sách việc trước A02, tóm tắt điều hành); chạy lại khi có dữ liệu của nhóm để ma trận, Bảng 7.6 và phần tóm tắt cập nhật kết quả khảo sát, phỏng vấn và usability test | `/a01-chapter 7` | Mọi chương, kết quả REP-02 trong mục 6.11 | Hưng | 09/11 |
 | WRT-07 | Sửa chương 2: áp dụng góp ý COL-08 và kiểm tra từng user story theo INVEST (Independent, Negotiable, Valuable, Estimable, Small, Testable); tiêu chí nghiệm thu nào không đo được thì viết lại | `/a01-chapter 2` (chế độ duyệt) | COL-08 | Hưng | 05/11 |
 
 REP-02 và WRT-06 cùng hạn một ngày: chậm nhất sáng 09/11 phải chạy xong usability test, để chương 6 chốt trước khi chương 7 ghép báo cáo. Nếu prototype trễ, viết mục 6.11 từ các buổi playtest của COL-03 rồi bổ sung kết quả test prototype sau.
@@ -143,7 +144,7 @@ Việc của mỗi người xếp theo hạn. Các việc REP ghi một lần �
 | 04/11 | DRW-24 chụp màn hình bản build; DRW-17 wireframe vẽ tay; xuất DRW-06, DRW-07; DRW-22 logo |
 | 05/11 | DRW-16 user flow; DRW-18 design system (Hưng cần cả hai để viết chương 6) |
 | 06/11 | DRW-01 biểu đồ khảo sát; DRW-08–DRW-12 kiểm tra và xuất từ bản nháp chương 4 của Hưng |
-| 07/11 | DRW-02 persona, DRW-03 bảng đối thủ, DRW-04 SWOT, DRW-05 USP; xuất DRW-13, DRW-14, DRW-15 |
+| 07/11 | DRW-02 persona, DRW-03 ảnh màn hình đối thủ, DRW-04 slide SWOT, DRW-05 USP; xuất DRW-13, DRW-14, DRW-15, DRW-25 |
 | 08/11 | DRW-19 mockup hi-fi đủ trạng thái; DRW-20 prototype bấm được (đã kiểm tra link); DRW-21 kiểm tra accessibility và Material/HIG |
 | 09/11 | DRW-23 hình cho slide, chỉ khi có thuyết trình |
 
@@ -166,4 +167,4 @@ Việc của mỗi người xếp theo hạn. Các việc REP ghi một lần �
 | 09/11 | REP-02 usability test (buổi sáng; Khôi không chạy, vì người thiết kế không nên tự test thiết kế của mình); REP-03 mỗi người điền tên vào nhật ký AI; REP-04 tài liệu tham khảo |
 | 10/11 | REP-07 đọc chéo; REP-05 nếu có thuyết trình; REP-06 xuất PDF cuối và nộp bài |
 
-Rủi ro lớn nhất: với Huy là không đủ 30 phản hồi khảo sát (gửi form ngay hôm nay và chia sẻ vào nhiều nhóm); với Khôi là khối lượng, nặng nhất trong ba người: 24 mã DRW, trong đó có 18 mockup cùng các trạng thái, trong khi hình chương 1 và phần xuất sơ đồ chương 4–6 rơi vào 06/11 và 07/11 (nếu Khôi bị trễ, phần xuất Mermaid DRW-08–DRW-15 dễ giao cho người đang rảnh nhất); với Hưng là chương 1, 6 và 7 phải chờ dữ liệu của Huy và hình của Khôi, nên làm chương 3–5 trước. Mỗi người tự commit phần việc của mình (xem mục "Commit").
+Rủi ro lớn nhất: với Huy là không đủ 30 phản hồi khảo sát (gửi form ngay hôm nay và chia sẻ vào nhiều nhóm); với Khôi là khối lượng, nặng nhất trong ba người: 25 mã DRW, trong đó có 18 mockup cùng các trạng thái, trong khi hình chương 1 và phần xuất sơ đồ chương 4–6 rơi vào 06/11 và 07/11 (nếu Khôi bị trễ, phần xuất Mermaid DRW-08–DRW-15 dễ giao cho người đang rảnh nhất); với Hưng là chương 1, 6 và 7 phải chờ dữ liệu của Huy và hình của Khôi, nên làm chương 3–5 trước. Mỗi người tự commit phần việc của mình (xem mục "Commit").

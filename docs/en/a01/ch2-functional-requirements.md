@@ -65,7 +65,6 @@ rectangle "Astro Clash (mobile app)" {
 }
 
 Player --> UC01
-Player --> UC02
 Player --> UC04
 Player --> UC06
 Player --> UC08
@@ -77,6 +76,7 @@ Player --> UC14
 Player --> UC15
 Player --> UC16
 Player --> UC17
+Host --> UC02
 Host --> UC03
 Host --> UC05
 Host --> UC07
@@ -94,17 +94,17 @@ UC10 ..> UC08 : <<include>>
 UC02 ..> UC07 : <<include>>
 UC13 ..> UC09 : <<extend>>\n(connection lost)
 UC13 ..> UC10 : <<extend>>\n(connection lost)
-UC14 ..> UC11 : <<extend>>\n(match finished)
+UC11 ..> UC14 : <<include>>\n(save the result)
 @enduml
 ```
 
 How to read Figure 2.1:
 
-- **Host specialises Player**: a host can do everything a player can, plus UC-03, UC-05 and UC-07.
+- **Host specialises Player**: a host can do everything a player can, plus UC-02, UC-03, UC-05 and UC-07. Every player becomes a host by starting a session, so UC-02 is open to every player.
 - **UC-09 and UC-10 include UC-08**: there is no match without controlling a ship.
 - **UC-02 includes UC-07**: in Practice the player is the host of a local session and sets bot count, level and mode in the same Match Settings panel (decision O-5).
-- **UC-13 extends UC-09/UC-10** at the extension point "connection lost"; **UC-14 extends UC-11** at "match finished" (the result is saved and queued for upload).
-- **AI Bot** is drawn as a system actor because it drives a ship through the same server calls as a human; its behaviour is UC-18. Bots join a match through UC-07 (AI-03).
+- **UC-13 extends UC-09/UC-10** at the extension point "connection lost": it runs only when the link drops. **UC-11 includes UC-14**: every finished match is saved and queued for upload (step 1 of UC-14), so the relation is mandatory, not an extension; the rest of UC-14 (viewing HISTORY) is started by the player.
+- **AI Bot** is drawn as a system actor. A UML actor is a role played towards the system, not a separate machine: the bot plays the role of a pilot, sends the same server calls as a human (API-24–API-26) and the match rules treat it as one. The code that plays the role, `BotBrain` (CMP-15), lives in the app (chapter 4); UC-18 describes the role's behaviour. Bots join a match through UC-07 (AI-03).
 - The LLM (AI-04) is not drawn: it is a future direction with no use case in this version.
 
 ---
@@ -126,8 +126,8 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | Preconditions | The app is installed and launched. |
 | Trigger | First launch (no saved name), or the player edits the PILOT name or opens the skin picker, or taps DELETE ONLINE DATA in Settings. |
 | Main flow | 1. On first launch the title screen opens a welcome window with a suggested name `Player####`. 2. The player types a name and taps PRACTICE FIRST or LATER. 3. The app removes characters other than letters, digits, space, `.`, `-`, `_`, trims to 20 characters and saves the name on the device. 4. The player opens the skin picker and taps a ship. 5. The app saves the skin index on the device. 6. When the device is online, the app signs in anonymously to the Backend (API-01) with the Unity player ID and saves name and skin to the profile (API-03). |
-| Alternative flows | 3a. Nothing usable is left after cleaning: the suggested name is kept. 4a. The player skips the skin picker: the default skin is used (index 5, the grey ship, `ShipSkins.DefaultIndex`). 6a. The profile already exists on the Backend: the device's name and skin overwrite it (last write wins, chapter 5). 7a. FR-33: the player taps DELETE ONLINE DATA in Settings and confirms; the app asks the Backend to delete the account, profile and uploaded results (API-09), and only after the Backend confirms it erases the match history on the phone and shows "Your online data was deleted."; settings, name and skin stay on the phone. 7b. The player cancels the confirmation: nothing is deleted. |
-| Error flows | **E6a.** No network or the Backend fails (timeout 10 s, NFR-13): the profile stays local, no dialog blocks the menu, and sign-in is retried the next time the online lobby or the history screen opens. **E7a.** The deletion fails (no network, timeout or Backend error): "Could not delete your online data. Check your connection and try again. Nothing was deleted."; nothing is erased on the phone or the Backend. |
+| Alternative flows | 3a. Nothing usable is left after cleaning: the suggested name is kept. 4a. The player skips the skin picker: the default skin is used (index 5, the grey ship, `ShipSkins.DefaultIndex`). 6a. The profile already exists on the Backend: the device's name and skin overwrite it (last write wins, chapter 5). D1. FR-33, at any time after step 6: the player taps DELETE ONLINE DATA in Settings and confirms; the app asks the Backend to delete the account, profile and uploaded results (API-09), and only after the Backend confirms it erases the match history on the phone and shows "Your online data was deleted."; settings, name and skin stay on the phone. D1a. The player cancels the confirmation: nothing is deleted. |
+| Error flows | **E6a.** No network or the Backend fails (timeout 10 s, NFR-13): the profile stays local, no dialog blocks the menu, and sign-in is retried the next time the online lobby or the history screen opens. **ED1.** The deletion in D1 fails (no network, timeout or Backend error): "Could not delete your online data. Check your connection and try again. Nothing was deleted."; nothing is erased on the phone or the Backend. |
 | Postconditions | A valid name and skin are saved on the device and used by every later match; when online, the Backend profile matches them. |
 
 ### UC-02 Play Offline vs Bot
@@ -139,12 +139,12 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | Actors | Player as Host (primary); AI Bot (secondary) |
 | Requirements | FR-04, FR-21, FR-22 |
 | Priority | Must |
-| Screens | SCR-01 Title, SCR-05 Match settings, SCR-09 Loading, SCR-10 HUD, SCR-12 Result |
+| Screens | SCR-01 Title, SCR-05 Match settings, SCR-09 Launch screen, SCR-10 HUD, SCR-12 Result |
 | Preconditions | No network is required (airplane mode allowed). |
 | Trigger | The player taps PRACTICE on the title screen (or PRACTICE FIRST in the welcome window). |
 | Main flow | 1. The app opens the Match Settings panel with the values used last time. 2. The player picks the mode (Quick Match or Classic), the Quick Match length, the number of bots (1–7) and their level (include UC-07, configuration part). 3. The player taps START. 4. The app hosts a private session on `127.0.0.1` without contacting any online service. 5. The launch screen (SCR-09) shows a gameplay tip while the map loads. 6. The bots spawn and the match runs (UC-09 or UC-10, with UC-18 for every bot). 7. The result screen opens (UC-11). |
 | Alternative flows | 2a. The player taps BACK: nothing is hosted and the title screen returns. 6a. The player opens the pause menu: because no other human is in the match, the game freezes until RESUME (UC-12). |
-| Error flows | **E4a.** The local port is busy or the session cannot start: the message "Could not start practice. Try again in a moment." shows for 4 s and the title screen stays usable. |
+| Error flows | **E4a.** The local port is busy or the session cannot start: the message "Could not start practice. Try again in a moment." shows in the status line for 6 s and the title screen stays usable. |
 | Postconditions | A complete match was played without any network traffic; the result is saved locally (UC-14). |
 
 ### UC-03 Host a LAN match
@@ -195,7 +195,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | Trigger | The host taps CREATE in the lobby. |
 | Main flow | 1. The create dialog asks for a room name (up to 30 characters), the maximum number of players (2–8) and PUBLIC or PRIVATE. 2. The host taps CREATE. 3. The status line shows "Creating the lobby...". 4. Unity Lobby creates the room and returns a room code; the app keeps the room alive with a heartbeat. 5. The room screen shows the room name, `CODE <code>`, the map, the player list and the match settings. |
 | Alternative flows | 1a. The name field starts filled with "<pilot name>'s room"; if the host clears it, "Astro Clash room" is used. 1b. PRIVATE: the room is hidden from the list and can only be joined by code. |
-| Error flows | **E2a.** Services are still signing in: "Still connecting to online services. Try again in a moment." **E4a.** Lobby returns an error (rate limit, no network): the reason is shown in the status line for 4 s and the lobby list stays usable. |
+| Error flows | **E2a.** Services are still signing in: "Still connecting to online services. Try again in a moment." **E4a.** Lobby returns an error (rate limit, no network): the reason is shown in the status line for 6 s and the lobby list stays usable. |
 | Postconditions | A room exists in Unity Lobby with the host as owner; other players can find it (public) or join by code. |
 
 ### UC-06 Find and join an online room
@@ -212,7 +212,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | Trigger | The player taps PLAY on the title screen. |
 | Main flow | 1. The lobby lists public rooms that still have a free slot and refreshes the list every 5 s. 2. The player optionally filters by ALL, QUICK MATCH or CLASSIC. 3. The player taps a room. 4. The status line shows "Joining..." and the room screen opens with every member's name. 5. When the host starts, the player connects through Relay (UC-07, step 6). |
 | Alternative flows | 3a. The player types a room code and taps JOIN. 3b. The player taps QUICK JOIN: the app joins any open room ("Looking for a match..."); if none is open, it creates a public 4-player room "<pilot name>'s room" and the player becomes its host (UC-05). 1a. No rooms: "No open lobbies yet. Create one!" 2a. No room matches the filter: "No lobbies with this mode. Try ALL, or create one!" |
-| Error flows | **E3a.** The code field is empty: "Type a lobby code first." **E3b.** The room is full, gone or the code is wrong: Lobby's reason is shown and the list stays open. **E4a.** The host kicks the player or closes the room: "You are no longer in that lobby." and the list returns. |
+| Error flows | **E3a.** The code field is empty: "Type a lobby code first." **E3b.** The room is full, gone or the code is wrong: Lobby's reason is shown and the list stays open. **E4a.** The host kicks the player or closes the room: "You are no longer in that lobby." and the list returns. **E1a.** Planned (W-20): the list has not loaded after 10 s because there is no Internet: the lobby shows "No Internet connection. LAN PLAY and PRACTICE still work." with RETRY in place of the list; RETRY loads the list again. |
 | Postconditions | The player is a member of the room and receives the host's settings. |
 
 ### UC-07 Configure and start the match
@@ -229,7 +229,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | Trigger | The host opens Match Settings or the map picker, or taps START. |
 | Main flow | 1. The host picks the mode: Quick Match or Classic. 2. For Quick Match the host picks the length: 30, 60, 90 or 120 s. 3. The host picks the map. 4. The host sets the number of bots (players + bots ≤ 8) and their level (Easy, Normal, Hard). 5. The app saves the choices on the device and, online, writes them to the room data (API-28) so every member sees them. 6. The host taps START: online, the app creates a Relay allocation and shares its join code through the room; every member connects. 7. Every device shows the launch screen (SCR-09) and loads the same map; the host spawns one ship per player and per bot. |
 | Alternative flows | 1a. Classic is chosen: the length option is hidden ("No clock: rounds go on until one pilot is left."). 4a. Should (FR-32): the host sets a different level for each bot. 4b. The host removes a bot or kicks a player from the room list. 3a. A non-host opens the map picker: it is read-only ("The host picks the map"). |
-| Error flows | **E6a.** Relay allocation or the connection fails: "The game did not start. Check your connection and try again." and every member returns to the room screen. **E4a.** Adding a bot would exceed 8 ships: the + button is disabled. |
+| Error flows | **E6a.** Relay allocation or the connection fails, or the map has not loaded 25 s after START: "The game did not start. Check your connection and try again." and every member returns to the room screen. **E4a.** Adding a bot would exceed 8 ships: the + button is disabled. |
 | Postconditions | Every device is in the same map with the same mode, length and bots; the 3-second countdown begins (FR-17). |
 
 ### UC-08 Control the ship
@@ -441,14 +441,14 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | FR-12 | The player shall aim with the joystick and fire; each shot shall push the ship backwards (recoil); ammo shall be limited to 5 and refill one bullet every 0.8 s. | Must | Built | UC-08 |
 | FR-13 | The player shall dash 6 units in a straight line using one of 3 stamina charges that refill over 2.5 s; a dash shall stop at walls. | Must | Built | UC-08 |
 | FR-14 | The player shall collect one of 7 power-ups (Missile, Repair, Shield, Laser, Shockwave, Spread Shot, Black Hole), hold one at a time, and use it with POWER, aiming those that need a direction. | Must | Built | UC-08 |
-| FR-15 | Quick Match: 3 health, respawn after 3 s, +1 per kill, the most kills at time-up wins, a tie is a draw. | Must | Built | UC-09 |
-| FR-16 | Classic: 1 hull, a destroyed ship ejects a pilot that rebuilds after 4 s, +1 per pilot kill, −1 per self-kill (never below 0), last pilot standing ends the round, first to 5 with a unique top score wins, sudden death for ties, next map each round. | Must | Built | UC-10 |
+| FR-15 | In Quick Match the system shall give each ship 3 health, respawn it after 3 s, award +1 per kill, and at time-up declare the player with the most kills the winner, or a draw on a tie. | Must | Built | UC-09 |
+| FR-16 | In Classic the system shall give each ship 1 hull and eject a pilot from a destroyed ship that rebuilds after 4 s; it shall award +1 per pilot kill and −1 per self-kill (never below 0), end the round when one pilot is left, declare the first to 5 with a unique top score the winner (sudden death on a tie) and move to the next map each round. | Must | Built | UC-10 |
 | FR-17 | Every match and round shall start with a 3 s countdown (aim only) and give each spawned or rebuilt ship 0.5 s of spawn protection. | Must | Built | UC-09, UC-10 |
 | FR-18 | The result screen shall show the outcome, every player's score, and the local player's kills, deaths, accuracy, favourite item and title. | Must | Built | UC-11 |
 | FR-19 | Non-host players shall vote READY on the result screen, everyone shall see the ready count, and the host shall start the next match. | Must | Built | UC-11 |
 | FR-20 | The player shall open a pause menu (the match keeps running when other humans are present, and freezes when the player is the only human) and leave the match at any time. | Must | Built | UC-12 |
 | FR-21 | AI-01: a bot shall play as a 6-state finite state machine (Roam, Chase, Attack, Evade, Collect, Reload), using only information a player can see and the same server calls as a player. | Must | Partial (priority list, no Evade) | UC-18, UC-02 |
-| FR-22 | AI-02: bots shall have three levels, Easy, Normal and Hard, whose parameters are stored in a ScriptableObject; one level applies to every bot in the match. | Must | Partial (numbers hard-coded) | UC-18, UC-07 |
+| FR-22 | AI-02: bots shall have three levels, Easy, Normal and Hard, whose parameters are stored in a ScriptableObject; one level applies to every bot in the match. | Must | Partial (numbers hard-coded) | UC-18, UC-02, UC-07 |
 | FR-23 | AI-03: the host shall add bots to LAN and online rooms (players + bots ≤ 8); bots run on the host and synchronise like players. | Must | Built | UC-07 |
 | FR-24 | The app shall detect a lost connection to the host within 5 s, show the connection-lost panel, return to the lobby without crashing, and announce players who leave. | Must | Partial (transport disconnect timeout is 30 s) | UC-13 |
 | FR-25 | The app shall save every finished match locally and upload it to the Backend when online, through a queue that survives restarts and never creates duplicates. | Must | Planned | UC-14 |
@@ -542,6 +542,7 @@ FR-31 and FR-32 were added on 2026-11-02, and FR-33 on 2026-11-03 with chapter 5
 | AC-08.2 | Rooms in both modes | The player taps CLASSIC | Only Classic rooms remain; tapping ALL shows every room again |
 | AC-08.3 | No open rooms | The list opens | "No open lobbies yet. Create one!" shows in place of the list |
 | AC-08.4 | The list is open | A new room is created on another phone | It appears without a manual refresh within 6 s (5 s refresh + 1 s tolerance) |
+| AC-08.5 | Planned (W-20): airplane mode on, Wi-Fi off | The player opens the online lobby | Within 10 ± 1 s "No Internet connection. LAN PLAY and PRACTICE still work." and RETRY replace the list; after the network is back, RETRY shows the room list within 6 s |
 | AC-09.1 | A room with code C | The player types C and taps JOIN | The player is in the room within 5 s and sees the host's settings |
 | AC-09.2 | The code field is empty | The player taps JOIN | "Type a lobby code first." shows |
 | AC-09.3 | At least one open room | The player taps QUICK JOIN | The player joins one of the open rooms within 5 s |
@@ -563,8 +564,9 @@ FR-31 and FR-32 were added on 2026-11-02, and FR-33 on 2026-11-03 with chapter 5
 | AC-10.3 | The host chose Classic | The settings panel shows | The length option is hidden and "No clock: rounds go on until one pilot is left." shows |
 | AC-10.4 | A client in the room | The host taps the client's kick button | The client returns to the list with "You are no longer in that lobby." |
 | AC-10.5 | A client opens the map picker | — | It is read-only and shows "The host picks the map" |
+| AC-10.6 | Online room with the host, 1 client and 2 bots | The host taps REMOVE on one bot | That bot's row disappears on both phones within 6 s and the next match starts with 1 bot |
 | AC-11.1 | Online room with 2 clients | The host taps START | All 3 phones show the launch screen and then the same map within 15 s |
-| AC-11.2 | Relay fails during START (network cut on the host) | — | Every member returns to the room screen with "The game did not start. Check your connection and try again." |
+| AC-11.2 | Relay fails during START (network cut on the host), or the map has not loaded 25 s after START | — | Every member returns to the room screen with "The game did not start. Check your connection and try again."; no phone stays on the launch screen longer than 25 s |
 | AC-23.1 | Online room with host + 1 client | The host adds 6 bots and starts | 8 ships spawn; the + button is disabled at 6 bots |
 | AC-23.2 | A match with bots | A client watches a bot fire | The bot's ship, shots and score appear on the client exactly like a human player's |
 | AC-23.3 | A LAN session with 2 bots saved | The host opens the LAN dialog again | The bot count shows 2 |
@@ -586,7 +588,7 @@ FR-31 and FR-32 were added on 2026-11-02, and FR-33 on 2026-11-03 with chapter 5
 | AC-12.3 | A full ship | The player taps FIRE 5 times quickly | 5 bullets fly, the ammo pips show 0, and a sixth tap fires nothing |
 | AC-12.4 | Ammo 0 | The player waits | One bullet returns every 0.8 s †; the ship is full again after 4.0 s ± 0.2 s |
 | AC-12.5 | A client fires | — | The host and every other client show the shot and the recoil |
-| AC-13.1 | Full stamina | The player releases DASH after aiming | The ship travels 6.0 ± 0.3 units in a straight line in about 0.24 s and stops |
+| AC-13.1 | Full stamina | The player releases DASH after aiming | The ship travels 6.0 ± 0.3 units in a straight line in 0.24 ± 0.05 s and stops |
 | AC-13.2 | Full stamina | The player dashes 3 times in a row | All 3 dashes run; a fourth press within 0.8 s does nothing and the arrow is grey |
 | AC-13.3 | Stamina empty | The player waits | The bar is full again after 2.5 s † (one charge about every 0.83 s) |
 | AC-13.4 | A wall 3 units ahead | The player dashes toward it | The ship stops at the wall and does not pass through |
@@ -679,7 +681,7 @@ The bot is a **finite state machine** decided every *decision cycle* (not every 
 | AC-21.2 | Roam: no enemy within the engage range | 5 s pass | The bot moves at least 5 units (it never stays still for more than 3 s) |
 | AC-21.3 | Chase: the target is visible but beyond the engage range | One decision cycle passes | The bot fires away from the target so that recoil moves it closer; the distance shrinks within 3 s |
 | AC-21.4 | Attack: the target is within range with a clear line of sight | The reaction time passes | The bot fires at the target's predicted position **P + V·t·leadFactor**, where *t* is the smallest positive root of **‖P + V·t − B‖ = s·t** (B = muzzle, s = bullet speed 20 units/s) |
-| AC-21.5 | Evade: 40 bullets fired from 8 units straight at a bot in a test scene | The bot reacts | Bullets avoided: Hard ≥ 60%, Normal ≥ 35%, Easy ≤ 35% |
+| AC-21.5 | Evade: 40 bullets fired from 8 units straight at a bot in a test scene | The bot reacts | Bullets avoided: Hard ≥ 60%, Normal 35–59%, Easy 5–34% (Table 2.28 sets the dodge chance at 85%, 50% and 20%) |
 | AC-21.6 | Collect: a power-up closer than any enemy and the bot holds none | The bot reacts | It picks the power-up up within 8 s in at least 4 of 5 trials |
 | AC-21.7 | Reload: ammo 0 | One decision cycle passes | The bot stops trying to shoot, keeps more than its engage range from the nearest enemy where possible, and leaves Reload when ammo is back to 2 |
 | AC-21.8 | A development build with the bot overlay on | A match with bots runs | Each bot shows its current state name (ROAM, CHASE, ATTACK, EVADE, COLLECT, RELOAD) above its ship, and every state appears at least once in a 2-minute match with 3 bots |
@@ -715,6 +717,8 @@ The bot is a **finite state machine** decided every *decision cycle* (not every 
 | AC-28.2 | Settings | The player sets the frame-rate cap to 30 | The game runs at 30 FPS or less (checked with the Profiler or the GPU overlay) |
 | AC-28.3 | Settings | The player sets button size to 130% and left-handed | The joystick moves to the right side, the buttons to the left, both 1.3× larger, without overlapping |
 | AC-28.4 | Any changed setting | The app is restarted | Every value is the same as before; on a fresh install the defaults are English, master 100%, music and SFX 80%, 60 FPS, vibration on, button size 100%, right-handed, aim assist on |
+| AC-28.5 | An Android or iOS phone in a Practice match, vibration on | The player is hit, turns VIBRATE OFF in Settings and is hit again | The first hit vibrates; the second does not; SFX at 0% makes no hit sound while music keeps playing |
+| AC-28.6 | A Practice match, one bot still 10 units away, aim assist on | The player aims the joystick 8° to the side of the bot and fires, then turns AIM ASSIST off and does the same | With aim assist the shot bends towards the bot (within 12° and 16 units the aim is pulled 75% of the way, `ShipInputHandler`); without it the shot leaves exactly along the joystick |
 | AC-29.1 | The title screen | The player taps TUTORIAL | A 5-page window opens: Fly with recoil, Controls, Dash, Items, Game modes; NEXT on page 5 closes it |
 | AC-29.2 | A fresh install | The first match starts | The control-hint overlay labels the joystick, FIRE, DASH and POWER; in the second match it does not appear |
 | AC-29.3 | The power-up guide | It opens | All 7 power-ups appear, each with its icon and a one-line effect |
@@ -761,7 +765,7 @@ The rule the team used (from the CO3043 grading rubric, where A02 accepts every 
 
 ## 2.7 Impact/Effort Matrix and MVP
 
-The lecture's Impact/Effort matrix ranks the work that is **not built yet**, so the team does Quick Wins first and never starts a Thankless Task. Impact is judged against the problem statement and the rubric; effort is the estimate in section 7.4.
+The lecture's Impact/Effort matrix ranks the work that is **not built yet**, so the team does Quick Wins first and never starts a Thankless Task. Impact is judged against the problem statement and the rubric; effort is the estimate in section 7.4. Each item is scored from 0 to 1 on both axes (its point in Figure 2.2), and the quadrant follows the score, split at 0.5; the words in the Impact and Effort columns are bands of that score (Low below 0.35, Medium 0.35–0.65, High above 0.65), so two Medium items can fall in different quadrants.
 
 **Table 2.32 — Impact/Effort of the remaining work**
 
@@ -807,7 +811,7 @@ quadrantChart
 
 Following the lecture's lifecycle (Idea → Prototype → **MVP** → User feedback → Improvement → Release), the MVP is **exactly the 29 Must requirements**: a player can open the app, play alone with no network, play with friends on Wi-Fi or online with a code, against fair bots at three levels, in both modes, and find every match in their history. Everything else is left out of the first release.
 
-| Stage | Contents | State on 2026-11-02 |
+| Stage | Contents | State on 2026-11-04 |
 | --- | --- | --- |
 | Prototype | Recoil movement, one map, LAN | Done (GDD vertical slice) |
 | MVP (A02 acceptance) | All Must FRs: three connection methods, two modes, bot FSM, backend history | 21 of 29 Musts built; 8 Partial or Planned: FR-03, FR-04, FR-21, FR-22, FR-24, FR-25, FR-26, FR-33 (section 7.4) |
