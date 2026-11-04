@@ -23,7 +23,7 @@ Cần kiểm tra khi đã biết model của DEV-02–DEV-04:
 
 ## Minimum và Target API Level (COL-10)
 
-Kiểm tra trên máy của Hưng ngày 2026-11-03.
+Kiểm tra trên máy của Hưng ngày 2026-11-03; Player Settings đã sửa trong Unity Editor ngày 2026-11-04.
 
 | Mục | Giá trị | Ghi chú |
 | --- | --- | --- |
@@ -32,13 +32,13 @@ Kiểm tra trên máy của Hưng ngày 2026-11-03.
 | Android build-tools | 36.0.0 | |
 | Minimum API Level cần đặt | 26 (Android 8.0) | Quyết định O-9 |
 | Target API Level cần đặt | 36 (Android 16) | Google Play bắt buộc từ 31/08/2026 (NFR-08) |
-| Minimum API Level trong bản làm việc | **36** | Đặt nhầm ô: giá trị này là của target. Với minimum 36, chỉ máy Android 16 mới cài được game |
-| Target API Level trong bản làm việc | 0 = "Automatic (highest installed)" | Trên máy này là API 37, không phải 36 |
+| Minimum API Level trong Player Settings | 26 (`AndroidMinSdkVersion: 26`) | Đặt ngày 2026-11-04. Ngày 2026-11-03 bị đặt nhầm thành 36 (chỉ máy Android 16 cài được) |
+| Target API Level trong Player Settings | 36 (`AndroidTargetSdkVersion: 36`) | Đặt ngày 2026-11-04. Ngày 2026-11-03 còn để "Automatic", trên máy này build ra API 37 |
 | Build thử | Chưa làm | Khôi build và cài lên DEV-02, DEV-03 và DEV-05 |
 
-Sửa trong Unity Editor (không sửa tay `ProjectSettings.asset`): Edit > Project Settings > Player > Android > Other Settings > Identification:
+Đã sửa trong Unity Editor (không sửa tay `ProjectSettings.asset`) ngày 2026-11-04: Edit > Project Settings > Player > Android > Other Settings > Identification:
 
 - Minimum API Level: **Android 8.0 'Oreo' (API level 26)**.
 - Target API Level: **Android 16.0 (API level 36)**, chọn đúng số chứ không để Automatic, để máy nào build cũng ra cùng một target dù cài SDK nào.
 
-Sau đó xem merged manifest của bản build: `minSdkVersion 26`, `targetSdkVersion 36`.
+Còn lại trong lần build thử của Khôi: xem merged manifest của bản build `minSdkVersion 26`, `targetSdkVersion 36`.

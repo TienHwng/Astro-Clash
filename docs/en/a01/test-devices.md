@@ -23,7 +23,7 @@ Still to check once the models of DEV-02–DEV-04 are known:
 
 ## Minimum and Target API Level (COL-10)
 
-Checked on Hưng's machine on 2026-11-03.
+Checked on Hưng's machine on 2026-11-03; Player Settings fixed in the Unity Editor on 2026-11-04.
 
 | Item | Value | Note |
 | --- | --- | --- |
@@ -32,13 +32,13 @@ Checked on Hưng's machine on 2026-11-03.
 | Android build-tools | 36.0.0 | |
 | Minimum API Level wanted | 26 (Android 8.0) | Decision O-9 |
 | Target API Level wanted | 36 (Android 16) | Google Play requirement since 2026-08-31 (NFR-08) |
-| Minimum API Level in the working copy | **36** | Wrong field: this was meant to be the target. With minimum 36, only Android 16 phones can install the game |
-| Target API Level in the working copy | 0 = "Automatic (highest installed)" | On this machine that is API 37, not 36 |
+| Minimum API Level in Player Settings | 26 (`AndroidMinSdkVersion: 26`) | Set 2026-11-04. On 2026-11-03 it was wrongly 36 (only Android 16 phones could install) |
+| Target API Level in Player Settings | 36 (`AndroidTargetSdkVersion: 36`) | Set 2026-11-04. On 2026-11-03 it was "Automatic", which builds against API 37 on this machine |
 | Build test | Pending | Khôi builds and installs on DEV-02, DEV-03 and DEV-05 |
 
-Fix in the Unity Editor (not by editing `ProjectSettings.asset`): Edit > Project Settings > Player > Android > Other Settings > Identification:
+Fixed in the Unity Editor (not by editing `ProjectSettings.asset`) on 2026-11-04: Edit > Project Settings > Player > Android > Other Settings > Identification:
 
 - Minimum API Level: **Android 8.0 'Oreo' (API level 26)**.
 - Target API Level: **Android 16.0 (API level 36)**, chosen by number, not Automatic, so every machine builds the same target whatever SDKs it has.
 
-Then check the merged manifest of the build: `minSdkVersion 26`, `targetSdkVersion 36`.
+Still to do in Khôi's test build: check the merged manifest of the build `minSdkVersion 26`, `targetSdkVersion 36`.
