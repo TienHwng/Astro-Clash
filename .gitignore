@@ -48,6 +48,7 @@ ExportedObj/
 *.mdb
 *.opendb
 *.VC.db
+*.slnx
 
 # Unity3D generated meta files
 *.pidb.meta
@@ -90,8 +91,13 @@ Thumbs.db
 # JetBrains Rider / VS Code
 .idea/
 .vscode/
+.vsconfig
 *.swp
+*.zip
 
 # Unity AutoSave / Backups
 /[Aa]ssets/[Aa]uto[Ss]ave/
 /[Aa]ssets/[Bb]ackups/
+
+# Claude Code personal settings (the shared .claude/settings.json is committed)
+.claude/settings.local.json
