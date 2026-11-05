@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// The Android back button (Escape on PC): closes whatever is on top. Each window registers what it does
+// The Android back button (the Input System reports it as Escape): closes whatever is on top. Each window registers what it does
 // with its sorting order; on a press, the highest one that can act right now gets it. In a match with
 // nothing open, it opens the in-match MENU.
 public static class BackButton {

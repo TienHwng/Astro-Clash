@@ -177,6 +177,15 @@ public static class PixelUI {
 		image.rectTransform.sizeDelta = new Vector2(sprite.rect.width, sprite.rect.height) * pixelSize;
 	}
 
+	// Places a pixel label anchored to the top-left of its parent so the top of its letters (not of its accents)
+	// is `lettersTop` below the parent's top. Accents rise into the space above, so a Vietnamese name with stacked
+	// marks ("HỐ ĐEN", "CỔ ĐIỂN") never grows down into the text under it, and every title sits on the same line.
+	public static void PlaceByLetters(Image image, string text, float x, float lettersTop) {
+		PixelFont.MarkRows(Loc.T(text), out int above, out _);
+		float pixel = image.sprite != null && image.sprite.rect.height > 0f ? image.rectTransform.sizeDelta.y / image.sprite.rect.height : 4f;
+		Place(image.rectTransform, new Vector2(0f, 1f), new Vector2(x, -lettersTop + (1 + above) * pixel), image.rectTransform.sizeDelta);
+	}
+
 	// How far to move a centred pixel label up so its letters line up with labels without accents
 	// (see PixelFont.AccentShift). Text goes through Loc, like SetPixelText.
 	public static float AccentShift(string text, float pixelSize) {

@@ -1,10 +1,30 @@
+using System;
+using System.Threading.Tasks;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
 using UnityEngine;
 
+// Starts Unity Services and signs the player in anonymously, which online play (Lobby, Relay) needs.
+// A failure (no Internet, project not linked to Unity Cloud, service down) used to be lost inside an async method,
+// so the lobby said "Connecting to online services..." for ever. Now it is caught, its reason is logged, and the
+// lobby can show an offline state and try again (State, FailReason, Retry).
 public class NetworkBootstrap : MonoBehaviour
 {
+    public enum OnlineState { Connecting, Ready, Failed }
+
     public static NetworkBootstrap Instance { get; private set; }
+    public static OnlineState State { get; private set; } = OnlineState.Connecting;
+    public static string FailReason { get; private set; }
+
+    private bool signedInHooked;
+
+    // The editor keeps static values between Play sessions in this project (domain reload is off).
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        State = OnlineState.Connecting;
+        FailReason = null;
+    }
 
     private async void Awake()
     {
@@ -12,15 +32,7 @@ public class NetworkBootstrap : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
-
-            await UnityServices.InitializeAsync();
-
-            AuthenticationService.Instance.SignedIn += () =>
-            {
-                Debug.Log($"Player signed in anonymously with PlayerID: {AuthenticationService.Instance.PlayerId}");
-            };
-
-            await AuthenticationService.Instance.SignInAnonymouslyAsync();
+            await Connect();
         }
         else
         {
@@ -28,19 +40,39 @@ public class NetworkBootstrap : MonoBehaviour
         }
     }
 
-    //public async void Authenticate()
-    //{
-    //    InitializationOptions initializationOptions = new InitializationOptions();
-    //    initializationOptions.SetProfile(PlayerProfile.Instance.PlayerName);
+    // The lobby's RETRY button: only does something after a failure.
+    public static async void Retry()
+    {
+        if (Instance == null || State != OnlineState.Failed) return;
+        await Instance.Connect();
+    }
 
-    //    await UnityServices.InitializeAsync(initializationOptions);
+    private async Task Connect()
+    {
+        State = OnlineState.Connecting;
+        FailReason = null;
+        try
+        {
+            if (UnityServices.State != ServicesInitializationState.Initialized) await UnityServices.InitializeAsync();
 
-    //    AuthenticationService.Instance.SignedIn += () =>
-    //    {
-    //        Debug.Log($"Player signed in anonymously with PlayerID: {AuthenticationService.Instance.PlayerId}");
-    //        //RefreshLobbyList();
-    //    };
+            if (!signedInHooked)
+            {
+                signedInHooked = true;
+                AuthenticationService.Instance.SignedIn += () =>
+                {
+                    Debug.Log($"Player signed in anonymously with PlayerID: {AuthenticationService.Instance.PlayerId}");
+                };
+            }
 
-    //    await AuthenticationService.Instance.SignInAnonymouslyAsync();
-    //}
+            if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
+            State = OnlineState.Ready;
+        }
+        catch (Exception e)
+        {
+            State = OnlineState.Failed;
+            FailReason = e.Message;
+            // Shows in the Console and in logcat, so the team can see why online play is unavailable.
+            Debug.LogWarning($"[Online] Unity Services unavailable: {e.GetType().Name}: {e.Message}");
+        }
+    }
 }

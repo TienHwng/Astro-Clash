@@ -65,6 +65,7 @@ public class GameMenu : MonoBehaviour {
 		NetworkManager nm = NetworkManager.Singleton;
 		bool listening = nm != null && nm.IsListening;
 		if (listening != wasListening) RefreshState();
+		if (MatchHud.ConnectionLostShown && connectWindow.activeSelf) connectWindow.SetActive(false);
 		UpdatePause(nm);
 		UpdatePing(nm);
 	}
@@ -104,7 +105,8 @@ public class GameMenu : MonoBehaviour {
 		NetworkManager nm = NetworkManager.Singleton;
 		wasListening = nm != null && nm.IsListening;
 
-		connectWindow.SetActive(!wasListening);
+		// After the host leaves, the HOST LEFT panel takes over; the old LAN window must not pop up behind it.
+		connectWindow.SetActive(!wasListening && !MatchHud.ConnectionLostShown);
 		menuButton.SetActive(wasListening);
 		if (!wasListening) pauseWindow.SetActive(false);
 	}
@@ -162,7 +164,7 @@ public class GameMenu : MonoBehaviour {
 		TextMeshProUGUI myIp = PixelUI.Label(window, Loc.F("This device: {0}", LocalIpAddress()), 28f, PixelUI.Muted, TextAlignmentOptions.Center);
 		PixelUI.Place(myIp.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -455f), new Vector2(880f, 40f));
 
-		PixelButton host = PixelUI.Button(window, "HOST", new Vector2(380f, 100f), PixelUI.Green, Host, 6f);
+		PixelButton host = PixelUI.Button(window, "HOST A ROOM", new Vector2(380f, 100f), PixelUI.Green, Host, 6f);
 		PixelUI.Place(host.Rect, new Vector2(0.5f, 1f), new Vector2(-210f, -520f), new Vector2(380f, 100f));
 		PixelButton join = PixelUI.Button(window, "JOIN", new Vector2(380f, 100f), PixelUI.Blue, Join, 6f);
 		PixelUI.Place(join.Rect, new Vector2(0.5f, 1f), new Vector2(210f, -520f), new Vector2(380f, 100f));
@@ -170,15 +172,13 @@ public class GameMenu : MonoBehaviour {
 		statusText = PixelUI.Label(window, string.Empty, 28f, PixelUI.Yellow, TextAlignmentOptions.Center);
 		PixelUI.Place(statusText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -632f), new Vector2(880f, 40f));
 
-		// Small row: loadout and settings, plus EXIT on desktop.
-		bool showExit = !Application.isMobilePlatform;
-		float rowWidth = showExit ? 4 * 220f + 3 * 16f : 3 * 240f + 2 * 16f;
-		float buttonWidth = showExit ? 220f : 240f;
+		// Small row: loadout, items and settings.
+		const float buttonWidth = 240f;
+		const float rowWidth = 3 * buttonWidth + 2 * 16f;
 		float x = -rowWidth / 2f + buttonWidth / 2f;
 		AddRowButton(window, "SHIP", PixelUI.Blue, ref x, buttonWidth, ShipSkinMenu.Show);
 		AddRowButton(window, "ITEMS", PixelUI.Purple, ref x, buttonWidth, PowerUpGuideMenu.Show);
 		AddRowButton(window, "SETTINGS", PixelUI.PanelLight, ref x, buttonWidth, SettingsPanel.Show);
-		if (showExit) AddRowButton(window, "EXIT", PixelUI.Red, ref x, buttonWidth, Quit);
 	}
 
 	private static void AddRowButton(RectTransform parent, string label, Color fill, ref float x, float width, System.Action onClick) {
@@ -268,30 +268,56 @@ public class GameMenu : MonoBehaviour {
 		SessionExit.Leave();
 	}
 
-	private static void Quit() {
-		if (NetworkManager.Singleton != null) NetworkManager.Singleton.Shutdown();
-#if UNITY_EDITOR
-		UnityEditor.EditorApplication.isPlaying = false;
-#endif
-		Application.Quit();
-	}
-
 	// The first usable IPv4 address of this device, so the host can tell the other player what to type.
+	// A PC often has several adapters (virtual ones for VPNs and emulators, or one with no network that gives
+	// itself a 169.254.x.x address). Taking the first one showed players an address nobody could reach, so each
+	// candidate is scored: an adapter with a default gateway (the real network) first, then home and office
+	// ranges, then Wi-Fi or Ethernet. Link-local 169.254.x.x addresses are never used.
 	public static string LocalIpAddress() {
+		string best = null;
+		int bestScore = -1;
 		try {
 			foreach (NetworkInterface network in NetworkInterface.GetAllNetworkInterfaces()) {
 				if (network.OperationalStatus != OperationalStatus.Up) continue;
 				if (network.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
 
-				foreach (UnicastIPAddressInformation address in network.GetIPProperties().UnicastAddresses) {
+				IPInterfaceProperties properties = network.GetIPProperties();
+				bool hasGateway = HasIPv4Gateway(properties);
+				bool physical = network.NetworkInterfaceType == NetworkInterfaceType.Wireless80211
+					|| network.NetworkInterfaceType == NetworkInterfaceType.Ethernet;
+
+				foreach (UnicastIPAddressInformation address in properties.UnicastAddresses) {
 					if (address.Address.AddressFamily != AddressFamily.InterNetwork) continue;
 					if (IPAddress.IsLoopback(address.Address)) continue;
-					return address.Address.ToString();
+					byte[] bytes = address.Address.GetAddressBytes();
+					if (bytes[0] == 169 && bytes[1] == 254) continue; // link-local: no network behind it
+
+					int score = (hasGateway ? 4 : 0) + (IsPrivate(bytes) ? 2 : 0) + (physical ? 1 : 0);
+					if (score > bestScore) {
+						bestScore = score;
+						best = address.Address.ToString();
+					}
 				}
 			}
 		} catch (System.Exception) {
 			// Some platforms do not allow listing network interfaces.
 		}
-		return "unknown";
+		return best ?? "unknown";
+	}
+
+	private static bool HasIPv4Gateway(IPInterfaceProperties properties) {
+		try {
+			foreach (GatewayIPAddressInformation gateway in properties.GatewayAddresses) {
+				if (gateway.Address.AddressFamily == AddressFamily.InterNetwork && !gateway.Address.Equals(IPAddress.Any)) return true;
+			}
+		} catch (System.Exception) {
+			// Not every platform reports gateways (Android may not); the other hints still apply.
+		}
+		return false;
+	}
+
+	// 10.x.x.x, 172.16-31.x.x and 192.168.x.x: the ranges home and office Wi-Fi use.
+	private static bool IsPrivate(byte[] ip) {
+		return ip[0] == 10 || (ip[0] == 172 && ip[1] >= 16 && ip[1] <= 31) || (ip[0] == 192 && ip[1] == 168);
 	}
 }

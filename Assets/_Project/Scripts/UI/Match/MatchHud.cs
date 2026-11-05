@@ -14,6 +14,13 @@ public class MatchHud : MonoBehaviour {
 	private static readonly Color NeutralColor = Color.white;
 	private const float TimerPixel = 7f;
 
+	// Result window: 40 margins, a 900 column on the left, a 30 gap, the career card on the right.
+	private const float ResultWidth = 1640f;
+	private const float LeftColumnWidth = 900f;
+	private const float LeftColumnX = -ResultWidth / 2f + 40f + LeftColumnWidth / 2f;
+	private const float CareerColumnWidth = ResultWidth - 80f - LeftColumnWidth - 30f;
+	private const float CareerColumnX = ResultWidth / 2f - 40f - CareerColumnWidth / 2f;
+
 	private Image timerText;
 	private Image timerPlate;
 	private string shownTimer;
@@ -36,8 +43,19 @@ public class MatchHud : MonoBehaviour {
 	private Image statsTitle;
 	private TextMeshProUGUI statsReason;
 	private TextMeshProUGUI statsLine;
+	private PilotRankCard careerCard;
+	private bool careerRecorded;   // this match's XP is in; cleared when the next match starts
 
 	private GameObject connectionLostPanel;
+
+	// True while the HOST LEFT panel is up, so other screens stay out of its way (GameMenu's LAN window).
+	public static bool ConnectionLostShown { get; private set; }
+
+	// The editor keeps static values between Play sessions in this project (domain reload is off).
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void ResetConnectionLost() {
+		ConnectionLostShown = false;
+	}
 	private TextMeshProUGUI connectionLostMessage;
 	private TextMeshProUGUI connectionLostCountdown;
 	private string connectionLostReason;
@@ -85,6 +103,7 @@ public class MatchHud : MonoBehaviour {
 	}
 
 	private void OnDestroy() {
+		ConnectionLostShown = false;
 		if (subscribedNetworkManager != null) {
 			subscribedNetworkManager.OnClientDisconnectCallback -= OnClientDisconnected;
 		}
@@ -115,6 +134,7 @@ public class MatchHud : MonoBehaviour {
 			}
 		}
 		snapshotReceivedAt = Time.time; // game time, so a paused practice match does not tick down
+		if (newSnapshot.phase == MatchPhase.Playing) careerRecorded = false;
 		RefreshResultPanel();
 	}
 
@@ -253,10 +273,13 @@ public class MatchHud : MonoBehaviour {
 		resultSubtitle.text = classic
 			? (snapshot.matchOver ? Loc.F("Match won after {0} rounds", snapshot.round)
 				: snapshot.suddenDeath ? Loc.F("Tied at {0} points  -  SUDDEN DEATH next round, only the tied players fly", MatchRules.TargetScore)
-				: Loc.F("Round {0} over  -  first to {1} points wins", snapshot.round, MatchRules.TargetScore))
+				: snapshot.winnerId != MatchSnapshot.NoWinner
+					? Loc.F("Round {0} went to {1}  -  first to {2} points wins", snapshot.round, snapshot.NameOf(snapshot.winnerId), MatchRules.TargetScore)
+					: Loc.F("Round {0} over  -  first to {1} points wins", snapshot.round, MatchRules.TargetScore))
 			: Loc.T("Quick Match  -  most kills wins");
 		scoreboardText.text = BuildScoreboard(localId, classic ? "pts" : "kills");
 		RefreshStats(classic);
+		RefreshCareer(localId);
 
 		// The winner's ship beside the title, and fireworks when somebody actually won.
 		ShipNetwork winnerShip = snapshot.winnerId != MatchSnapshot.NoWinner ? ShipNetwork.Find(snapshot.winnerId) : null;
@@ -341,6 +364,19 @@ public class MatchHud : MonoBehaviour {
 		statsLine.text = Loc.F("{0}:  {1} kills   {2} deaths   {3} accuracy   {4}", scope, MatchStats.Kills, MatchStats.Deaths, accuracy, item);
 	}
 
+	// The pilot rank card beside the scoreboard. A finished match (Quick Match, or Classic's last round) is
+	// recorded once and its XP plays in; between Classic rounds the card only says the XP is still to come.
+	private void RefreshCareer(ulong localId) {
+		if (!snapshot.matchOver) {
+			if (!careerRecorded) careerCard.ShowPending(Loc.T("XP is added when the match ends."));
+			return;
+		}
+		if (careerRecorded) return;
+		careerRecorded = true;
+		bool won = snapshot.playerIds.Length > 1 && snapshot.winnerId == localId;
+		careerCard.Play(PilotCareer.RecordMatch(snapshot.mode, won, snapshot.playerIds.Length));
+	}
+
 	private string BuildScoreboard(ulong localId, string unit) {
 		int count = snapshot.playerIds.Length;
 		ulong[] ids = (ulong[])snapshot.playerIds.Clone();
@@ -376,6 +412,7 @@ public class MatchHud : MonoBehaviour {
 			connectionLostMessage.text = Loc.T(connectionLostReason);
 			autoLeaveAt = Time.unscaledTime + HostLeftSeconds;
 			connectionLostPanel.SetActive(true);
+			ConnectionLostShown = true;
 			return;
 		}
 
@@ -447,7 +484,9 @@ public class MatchHud : MonoBehaviour {
 		PixelUI.Fill(result, "Dim", new Color(0f, 0f, 0f, 0.55f));
 		resultPanel = result.gameObject;
 
-		RectTransform window = PixelUI.Window(result, "ResultWindow", "RESULTS", new Vector2(1000f, 950f), PixelUI.Yellow);
+		// Wide enough for two columns under the title: scoreboard and your numbers on the left, the pilot rank
+		// card on the right.
+		RectTransform window = PixelUI.Window(result, "ResultWindow", "RESULTS", new Vector2(ResultWidth, 950f), PixelUI.Yellow);
 		resultTitle = PixelUI.PixelText(window, "DRAW", 11f, PixelUI.Text, PixelUI.Muted);
 		PixelUI.Place(resultTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -130f), resultTitle.rectTransform.sizeDelta);
 
@@ -467,23 +506,27 @@ public class MatchHud : MonoBehaviour {
 		fireworks.enabled = false;
 
 		resultSubtitle = PixelUI.Label(window, string.Empty, 30f, PixelUI.Muted, TextAlignmentOptions.Center);
-		PixelUI.Place(resultSubtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -255f), new Vector2(900f, 44f));
+		PixelUI.Place(resultSubtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -255f), new Vector2(ResultWidth - 200f, 44f));
 
 		Image board = PixelUI.Frame(window, "Scoreboard", PixelUI.Edge, PixelUI.Border);
-		PixelUI.Place(board.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -310f), new Vector2(760f, 260f));
+		PixelUI.Place(board.rectTransform, new Vector2(0.5f, 1f), new Vector2(LeftColumnX, -310f), new Vector2(LeftColumnWidth, 260f));
 		scoreboardText = PixelUI.Label(board.rectTransform, string.Empty, 38f, PixelUI.Text, TextAlignmentOptions.MidlineLeft);
 		PixelUI.Stretch(scoreboardText.rectTransform, 20f);
 		scoreboardText.margin = new Vector4(50f, 0f, 30f, 0f);
 
 		// Your own numbers under the scoreboard.
 		Image stats = PixelUI.Frame(window, "Stats", PixelUI.PanelLight, PixelUI.Border);
-		PixelUI.Place(stats.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -585f), new Vector2(900f, 150f));
+		PixelUI.Place(stats.rectTransform, new Vector2(0.5f, 1f), new Vector2(LeftColumnX, -585f), new Vector2(LeftColumnWidth, 150f));
 		statsTitle = PixelUI.PixelText(stats.rectTransform, "ROOKIE", 5f, PixelUI.Yellow, PixelUI.Orange);
 		PixelUI.Place(statsTitle.rectTransform, new Vector2(0f, 1f), new Vector2(30f, -22f), statsTitle.rectTransform.sizeDelta);
 		statsReason = PixelUI.Label(stats.rectTransform, string.Empty, 26f, PixelUI.Muted, TextAlignmentOptions.Right);
 		PixelUI.Place(statsReason.rectTransform, new Vector2(1f, 1f), new Vector2(-30f, -26f), new Vector2(480f, 40f));
 		statsLine = PixelUI.Label(stats.rectTransform, string.Empty, 30f, PixelUI.Text, TextAlignmentOptions.Left);
 		PixelUI.Place(statsLine.rectTransform, new Vector2(0f, 0f), new Vector2(30f, 22f), new Vector2(840f, 44f));
+
+		// Pilot rank and this match's XP, the same height as the scoreboard and stats together.
+		careerCard = PilotRankCard.BuildResults(window, new Vector2(CareerColumnX, -310f), new Vector2(CareerColumnWidth, 425f));
+		careerCard.Fireworks = fireworks;
 
 		playAgainButton = PixelUI.Button(window, "PLAY AGAIN", new Vector2(290f, 96f), PixelUI.Green, OnPlayAgainClicked, 4f);
 		nextRoundButton = PixelUI.Button(window, "NEXT ROUND", new Vector2(290f, 96f), PixelUI.Orange, OnNextRoundClicked, 4f);

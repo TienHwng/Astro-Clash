@@ -25,38 +25,36 @@ public class TutorialPanel : MonoBehaviour {
 		},
 		new Page {
 			title = "CONTROLS",
-			body = "<color=#4fc3e6>Phone</color>: the left joystick aims, FIRE shoots, DASH and POWER are on the right.\n" +
-				"<color=#4fc3e6>PC</color>: W A S D aim, Enter fires, Space dashes, ' uses your item.\n\n" +
+			body = "The <color=#4fc3e6>left joystick</color> aims. <color=#4fc3e6>FIRE</color> shoots; DASH and POWER sit next to it on the right.\n\n" +
 				"You carry <color=#ffd166>5 bullets</color>; one comes back every 0.8 seconds. MENU > CONTROLS LAYOUT lets you move the buttons.",
-			bodyVi = "<color=#4fc3e6>Điện thoại</color>: joystick bên trái để ngắm, BẮN để bắn, LƯỚT và DÙNG ở bên phải.\n" +
-				"<color=#4fc3e6>PC</color>: W A S D để ngắm, Enter để bắn, Space để lướt, ' để dùng vật phẩm.\n\n" +
-				"Bạn mang <color=#ffd166>5 viên đạn</color>; cứ 0,8 giây hồi một viên. MENU > BỐ CỤC NÚT để di chuyển các nút."
+			bodyVi = "<color=#4fc3e6>Joystick bên trái</color> để ngắm. Nút <color=#4fc3e6>BẮN</color> để bắn; nút LƯỚT và DÙNG nằm ngay cạnh, bên phải.\n\n" +
+				"Bạn có <color=#ffd166>5 viên đạn</color>, cứ 0,8 giây nạp lại một viên. Vào MENU > BỐ CỤC NÚT để đổi vị trí các nút."
 		},
 		new Page {
 			title = "DASH",
 			body = "<color=#ffd166>Hold and drag</color> DASH: an arrow shows where you will go. Let go to shoot straight there. " +
 				"A <color=#ffd166>tap</color> dashes the way you face.\n\n" +
 				"Dashing into an enemy hurts them. Walls stop the dash. Each dash uses a third of the bar under your health.",
-			bodyVi = "<color=#ffd166>Giữ và kéo</color> nút LƯỚT: mũi tên cho biết bạn sẽ lao tới đâu. Thả tay để lao thẳng tới đó. " +
-				"<color=#ffd166>Chạm</color> để lao theo hướng mũi tàu.\n\n" +
-				"Lao trúng kẻ địch sẽ gây sát thương. Tường làm cú lướt dừng lại. Mỗi lần lướt tốn một phần ba thanh dưới máu."
+			bodyVi = "<color=#ffd166>Giữ và kéo</color> nút LƯỚT: mũi tên cho biết bạn sẽ lướt tới đâu. Thả tay để lướt thẳng tới đó. " +
+				"<color=#ffd166>Chạm nhanh</color> để lướt theo hướng mũi tàu.\n\n" +
+				"Lướt trúng đối thủ sẽ gây sát thương. Đâm vào tường thì cú lướt dừng lại. Mỗi lần lướt tốn một phần ba thanh năng lượng dưới thanh máu."
 		},
 		new Page {
 			title = "ITEMS",
 			icons = new[] { PowerUpType.Missile, PowerUpType.Lazer, PowerUpType.SpreadShot, PowerUpType.BlackHole, PowerUpType.Shockwave, PowerUpType.Shield, PowerUpType.Repair },
 			body = "Fly over an item to pick it up. You hold one at a time, and the POWER button shows which.\n\n" +
 				"Press POWER to use it. Open POWER-UPS in the lobby to see what each one does.",
-			bodyVi = "Bay qua vật phẩm để nhặt. Mỗi lúc chỉ giữ một món, nút DÙNG cho biết đó là món gì.\n\n" +
-				"Bấm DÙNG để sử dụng. Mở VẬT PHẨM ở sảnh để xem công dụng từng món."
+			bodyVi = "Bay qua vật phẩm để nhặt. Mỗi lần chỉ giữ được một món; biểu tượng trên nút DÙNG cho biết đó là món gì.\n\n" +
+				"Bấm nút DÙNG để kích hoạt. Mở mục VẬT PHẨM ở sảnh để xem công dụng từng món."
 		},
 		new Page {
 			title = "GAME MODES",
 			body = "<color=#4fc3e6>QUICK MATCH</color>: 30 to 120 seconds, 3 health, respawn after 3 seconds. Most kills wins.\n\n" +
 				"<color=#ff9a2e>CLASSIC</color>: 1 hull. A destroyed ship ejects its pilot, who rebuilds the ship after 4 seconds. " +
 				"Only pilot kills score. Last pilot standing wins the round; first to 5 points wins the match.",
-			bodyVi = "<color=#4fc3e6>TRẬN NHANH</color>: 30 đến 120 giây, 3 máu, hồi sinh sau 3 giây. Hạ nhiều nhất thì thắng.\n\n" +
-				"<color=#ff9a2e>CỔ ĐIỂN</color>: 1 vỏ. Tàu bị phá thì phi công bật ra, sau 4 giây sẽ dựng lại tàu. " +
-				"Chỉ hạ phi công mới tính điểm. Phi công cuối cùng thắng vòng; ai đủ 5 điểm trước thì thắng trận."
+			bodyVi = "<color=#4fc3e6>TRẬN NHANH</color>: 30 đến 120 giây, 3 máu, hồi sinh sau 3 giây. Ai hạ nhiều nhất sẽ thắng.\n\n" +
+				"<color=#ff9a2e>CỔ ĐIỂN</color>: tàu chỉ có 1 máu. Tàu bị phá thì phi công văng ra ngoài, sau 4 giây sẽ dựng lại tàu. " +
+				"Chỉ hạ phi công mới được tính điểm. Phi công trụ lại cuối cùng thắng vòng; ai đạt 5 điểm trước sẽ thắng trận."
 		},
 	};
 

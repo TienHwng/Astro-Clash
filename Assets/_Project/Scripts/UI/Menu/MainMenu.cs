@@ -3,8 +3,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Title screen shown when the game starts: pixel-art logo over a drifting starfield, the pilot name in the corner,
-// then PLAY / PRACTICE / TUTORIAL / SETTINGS / QUIT.
+// Title screen shown when the game starts: pixel-art logo over a drifting starfield, the pilot name and rank in the
+// corner, then PLAY (with a daily XP bonus tag) / PRACTICE / TUTORIAL / SETTINGS.
 // It sits on top of the lobby scene; PLAY simply reveals the lobby underneath, PRACTICE starts a match with bots.
 public class MainMenu : MonoBehaviour {
 	private const int SortingOrder = 200;
@@ -28,6 +28,9 @@ public class MainMenu : MonoBehaviour {
 	private GameObject welcome;
 	private TMP_InputField welcomeName;
 	private float fadeDirection;
+	private PilotRankCard career;
+	private RectTransform dailyRibbon;
+	private Image dailyText;
 
 	// Set when PRACTICE starts, so leaving that match comes back to the title screen instead of the lobby.
 	public static bool ShowOnNextVisit { get; set; }
@@ -57,6 +60,7 @@ public class MainMenu : MonoBehaviour {
 		instance.group.alpha = 1f;
 		instance.group.blocksRaycasts = true;
 		instance.fadeDirection = 0f;
+		instance.RefreshCareer();
 		// First time on this device: ask for a name and suggest a practice match.
 		if (!PlayerProfile.HasSavedName) instance.OpenWelcome();
 	}
@@ -79,6 +83,10 @@ public class MainMenu : MonoBehaviour {
 
 		// Gentle bob on the logo.
 		if (title != null) title.anchoredPosition = new Vector2(0f, 250f + Mathf.Sin(Time.unscaledTime * 1.6f) * 8f);
+		// The daily bonus ribbon breathes so the eye finds it.
+		if (dailyRibbon != null && dailyRibbon.gameObject.activeSelf) {
+			dailyRibbon.localScale = Vector3.one * (1f + 0.06f * Mathf.Sin(Time.unscaledTime * 4f));
+		}
 
 		if (fadeDirection < 0f) {
 			group.alpha = Mathf.MoveTowards(group.alpha, 0f, Time.unscaledDeltaTime / FadeSeconds);
@@ -87,6 +95,19 @@ public class MainMenu : MonoBehaviour {
 				root.SetActive(false);
 			}
 		}
+	}
+
+	// Rank strip and daily ribbon show the career as it is now (a match may have just added XP).
+	private void RefreshCareer() {
+		career.ShowCurrent();
+		bool bonus = PilotCareer.DailyBonusReady;
+		dailyRibbon.gameObject.SetActive(bonus);
+		if (!bonus) return;
+		string text = Loc.F("+{0} XP TODAY", PilotCareer.DailyBonusXp);
+		PixelUI.SetPixelText(dailyText, text, 4f, PixelUI.Text, PixelUI.Yellow);
+		Vector2 size = dailyText.rectTransform.sizeDelta + new Vector2(36f, 24f);
+		dailyRibbon.sizeDelta = size;
+		dailyText.rectTransform.anchoredPosition = new Vector2(0f, PixelUI.AccentShift(text, 4f));
 	}
 
 	private void Play() {
@@ -199,6 +220,9 @@ public class MainMenu : MonoBehaviour {
 		PixelUI.Place((RectTransform)nameInput.transform, new Vector2(0f, 1f), new Vector2(40f, -90f), new Vector2(460f, 80f));
 		nameInput.onEndEdit.AddListener(CommitName);
 
+		// Pilot rank under the name: badge, rank, XP bar. Every finished match moves it.
+		career = PilotRankCard.BuildCompact(screen, new Vector2(40f, -190f), 460f);
+
 		// Buttons
 		PixelButton play = PixelUI.Button(screen, "PLAY", new Vector2(ColumnWidth, 110f), PixelUI.Green, Play, 8f);
 		PixelUI.Place(play.Rect, new Vector2(0.5f, 0.5f), new Vector2(0f, -95f), new Vector2(ColumnWidth, 110f));
@@ -208,8 +232,8 @@ public class MainMenu : MonoBehaviour {
 		PixelUI.Place(practice.Rect, new Vector2(0.5f, 0.5f), new Vector2(0f, -210f), new Vector2(ColumnWidth, 88f));
 		practice.Rect.pivot = new Vector2(0.5f, 0.5f);
 
-		// TUTORIAL and SETTINGS share a row to leave room for QUIT on desktop. Each half is wide enough for
-		// "HƯỚNG DẪN" at full size; narrower, the button shrank the label to fit.
+		// TUTORIAL and SETTINGS share a row. Each half is wide enough for "HƯỚNG DẪN" at full size; narrower,
+		// the button shrank the label to fit.
 		PixelButton tutorial = PixelUI.Button(screen, "TUTORIAL", new Vector2(HalfWidth, 88f), PixelUI.Purple, TutorialPanel.Show, 5f);
 		PixelUI.Place(tutorial.Rect, new Vector2(0.5f, 0.5f), new Vector2(-(HalfWidth + RowGap) / 2f, -310f), new Vector2(HalfWidth, 88f));
 		tutorial.Rect.pivot = new Vector2(0.5f, 0.5f);
@@ -218,12 +242,15 @@ public class MainMenu : MonoBehaviour {
 		PixelUI.Place(settings.Rect, new Vector2(0.5f, 0.5f), new Vector2((HalfWidth + RowGap) / 2f, -310f), new Vector2(HalfWidth, 88f));
 		settings.Rect.pivot = new Vector2(0.5f, 0.5f);
 
-		// Phones close apps from the system; only desktop builds get a QUIT button.
-		if (!Application.isMobilePlatform) {
-			PixelButton quit = PixelUI.Button(screen, "QUIT", new Vector2(ColumnWidth, 88f), PixelUI.Red, Quit, 6f);
-			PixelUI.Place(quit.Rect, new Vector2(0.5f, 0.5f), new Vector2(0f, -410f), new Vector2(ColumnWidth, 88f));
-			quit.Rect.pivot = new Vector2(0.5f, 0.5f);
-		}
+		// A red tag with light letters (the pixel font has a dark outline, so dark letters would blur) on PLAY's top-right corner while today's first-match bonus is still waiting.
+		Image ribbon = PixelUI.Frame(screen, "DailyBonus", PixelUI.Red, PixelUI.Yellow);
+		ribbon.raycastTarget = false;
+		dailyRibbon = ribbon.rectTransform;
+		PixelUI.Place(dailyRibbon, new Vector2(0.5f, 0.5f), new Vector2(ColumnWidth / 2f - 30f, -95f + 55f), new Vector2(300f, 60f));
+		dailyRibbon.pivot = new Vector2(0.5f, 0.5f);
+		dailyRibbon.localEulerAngles = new Vector3(0f, 0f, 6f);
+		dailyText = PixelUI.PixelText(dailyRibbon, "+100 XP TODAY", 4f, PixelUI.Text, PixelUI.Yellow);
+		PixelUI.Place(dailyText.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, dailyText.rectTransform.sizeDelta);
 
 		BuildWelcome(canvas);
 
@@ -232,12 +259,6 @@ public class MainMenu : MonoBehaviour {
 		PixelUI.Place(footer.rectTransform, new Vector2(1f, 0f), new Vector2(-30f, 20f), new Vector2(900f, 40f));
 	}
 
-	private static void Quit() {
-#if UNITY_EDITOR
-		UnityEditor.EditorApplication.isPlaying = false;
-#endif
-		Application.Quit();
-	}
 }
 
 // A ship sprite that floats across the title screen and wraps around the edges.

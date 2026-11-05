@@ -2,13 +2,17 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// A list of every item in the game with its icon and a short description.
-// Opened from the lobby's loadout panel and from the toolbar in the test scenes.
+// Every item in the game as a card: icon, name and one short line on what it does.
+// Opened from the lobby's loadout panel and from the in-match menu.
+// Two columns of large cards instead of a dense list, so it reads at phone size.
 public class PowerUpGuideMenu : MonoBehaviour {
 	private const int SortingOrder = 250;
-	private const float RowHeight = 104f;
-	// The list is drawn smaller than its design size so it does not fill the whole screen.
-	private const float WindowScale = 0.8f;
+
+	private const float CardWidth = 720f;
+	private const float CardHeight = 150f;
+	private const float CardGap = 16f;
+	private const float GridTop = -128f;
+	private const int Columns = 2;
 
 	private struct Entry {
 		public PowerUpType type;
@@ -22,44 +26,44 @@ public class PowerUpGuideMenu : MonoBehaviour {
 		new Entry {
 			type = PowerUpType.Missile,
 			name = "Homing Missile",
-			description = $"Fires a missile that turns slowly toward an enemy in front of it and deals {ItemSystem.MissileDamage} damage. Turn hard or get behind it to dodge.",
-			descriptionVi = $"Bắn một tên lửa rẽ chậm về phía kẻ địch trước mặt, gây {ItemSystem.MissileDamage} sát thương. Rẽ gắt hoặc vòng ra sau nó để né."
+			description = $"Turns slowly toward an enemy ahead. {ItemSystem.MissileDamage} damage.",
+			descriptionVi = $"Bay vòng chậm, bám theo địch phía trước. {ItemSystem.MissileDamage} sát thương."
 		},
 		new Entry {
 			type = PowerUpType.Lazer,
 			name = "Laser",
-			description = $"Fires an instant beam forward. It stops at walls and hits the first enemy in line for {ItemSystem.LaserDamage} damage.",
-			descriptionVi = $"Bắn tia laser tức thì ra phía trước. Tia dừng ở tường và trúng kẻ địch đầu tiên, gây {ItemSystem.LaserDamage} sát thương."
+			description = $"Instant beam across the map; walls stop it. {ItemSystem.LaserDamage} damage.",
+			descriptionVi = $"Tia bắn tức thì dọc bản đồ, bị tường chặn lại. {ItemSystem.LaserDamage} sát thương."
 		},
 		new Entry {
 			type = PowerUpType.Shockwave,
 			name = "Shockwave",
-			description = $"A blast of force around your ship: every enemy it reaches is knocked away and takes {ItemSystem.ShockwaveDamage} damage, and their bullets and missiles nearby are wiped out.",
-			descriptionVi = $"Một luồng lực quanh tàu: mọi kẻ địch trong vùng bị hất văng và mất {ItemSystem.ShockwaveDamage} máu, đạn và tên lửa của chúng ở gần bị xoá."
+			description = $"Knocks nearby enemies away and wipes out their shots. {ItemSystem.ShockwaveDamage} damage.",
+			descriptionVi = $"Hất văng địch ở gần và xoá đạn của chúng. {ItemSystem.ShockwaveDamage} sát thương."
 		},
 		new Entry {
 			type = PowerUpType.SpreadShot,
 			name = "Spread Shot",
-			description = $"Fires {ItemSystem.SpreadBullets} bullets in a fan without using ammo. The huge recoil throws your ship backwards. Drag POWER to aim.",
-			descriptionVi = $"Bắn {ItemSystem.SpreadBullets} viên đạn hình quạt, không tốn đạn. Lực giật cực mạnh hất tàu bạn bay lùi. Kéo DÙNG để ngắm."
+			description = $"{ItemSystem.SpreadBullets} bullets in a fan and a huge kick back. No ammo used.",
+			descriptionVi = $"Bắn {ItemSystem.SpreadBullets} viên toả hình quạt, giật lùi rất mạnh. Không tốn đạn."
 		},
 		new Entry {
 			type = PowerUpType.BlackHole,
 			name = "Black Hole",
-			description = $"Throws a black hole ahead that pulls enemies in for {ItemSystem.BlackHoleSeconds:0} seconds. Each one that reaches the core takes {ItemSystem.BlackHoleDamage} damage. Drag POWER to aim.",
-			descriptionVi = $"Ném một hố đen ra trước, hút kẻ địch trong {ItemSystem.BlackHoleSeconds:0} giây. Ai bị hút vào lõi mất {ItemSystem.BlackHoleDamage} máu. Kéo DÙNG để ngắm."
+			description = $"Pulls enemies in for {ItemSystem.BlackHoleSeconds:0} s; the core deals {ItemSystem.BlackHoleDamage} damage.",
+			descriptionVi = $"Hút địch trong {ItemSystem.BlackHoleSeconds:0} giây; chạm vào lõi mất {ItemSystem.BlackHoleDamage} máu."
 		},
 		new Entry {
 			type = PowerUpType.Shield,
 			name = "Shield",
-			description = "Blocks the next hit completely, then breaks. Works against bullets, missiles, lasers, mines and dashes. With a shield already up, pressing POWER throws it away.",
-			descriptionVi = "Chặn hoàn toàn đòn trúng kế tiếp rồi vỡ. Chặn được đạn, tên lửa, laser, mìn và cú lướt. Nếu đang có khiên, bấm DÙNG sẽ vứt nó đi."
+			description = "Blocks the next hit of any kind, then breaks.",
+			descriptionVi = "Chặn hoàn toàn đòn đánh kế tiếp, rồi vỡ."
 		},
 		new Entry {
 			type = PowerUpType.Repair,
 			name = "Repair Kit",
-			description = "Restores 1 health. At full health, pressing POWER throws it away. Not found in Classic mode (1 hull only).",
-			descriptionVi = "Hồi 1 máu. Khi đầy máu, bấm DÙNG sẽ vứt nó đi. Không có trong chế độ Cổ điển (chỉ 1 vỏ)."
+			description = "Restores 1 health. Not found in Classic.",
+			descriptionVi = "Hồi 1 máu. Không có ở chế độ Cổ điển."
 		},
 	};
 
@@ -86,37 +90,52 @@ public class PowerUpGuideMenu : MonoBehaviour {
 		window = screen.parent.gameObject;
 		PixelUI.Fill(screen.parent, "Dim", PixelUI.Dim).transform.SetAsFirstSibling();
 
-		float height = 140f + Entries.Length * RowHeight + 170f;
-		RectTransform panel = PixelUI.Window(screen, "GuideWindow", "POWER-UPS", new Vector2(1300f, height), PixelUI.Purple);
-		panel.localScale = Vector3.one * WindowScale;
+		int rows = (Entries.Length + Columns - 1) / Columns;
+		float width = Columns * CardWidth + (Columns - 1) * CardGap + 80f;
+		float height = -GridTop + rows * (CardHeight + CardGap) + 190f;
+		RectTransform panel = PixelUI.Window(screen, "GuideWindow", "POWER-UPS", new Vector2(width, height), PixelUI.Purple);
 
 		for (int i = 0; i < Entries.Length; i++) {
-			BuildRow(panel, Entries[i], -130f - i * RowHeight);
+			int column = i % Columns;
+			int row = i / Columns;
+			float x = (column - (Columns - 1) / 2f) * (CardWidth + CardGap);
+			float top = GridTop - row * (CardHeight + CardGap);
+			BuildCard(panel, Entries[i], x, top);
 		}
 
-		TextMeshProUGUI hint = PixelUI.Label(panel,
-			"Pick items up on the map. You can hold one at a time. Press POWER to use it; drag it to aim the ones that fly.",
-			26f, PixelUI.Yellow, TextAlignmentOptions.Center);
-		PixelUI.Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 130f), new Vector2(1200f, 40f));
+		TextMeshProUGUI hint = PixelUI.Label(panel, "Fly over an item to take it. Tap POWER to use it; drag POWER to aim.",
+			28f, PixelUI.Yellow, TextAlignmentOptions.Center);
+		PixelUI.Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 132f), new Vector2(width - 80f, 44f));
 
 		PixelButton done = PixelUI.Button(panel, "DONE", new Vector2(300f, 90f), PixelUI.Blue, () => window.SetActive(false), 5f);
 		PixelUI.Place(done.Rect, new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(300f, 90f));
 	}
 
-	// One row: icon on a small pad, pixel-font name, and the description underneath.
-	private static void BuildRow(RectTransform parent, Entry entry, float top) {
-		Image pad = PixelUI.Frame(parent, entry.name + "Pad", PixelUI.Edge, PixelUI.Border);
-		PixelUI.Place(pad.rectTransform, new Vector2(0f, 1f), new Vector2(50f, top), new Vector2(88f, 88f));
+	// One card: the icon on a dark pad, the name in pixel font, and one short line underneath.
+	private static void BuildCard(RectTransform parent, Entry entry, float x, float top) {
+		Image card = PixelUI.Frame(parent, entry.name + "Card", PixelUI.PanelLight, PixelUI.Border);
+		PixelUI.Place(card.rectTransform, new Vector2(0.5f, 1f), new Vector2(x, top), new Vector2(CardWidth, CardHeight));
+		card.raycastTarget = false;
+		RectTransform rect = card.rectTransform;
+
+		Image pad = PixelUI.Frame(rect, "Pad", PixelUI.Edge, PixelUI.Border);
+		PixelUI.Place(pad.rectTransform, new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(112f, 112f));
+		pad.rectTransform.pivot = new Vector2(0f, 0.5f);
 		Image icon = PixelUI.NewRect(pad.rectTransform, "Icon").gameObject.AddComponent<Image>();
 		icon.sprite = ItemIcons.Get(entry.type);
 		icon.preserveAspect = true;
 		icon.raycastTarget = false;
-		PixelUI.Stretch(icon.rectTransform, 12f);
+		PixelUI.Stretch(icon.rectTransform, 14f);
 
-		Image name = PixelUI.PixelText(parent, entry.name, 4f, PixelUI.Yellow, PixelUI.Orange);
-		PixelUI.Place(name.rectTransform, new Vector2(0f, 1f), new Vector2(165f, top - 4f), name.rectTransform.sizeDelta);
+		const float textLeft = 150f;
+		float textWidth = CardWidth - textLeft - 20f;
+		// The name's letters always start 40 below the card top; Vietnamese accents use the space above them.
+		Image name = PixelUI.PixelText(rect, entry.name, 4.5f, PixelUI.Yellow, PixelUI.Orange);
+		PixelUI.SetPixelTextFit(name, entry.name, 4.5f, textWidth, PixelUI.Yellow, PixelUI.Orange);
+		PixelUI.PlaceByLetters(name, entry.name, textLeft, 40f);
 
-		TextMeshProUGUI description = PixelUI.Label(parent, Loc.Pick(entry.description, entry.descriptionVi), 25f, PixelUI.Text, TextAlignmentOptions.TopLeft);
-		PixelUI.Place(description.rectTransform, new Vector2(0f, 1f), new Vector2(165f, top - 52f), new Vector2(1080f, 56f));
+		TextMeshProUGUI description = PixelUI.Label(rect, Loc.Pick(entry.description, entry.descriptionVi), 26f, PixelUI.Text,
+			TextAlignmentOptions.TopLeft);
+		PixelUI.Place(description.rectTransform, new Vector2(0f, 1f), new Vector2(textLeft, -80f), new Vector2(textWidth, CardHeight - 88f));
 	}
 }

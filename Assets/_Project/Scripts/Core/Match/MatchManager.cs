@@ -122,6 +122,7 @@ public class MatchManager : MonoBehaviour {
 		gameObject.AddComponent<ArenaBounds>();
 		gameObject.AddComponent<EdgeIndicators>();
 		gameObject.AddComponent<HitDirectionIndicator>();
+		gameObject.AddComponent<FlightSchool>();
 		gameObject.AddComponent<MatchStatsTracker>();
 		gameObject.AddComponent<RematchVotes>();
 	}
