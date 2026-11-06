@@ -354,24 +354,5 @@ public static class Loc {
 
 		// Loading screen tips
 		{ "TIP", "MẸO" },
-
-		// Pilot rank (title screen strip, result screen card)
-		{ "CADET", "HỌC VIÊN" },
-		{ "OFFICER", "SĨ QUAN" },
-		{ "ACE", "ÁT CHỦ BÀI" },
-		{ "VETERAN", "CỰU BINH" },
-		{ "COMMANDER", "CHỈ HUY" },
-		{ "LEGEND", "HUYỀN THOẠI" },
-		{ "RANK UP!", "LÊN CẤP!" },
-		{ "Match complete", "Hoàn thành trận" },
-		{ "Takedowns x{0}", "Hạ địch x{0}" },
-		{ "Victory", "Chiến thắng" },
-		{ "Title: {0}", "Danh hiệu: {0}" },
-		{ "First match today", "Trận đầu tiên hôm nay" },
-		{ "XP is added when the match ends.", "XP được cộng khi kết thúc trận." },
-		{ "{0} XP  ·  top rank", "{0} XP  ·  cấp cao nhất" },
-		{ "{0} / {1} XP  ·  {2} XP to {3}", "{0} / {1} XP  ·  còn {2} XP để lên {3}" },
-		{ "{0} matches  ·  {1} wins  ·  {2} takedowns", "{0} trận  ·  {1} thắng  ·  {2} lần hạ địch" },
-		{ "+{0} XP TODAY", "+{0} XP HÔM NAY" },
 	};
 }
