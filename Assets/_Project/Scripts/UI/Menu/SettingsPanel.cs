@@ -113,6 +113,7 @@ public class SettingsPanel : MonoBehaviour {
 		hintsButton = AddChoice(window, right, RowY[4], 0, 1, "SHOW CONTROL HINTS", () => {
 			// In a match it marks the real controls; in the menus it shows over a set of sample controls.
 			ControlHintOverlay.ResetShown();
+			FlightSchool.ResetProgress(); // the in-match checklist starts again too
 			if (!MobileControls.ShowControlHintsNow()) MobileControls.ShowControlHintsPreview();
 			gameObject.SetActive(false);
 		});

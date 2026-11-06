@@ -139,7 +139,7 @@ public class MatchSettingsPanel : MonoBehaviour {
 		PixelUI.Place(picture.rectTransform, new Vector2(0f, 0.5f), new Vector2(30f, 0f), new Vector2(130f, 130f));
 
 		Image name = PixelUI.PixelText(card.rectTransform, title, 5f, accent, Color.Lerp(accent, Color.white, 0.4f));
-		PixelUI.Place(name.rectTransform, new Vector2(0f, 1f), new Vector2(185f, -30f), name.rectTransform.sizeDelta);
+		PixelUI.PlaceByLetters(name, title, 185f, 42f); // accents ("CỔ ĐIỂN") rise above, never into the text below
 
 		TextMeshProUGUI text = PixelUI.Label(card.rectTransform, description, 26f, PixelUI.Text, TextAlignmentOptions.TopLeft);
 		PixelUI.Place(text.rectTransform, new Vector2(0f, 1f), new Vector2(185f, -100f), new Vector2(390f, 100f));

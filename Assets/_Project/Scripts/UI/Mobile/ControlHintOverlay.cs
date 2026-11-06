@@ -93,7 +93,10 @@ public class ControlHintOverlay : MonoBehaviour {
 		if (LayoutKey() != appliedLayout) Layout();
 
 		float open = Time.unscaledTime - openedAt;
-		bool pressed = open > IgnoreInputSeconds && Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame;
+		bool pressed = false;
+#if UNITY_EDITOR
+		pressed = open > IgnoreInputSeconds && Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame; // test key
+#endif
 		if (pressed || open > AutoCloseSeconds) Close();
 	}
 

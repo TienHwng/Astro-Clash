@@ -164,8 +164,15 @@ public static class PixelFont {
 	// the letters are below the middle of the sprite, compared with text without accents; move a centred
 	// label up by it and words with and without accents line up.
 	public static float AccentShift(string text) {
-		int above = 0;
-		int below = 0;
+		MarkRows(text, out int above, out int below);
+		return (above - below) / 2f;
+	}
+
+	// How many font-pixel rows Render adds above the letters for accents and below them for the dot.
+	// Rendered sprites are, from the top: 1 outline row, `above`, the 7 letter rows, `below`, outline and shadow.
+	public static void MarkRows(string text, out int above, out int below) {
+		above = 0;
+		below = 0;
 		int stacked = 0;
 		bool letter = false;
 		foreach (char raw in (text ?? string.Empty).Normalize(NormalizationForm.FormD).ToUpperInvariant()) {
@@ -179,7 +186,6 @@ public static class PixelFont {
 			else if (raw == Horn) above = Mathf.Max(above, 1);
 			else if (AboveMarks.ContainsKey(raw)) above = Mathf.Max(above, ++stacked * 3);
 		}
-		return (above - below) / 2f;
 	}
 
 	public static Sprite Render(string text, Color color) {

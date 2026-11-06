@@ -55,6 +55,14 @@ public class LobbyScreen : MonoBehaviour {
 	private GameObject roomView;
 	private RectTransform lobbyRows;
 	private TextMeshProUGUI emptyText;
+
+	// Online play needs Unity Services. If they are not up after OnlineWaitSeconds (or failed), the list says so,
+	// greys out the online buttons and offers what still works: LAN PLAY, PRACTICE, and RETRY.
+	private const float OnlineWaitSeconds = 10f;
+	private float onlineWaitStartedAt;
+	private GameObject offlineActions;
+	private PixelButton[] onlineButtons;
+	private bool offlineShown;
 	private TMP_InputField codeInput;
 
 	private TextMeshProUGUI roomName;
@@ -86,14 +94,14 @@ public class LobbyScreen : MonoBehaviour {
 	private static readonly (string en, string vi)[] LoadingTips = {
 		("Shoot behind you to fly forward. Every shot is also your engine.", "Bắn ra sau để bay tới. Mỗi phát bắn cũng là động cơ của bạn."),
 		("Shoot at a wall just before you hit it to brake.", "Bắn vào tường ngay trước khi đâm để hãm lại."),
-		("The pips over FIRE show your bullets. Wait for them to refill before a big fight.", "Các chấm trên nút BẮN là số đạn. Chờ nạp đầy trước khi lao vào đánh."),
-		("Drag DASH to aim, let go to dash. Ram an enemy to hurt it, then hit Shockwave up close.", "Kéo LƯỚT để ngắm, thả để lướt. Lao trúng địch sẽ gây sát thương, rồi dùng Sóng xung kích ở cự ly gần."),
+		("The pips over FIRE show your bullets. Wait for them to refill before a big fight.", "Các chấm trên nút BẮN là số đạn còn lại. Chờ nạp đầy rồi hẵng lao vào giao chiến."),
+		("Drag DASH to aim, let go to dash. Ram an enemy to hurt it, then hit Shockwave up close.", "Kéo nút LƯỚT để ngắm, thả tay để lướt. Lướt trúng đối thủ sẽ gây sát thương; áp sát rồi tung Sóng xung kích."),
 		("A hit while dashing stops the dash, so dash when the enemy has just fired.", "Bị trúng khi đang lướt sẽ mất cú lướt, nên hãy lướt ngay sau khi địch vừa bắn."),
-		("Missiles turn slowly. Turn hard or get behind them.", "Tên lửa rẽ chậm. Rẽ gắt hoặc vòng ra sau nó."),
+		("Missiles turn slowly. Turn hard or get behind them.", "Tên lửa rẽ chậm. Hãy bẻ lái gắt hoặc vòng ra sau nó."),
 		("A shield blocks one hit of anything, even a laser.", "Khiên chặn được một đòn bất kỳ, kể cả laser."),
 		("The pips under a name show that pilot's health.", "Các chấm dưới tên cho biết máu của phi công đó."),
 		("Red arrows at the screen edge point to the nearest enemy.", "Mũi tên đỏ ở mép màn hình chỉ về kẻ địch gần nhất."),
-		("In Classic, a destroyed ship ejects its pilot. Finish the pilot to score!", "Ở chế độ Cổ điển, tàu bị phá thì phi công bật ra. Hạ phi công mới được điểm!"),
+		("In Classic, a destroyed ship ejects its pilot. Finish the pilot to score!", "Ở chế độ Cổ điển, tàu bị phá thì phi công văng ra. Hạ phi công mới được điểm!"),
 		("Left-handed? Swap the controls in Settings > HAND.", "Thuận tay trái? Đổi bên các nút trong Cài đặt > TAY."),
 	};
 	private float launchStartedAt;
@@ -127,6 +135,28 @@ public class LobbyScreen : MonoBehaviour {
 			lanDialog.SetActive(false);
 		});
 		BackButton.Register(this, SortingOrder, () => !MainMenu.IsOpen && !launchOverlay.activeSelf, Back);
+		onlineWaitStartedAt = Time.unscaledTime;
+	}
+
+	private bool OnlineUnavailable => !LobbyManager.ServicesReady
+		&& (NetworkBootstrap.State == NetworkBootstrap.OnlineState.Failed || Time.unscaledTime - onlineWaitStartedAt > OnlineWaitSeconds);
+
+	private void RefreshOnlineState() {
+		bool offline = OnlineUnavailable;
+		if (browseView.activeSelf && lastLobbies.Count == 0) {
+			emptyText.text = Loc.T(offline ? "Online play is not available right now. LAN PLAY and PRACTICE still work."
+				: LobbyManager.ServicesReady ? "No open lobbies yet. Create one!" : "Connecting to online services...");
+		}
+		offlineActions.SetActive(offline && browseView.activeSelf);
+		if (offline == offlineShown) return;
+		offlineShown = offline;
+		foreach (PixelButton button in onlineButtons) button.SetInteractable(!offline);
+	}
+
+	private void RetryOnline() {
+		onlineWaitStartedAt = Time.unscaledTime;
+		NetworkBootstrap.Retry();
+		ShowStatus("Connecting to online services...");
 	}
 
 	private void Start() {
@@ -176,9 +206,7 @@ public class LobbyScreen : MonoBehaviour {
 		if (statusText.gameObject.activeSelf && Time.unscaledTime >= statusHideAt) statusText.gameObject.SetActive(false);
 		UpdateLanFinder();
 
-		if (browseView.activeSelf && lastLobbies.Count == 0) {
-			emptyText.text = Loc.T(LobbyManager.ServicesReady ? "No open lobbies yet. Create one!" : "Connecting to online services...");
-		}
+		RefreshOnlineState();
 
 		if (launchOverlay.activeSelf && Time.unscaledTime - launchStartedAt > LaunchTimeoutSeconds) {
 			launchOverlay.SetActive(false);
@@ -365,7 +393,22 @@ public class LobbyScreen : MonoBehaviour {
 		lan.Rect.pivot = new Vector2(0.5f, 0f);
 
 		emptyText = PixelUI.Label(view, string.Empty, 30f, PixelUI.Muted, TextAlignmentOptions.Center);
-		PixelUI.Place(emptyText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(900f, 60f));
+		PixelUI.Place(emptyText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(1000f, 90f));
+
+		// Offline: what still works, right under the message.
+		RectTransform actions = PixelUI.NewRect(view, "OfflineActions");
+		PixelUI.Place(actions, new Vector2(0.5f, 0.5f), new Vector2(0f, -50f), new Vector2(640f, 84f));
+		actions.pivot = new Vector2(0.5f, 0.5f);
+		PixelButton practice = PixelUI.Button(actions, "PRACTICE", new Vector2(300f, 84f), PixelUI.Orange, StartPractice, 5f);
+		PixelUI.Place(practice.Rect, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(300f, 84f));
+		practice.Rect.pivot = new Vector2(0f, 0.5f);
+		PixelButton retry = PixelUI.Button(actions, "RETRY", new Vector2(300f, 84f), PixelUI.Blue, RetryOnline, 5f);
+		PixelUI.Place(retry.Rect, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(300f, 84f));
+		retry.Rect.pivot = new Vector2(1f, 0.5f);
+		offlineActions = actions.gameObject;
+		offlineActions.SetActive(false);
+
+		onlineButtons = new[] { create, refresh, joinCode, quick };
 		return view.gameObject;
 	}
 
@@ -856,12 +899,17 @@ public class LobbyScreen : MonoBehaviour {
 			row.rectTransform.offsetMin = new Vector2(12f, -12f - i * (rowHeight + gap) - rowHeight);
 			row.rectTransform.offsetMax = new Vector2(-12f, -12f - i * (rowHeight + gap));
 
-			string people = room.bots > 0 ? Loc.F("{0} + {1} bots", room.players, room.bots) : Loc.F("{0} players", room.players);
-			TextMeshProUGUI label = PixelUI.Label(row.rectTransform, Loc.F("{0}'s room   ·   {1}   ·   {2}", room.host, people, room.summary), 26f,
-				PixelUI.Text, TextAlignmentOptions.Left);
+			// Room name on top, players and match settings underneath, so nothing wraps in the middle of a phrase.
+			string players = room.players == 1 ? Loc.F("{0} player", room.players) : Loc.F("{0} players", room.players);
+			string people = room.bots > 0 ? Loc.F("{0} + {1} bots", players, room.bots) : players;
+			TextMeshProUGUI label = PixelUI.Label(row.rectTransform, Loc.F("{0}'s room", room.host), 26f, PixelUI.Text, TextAlignmentOptions.BottomLeft);
 			PixelUI.Stretch(label.rectTransform);
-			label.rectTransform.offsetMin = new Vector2(20f, 0f);
-			label.rectTransform.offsetMax = new Vector2(-190f, 0f);
+			label.rectTransform.offsetMin = new Vector2(20f, rowHeight / 2f);
+			label.rectTransform.offsetMax = new Vector2(-190f, -2f);
+			TextMeshProUGUI details = PixelUI.Label(row.rectTransform, $"{people}   ·   {room.summary}", 22f, PixelUI.Muted, TextAlignmentOptions.TopLeft);
+			PixelUI.Stretch(details.rectTransform);
+			details.rectTransform.offsetMin = new Vector2(20f, 2f);
+			details.rectTransform.offsetMax = new Vector2(-190f, -rowHeight / 2f);
 
 			string ip = room.ip;
 			PixelButton join = PixelUI.Button(row.rectTransform, "JOIN", new Vector2(160f, 50f), PixelUI.Green, () => JoinLanAt(ip), 4f);
