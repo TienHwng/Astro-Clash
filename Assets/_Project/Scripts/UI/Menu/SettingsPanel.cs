@@ -112,10 +112,12 @@ public class SettingsPanel : MonoBehaviour {
 		AddLabel(window, right, RowY[4], "GUIDE");
 		hintsButton = AddChoice(window, right, RowY[4], 0, 1, "SHOW CONTROL HINTS", () => {
 			// In a match it marks the real controls; in the menus it shows over a set of sample controls.
+			// Settings steps aside while the guide is up and comes back when it closes, so the player
+			// returns to where they opened the guide from.
 			ControlHintOverlay.ResetShown();
 			FlightSchool.ResetProgress(); // the in-match checklist starts again too
-			if (!MobileControls.ShowControlHintsNow()) MobileControls.ShowControlHintsPreview();
 			gameObject.SetActive(false);
+			if (!MobileControls.ShowControlHintsNow(Show)) MobileControls.ShowControlHintsPreview(Show);
 		});
 		hintsButton.SetFill(PixelUI.Purple);
 

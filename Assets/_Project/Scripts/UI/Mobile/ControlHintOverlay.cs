@@ -62,11 +62,13 @@ public class ControlHintOverlay : MonoBehaviour {
 	}
 
 	// `parent` must be the rect the controls live in (the safe area), so the boxes line up with them.
-	public static void Attach(GameObject host, RectTransform parent, Target[] targets) {
+	// `onClosed` runs when the guide is closed (Settings uses it to come back).
+	public static void Attach(GameObject host, RectTransform parent, Target[] targets, System.Action onClosed = null) {
 		if (AlreadyShown) return;
 		ControlHintOverlay hints = host.AddComponent<ControlHintOverlay>();
 		hints.root = parent;
 		hints.targets = targets;
+		hints.closed = onClosed;
 	}
 
 	public static void AttachPreview(GameObject host, RectTransform parent, Target[] targets, System.Action onClosed) {
