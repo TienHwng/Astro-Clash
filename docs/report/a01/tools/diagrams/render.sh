@@ -15,7 +15,13 @@ for f in "$F"/src/*.mmd; do
   rm -f "$T/tmp-$n.mmd"
 done
 # PlantUML lays diagrams out with Graphviz; ./dot runs the WebAssembly build of Graphviz through Node.
+# Figures redrawn by hand in handmade/ (Graphviz could not lay them out cleanly) keep their source as the
+# specification but are not exported from it, so this script never overwrites the hand-drawn image.
+HANDMADE=" fig-2-1-use-case-diagram "
+# Java cannot run the bash stand-in on Windows; dot.cmd does the same job there.
+DOT="$T/dot"; case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) DOT="$(cygpath -w "$T/dot.cmd")";; esac
 for f in "$F"/src/*.puml; do
-  if GRAPHVIZ_DOT="$T/dot" java -DGRAPHVIZ_DOT="$T/dot" -jar "$T/plantuml.jar" -Sdpi=192 -tpng -o "$F" "$f"; then ok=$((ok+1)); else fail=$((fail+1)); echo "FAIL $(basename "$f")"; fi
+  [[ "$HANDMADE" == *" $(basename "$f" .puml) "* ]] && { echo "skip $(basename "$f") (hand-drawn, see handmade/)"; continue; }
+  if GRAPHVIZ_DOT="$DOT" java -DGRAPHVIZ_DOT="$DOT" -jar "$T/plantuml.jar" -Sdpi=192 -tpng -o "$F" "$f"; then ok=$((ok+1)); else fail=$((fail+1)); echo "FAIL $(basename "$f")"; fi
 done
 echo "ok=$ok fail=$fail"
