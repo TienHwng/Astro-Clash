@@ -95,9 +95,9 @@ public class MainMenu : MonoBehaviour {
 		Closed?.Invoke();
 	}
 
+	// PRACTICE opens the Practice setup over the title screen; the title fades out only when START is pressed.
 	private void Practice() {
-		Play();
-		LobbyScreen.StartPractice();
+		LobbyScreen.OpenPracticeSetup(Play);
 	}
 
 	private void OpenWelcome() {

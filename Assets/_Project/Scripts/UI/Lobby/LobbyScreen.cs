@@ -399,7 +399,7 @@ public class LobbyScreen : MonoBehaviour {
 		RectTransform actions = PixelUI.NewRect(view, "OfflineActions");
 		PixelUI.Place(actions, new Vector2(0.5f, 0.5f), new Vector2(0f, -50f), new Vector2(640f, 84f));
 		actions.pivot = new Vector2(0.5f, 0.5f);
-		PixelButton practice = PixelUI.Button(actions, "PRACTICE", new Vector2(300f, 84f), PixelUI.Orange, StartPractice, 5f);
+		PixelButton practice = PixelUI.Button(actions, "PRACTICE", new Vector2(300f, 84f), PixelUI.Orange, () => OpenPracticeSetup(), 5f);
 		PixelUI.Place(practice.Rect, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(300f, 84f));
 		practice.Rect.pivot = new Vector2(0f, 0.5f);
 		PixelButton retry = PixelUI.Button(actions, "RETRY", new Vector2(300f, 84f), PixelUI.Blue, RetryOnline, 5f);
@@ -1014,7 +1014,29 @@ public class LobbyScreen : MonoBehaviour {
 	// PRACTICE on the title screen: host a private match on this device only, against 3 bots, using the
 	// mode, time and bot level saved for LAN play. No other player can join (it only listens on this device).
 	private const ushort PracticePort = 7790;
-	private const int PracticeBots = 3;
+	// The Practice setup (MatchSettingsPanel.ShowPractice) remembers its own choices on this device.
+	public static MatchSettingsPanel.Values SavedPracticeValues() {
+		return new MatchSettingsPanel.Values {
+			mode = MatchRules.SavedMode,
+			seconds = MatchRules.SavedQuickMatchSeconds,
+			bots = Bots.SavedPracticeCount,
+			level = Bots.SavedLevel,
+			maxBots = Bots.MaxBots
+		};
+	}
+
+	// PRACTICE on the title screen and in the offline lobby: choose mode, time, bots and level, then START.
+	// `beforeStart` runs first when START is pressed (the title screen fades itself out).
+	public static void OpenPracticeSetup(System.Action beforeStart = null) {
+		MatchSettingsPanel.ShowPractice(SavedPracticeValues(), values => {
+			MatchRules.SavedMode = values.mode;
+			MatchRules.SavedQuickMatchSeconds = values.seconds;
+			Bots.SavedPracticeCount = values.bots;
+			Bots.SavedLevel = values.level;
+			beforeStart?.Invoke();
+			StartPractice();
+		});
+	}
 
 	public static void StartPractice() {
 		if (instance != null) instance.HostPractice();
@@ -1031,7 +1053,7 @@ public class LobbyScreen : MonoBehaviour {
 		if (nm.IsListening) nm.Shutdown();
 
 		transport.SetConnectionData("127.0.0.1", PracticePort, "127.0.0.1");
-		Bots.RequestedBots = Mathf.Min(PracticeBots, Bots.MaxBots);
+		Bots.RequestedBots = Bots.SavedPracticeCount;
 		Bots.Level = Bots.SavedLevel;
 		MatchRules.BeginSession(MatchRules.SavedMode);
 		MatchRules.QuickMatchSeconds = MatchRules.SavedQuickMatchSeconds;
