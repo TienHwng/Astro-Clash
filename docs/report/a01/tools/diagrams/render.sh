@@ -5,7 +5,7 @@
 # Layout: ELK (orthogonal lines, no overlapping labels) by default; the figures in DAGRE read better with Mermaid's
 # default layout. Sequence and quadrant charts are the same either way.
 T=$(cd "$(dirname "$0")" && pwd); F="${1:-$T/../../figures}"; M="$T/node_modules/.bin/mmdc"; ok=0; fail=0
-DAGRE=" fig-1-5-core-loop-shoot-move fig-4-11-st-1-bot-finite fig-4-12-st-2-match-phases fig-6-2-main-user-flow-from "
+DAGRE=" fig-1-5-core-loop-shoot-move fig-4-11-st-1-bot-finite fig-4-12-st-2-match-phases "
 for f in "$F"/src/*.mmd; do
   n=$(basename "$f" .mmd)
   cfg="$T/mermaid-elk.json"; [[ "$DAGRE" == *" $n "* ]] && cfg="$T/mermaid-dagre.json"

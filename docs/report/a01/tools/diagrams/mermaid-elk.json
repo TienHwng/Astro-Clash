@@ -3,7 +3,7 @@
  "layout": "elk",
  "themeVariables": {
   "fontFamily": "Helvetica, Arial, sans-serif",
-  "fontSize": "16px",
+  "fontSize": "20px",
   "primaryColor": "#ffffff",
   "primaryBorderColor": "#333333",
   "primaryTextColor": "#111111",

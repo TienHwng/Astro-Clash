@@ -20,12 +20,28 @@
   \par\noindent\fcolorbox{acOrange}{acOrange!10}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
     \small\textbf{TODO(team):} #1}}\par}
 
+% \astroshow[width]{file}: an image as large as the page allows. It fits `width` by 0.85\textheight; a wide
+% diagram that would come out at least 1.4 times larger turned on its side (read by turning the page) is rotated, so its text stays
+% readable instead of shrinking to fit a portrait text block.
+\newsavebox\astrobox
+\newlength\astrowidth
+\newcommand{\astroshow}[2][\linewidth]{%
+  \sbox\astrobox{\includegraphics{#2}}%
+  \setlength{\astrowidth}{#1}%
+  \edef\astroupright{\fpeval{min(\the\astrowidth/\the\wd\astrobox, 0.85*\the\textheight/\the\ht\astrobox)}}%
+  \edef\astroturned{\fpeval{min(\the\astrowidth/\the\ht\astrobox, 0.85*\the\textheight/\the\wd\astrobox)}}%
+  \ifdim\astroturned pt>\fpeval{1.4*\astroupright}pt
+    \rotatebox{90}{\includegraphics[width=0.85\textheight,height=\astrowidth,keepaspectratio]{#2}}%
+  \else
+    \includegraphics[width=\astrowidth,height=0.85\textheight,keepaspectratio]{#2}%
+  \fi}
+
 % \astroimage[width]{name}{what to do}: shows figures/<name>.pdf, .png or .jpg, whichever exists,
 % or an orange placeholder box naming the file to export.
 \newcommand{\astroimage}[3][\linewidth]{%
-  \IfFileExists{figures/#2.pdf}{\includegraphics[width=#1,height=0.75\textheight,keepaspectratio]{figures/#2.pdf}}{%
-  \IfFileExists{figures/#2.png}{\includegraphics[width=#1,height=0.75\textheight,keepaspectratio]{figures/#2.png}}{%
-  \IfFileExists{figures/#2.jpg}{\includegraphics[width=#1,height=0.75\textheight,keepaspectratio]{figures/#2.jpg}}{%
+  \IfFileExists{figures/#2.pdf}{\astroshow[#1]{figures/#2.pdf}}{%
+  \IfFileExists{figures/#2.png}{\astroshow[#1]{figures/#2.png}}{%
+  \IfFileExists{figures/#2.jpg}{\astroshow[#1]{figures/#2.jpg}}{%
   \fcolorbox{acOrange}{acOrange!10}{\parbox[c][3.2cm][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{\centering\small
     \textbf{TODO(team):} #3\\[3pt]\texttt{figures/#2.png}}}}}}}
 

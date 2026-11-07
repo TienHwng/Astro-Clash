@@ -52,13 +52,13 @@ SCR-19 & LAN room (waiting room) & Window over the lobby & SCR-06 HOST A ROOM, a
 \end{longtable}
 \endgroup
 
-Figure 6.1 draws the same structure as a navigation map. Solid arrows are built; dashed arrows are Planned.
+Figure 6.1 draws the same structure as a navigation map. Solid arrows are built; dashed arrows are Planned. A box with a dashed outline is a screen drawn a second time: the windows that open from several places (SCR-14, SCR-16) appear next to each opener, and the screen a button goes back to is shown at the end of that button's arrow, so no line has to cross the whole map. Table 6.1 lists every entry and exit.
 
 \astrofigure{fig-6-1-navigation-map-screens}{Navigation map of the screens}{src/fig-6-1-navigation-map-screens.mmd}
 
 \section{User Flows}
 
-A user flow is the path a player takes to finish one task; every arrow is a place where the player may hesitate or give up, so each one below has a screen, a feedback and an error branch. Figure 6.2 is the whole journey from launch to the end of a match; Figures 6.3--6.6 open each part with its error branches. Diamonds are decisions, rounded boxes are states the system shows, and the red-labelled branches are errors.
+A user flow is the path a player takes to finish one task; every arrow is a place where the player may hesitate or give up, so each one below has a screen, a feedback and an error branch. Figure 6.2 is the whole journey from launch to the end of a match; Figures 6.3--6.6 open each part with its error branches. Diamonds are decisions, rounded boxes are states the system shows, and the red-labelled branches are errors. In Figure 6.2 a rounded box with a dashed outline is a step the flow returns to, drawn where the flow goes back instead of as a long arrow.
 
 \subsection{Main flow: launch to the end of a match}
 

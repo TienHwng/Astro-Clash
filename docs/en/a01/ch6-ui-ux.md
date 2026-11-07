@@ -43,88 +43,99 @@ Astro Clash is a landscape, full-screen game, so it does not use the bottom navi
 | SCR-18 | Leaderboard | Window | SCR-01 LEADERBOARD | SCR-01 | FR-27 | planned `UI/Menu/LeaderboardPanel.cs` | Planned (Should) |
 | SCR-19 | LAN room (waiting room) | Window over the lobby | SCR-06 HOST A ROOM, a room's JOIN or the address JOIN | SCR-10 (host START); SCR-05 (host CHANGE); SCR-06 (LEAVE, room closed, host unreachable) | FR-05, FR-06, FR-10, FR-11, FR-23 | `UI/Lobby/LanRoom.cs` | Built |
 
-Figure 6.1 draws the same structure as a navigation map. Solid arrows are built; dashed arrows are Planned.
+Figure 6.1 draws the same structure as a navigation map. Solid arrows are built; dashed arrows are Planned. A box with a dashed outline is a screen drawn a second time: the windows that open from several places (SCR-14, SCR-16) appear next to each opener, and the screen a button goes back to is shown at the end of that button's arrow, so no line has to cross the whole map. Table 6.1 lists every entry and exit.
 
 **Figure 6.1 — Navigation map of the screens**
 
 ```mermaid
-flowchart LR
+flowchart TD
   launch([App launch]) --> S01["SCR-01 Title"]
-  S01 -->|PLAY| S02["SCR-02 Lobby: room list"]
-  S01 -.->|PRACTICE| S05["SCR-05 Match settings"]
   S01 -->|TUTORIAL| S15["SCR-15 Tutorial"]
-  S01 -->|SETTINGS| S14["SCR-14 Settings"]
+  S01 -->|SETTINGS| S14a["SCR-14 Settings"]
   S01 -.->|HISTORY| S17["SCR-17 Match history"]
   S01 -.->|LEADERBOARD| S18["SCR-18 Leaderboard"]
+  S01 -->|PLAY| S02["SCR-02 Lobby: room list"]
+  S01 -.->|PRACTICE| S05["SCR-05 Match settings"]
+  S17 -.->|PRACTICE on empty state| S05
+  S02 -->|SHIP CHANGE| S07["SCR-07 Skin picker"]
+  S02 -->|MAP CHANGE| S08["SCR-08 Map picker"]
+  S02 -->|POWER-UPS| S16a["SCR-16 Power-up guide"]
+  S02 -->|SETTINGS| S14b["SCR-14 Settings"]
+  S02 -->|BACK| B01a(["back to SCR-01"])
   S02 -->|CREATE| S03["SCR-03 Create room"]
   S03 -->|CREATE| S04["SCR-04 Room"]
   S02 -->|JOIN / QUICK JOIN / row JOIN| S04
   S02 -->|LAN PLAY| S06["SCR-06 LAN dialog"]
-  S02 -->|SHIP CHANGE| S07["SCR-07 Skin picker"]
-  S02 -->|MAP CHANGE| S08["SCR-08 Map picker"]
-  S02 -->|POWER-UPS| S16["SCR-16 Power-up guide"]
-  S02 -->|SETTINGS| S14
-  S02 -->|BACK| S01
+  S06 -->|HOST A ROOM / JOIN| S19["SCR-19 LAN room"]
+  S19 -->|LEAVE / room closed| B06(["back to SCR-06"])
   S04 -->|MATCH SETTINGS| S05
   S06 -->|CHANGE| S05
-  S04 -->|START| S09["SCR-09 Launch screen"]
-  S06 -->|HOST A ROOM / JOIN| S19["SCR-19 LAN room"]
   S19 -->|CHANGE, host| S05
-  S19 -->|host: START| S10
-  S19 -->|LEAVE / room closed| S06
+  S04 -->|START| S09["SCR-09 Launch screen"]
   S05 -.->|START in Practice| S09
   S09 --> S10["SCR-10 Match HUD"]
+  S19 -->|host: START| S10
   S10 -->|MENU / Back| S11["SCR-11 Pause menu"]
-  S11 -->|SETTINGS| S14
-  S11 -->|POWER-UPS| S16
-  S11 -->|RESUME| S10
   S10 -->|time up / round end| S12["SCR-12 Result"]
-  S12 -->|PLAY AGAIN / NEXT ROUND| S10
   S10 -->|host lost| S13["SCR-13 Connection lost"]
-  S13 -->|BACK TO LOBBY or 6 s| S02
-  S11 -->|LEAVE| S02
-  S12 -->|LEAVE| S02
-  S11 -->|LEAVE from Practice| S01
-  S17 -.->|PRACTICE on empty state| S05
+  S11 -->|RESUME| B10a(["back to SCR-10"])
+  S11 -->|SETTINGS| S14c["SCR-14 Settings"]
+  S11 -->|POWER-UPS| S16b["SCR-16 Power-up guide"]
+  S11 -->|LEAVE| B02a(["back to SCR-02"])
+  S11 -->|LEAVE from Practice| B01b(["back to SCR-01"])
+  S12 -->|PLAY AGAIN / NEXT ROUND| B10b(["back to SCR-10"])
+  S12 -->|LEAVE| B02b(["back to SCR-02"])
+  S13 -->|BACK TO LOBBY or 6 s| B02c(["back to SCR-02"])
+  classDef again stroke-dasharray: 5 4,fill:#ffffff
+  class S14b,S14c,S16b,B01a,B01b,B02a,B02b,B02c,B06,B10a,B10b again
 ```
 
 ---
 
 ## 6.2 User Flows
 
-A user flow is the path a player takes to finish one task; every arrow is a place where the player may hesitate or give up, so each one below has a screen, a feedback and an error branch. Figure 6.2 is the whole journey from launch to the end of a match; Figures 6.3–6.6 open each part with its error branches. Diamonds are decisions, rounded boxes are states the system shows, and the red-labelled branches are errors.
+A user flow is the path a player takes to finish one task; every arrow is a place where the player may hesitate or give up, so each one below has a screen, a feedback and an error branch. Figure 6.2 is the whole journey from launch to the end of a match; Figures 6.3–6.6 open each part with its error branches. Diamonds are decisions, rounded boxes are states the system shows, and the red-labelled branches are errors. In Figure 6.2 a rounded box with a dashed outline is a step the flow returns to, drawn where the flow goes back instead of as a long arrow.
 
 ### 6.2.1 Main flow: launch to the end of a match
 
 **Figure 6.2 — Main user flow from launch to the end of a match**
 
 ```mermaid
-flowchart TD
-  A([Launch]) --> B{"Name saved on this phone?"}
-  B -- no --> C["Welcome window: suggested name Player####"]
-  C -->|PRACTICE FIRST| P["Practice setup (SCR-05)"]
-  C -->|LATER| T["Title screen (SCR-01)"]
-  B -- yes --> T
-  T -->|PRACTICE| P
-  T -->|PLAY| L["Lobby (SCR-02)"]
-  L --> M{"How to play?"}
-  M -->|QUICK JOIN or JOIN| R["Room (SCR-04)"]
-  M -->|CREATE| R
-  M -->|LAN PLAY| N["LAN dialog (SCR-06)"]
-  R -->|host: START| G["Launch screen with tip (SCR-09)"]
-  N -->|HOST A ROOM or JOIN| NR["LAN room (SCR-19): players, bots, settings"]
-  NR -->|"host: START (screen fades)"| H
-  P -->|START| G
-  G --> H["Countdown 3-2-1, FIGHT! (SCR-10)"]
-  H --> I["Play: aim, fire, dash, power-ups"]
-  I --> J{"Match over?"}
-  J -- "no: Classic round ends" --> H
-  J -- yes --> K["Result screen (SCR-12): winner, scores, own stats; result saved"]
-  K --> Q{"Again?"}
-  Q -->|"PLAY AGAIN / READY"| H
-  Q -->|LEAVE| X{"Practice?"}
-  X -- yes --> T
-  X -- no --> L
+flowchart LR
+  subgraph S1["Before the match"]
+    direction TB
+    A([Launch]) --> B{"Name saved on this phone?"}
+    B -- no --> C["Welcome window: suggested name Player####"]
+    C -->|LATER| T["Title screen (SCR-01)"]
+    B -- yes --> T
+    C -->|PRACTICE FIRST| P["Practice setup (SCR-05)"]
+    T -->|PRACTICE| P
+    T -->|PLAY| L["Lobby (SCR-02)"]
+    L --> M{"How to play?"}
+    M -->|QUICK JOIN or JOIN| R["Room (SCR-04)"]
+    M -->|CREATE| R
+    M -->|LAN PLAY| N["LAN dialog (SCR-06)"]
+    N -->|HOST A ROOM or JOIN| NR["LAN room (SCR-19): players, bots, settings"]
+    P -->|START| G["Launch screen with tip (SCR-09)"]
+    R -->|host: START| G
+    G --> GO(["the match starts"])
+    NR -->|"host: START (screen fades)"| GO
+  end
+  subgraph S2["The match"]
+    direction TB
+    H["Countdown 3-2-1, FIGHT! (SCR-10)"] --> I["Play: aim, fire, dash, power-ups"]
+    I --> J{"Match over?"}
+    J -- "no: Classic round ends" --> H2(["next round: back to the countdown"])
+    J -- yes --> K["Result screen (SCR-12): winner, scores, own stats; result saved"]
+    K --> Q{"Again?"}
+    Q -->|"PLAY AGAIN / READY"| H3(["back to the countdown"])
+    Q -->|LEAVE| X{"Practice?"}
+    X -- yes --> T2(["back to the Title screen (SCR-01)"])
+    X -- no --> L2(["back to the Lobby (SCR-02)"])
+  end
+  S1 --> S2
+  classDef again stroke-dasharray: 5 4,fill:#ffffff
+  class GO,H2,H3,T2,L2 again
 ```
 
 **Table 6.2 — Main flow: steps, feedback and effort**

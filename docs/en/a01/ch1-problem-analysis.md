@@ -118,7 +118,7 @@ No single method can show both *what* players do and *why*, so the team combined
 **Figure 1.1 — Elicitation process from sources to requirements**
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph Sources
         L[Lecture and rubric]
         D[Market reports]
@@ -496,7 +496,7 @@ The CO3045 view of a game adds the *core loop*: the short cycle of actions a pla
 **Figure 1.5 — Core loop of Astro Clash: shoot, move, dodge, score**
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[Read the arena: enemies, bullets, power-ups] --> B[Aim with the joystick]
     B --> C[FIRE: bullet out, ship pushed backwards]
     C --> D{Hit?}
