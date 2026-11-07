@@ -51,7 +51,7 @@ Thống kê trận được thu trong `MatchStats.cs` (có thể làm đầu và
 
 | Cách | Tình trạng |
 | --- | --- |
-| Offline đấu bot | Nút **LUYỆN TẬP** ở màn hình chính mở một trận riêng trên `127.0.0.1` với 3 bot (`LobbyScreen.HostPractice`). Chưa kiểm chứng khi điện thoại tắt hẳn mạng (`NetworkBootstrap` khởi tạo Unity Services lúc mở app). |
+| Offline đấu bot | Nút **LUYỆN TẬP** ở màn hình chính (và ở sảnh khi offline) mở màn chọn luật Luyện tập (chế độ, thời gian, 1–7 bot, độ khó; PR #7) rồi mở một trận riêng trên `127.0.0.1` (`LobbyScreen.HostPractice`). Khi dịch vụ Unity lỗi, sảnh làm mờ phần online và gợi ý LUYỆN TẬP, LAN, THỬ LẠI (PR #6). Chưa kiểm chứng khi điện thoại tắt hẳn mạng (`NetworkBootstrap` khởi tạo Unity Services lúc mở app). |
 | LAN | Theo IP (và Tailscale); host thêm được bot (`Bots.SavedLanCount`). |
 | Online | Unity Lobby + Relay trong bản mobile (`LobbyManager`, `RelayManager`); host chọn số bot và mức bot trong lobby. |
 
