@@ -349,7 +349,7 @@ Game depth: frame budget 16.6 ms, fixed timestep for physics, object pooling and
 | --- | --- | --- | --- |
 | 6.1 Information architecture | Navigation map of SCR-01–SCR-19 | Complete user flows | — |
 | 6.2 User flows | Figure 6.x: first launch → name → title → Practice / LAN / Online → room → match → result → rematch or leave; error branches | Complete user flows | — |
-| 6.3 Low-fidelity stage | Paper wireframes of key screens | (process evidence) | `TODO(team)`: photos (Khôi) |
+| 6.3 Low-fidelity stage | Low-fidelity wireframes of key screens (Figure 6.7) | (process evidence) | Done 2026-11-07 (Khôi, AI-assisted, Appendix A) |
 | 6.4 Design system | Tokens: palette hex values from `PixelUI`, VT323 type scale, 8-unit grid; components and their states (default, pressed, disabled, error, empty) | Consistent hi-fi mockups | — |
 | 6.5 Screen specifications | Per SCR: purpose, elements, actions → FR, loading / empty / error states | Loading/empty/error states | — |
 | 6.6 Hi-fi mockups | One figure per SCR | Consistent hi-fi mockups following Material/HIG | `TODO(team)`: Figma frames (Khôi) |

@@ -286,13 +286,19 @@ flowchart TD
 
 ## 6.3 Low-Fidelity Stage
 
-Most screens already exist in the build, so the low-fidelity stage is used where layout is still open: the Planned screens (SCR-17 history, SCR-18 leaderboard, the Practice setup in SCR-05, the DELETE ONLINE DATA confirmation) and the menus that must grow to meet the touch-target rule of section 6.9 (proposal O-16). Following the lecture, each is sketched on paper in two or three layouts in a few minutes, the team picks one, and only that one is drawn in Figma. For the match HUD the equivalent of a paper sketch is the greybox: the HUD is already playable, so its layout is judged in a real match on a phone rather than on paper.
+Most screens already exist in the build, so the low-fidelity stage is used where layout is still open: the Planned screens (SCR-17 history, SCR-18 leaderboard, the Practice setup in SCR-05, the DELETE ONLINE DATA confirmation) and the menus that must grow to meet the touch-target rule of section 6.9 (proposal O-16). Following the lecture, each is drawn in two or three quick layouts, the team picks one, and only that one is drawn in Figma. The wireframes are grey boxes on a 16:9 landscape frame, with no colour, font or art, so the choice is about layout only. They were drawn digitally with an AI assistant from the screen specifications of section 6.5 and reviewed by Khôi, who confirmed each choice (Appendix A). For the match HUD the equivalent of a wireframe is the greybox: the HUD is already playable, so its layout is judged in a real match on a phone.
 
-**Figure 6.7 — Paper wireframes of the key screens** (task DRW-17: SCR-17, SCR-18, Practice setup, delete confirmation, title screen with the new row; two or three variants each, the chosen one marked)
+**Figure 6.7 — Low-fidelity wireframes of the key screens** (task DRW-17: title screen with the new row, Practice setup, SCR-17, SCR-18, delete confirmation; three variants each, the chosen one in a thick frame)
 
-![Photo of the paper wireframes (task DRW-17, Khôi)](../../report/a01/figures/fig-6-7-paper-wireframes-key-screens.png)
+![Low-fidelity wireframes (task DRW-17, Khôi)](../../report/a01/figures/fig-6-7-low-fidelity-wireframes-key.png)
 
-`TODO(team)`: Khôi photographs the sketches (DRW-17) and writes one line per screen on why the chosen variant won.
+Why each chosen variant won (the rejected ones are in Figure 6.7):
+
+- **SCR-01 title:** a third row of two buttons under TUTORIAL / SETTINGS keeps one column and one size, so every target stays ≥ 48 dp (section 6.9.3) and one tap away. Corner icons are guessed and too small; one PROFILE button adds a tap and a tab switch.
+- **SCR-05 Practice setup:** the built match settings window, titled PRACTICE with START instead of DONE, shows every option with its default, so starting is one tap. A three-step wizard needs three screens; starting at once with a "change settings" link hides mode, time and bot level.
+- **SCR-17 history:** totals cards per mode above the list show the totals first (AC-26.2) and leave the list the full width for date, mode, map, result, kills and deaths. Mode tabs drop the totals; a totals column halves the list.
+- **SCR-18 leaderboard:** mode tabs and a table, with the player's own row pinned under the list when outside the top 50 (AC-27.1), reuse the history's table pattern. A podium uses half the window; one list for both modes mixes scores that are not comparable.
+- **SCR-14 delete confirmation (FR-33):** two lists, DELETED and KEPT, with CANCEL on the left and DELETE on the right, show both sides before the decision. Typing DELETE brings up a keyboard that covers a landscape window; hold-to-delete is not discoverable and does not say what goes.
 
 ---
 
