@@ -51,7 +51,7 @@ Match statistics are collected in `MatchStats.cs` (could feed the AI Coach, a fu
 
 | Method | State |
 | --- | --- |
-| Offline vs Bot | **PRACTICE** on the title screen hosts a private match on `127.0.0.1` against 3 bots (`LobbyScreen.HostPractice`). Not yet verified with the phone fully offline (`NetworkBootstrap` initializes Unity Services at startup). |
+| Offline vs Bot | **PRACTICE** on the title screen (and in the offline lobby) opens the Practice setup (mode, time, 1–7 bots, level; PR #7), then hosts a private match on `127.0.0.1` (`LobbyScreen.HostPractice`). When Unity Services fail, the lobby greys out online play and offers PRACTICE, LAN and RETRY (PR #6). Not yet verified with the phone fully offline (`NetworkBootstrap` initializes Unity Services at startup). |
 | LAN | By IP (and Tailscale); the host can add bots (`Bots.SavedLanCount`). |
 | Online | Unity Lobby + Relay in the mobile build (`LobbyManager`, `RelayManager`); the host sets the bot count and bot level in the lobby. |
 
