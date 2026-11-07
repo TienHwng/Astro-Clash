@@ -27,7 +27,7 @@ Astro Clash is a landscape, full-screen game, so it does not use the bottom navi
 | SCR-02 | Lobby: room list | Full screen | SCR-01 PLAY; leaving an online or LAN match | SCR-01, SCR-03, SCR-04, SCR-06, SCR-07, SCR-08, SCR-14, SCR-16 | FR-01, FR-07–FR-09 | `UI/Lobby/LobbyScreen.cs` (Browse view) | Built |
 | SCR-03 | Create room dialog | Window | SCR-02 CREATE | SCR-04 | FR-07 | `LobbyScreen.BuildCreateDialog` | Built |
 | SCR-04 | Room (waiting room) | Full screen (replaces the list in the right panel) | SCR-03; joining a room | SCR-05, SCR-09, SCR-02 | FR-07, FR-09–FR-11, FR-23, FR-32 | `LobbyScreen.ShowRoom` | Built |
-| SCR-05 | Match settings panel | Window | SCR-04, SCR-06, SCR-19 (host), SCR-01 PRACTICE (Planned) | Back to its opener; SCR-09 (Practice START, Planned) | FR-04, FR-10, FR-22, FR-23, FR-32 | `UI/Menu/MatchSettingsPanel.cs` | Built (Practice use Planned, decision O-5) |
+| SCR-05 | Match settings panel | Window | SCR-04, SCR-06, SCR-19 (host), SCR-01 PRACTICE, offline SCR-02 PRACTICE | Back to its opener; SCR-09 (Practice START) | FR-04, FR-10, FR-22, FR-23, FR-32 | `UI/Menu/MatchSettingsPanel.cs` | Built (Practice use built 2026-11-07, decision O-5) |
 | SCR-06 | LAN play dialog: rooms on this Wi-Fi, HOST A ROOM, join by address | Window | SCR-02 LAN PLAY (SAME WI-FI); SCR-19 when the room closes | SCR-05, SCR-19 | FR-05, FR-06, FR-10, FR-23 | `LobbyScreen.BuildLanDialog` | Built |
 | SCR-07 | Ship skin picker | Window | SCR-02 loadout CHANGE | Back to SCR-02 | FR-02 | `UI/Menu/ShipSkinMenu.cs` | Built |
 | SCR-08 | Map picker | Window | SCR-02 loadout CHANGE (host or no room) | Back to SCR-02 | FR-10 | `UI/Menu/MapSelectMenu.cs` | Built |
@@ -185,7 +185,7 @@ flowchart TD
 
 ### 6.2.3 Practice and LAN flows and their errors
 
-Practice (Offline vs Bot) never touches the network (NFR-05); LAN needs only the shared Wi-Fi. Figure 6.4 shows both, with the Practice setup of decision O-5 (Planned: today PRACTICE starts at once with 3 bots).
+Practice (Offline vs Bot) never touches the network (NFR-05); LAN needs only the shared Wi-Fi. Figure 6.4 shows both, with the Practice setup of decision O-5 (built on 2026-11-07: PRACTICE opens it before the match).
 
 **Figure 6.4 — Practice and LAN flow with error branches**
 
@@ -494,12 +494,12 @@ Each table lists the screen's elements with the FR they serve, then its three st
 | Empty | Only the host in the room: the list shows the host's row and, Planned, the line "Share the code or add bots in MATCH SETTINGS." The host may start alone with bots (FR-23) |
 | Error | Status line: "Could not change the mode.", "Could not change the bots.", "Could not change the map.", "Could not change the bot level.", "Could not change the match time.", "Could not remove that player.", "Could not tell the lobby that the game started." Kicked or room closed → list with "You are no longer in that lobby." Start failure → "The game did not start. Check your connection and try again." (AC-11.2) |
 
-**Table 6.14 — SCR-05 Match settings panel** (`MatchSettingsPanel`, Built; Practice use Planned)
+**Table 6.14 — SCR-05 Match settings panel** (`MatchSettingsPanel`, Built, including the Practice use)
 
 | Item | Specification |
 | --- | --- |
 | Purpose | Every match option on one window, all choices visible (no cycling buttons) |
-| Elements | MODE: two cards QUICK MATCH (blue) and CLASSIC (orange), each with one line on what it means; TIME 30 / 60 / 90 / 120 s (for Classic replaced by the note "No clock: rounds go on until one pilot is left."); BOTS stepper and level EASY / NORMAL / HARD; DONE. Practice (Planned, O-5): title PRACTICE, bots 1–7, START instead of DONE |
+| Elements | MODE: two cards QUICK MATCH (blue) and CLASSIC (orange), each with one line on what it means; TIME 30 / 60 / 90 / 120 s (for Classic replaced by the note "No clock: rounds go on until one pilot is left."); BOTS stepper and level EASY / NORMAL / HARD; DONE. Practice (O-5): title PRACTICE, bots 1–7, BACK and START instead of DONE, choices remembered on the phone |
 | Actions → FR | Mode, time → FR-10; bots, level → FR-22, FR-23 (FR-32 per-bot level is Should); START (Practice) → SCR-09 (FR-04) |
 | Loading | Not applicable: values are local (LAN, Practice) or written to the lobby data in the background (room); the card changes at once |
 | Empty | Not applicable: every option has a default (Quick Match, 120 s, Normal; 0 bots in a room or LAN, 3 in Practice) |
@@ -1001,8 +1001,8 @@ Each row is work committed before A02 and is listed in section 7.4; rows marked 
 | Captions at 24–28 units and PixelFont at p = 3 (O-16) | SCR-01, SCR-02, SCR-06, SCR-15, SCR-19 (address line at 22) | Caption ≥ 30, PixelFont ≥ 4 for anything the player must read | NFR-09 | Small |
 | Field, slider-well and joystick-base borders at 1.9:1 | SCR-02, SCR-03, SCR-06, SCR-10, SCR-14 | Border `color.on-surface-muted` | NFR-09 | Small |
 | Blue and purple ships the same under red-green colour blindness (O-17) | SCR-07, SCR-10 | Recolour 4 ship sprites and `ShipSkins.Tints` to the proposed set | NFR-09 | Medium (art) |
-| No offline state in the lobby | SCR-02 | After 10 s without Internet: offline message + RETRY | NFR-13, R2 | Small |
-| PRACTICE starts at once with 3 bots (O-5) | SCR-01, SCR-05 | Practice setup in SCR-05 with START | FR-04 | Medium (already in section 7.4) |
+| No offline state in the lobby | SCR-02 | After 10 s without Internet: offline message + RETRY | NFR-13, R2 | Done 2026-11-06 (PR #6) |
+| PRACTICE starts at once with 3 bots (O-5) | SCR-01, SCR-05 | Practice setup in SCR-05 with START | FR-04 | Done 2026-11-07 (PR #7) |
 | No HISTORY / LEADERBOARD entry | SCR-01 | Row of two buttons | FR-26, FR-27 | Small |
 | No match history screen | SCR-17 | Screen with the states of Table 6.26 | FR-26 | Medium (already in section 7.4) |
 | No leaderboard screen | SCR-18 | Screen with the states of Table 6.27 | FR-27 (Should) | Medium |

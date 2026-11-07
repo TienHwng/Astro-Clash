@@ -34,7 +34,7 @@ SCR-01 & Title screen (welcome window on first launch) & Full screen, hub & App 
 SCR-02 & Lobby: room list & Full screen & SCR-01 PLAY; leaving an online or LAN match & SCR-01, SCR-03, SCR-04, SCR-06, SCR-07, SCR-08, SCR-14, SCR-16 & FR-01, FR-07--FR-09 & \texttt{UI/\allowbreak{}Lobby/\allowbreak{}Lobby\allowbreak{}Screen.\allowbreak{}cs} (Browse view) & Built \\
 SCR-03 & Create room dialog & Window & SCR-02 CREATE & SCR-04 & FR-07 & \texttt{Lobby\allowbreak{}Screen.\allowbreak{}Build\allowbreak{}Create\allowbreak{}Dialog} & Built \\
 SCR-04 & Room (waiting room) & Full screen (replaces the list in the right panel) & SCR-03; joining a room & SCR-05, SCR-09, SCR-02 & FR-07, FR-09--FR-11, FR-23, FR-32 & \texttt{Lobby\allowbreak{}Screen.\allowbreak{}Show\allowbreak{}Room} & Built \\
-SCR-05 & Match settings panel & Window & SCR-04, SCR-06, SCR-19 (host), SCR-01 PRACTICE (Planned) & Back to its opener; SCR-09 (Practice START, Planned) & FR-04, FR-10, FR-22, FR-23, FR-32 & \texttt{UI/\allowbreak{}Menu/\allowbreak{}Match\allowbreak{}Settings\allowbreak{}Panel.\allowbreak{}cs} & Built (Practice use Planned, decision O-5) \\
+SCR-05 & Match settings panel & Window & SCR-04, SCR-06, SCR-19 (host), SCR-01 PRACTICE, offline SCR-02 PRACTICE & Back to its opener; SCR-09 (Practice START) & FR-04, FR-10, FR-22, FR-23, FR-32 & \texttt{UI/\allowbreak{}Menu/\allowbreak{}Match\allowbreak{}Settings\allowbreak{}Panel.\allowbreak{}cs} & Built (Practice use built 2026-11-07, decision O-5) \\
 SCR-06 & LAN play dialog: rooms on this Wi-Fi, HOST A ROOM, join by address & Window & SCR-02 LAN PLAY (SAME WI-FI); SCR-19 when the room closes & SCR-05, SCR-19 & FR-05, FR-06, FR-10, FR-23 & \texttt{Lobby\allowbreak{}Screen.\allowbreak{}Build\allowbreak{}Lan\allowbreak{}Dialog} & Built \\
 SCR-07 & Ship skin picker & Window & SCR-02 loadout CHANGE & Back to SCR-02 & FR-02 & \texttt{UI/\allowbreak{}Menu/\allowbreak{}Ship\allowbreak{}Skin\allowbreak{}Menu.\allowbreak{}cs} & Built \\
 SCR-08 & Map picker & Window & SCR-02 loadout CHANGE (host or no room) & Back to SCR-02 & FR-10 & \texttt{UI/\allowbreak{}Menu/\allowbreak{}Map\allowbreak{}Select\allowbreak{}Menu.\allowbreak{}cs} & Built \\
@@ -96,7 +96,7 @@ From a fresh install to a running practice match is \textbf{two taps}, and from 
 
 \subsection{Practice and LAN flows and their errors}
 
-Practice (Offline vs Bot) never touches the network (NFR-05); LAN needs only the shared Wi-Fi. Figure 6.4 shows both, with the Practice setup of decision O-5 (Planned: today PRACTICE starts at once with 3 bots).
+Practice (Offline vs Bot) never touches the network (NFR-05); LAN needs only the shared Wi-Fi. Figure 6.4 shows both, with the Practice setup of decision O-5 (built on 2026-11-07: PRACTICE opens it before the match).
 
 \astrofigure{fig-6-4-practice-lan-flow-error}{Practice and LAN flow with error branches}{src/fig-6-4-practice-lan-flow-error.mmd}
 
@@ -462,7 +462,7 @@ Error & Status line: ``Could not change the mode.'', ``Could not change the bots
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.121\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.879\linewidth-2\tabcolsep\relax}@{}}
-\caption[SCR-05 Match settings panel]{SCR-05 Match settings panel (\texttt{Match\allowbreak{}Settings\allowbreak{}Panel}, Built; Practice use Planned)}\label{tab:6.14} \\
+\caption[SCR-05 Match settings panel]{SCR-05 Match settings panel (\texttt{Match\allowbreak{}Settings\allowbreak{}Panel}, Built, including the Practice use)}\label{tab:6.14} \\
 \toprule
 \textbf{Item} & \textbf{Specification} \\
 \midrule
@@ -475,7 +475,7 @@ Error & Status line: ``Could not change the mode.'', ``Could not change the bots
 \bottomrule
 \endlastfoot
 Purpose & Every match option on one window, all choices visible (no cycling buttons) \\
-Elements & MODE: two cards QUICK MATCH (blue) and CLASSIC (orange), each with one line on what it means; TIME 30 / 60 / 90 / 120 s (for Classic replaced by the note ``No clock: rounds go on until one pilot is left.''); BOTS stepper and level EASY / NORMAL / HARD; DONE. Practice (Planned, O-5): title PRACTICE, bots 1--7, START instead of DONE \\
+Elements & MODE: two cards QUICK MATCH (blue) and CLASSIC (orange), each with one line on what it means; TIME 30 / 60 / 90 / 120 s (for Classic replaced by the note ``No clock: rounds go on until one pilot is left.''); BOTS stepper and level EASY / NORMAL / HARD; DONE. Practice (O-5): title PRACTICE, bots 1--7, BACK and START instead of DONE, choices remembered on the phone \\
 Actions $\rightarrow$ FR & Mode, time $\rightarrow$ FR-10; bots, level $\rightarrow$ FR-22, FR-23 (FR-32 per-bot level is Should); START (Practice) $\rightarrow$ SCR-09 (FR-04) \\
 Loading & Not applicable: values are local (LAN, Practice) or written to the lobby data in the background (room); the card changes at once \\
 Empty & Not applicable: every option has a default (Quick Match, 120 s, Normal; 0 bots in a room or LAN, 3 in Practice) \\
@@ -1323,7 +1323,7 @@ U-1 to U-7 & TODO(team) & TODO(team) & TODO(team) & TODO(team) & TODO(team) \\
 Each row is work committed before A02 and is listed in section 7.4; rows marked O-16 or O-17 depend on the team's decision on that proposal.
 
 \begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.230\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.290\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.181\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.121\linewidth-2\tabcolsep\relax}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.224\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.277\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.181\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.140\linewidth-2\tabcolsep\relax}@{}}
 \caption[UI gaps to close before A02]{UI gaps to close before A02}\label{tab:6.41} \\
 \toprule
 \textbf{Gap} & \textbf{Screens} & \textbf{Change before A02} & \textbf{Requirement} & \textbf{Size} \\
@@ -1341,8 +1341,8 @@ DASH and POWER below 48 dp at 80\% size (O-16) & SCR-10 & Keep a 144-unit hit ar
 Captions at 24--28 units and PixelFont at p = 3 (O-16) & SCR-01, SCR-02, SCR-06, SCR-15, SCR-19 (address line at 22) & Caption $\ge$ 30, PixelFont $\ge$ 4 for anything the player must read & NFR-09 & Small \\
 Field, slider-well and joystick-base borders at 1.9:1 & SCR-02, SCR-03, SCR-06, SCR-10, SCR-14 & Border \texttt{color.\allowbreak{}on-\allowbreak{}surface-\allowbreak{}muted} & NFR-09 & Small \\
 Blue and purple ships the same under red-green colour blindness (O-17) & SCR-07, SCR-10 & Recolour 4 ship sprites and \texttt{Ship\allowbreak{}Skins.\allowbreak{}Tints} to the proposed set & NFR-09 & Medium (art) \\
-No offline state in the lobby & SCR-02 & After 10 s without Internet: offline message + RETRY & NFR-13, R2 & Small \\
-PRACTICE starts at once with 3 bots (O-5) & SCR-01, SCR-05 & Practice setup in SCR-05 with START & FR-04 & Medium (already in section 7.4) \\
+No offline state in the lobby & SCR-02 & After 10 s without Internet: offline message + RETRY & NFR-13, R2 & Done 2026-11-06 (PR \#6) \\
+PRACTICE starts at once with 3 bots (O-5) & SCR-01, SCR-05 & Practice setup in SCR-05 with START & FR-04 & Done 2026-11-07 (PR \#7) \\
 No HISTORY / LEADERBOARD entry & SCR-01 & Row of two buttons & FR-26, FR-27 & Small \\
 No match history screen & SCR-17 & Screen with the states of Table 6.26 & FR-26 & Medium (already in section 7.4) \\
 No leaderboard screen & SCR-18 & Screen with the states of Table 6.27 & FR-27 (Should) & Medium \\
