@@ -319,9 +319,10 @@ public class MobileControls : MonoBehaviour {
 	}
 
 	// Settings: show the control guide right away when a match is on screen. Returns false when there is none.
-	public static bool ShowControlHintsNow() {
+	// `onClosed` runs when the player closes the guide.
+	public static bool ShowControlHintsNow(System.Action onClosed = null) {
 		if (current == null || current.GetComponent<ControlHintOverlay>() != null) return current != null;
-		current.AttachControlHints(current.joystickRect);
+		ControlHintOverlay.Attach(current.gameObject, current.safeAreaRoot, current.HintTargets(current.joystickRect), onClosed);
 		return true;
 	}
 
@@ -330,7 +331,7 @@ public class MobileControls : MonoBehaviour {
 	private const int PreviewSortingOrder = 280; // above the title screen (200), below Settings (300)
 	private static bool buildingPreview;
 
-	public static void ShowControlHintsPreview() {
+	public static void ShowControlHintsPreview(System.Action onClosed = null) {
 		buildingPreview = true;
 		GameObject go = new GameObject("ControlsPreview");
 		MobileControls preview;
@@ -339,7 +340,10 @@ public class MobileControls : MonoBehaviour {
 		} finally {
 			buildingPreview = false;
 		}
-		ControlHintOverlay.AttachPreview(go, preview.safeAreaRoot, preview.HintTargets(preview.joystickRect), () => Destroy(go));
+		ControlHintOverlay.AttachPreview(go, preview.safeAreaRoot, preview.HintTargets(preview.joystickRect), () => {
+			Destroy(go);
+			onClosed?.Invoke();
+		});
 	}
 
 	private void AttachControlHints(RectTransform joystick) {
