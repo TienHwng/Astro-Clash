@@ -25,6 +25,8 @@ public static class Bots {
 	public const int MaxBots = 7;
 
 	private const string LanCountKey = "Bots.LanCount";
+	private const string PracticeCountKey = "Bots.PracticeCount";
+	private const int DefaultPracticeCount = 3;
 	private const string LevelKey = "Bots.Level";
 
 	// The level bots play at in the next match. Set by the lobby or the LAN window before hosting.
@@ -73,6 +75,15 @@ public static class Bots {
 		get => Mathf.Clamp(PlayerPrefs.GetInt(LanCountKey, 0), 0, MaxBots);
 		set {
 			PlayerPrefs.SetInt(LanCountKey, Mathf.Clamp(value, 0, MaxBots));
+			PlayerPrefs.Save();
+		}
+	}
+
+	// The bot count last chosen in the Practice setup (at least one), remembered on this device.
+	public static int SavedPracticeCount {
+		get => Mathf.Clamp(PlayerPrefs.GetInt(PracticeCountKey, DefaultPracticeCount), 1, MaxBots);
+		set {
+			PlayerPrefs.SetInt(PracticeCountKey, Mathf.Clamp(value, 1, MaxBots));
 			PlayerPrefs.Save();
 		}
 	}
