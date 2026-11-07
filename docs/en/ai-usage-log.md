@@ -41,17 +41,17 @@
 | 2026-10-31 | Hwng | Claude (Claude Code) | Summarizing the CO3045 rubric, GDD template and Chapter 1/1* slides into the game knowledge notes | `docs/en/course/CO3045-game-knowledge.md`, `docs/vi/course/CO3045-game-knowledge.md` | pending |
 | 2026-10-30 | Hwng | Claude (Claude Code) | Auditing the course knowledge files against the official CO3043 rubric and the Chapter 1–2 slides; adding all grade bands, the missed lecture points and "Gaps to Verify" sections | `docs/en/course/`, `docs/vi/course/` | pending |
 | 2026-10-29 | Hwng | Claude (Claude Code) | Fixing misnamed `docs/` files, rewriting the index and `current-state.md`, moving agent instructions to `AGENTS.md`, team worklog with SessionStart hook and `/handoff` skill, turning off AI attribution in commits/PRs | `AGENTS.md`, `CLAUDE.md`, `.claude/`, `docs/en/README.md`, `docs/en/current-state.md`, `docs/worklog/`, `docs/vi/` | Hwng |
-| 2026-10-29 | Khoi Pham | Claude Opus 5.5 (commit `097be2a`) | Straight dash with three-dash stamina, new items Shockwave/Spread Shot/Black Hole, bigger mines, longer lasers | `Scripts/PowerUps`, `Scripts/Ships`, `Scripts/UI` | Khôi |
-| 2026-10-29 | Khoi Pham | Claude Opus 5.5 (commit `25c2443`) | Mobile controls (DASH joystick, POWER aim, aim assist), dash stamina, hit/explosion effects, settings and UI polish | `Scripts/UI`, `Scripts/Ships`, `Scripts/Core`, `Scripts/Projectiles`, `Scripts/Effects` | Khôi |
-| 2026-10-29 | Khoi Pham | Claude Opus 5.5 (commit `ca2b635`) | Start from the lobby scene, require internet on Android | `ProjectSettings` | Khôi |
-| 2026-10-29 | Khoi Pham | Claude Opus 5.5 (commit `f9c04bf`) | Pixel UI, match modes (Deathmatch/Rounds), bot AI, mobile polish, Vietnamese language | `Scripts/UI`, `Scripts/Ships` (incl. `Bots/`), `Scripts/Core`, `Scripts/Networking`, `Scripts/Projectiles` | Khôi |
-| 2026-10-27 | AndrewPham3101 | Claude Haiku 5.5 (commit `9895958`) | Merging `origin/feature/ios-port` into `feature/sound-effects` | `Audio`, `Scripts/UI`, `Scripts/Ships`, `Scripts/PowerUps`, `Scripts/Core` | pending |
-| 2026-10-26 | Khoi Pham | Claude Sonnet 5.5 (commit `0f28687`) | Unity-generated settings updates | `ProjectSettings`, URP global settings | Khôi |
-| 2026-10-26 | Khoi Pham | Claude Sonnet 5.5 (commit `bba208e`) | Power-up guide, fix Enter re-pressing buttons | `Scripts/UI`, `Scripts/PowerUps` | Khôi |
-| 2026-10-26 | Khoi Pham | Claude Sonnet 5.5 (commit `79caf71`) | Touch controls, ship skins, map items | `Scripts/Ships`, `Scripts/PowerUps`, `Scripts/Core`, `Scripts/UI`, `Scripts/Data` | Khôi |
-| 2026-10-26 | Khoi Pham | Claude Sonnet 5.5 (commit `edf25f4`) | Astro Station arena with pixel-art decoration | `Scripts/Environment`, `Scenes`, `ProjectSettings`, `docs` | Khôi |
-| 2026-10-26 | Khoi Pham | Claude Sonnet 5.5 (commit `72c58a4`) | Connection-lost screen, player-left notice | `Scripts/UI` | Khôi |
-| 2026-10-23 | Khoi Pham | Claude Sonnet 5.5 (commit `07cf8ec`) | Draft install and play guide with known issues | `docs/README_Install_And_Play.md` | Khôi |
-| 2026-10-23 | Khoi Pham | Claude Sonnet 5.5 (commit `e95decd`) | 120-second match timer, result screen, Play Again | `Scripts/UI`, `Scripts/Networking`, `Scripts/Core`, `Prefabs` | Khôi |
-| 2026-10-23 | Khoi Pham | Claude Haiku 5.5 (commit `c868b90`) | Set ship max health to 3 | `Data` | Khôi |
+| 2026-10-29 | Khôi | Claude Opus 5.5 (commit `097be2a`) | Straight dash with three-dash stamina, new items Shockwave/Spread Shot/Black Hole, bigger mines, longer lasers | `Scripts/PowerUps`, `Scripts/Ships`, `Scripts/UI` | Khôi |
+| 2026-10-29 | Khôi | Claude Opus 5.5 (commit `25c2443`) | Mobile controls (DASH joystick, POWER aim, aim assist), dash stamina, hit/explosion effects, settings and UI polish | `Scripts/UI`, `Scripts/Ships`, `Scripts/Core`, `Scripts/Projectiles`, `Scripts/Effects` | Khôi |
+| 2026-10-29 | Khôi | Claude Opus 5.5 (commit `ca2b635`) | Start from the lobby scene, require internet on Android | `ProjectSettings` | Khôi |
+| 2026-10-29 | Khôi | Claude Opus 5.5 (commit `f9c04bf`) | Pixel UI, match modes (Deathmatch/Rounds), bot AI, mobile polish, Vietnamese language | `Scripts/UI`, `Scripts/Ships` (incl. `Bots/`), `Scripts/Core`, `Scripts/Networking`, `Scripts/Projectiles` | Khôi |
+| 2026-10-27 | Huy | Claude Haiku 5.5 (commit `9895958`) | Merging `origin/feature/ios-port` into `feature/sound-effects` | `Audio`, `Scripts/UI`, `Scripts/Ships`, `Scripts/PowerUps`, `Scripts/Core` | pending |
+| 2026-10-26 | Khôi | Claude Sonnet 5.5 (commit `0f28687`) | Unity-generated settings updates | `ProjectSettings`, URP global settings | Khôi |
+| 2026-10-26 | Khôi | Claude Sonnet 5.5 (commit `bba208e`) | Power-up guide, fix Enter re-pressing buttons | `Scripts/UI`, `Scripts/PowerUps` | Khôi |
+| 2026-10-26 | Khôi | Claude Sonnet 5.5 (commit `79caf71`) | Touch controls, ship skins, map items | `Scripts/Ships`, `Scripts/PowerUps`, `Scripts/Core`, `Scripts/UI`, `Scripts/Data` | Khôi |
+| 2026-10-26 | Khôi | Claude Sonnet 5.5 (commit `edf25f4`) | Astro Station arena with pixel-art decoration | `Scripts/Environment`, `Scenes`, `ProjectSettings`, `docs` | Khôi |
+| 2026-10-26 | Khôi | Claude Sonnet 5.5 (commit `72c58a4`) | Connection-lost screen, player-left notice | `Scripts/UI` | Khôi |
+| 2026-10-23 | Khôi | Claude Sonnet 5.5 (commit `07cf8ec`) | Draft install and play guide with known issues | `docs/README_Install_And_Play.md` | Khôi |
+| 2026-10-23 | Khôi | Claude Sonnet 5.5 (commit `e95decd`) | 120-second match timer, result screen, Play Again | `Scripts/UI`, `Scripts/Networking`, `Scripts/Core`, `Prefabs` | Khôi |
+| 2026-10-23 | Khôi | Claude Haiku 5.5 (commit `c868b90`) | Set ship max health to 3 | `Data` | Khôi |
 | 2026-10-27 | Hwng | Claude | Reading the repo, summarizing the rubric, planning A01, drafting the `docs/` document set for agents | `CLAUDE.md`, `docs/*.md` | Hwng |

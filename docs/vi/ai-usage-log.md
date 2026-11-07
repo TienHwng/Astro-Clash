@@ -41,17 +41,17 @@
 | 2026-10-31 | Hwng | Claude (Claude Code) | Tóm tắt rubric CO3045, template GDD và slide Chapter 1/1* vào ghi chú kiến thức game | `docs/en/course/CO3045-game-knowledge.md`, `docs/vi/course/CO3045-game-knowledge.md` | pending |
 | 2026-10-30 | Hwng | Claude (Claude Code) | Đối chiếu các file kiến thức môn học với rubric CO3043 chính thức và slide chương 1–2; bổ sung đủ các mức chấm, các ý bài giảng còn sót và mục "Cần xác minh" | `docs/en/course/`, `docs/vi/course/` | pending |
 | 2026-10-29 | Hwng | Claude (Claude Code) | Sửa các file `docs/` bị sai tên, viết lại mục lục và `current-state.md`, chuyển chỉ dẫn agent sang `AGENTS.md`, worklog của nhóm cùng hook SessionStart và lệnh `/handoff`, tắt ghi tên AI trong commit/PR | `AGENTS.md`, `CLAUDE.md`, `.claude/`, `docs/en/README.md`, `docs/en/current-state.md`, `docs/worklog/`, `docs/vi/` | pending |
-| 2026-10-29 | Khoi Pham | Claude Opus 5.5 (commit `097be2a`) | Dash thẳng với thanh năng lượng 3 lần dash, item mới Shockwave/Spread Shot/Black Hole, mìn to hơn, laser dài hơn | `Scripts/PowerUps`, `Scripts/Ships`, `Scripts/UI` | Khôi |
-| 2026-10-29 | Khoi Pham | Claude Opus 5.5 (commit `25c2443`) | Điều khiển mobile (joystick DASH, ngắm POWER, hỗ trợ ngắm), thanh năng lượng dash, hiệu ứng trúng đạn/nổ, cài đặt và chỉnh UI | `Scripts/UI`, `Scripts/Ships`, `Scripts/Core`, `Scripts/Projectiles`, `Scripts/Effects` | Khôi |
-| 2026-10-29 | Khoi Pham | Claude Opus 5.5 (commit `ca2b635`) | Mở đầu từ lobby scene, yêu cầu quyền internet trên Android | `ProjectSettings` | Khôi |
-| 2026-10-29 | Khoi Pham | Claude Opus 5.5 (commit `f9c04bf`) | UI pixel, chế độ trận (Deathmatch/Rounds), bot AI, chỉnh cho mobile, tiếng Việt | `Scripts/UI`, `Scripts/Ships` (incl. `Bots/`), `Scripts/Core`, `Scripts/Networking`, `Scripts/Projectiles` | Khôi |
-| 2026-10-27 | AndrewPham3101 | Claude Haiku 5.5 (commit `9895958`) | Merge `origin/feature/ios-port` vào `feature/sound-effects` | `Audio`, `Scripts/UI`, `Scripts/Ships`, `Scripts/PowerUps`, `Scripts/Core` | pending |
-| 2026-10-26 | Khoi Pham | Claude Sonnet 5.5 (commit `0f28687`) | Cập nhật cài đặt do Unity sinh ra | `ProjectSettings`, URP global settings | Khôi |
-| 2026-10-26 | Khoi Pham | Claude Sonnet 5.5 (commit `bba208e`) | Hướng dẫn power-up, sửa lỗi phím Enter bấm lại nút | `Scripts/UI`, `Scripts/PowerUps` | Khôi |
-| 2026-10-26 | Khoi Pham | Claude Sonnet 5.5 (commit `79caf71`) | Điều khiển cảm ứng, skin tàu, item trên map | `Scripts/Ships`, `Scripts/PowerUps`, `Scripts/Core`, `Scripts/UI`, `Scripts/Data` | Khôi |
-| 2026-10-26 | Khoi Pham | Claude Sonnet 5.5 (commit `edf25f4`) | Map Astro Station với trang trí pixel art | `Scripts/Environment`, `Scenes`, `ProjectSettings`, `docs` | Khôi |
-| 2026-10-26 | Khoi Pham | Claude Sonnet 5.5 (commit `72c58a4`) | Màn mất kết nối, thông báo người chơi rời trận | `Scripts/UI` | Khôi |
-| 2026-10-23 | Khoi Pham | Claude Sonnet 5.5 (commit `07cf8ec`) | Bản nháp hướng dẫn cài đặt và chơi, kèm known issues | `docs/README_Install_And_Play.md` | Khôi |
-| 2026-10-23 | Khoi Pham | Claude Sonnet 5.5 (commit `e95decd`) | Đồng hồ trận 120 giây, màn kết quả, Play Again | `Scripts/UI`, `Scripts/Networking`, `Scripts/Core`, `Prefabs` | Khôi |
-| 2026-10-23 | Khoi Pham | Claude Haiku 5.5 (commit `c868b90`) | Đặt máu tối đa của tàu là 3 | `Data` | Khôi |
+| 2026-10-29 | Khôi | Claude Opus 5.5 (commit `097be2a`) | Dash thẳng với thanh năng lượng 3 lần dash, item mới Shockwave/Spread Shot/Black Hole, mìn to hơn, laser dài hơn | `Scripts/PowerUps`, `Scripts/Ships`, `Scripts/UI` | Khôi |
+| 2026-10-29 | Khôi | Claude Opus 5.5 (commit `25c2443`) | Điều khiển mobile (joystick DASH, ngắm POWER, hỗ trợ ngắm), thanh năng lượng dash, hiệu ứng trúng đạn/nổ, cài đặt và chỉnh UI | `Scripts/UI`, `Scripts/Ships`, `Scripts/Core`, `Scripts/Projectiles`, `Scripts/Effects` | Khôi |
+| 2026-10-29 | Khôi | Claude Opus 5.5 (commit `ca2b635`) | Mở đầu từ lobby scene, yêu cầu quyền internet trên Android | `ProjectSettings` | Khôi |
+| 2026-10-29 | Khôi | Claude Opus 5.5 (commit `f9c04bf`) | UI pixel, chế độ trận (Deathmatch/Rounds), bot AI, chỉnh cho mobile, tiếng Việt | `Scripts/UI`, `Scripts/Ships` (incl. `Bots/`), `Scripts/Core`, `Scripts/Networking`, `Scripts/Projectiles` | Khôi |
+| 2026-10-27 | Huy | Claude Haiku 5.5 (commit `9895958`) | Merge `origin/feature/ios-port` vào `feature/sound-effects` | `Audio`, `Scripts/UI`, `Scripts/Ships`, `Scripts/PowerUps`, `Scripts/Core` | pending |
+| 2026-10-26 | Khôi | Claude Sonnet 5.5 (commit `0f28687`) | Cập nhật cài đặt do Unity sinh ra | `ProjectSettings`, URP global settings | Khôi |
+| 2026-10-26 | Khôi | Claude Sonnet 5.5 (commit `bba208e`) | Hướng dẫn power-up, sửa lỗi phím Enter bấm lại nút | `Scripts/UI`, `Scripts/PowerUps` | Khôi |
+| 2026-10-26 | Khôi | Claude Sonnet 5.5 (commit `79caf71`) | Điều khiển cảm ứng, skin tàu, item trên map | `Scripts/Ships`, `Scripts/PowerUps`, `Scripts/Core`, `Scripts/UI`, `Scripts/Data` | Khôi |
+| 2026-10-26 | Khôi | Claude Sonnet 5.5 (commit `edf25f4`) | Map Astro Station với trang trí pixel art | `Scripts/Environment`, `Scenes`, `ProjectSettings`, `docs` | Khôi |
+| 2026-10-26 | Khôi | Claude Sonnet 5.5 (commit `72c58a4`) | Màn mất kết nối, thông báo người chơi rời trận | `Scripts/UI` | Khôi |
+| 2026-10-23 | Khôi | Claude Sonnet 5.5 (commit `07cf8ec`) | Bản nháp hướng dẫn cài đặt và chơi, kèm known issues | `docs/README_Install_And_Play.md` | Khôi |
+| 2026-10-23 | Khôi | Claude Sonnet 5.5 (commit `e95decd`) | Đồng hồ trận 120 giây, màn kết quả, Play Again | `Scripts/UI`, `Scripts/Networking`, `Scripts/Core`, `Prefabs` | Khôi |
+| 2026-10-23 | Khôi | Claude Haiku 5.5 (commit `c868b90`) | Đặt máu tối đa của tàu là 3 | `Data` | Khôi |
 | 2026-10-27 | Hwng | Claude | Đọc repo, tổng hợp rubric, lập kế hoạch A01, soạn bộ tài liệu `docs/` cho agent | `CLAUDE.md`, `docs/*.md` | Hwng |
