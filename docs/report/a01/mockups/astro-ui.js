@@ -296,5 +296,5 @@ function screenFrame(board, name, w = 1920, h = 1080) {
 // ?figma in the address: the single-column layout for html.to.design (see README).
 if (location.search.includes('figma')) document.addEventListener('DOMContentLoaded', () => {
 	document.body.classList.add('figma');
-	if (ONLY_FRAME) document.body.classList.add('single');
+	if (ONLY_FRAME) { document.body.classList.add('single'); document.documentElement.classList.add('single'); }
 });

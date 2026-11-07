@@ -21,6 +21,6 @@ body.figma .screen { outline: none; }
 body.figma .sheet { transform: scale(0.6); transform-origin: 0 0; }
 
 /* ?figma&frame=N: one frame, nothing around it. */
-body.single { background: #0B1020; }
+html.single, body.single { background: #0B1020; width: 1920px; height: 1080px; overflow: hidden; }
 body.single .board { padding: 0; gap: 0; }
 body.single .screen-name { display: none; }
