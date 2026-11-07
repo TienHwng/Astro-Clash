@@ -20,7 +20,7 @@ const browser = await puppeteer.launch({ executablePath: chrome, headless: true 
 const page = await browser.newPage();
 await page.setViewport({ width: 1200, height: 800 });
 await page.goto(pathToFileURL(path.join(here, 'board.html')).href);
-const boards = await page.evaluate(() => SCREENS.map(s => ({ id: s.id, figure: s.figure })));
+const boards = await page.evaluate(() => SCREENS.filter(s => !s.proto).map(s => ({ id: s.id, figure: s.figure })));
 boards.push({ id: 'ds', figure: 'fig-6-8-design-system-sheet', file: 'design-system.html' });
 const wanted = process.argv.slice(2);
 

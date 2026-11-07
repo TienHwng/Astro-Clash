@@ -19,8 +19,10 @@
 	#stage { position: fixed; top: 56px; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; }
 	#holder { transform-origin: 50% 50%; transition: opacity 0.3s; }
 	.hot { cursor: pointer; }
-	body.show-hot .hot { outline: 4px solid #FFD166 !important; outline-offset: 4px; animation: pulse 1s infinite alternate; }
-	@keyframes pulse { from { outline-color: #FFD166; } to { outline-color: rgba(255,209,102,0.2); } }
+	.hot-marker { position: absolute; display: none; pointer-events: none; z-index: 5; outline: 6px solid #FFD166; outline-offset: 6px; }
+	body.show-hot .hot-marker { display: block; animation: pulse 0.8s infinite alternate; }
+	body.show-hot .hot-screen { box-shadow: inset 0 0 0 10px #FFD166; }
+	@keyframes pulse { from { opacity: 1; } to { opacity: 0.25; } }
 	.screen-name { display: none; }
 	.screen { outline: none; }
 	@media (max-width: 700px) { #hint { display: none; } }
@@ -43,45 +45,58 @@
 const frames = {};
 SCREENS.forEach(sc => sc.frames.forEach(f => frames[f.name] = f));
 
-// frame -> { button key in the object its build() returns : target frame }, plus `auto` for timed frames.
+// frame -> { button key in the object its build() returns, or a button label : target }.
+// Targets: a frame name; '<' back to the screen that opened this one; '<<' back two steps (a window that closed
+// its opener, like the control hints opened from Settings); '<!PREFIX' back past every frame starting with PREFIX.
+// `auto` moves on by itself after a moment (launch, countdown, deleting); `any` is a tap anywhere.
 const LINKS = {
 	'SCR-01 / First launch (welcome)': { practiceFirst: 'SCR-05 / Practice with START (Planned)', later: 'SCR-01 / Default' },
 	'SCR-01 / Default': { play: 'SCR-02 / List', practice: 'SCR-05 / Practice with START (Planned)', tutorial: 'SCR-15 / Tutorial page 1', settings: 'SCR-14 / Default' },
-	'SCR-01 / With HISTORY and LEADERBOARD (Planned)': { play: 'SCR-02 / List', history: 'SCR-17 / Offline banner', leaderboard: 'SCR-18 / List with own row', settings: 'SCR-14 / Default', tutorial: 'SCR-15 / Tutorial page 1' },
-	'SCR-05 / Practice with START (Planned)': { start: 'SCR-09 / PRACTICE', back: 'SCR-01 / Default' },
+	'SCR-01 / With HISTORY and LEADERBOARD (Planned)': { play: 'SCR-02 / List', practice: 'SCR-05 / Practice with START (Planned)', history: 'SCR-17 / Offline banner', leaderboard: 'SCR-18 / List with own row', settings: 'SCR-14 / Default', tutorial: 'SCR-15 / Tutorial page 1' },
+	'SCR-05 / Practice with START (Planned)': { start: 'SCR-09 / PRACTICE', back: '<' },
 	'SCR-09 / PRACTICE': { auto: 'SCR-10 / Countdown' },
 	'SCR-09 / LAUNCHING': { auto: 'SCR-10 / Countdown' },
 	'SCR-10 / Countdown': { auto: 'SCR-10 / Playing (right-handed, 100%)' },
 	'SCR-10 / Playing (right-handed, 100%)': { menu: 'SCR-11 / Online (running)', fire: 'SCR-12 / Win (host), sync line' },
 	'SCR-12 / Win (host), sync line': { 'LEAVE': 'SCR-01 / Default', 'PLAY AGAIN': 'SCR-10 / Countdown' },
-	'SCR-02 / List': { quick: 'SCR-04 / Host with players and bots', lan: 'SCR-06 / Rooms found', back: 'SCR-01 / Default', create: 'SCR-03 / Default', powerUps: 'SCR-16 / Default', ship: 'SCR-07 / Default with selection', map: 'SCR-08 / Host', settings: 'SCR-14 / Default' },
-	'SCR-02 / Empty': { create: 'SCR-03 / Default', quick: 'SCR-04 / Host alone', lan: 'SCR-06 / Looking for rooms (address with the network part)', back: 'SCR-01 / Default' },
-	'SCR-03 / Default': { create: 'SCR-04 / Host alone', cancel: 'SCR-02 / Empty' },
-	'SCR-04 / Host alone': { matchSettings: 'SCR-05 / Room (host)', start: 'SCR-09 / LAUNCHING', leave: 'SCR-02 / Empty' },
-	'SCR-04 / Host with players and bots': { matchSettings: 'SCR-05 / Room (host)', start: 'SCR-09 / LAUNCHING', leave: 'SCR-02 / List' },
-	'SCR-05 / Room (host)': { done: 'SCR-04 / Host with players and bots' },
-	'SCR-06 / Rooms found': { join: 'SCR-06 / Error message', cancel: 'SCR-02 / List', host: 'SCR-19 / Host alone (START disabled)' },
-	'SCR-06 / Looking for rooms (address with the network part)': { join: 'SCR-06 / Error message', cancel: 'SCR-02 / Empty', host: 'SCR-19 / Host alone (START disabled)' },
-	'SCR-06 / Error message': { rooms: 'SCR-19 / Guest waiting', cancel: 'SCR-02 / List' },
-	'SCR-19 / Guest waiting': { leave: 'SCR-06 / Rooms found' },
-	'SCR-19 / Host alone (START disabled)': { leave: 'SCR-06 / Rooms found', change: 'SCR-05 / Room (host)' },
-	'SCR-07 / Default with selection': { done: 'SCR-02 / List' },
-	'SCR-08 / Host': { done: 'SCR-02 / List' },
-	'SCR-16 / Default': { done: 'SCR-02 / List' },
-	'SCR-11 / Online (running)': { 'RESUME': 'SCR-10 / Playing (right-handed, 100%)', 'SETTINGS': 'SCR-14 / Default', 'CONTROLS LAYOUT': 'SCR-11 / Controls layout editing', 'POWER-UPS': 'SCR-16 / Default', 'LEAVE': 'SCR-02 / List' },
-	'SCR-11 / Controls layout editing': { done: 'SCR-10 / Playing (right-handed, 100%)', reset: 'SCR-10 / Playing (right-handed, 100%)' },
-	'SCR-14 / Default': { close: 'SCR-01 / With HISTORY and LEADERBOARD (Planned)', hints: 'SCR-15 / Control-hint overlay (first match)', delete: 'SCR-14 / Confirmation (Planned)' },
-	'SCR-14 / Confirmation (Planned)': { cancel: 'SCR-14 / Default', delete: 'SCR-14 / Deleting (Planned)' },
-	'SCR-14 / Deleting (Planned)': { auto: 'SCR-14 / Deleted (Planned)' },
-	'SCR-14 / Deleted (Planned)': { close: 'SCR-01 / With HISTORY and LEADERBOARD (Planned)' },
-	'SCR-15 / Tutorial page 1': { next: 'SCR-15 / Tutorial page 2' },
-	'SCR-15 / Tutorial page 2': { next: 'SCR-15 / Tutorial page 4', back: 'SCR-15 / Tutorial page 1' },
-	'SCR-15 / Tutorial page 4': { next: 'SCR-01 / Default', back: 'SCR-15 / Tutorial page 2' },
+	'SCR-02 / List': { quick: 'SCR-04 / Host with players and bots', lan: 'SCR-06 / Rooms found', back: 'SCR-01 / Default', create: 'SCR-03 / Default', powerUps: 'SCR-16 / Default', ship: 'SCR-07 / Default with selection', map: 'SCR-08 / Host', settings: 'SCR-14 / Over the lobby', rows: 'SCR-04 / Guest view' },
+	'SCR-02 / Empty': { create: 'SCR-03 / Default', quick: 'SCR-04 / Host alone', lan: 'SCR-06 / Looking for rooms (address with the network part)', back: 'SCR-01 / Default', settings: 'SCR-14 / Over the lobby' },
+	'SCR-03 / Default': { create: 'SCR-04 / Host alone', cancel: '<' },
+	'SCR-04 / Host alone': { matchSettings: 'SCR-05 / Room (host)', start: 'SCR-09 / LAUNCHING', leave: '<!SCR-0' },
+	'SCR-04 / Host with players and bots': { matchSettings: 'SCR-05 / Room (host)', start: 'SCR-09 / LAUNCHING', leave: '<' },
+	'SCR-04 / Guest view': { matchSettings: 'SCR-05 / Room (guest, read-only)', leave: '<' },
+	'SCR-05 / Room (host)': { done: '<' },
+	'SCR-05 / Room (guest, read-only)': { done: '<' },
+	'SCR-06 / Rooms found': { join: 'SCR-06 / Error message', rooms: 'SCR-19 / Guest waiting', cancel: '<', host: 'SCR-19 / Host alone (START disabled)', change: 'SCR-05 / Over the LAN dialog' },
+	'SCR-06 / Looking for rooms (address with the network part)': { join: 'SCR-06 / Error message', cancel: '<', host: 'SCR-19 / Host alone (START disabled)', change: 'SCR-05 / Over the LAN dialog' },
+	'SCR-06 / Error message': { rooms: 'SCR-19 / Guest waiting', cancel: '<!SCR-06', host: 'SCR-19 / Host alone (START disabled)', change: 'SCR-05 / Over the LAN dialog' },
+	'SCR-05 / Over the LAN dialog': { done: '<' },
+	'SCR-05 / Over the LAN room': { done: '<' },
+	'SCR-19 / Guest waiting': { leave: '<' },
+	'SCR-19 / Host alone (START disabled)': { leave: '<', change: 'SCR-05 / Over the LAN room' },
+	'SCR-07 / Default with selection': { done: '<' },
+	'SCR-08 / Host': { done: '<' },
+	'SCR-16 / Default': { done: '<' },
+	'SCR-16 / Over the pause menu': { done: '<' },
+	'SCR-11 / Online (running)': { 'RESUME': '<', 'SETTINGS': 'SCR-14 / In a match', 'CONTROLS LAYOUT': 'SCR-11 / Controls layout editing', 'POWER-UPS': 'SCR-16 / Over the pause menu', 'LEAVE': 'SCR-02 / List' },
+	'SCR-11 / Controls layout editing': { done: '<<', reset: '<<' },
+	'SCR-14 / Default': { close: '<', hints: 'SCR-15 / Control hints from the menus', delete: 'SCR-14 / Confirmation (Planned)' },
+	'SCR-14 / Over the lobby': { close: '<', hints: 'SCR-15 / Control hints from the menus', delete: 'SCR-14 / Confirmation (Planned)' },
+	'SCR-14 / In a match': { close: '<', left: 'SCR-10 / Left-handed at 130%', hints: 'SCR-15 / Control hints from the menus' },
+	'SCR-15 / Control hints from the menus': { any: '<<' },
 	'SCR-15 / Control-hint overlay (first match)': { any: 'SCR-10 / Playing (right-handed, 100%)' },
-	'SCR-17 / Offline banner': { retry: 'SCR-17 / List with totals', close: 'SCR-01 / With HISTORY and LEADERBOARD (Planned)' },
-	'SCR-17 / List with totals': { close: 'SCR-01 / With HISTORY and LEADERBOARD (Planned)' },
-	'SCR-17 / Empty': { practice: 'SCR-05 / Practice with START (Planned)', close: 'SCR-01 / With HISTORY and LEADERBOARD (Planned)' },
-	'SCR-18 / List with own row': { close: 'SCR-01 / With HISTORY and LEADERBOARD (Planned)' },
+	'SCR-14 / Confirmation (Planned)': { cancel: '<', delete: 'SCR-14 / Deleting (Planned)' },
+	'SCR-14 / Deleting (Planned)': { auto: 'SCR-14 / Deleted (Planned)' },
+	'SCR-14 / Deleted (Planned)': { close: '<!SCR-14' },
+	'SCR-15 / Tutorial page 1': { next: 'SCR-15 / Tutorial page 2' },
+	'SCR-15 / Tutorial page 2': { next: 'SCR-15 / Tutorial page 3', back: '<' },
+	'SCR-15 / Tutorial page 3': { next: 'SCR-15 / Tutorial page 4', back: '<' },
+	'SCR-15 / Tutorial page 4': { next: 'SCR-15 / Tutorial page 5', back: '<' },
+	'SCR-15 / Tutorial page 5': { next: '<!SCR-15 / Tutorial', back: '<' },
+	'SCR-17 / Offline banner': { retry: 'SCR-17 / List with totals', close: '<!SCR-17' },
+	'SCR-17 / List with totals': { close: '<!SCR-17' },
+	'SCR-17 / Empty': { practice: 'SCR-05 / Practice with START (Planned)', close: '<!SCR-17' },
+	'SCR-18 / List with own row': { close: '<' },
 	'SCR-10 / Left-handed at 130%': { auto: 'SCR-13 / Default with countdown' },
 	'SCR-13 / Default with countdown': { back: 'SCR-02 / List' },
 };
@@ -111,6 +126,24 @@ function fit() {
 	holder.style.width = s._w + 'px'; holder.style.height = s._h + 'px';
 }
 
+// Resolve a back target against the trail (the frames shown so far, newest last).
+function resolve(target) {
+	if (!target.startsWith('<')) return { name: target, push: true };
+	let n = target === '<<' ? 2 : 1;
+	if (target.startsWith('<!')) {
+		const prefix = target.slice(2);
+		n = 0;
+		while (n < trail.length - 1 && trail[trail.length - 1 - n].startsWith(prefix)) n++;
+	}
+	trail.splice(Math.max(1, trail.length - n));
+	return { name: trail[trail.length - 1], push: false };
+}
+
+function go(target) {
+	const r = resolve(target);
+	show(r.name, r.push);
+}
+
 function show(name, push = true) {
 	const f = frames[name];
 	if (!f) return;
@@ -123,16 +156,9 @@ function show(name, push = true) {
 		s._w = f.w || 1920; s._h = f.h || 1080;
 		s.style.width = s._w + 'px'; s.style.height = s._h + 'px';
 		const parts = f.build(s) || {};
-		// P-5: in the settings opened from a match, HAND LEFT leads to the left-handed HUD.
-		const links = Object.assign({}, LINKS[name] || {});
-		if (name === 'SCR-14 / Default' && trail.includes('SCR-11 / Online (running)')) {
-			links.close = 'SCR-10 / Left-handed at 130%';
-			const left = [...s.querySelectorAll('.btn')].find(b => b.dataset.label === 'LEFT');
-			if (left) hot(left, 'SCR-10 / Left-handed at 130%');
-		}
-		for (const [key, target] of Object.entries(links)) {
-			if (key === 'auto') { autoTimer = setTimeout(() => show(target), 1600); continue; }
-			if (key === 'any') { s.classList.add('hot'); s.addEventListener('click', () => show(target)); continue; }
+		for (const [key, target] of Object.entries(LINKS[name] || {})) {
+			if (key === 'auto') { autoTimer = setTimeout(() => go(target), 1600); continue; }
+			if (key === 'any') { s.classList.add('hot-screen'); s.addEventListener('click', () => go(target)); continue; }
 			let e = parts[key];
 			if (Array.isArray(e)) e = e[0];
 			if (!e) e = [...s.querySelectorAll('.btn')].find(b => b.dataset.label === key);
@@ -144,14 +170,19 @@ function show(name, push = true) {
 	}, 300);
 }
 
+// A tappable element, plus a marker drawn beside it (frames clip their own outline at the cut corners).
 function hot(e, target) {
 	e.classList.add('hot');
-	e.addEventListener('click', ev => { ev.stopPropagation(); show(target); });
+	e.addEventListener('click', ev => { ev.stopPropagation(); go(target); });
+	const m = document.createElement('div');
+	m.className = 'hot-marker';
+	Object.assign(m.style, { left: e.style.left, top: e.style.top, width: e.style.width, height: e.style.height });
+	e.parentElement.appendChild(m);
 }
 
 flowSelect.onchange = () => { trail = []; show(FLOWS[flowSelect.value][1]); };
 document.getElementById('restart').onclick = flowSelect.onchange;
-document.getElementById('back').onclick = () => { if (trail.length > 1) { trail.pop(); show(trail[trail.length - 1], false); } };
+document.getElementById('back').onclick = () => { if (trail.length > 1) go('<'); };
 document.getElementById('hotBtn').onclick = () => document.body.classList.toggle('show-hot');
 window.addEventListener('resize', fit);
 document.fonts.ready.then(() => show(FLOWS[0][1]));

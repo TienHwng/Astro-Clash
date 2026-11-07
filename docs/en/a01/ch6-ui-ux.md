@@ -598,7 +598,7 @@ Each table lists the screen's elements with the FR they serve, then its three st
 | Item | Specification |
 | --- | --- |
 | Purpose | Adjust sound, performance, language, controls and data |
-| Elements | Window SETTINGS (cyan), two columns. Left: MASTER, MUSIC, SOUND FX sliders with %; FPS 30 / 60 / 120; VIBRATE ON / OFF (plays a sample). Right: LANGUAGE ENGLISH / TIẾNG VIỆT; BUTTONS size slider 80–130%; HAND RIGHT / LEFT; AIM HELP ON / OFF; GUIDE: SHOW CONTROL HINTS (preview over sample controls). Planned: DELETE ONLINE DATA (`color.danger`, bottom-left, away from CLOSE); FR-30 link email (Could). CLOSE |
+| Elements | Window SETTINGS (cyan), two columns. Left: MASTER, MUSIC, SOUND FX sliders with %; FPS 30 / 60 / 120; VIBRATE ON / OFF (plays a sample). Right: LANGUAGE ENGLISH / TIẾNG VIỆT; BUTTONS size slider 80–130%; HAND RIGHT / LEFT; AIM HELP ON / OFF; GUIDE: SHOW CONTROL HINTS (preview over sample controls). Planned: DELETE ONLINE DATA (`color.danger`, bottom-left, away from CLOSE; only when Settings is opened outside a match, from SCR-01 or SCR-02, so it cannot be tapped by mistake mid-match); FR-30 link email (Could). CLOSE |
 | Actions → FR | Every value → applied and saved at once (FR-28, AC-28.1–AC-28.4); DELETE ONLINE DATA → confirmation → API-09 (FR-33) |
 | Loading | Settings: not applicable (local, instant). Deletion: "Deleting..." on the confirmation window with its buttons disabled, at most 10 s |
 | Empty | Never signed in or nothing uploaded: DELETE ONLINE DATA disabled with "Nothing is stored online yet." |

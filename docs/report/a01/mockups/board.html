@@ -15,12 +15,12 @@
 // Without ?s the page lists the boards.
 const board = document.getElementById('board');
 const id = QUERY.get('s');
-const screen = SCREENS.find(x => x.id === id);
+const screen = SCREENS.find(x => x.id === id && !x.proto);
 if (!screen) {
 	board.style.display = 'block';
 	board.innerHTML = '<p class="board-title">Astro Clash hi-fi mockups</p>' +
 		'<p class="board-note"><a href="prototype.html">Open the clickable prototype</a> · <a href="design-system.html">Design system</a></p>' +
-		SCREENS.map(x => `<p class="board-note"><a href="board.html?s=${x.id}">${x.title}</a> (${x.frames.length} states)</p>`).join('');
+		SCREENS.filter(x => !x.proto).map(x => `<p class="board-note"><a href="board.html?s=${x.id}">${x.title}</a> (${x.frames.length} states)</p>`).join('');
 } else {
 	document.title = screen.title;
 	const wide = screen.frames.some(f => (f.w || 1920) > 1920);

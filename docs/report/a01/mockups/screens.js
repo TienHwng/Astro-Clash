@@ -356,13 +356,13 @@ function settingsWindow(s, o = {}) {
 	lab(L, Y[4], 'VIBRATE'); choice(L, Y[4], 0, 2, 'ON', true); choice(L, Y[4], 1, 2, 'OFF', false);
 	lab(R, Y[0], 'LANGUAGE'); choice(R, Y[0], 0, 2, 'ENGLISH', true); choice(R, Y[0], 1, 2, 'TIẾNG VIỆT', false);
 	sliderRow(R, Y[1], 'BUTTONS', 0.4, '100%');
-	lab(R, Y[2], 'HAND'); choice(R, Y[2], 0, 2, 'RIGHT', true); choice(R, Y[2], 1, 2, 'LEFT', false);
+	lab(R, Y[2], 'HAND'); choice(R, Y[2], 0, 2, 'RIGHT', true); b.left = choice(R, Y[2], 1, 2, 'LEFT', false);
 	lab(R, Y[3], 'AIM HELP'); choice(R, Y[3], 0, 2, 'ON', true); choice(R, Y[3], 1, 2, 'OFF', false);
 	lab(R, Y[4], 'GUIDE'); b.hints = choice(R, Y[4], 0, 1, 'SHOW CONTROL HINTS', true, T.purple);
 	if (o.note) place(label(w, o.note[0], 26, o.note[1] ?? T.yellow), [0.5, 0], [0, 150], [1400, 40]);
-	// Planned (FR-33): DELETE ONLINE DATA bottom-left, away from CLOSE.
-	b.delete = place(button(w, 'DELETE ONLINE DATA', 440, 90, T.red, 4, o.deleteDisabled ? 'disabled' : 'default'), [0, 0], [40, 40]);
-	if (o.deleteDisabled) place(label(w, 'Nothing is stored online yet.', 24, T.muted, 'left'), [0, 0], [44, 136], [600, 36]);
+	// Planned (FR-33): DELETE ONLINE DATA bottom-left, away from CLOSE; only outside a match.
+	if (!o.inMatch) b.delete = place(button(w, 'DELETE ONLINE DATA', 440, 90, T.red, 4, o.deleteDisabled ? 'disabled' : 'default'), [0, 0], [40, 40]);
+	if (o.deleteDisabled && !o.inMatch) place(label(w, 'Nothing is stored online yet.', 24, T.muted, 'left'), [0, 0], [44, 136], [600, 36]);
 	b.close = place(button(w, 'CLOSE', 300, 90, T.blue, 5), [0.5, 0], [0, 40]);
 	return { b, w };
 }
@@ -405,7 +405,9 @@ function tutorialWindow(s, page) {
 const TUTORIAL = [
 	{ n: 1, title: 'FLY WITH RECOIL', ship: true, body: 'Your ship has no engine. Every shot pushes it the opposite way.\n\nShoot <color=#ffd166>behind</color> you to fly forward, and shoot at a wall to brake before you hit it.' },
 	{ n: 2, title: 'CONTROLS', body: 'The <color=#4fc3e6>left joystick</color> aims. <color=#4fc3e6>FIRE</color> shoots; DASH and POWER sit next to it on the right.\n\nYou carry <color=#ffd166>5 bullets</color>; one comes back every 0.8 seconds. MENU > CONTROLS LAYOUT lets you move the buttons.' },
+	{ n: 3, title: 'DASH', body: '<color=#ffd166>Hold and drag</color> DASH: an arrow shows where you will go. Let go to shoot straight there. A <color=#ffd166>tap</color> dashes the way you face.\n\nDashing into an enemy hurts them. Walls stop the dash. Each dash uses a third of the bar under your health.' },
 	{ n: 4, title: 'ITEMS', icons: ['Missile', 'Laser', 'SpreadShot', 'BlackHole', 'Shockwave', 'Shield', 'Repair'], body: 'Fly over an item to pick it up. You hold one at a time, and the POWER button shows which.\n\nPress POWER to use it. Open POWER-UPS in the lobby to see what each one does.' },
+	{ n: 5, title: 'GAME MODES', body: '<color=#4fc3e6>QUICK MATCH</color>: 30 to 120 seconds, 3 health, respawn after 3 seconds. Most kills wins.\n\n<color=#ff9a2e>CLASSIC</color>: 1 hull. A destroyed ship ejects its pilot, who rebuilds the ship after 4 seconds. Only pilot kills score. Last pilot standing wins the round; first to 5 points wins the match.' },
 ];
 
 // PowerUpGuideMenu: two columns of cards.
@@ -766,6 +768,14 @@ const SCREENS = [
 		{ name: 'SCR-18 / Own row pinned below', build: s => leaderboardWindow(s, { pinned: true }) },
 		{ name: 'SCR-18 / Empty', build: s => leaderboardWindow(s, { empty: true }) },
 		{ name: 'SCR-18 / Offline', build: s => leaderboardWindow(s, { offline: true }) },
+	] },
+	{ id: 'p', proto: true, title: 'Windows opened from other screens (prototype only)', frames: [
+		{ name: 'SCR-05 / Over the LAN dialog', build: s => { browseView(lobbyBase(s), {}); lanDialog(s, {}); return matchSettings(s, {}); } },
+		{ name: 'SCR-05 / Over the LAN room', build: s => { browseView(lobbyBase(s), {}); lanRoom(s, { host: true, players: ['khoi'], waiting: 'Waiting for players to join...', startDisabled: true }); return matchSettings(s, { bots: 1 }); } },
+		{ name: 'SCR-14 / Over the lobby', build: s => { browseView(lobbyBase(s), { lobbies: LOBBIES }); return settingsWindow(s).b; } },
+		{ name: 'SCR-14 / In a match', build: s => { matchBase(s, { ping: true }); return settingsWindow(s, { inMatch: true }).b; } },
+		{ name: 'SCR-16 / Over the pause menu', build: s => { matchBase(s, { ping: true }); dim(s); return powerUpGuide(s); } },
+		{ name: 'SCR-15 / Control hints from the menus', build: s => controlHints(s) },
 	] },
 	{ id: '19', figure: 'fig-6-27-mockup-scr-19-lan', title: 'SCR-19 LAN room', frames: [
 		{ name: 'SCR-19 / Host alone (START disabled)', build: s => { browseView(lobbyBase(s), {}); return lanRoom(s, { host: true, players: ['khoi'], waiting: 'Waiting for players to join...', startDisabled: true, summary: 'Quick Match 90s  -  no bots' }); } },
