@@ -790,7 +790,7 @@ The prototype links the frames of section 6.6 along the flows of section 6.2, so
 
 The prototype is `docs/report/a01/mockups/prototype.html`: it shows one frame at a time scaled to the screen, so it also runs on a phone browser, and a menu at the top starts each flow P-1 to P-6. Hotspots cover the whole button (the 144-unit hit area of `size.target-min`), so the prototype also tests the target sizes; "Show tappable areas" outlines them. Transitions are the 0.3 s fade of the build, and the screens the game leaves by itself (launch, countdown, deleting) move on after a moment.
 
-**Prototype link:** `TODO(team)`: Khôi publishes the `mockups/` folder (GitHub Pages or Netlify Drop) and pastes the link here (task DRW-20), after opening it in a signed-out browser to check that the lecturer can see it; the link also goes into the slides. The same folder is included in the submission, where opening `prototype.html` works offline.
+**Prototype link:** <https://visionary-froyo-b11846.netlify.app> (opens `prototype.html`; the menu at the top starts flows P-1 to P-6). The same `mockups/` folder is in the submission, where opening `prototype.html` works offline.
 
 ---
 
