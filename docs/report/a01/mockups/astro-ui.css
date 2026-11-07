@@ -13,3 +13,14 @@ body { font-family: Arial, Helvetica, sans-serif; color: #111; }
 .label { font-family: 'VT323', monospace; line-height: 1; white-space: pre-wrap; }
 .px { image-rendering: pixelated; display: block; }
 .planned { outline: 4px dashed #FFD166; outline-offset: 6px; }
+
+/* Figma import (open the board with ?figma): one column exactly 1920 wide, so html.to.design captures every
+   frame at the 1920 px viewport without cutting anything off. */
+body.figma .board { grid-template-columns: 1920px !important; padding: 0; gap: 160px; }
+body.figma .screen { outline: none; }
+body.figma .sheet { transform: scale(0.6); transform-origin: 0 0; }
+
+/* ?figma&frame=N: one frame, nothing around it. */
+body.single { background: #0B1020; }
+body.single .board { padding: 0; gap: 0; }
+body.single .screen-name { display: none; }

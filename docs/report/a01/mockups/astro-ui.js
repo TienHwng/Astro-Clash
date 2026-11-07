@@ -273,8 +273,17 @@ function ship(parent, index, sz, rotate = 0, opacity = 1) {
 // ---- Boards ---------------------------------------------------------------------------------------------------
 
 // A mockup frame of the reference canvas with its name above it ("SCR-01 / Default").
+// ?figma&frame=N shows only the N-th frame of the board (1-based), alone and without its name, so one
+// html.to.design capture gives exactly one clean Figma frame.
+const QUERY = new URLSearchParams(location.search);
+const ONLY_FRAME = QUERY.has('frame') ? parseInt(QUERY.get('frame'), 10) : 0;
+let frameCount = 0;
+
 function screenFrame(board, name, w = 1920, h = 1080) {
+	frameCount++;
 	const wrap = el(board, 'screen-wrap');
+	if (ONLY_FRAME && frameCount !== ONLY_FRAME) wrap.style.display = 'none';
+	if (ONLY_FRAME) document.title = name;
 	const cap = el(wrap, 'screen-name');
 	cap.textContent = name;
 	const s = el(wrap, 'screen');
@@ -283,3 +292,9 @@ function screenFrame(board, name, w = 1920, h = 1080) {
 	s._w = w; s._h = h;
 	return s;
 }
+
+// ?figma in the address: the single-column layout for html.to.design (see README).
+if (location.search.includes('figma')) document.addEventListener('DOMContentLoaded', () => {
+	document.body.classList.add('figma');
+	if (ONLY_FRAME) document.body.classList.add('single');
+});
