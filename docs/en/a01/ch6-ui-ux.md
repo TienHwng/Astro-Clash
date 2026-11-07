@@ -315,7 +315,7 @@ Why each chosen variant won (the rejected ones are in Figure 6.7):
 
 ## 6.4 Design System
 
-The UI is drawn in code by one kit, `PixelUI` (CMP-01), so every screen already shares one palette, one frame and two fonts. This section turns that kit into named tokens, so the Figma mockups (section 6.6) and any new screen use exactly the same values, and so A02 can check "matches the mockups" value by value.
+The UI is drawn in code by one kit, `PixelUI` (CMP-01), so every screen already shares one palette, one frame and two fonts. This section turns that kit into named tokens, so the mockups (section 6.6) and any new screen use exactly the same values, and so A02 can check "matches the mockups" value by value.
 
 ### 6.4.1 Canvas, units and dp
 
@@ -420,11 +420,11 @@ The lecture's hand-off list asks for every component in its Default, Pressed, Di
 | Loading indicator | Animated PixelFont dots ("Updating...", "Joining...") or skeleton rows | — | — | — | Shown within 100 ms of a request (NFR-13) | status line today; skeleton rows Planned |
 | Launch overlay | Full-screen starfield, PixelFont headline, TIP + random tip | — | — | Times out after 25 s | It is itself the loading state | `LobbyScreen.BuildLaunchOverlay` |
 
-**Figure 6.8 — Design system sheet** (task DRW-18: tokens of Tables 6.5–6.7 and every state of Table 6.8, built as Figma components that the mockups reuse)
+**Figure 6.8 — Design system sheet** (task DRW-18: tokens of Tables 6.5–6.7 and every state of Table 6.8, drawn with the same UI kit as the mockups)
 
-![Figma design system page (task DRW-18, Khôi)](../../report/a01/figures/fig-6-8-design-system-sheet.png)
+![Design system sheet (task DRW-18, Khôi)](../../report/a01/figures/fig-6-8-design-system-sheet.png)
 
-`TODO(team)`: Khôi builds the sheet as Figma components and variables named exactly as the tokens above, so that a token change updates every mockup.
+The sheet and every mockup are drawn by one small UI kit (`docs/report/a01/mockups/astro-ui.js`) that copies `PixelUI` and reads the pixel font, the item icons and the map previews straight from the game code (`PixelFont.cs`, `ItemIcons.cs`, `MapCatalog.cs`). A token is defined once there, so changing it changes every mockup, and the mockups cannot drift from the build.
 
 ---
 
@@ -663,7 +663,7 @@ Each table lists the screen's elements with the FR they serve, then its three st
 
 ## 6.6 High-Fidelity Mockups
 
-The hi-fi mockups are Figma frames built from the components of Figure 6.8, one frame per screen and state. They follow three rules so that A02 can compare the build with them screen by screen (criterion 2.3):
+The hi-fi mockups are frames built from the components of Figure 6.8, one frame per screen and state. Instead of redrawing the game in a design tool, they are drawn by the UI kit of section 6.4 in HTML (`docs/report/a01/mockups/`): each built screen is transcribed from its `Build()` method with the same anchors, sizes and positions, and uses the game's own pixel font, ship art and item icons, so a mockup and the build show the same pixels. The Planned screens (SCR-17, SCR-18, the Practice setup and the deletion) follow the wireframes chosen in Figure 6.7. They were drawn with an AI assistant and reviewed by Khôi (Appendix A). `node export.mjs` re-exports Figures 6.8–6.27. They follow three rules so that A02 can compare the build with them screen by screen (criterion 2.3):
 
 1. **Same sizes as the build.** Frames are 1920 × 1080 (the reference canvas), with a 2340 × 1080 variant (19.5:9, DEV-02) for SCR-02, SCR-10 and SCR-12 and a 1920 × 1440 variant (4:3) for SCR-10, showing how anchors share the extra space (NFR-11). The safe area of a notched phone is drawn as a guide.
 2. **Only tokens.** Every colour, font size, spacing and frame comes from section 6.4; a value that is not a token is a defect.
@@ -695,79 +695,79 @@ The hi-fi mockups are Figma frames built from the components of Figure 6.8, one 
 
 **Figure 6.9 — Mockup of SCR-01 title screen** (default, first-launch welcome, Planned HISTORY / LEADERBOARD row)
 
-![Figma frames of SCR-01 (task DRW-19)](../../report/a01/figures/fig-6-9-mockup-scr-01-title.png)
+![Mockup frames of SCR-01 (task DRW-19)](../../report/a01/figures/fig-6-9-mockup-scr-01-title.png)
 
 **Figure 6.10 — Mockup of SCR-02 lobby room list** (connecting, list, empty, filter empty, offline, error status)
 
-![Figma frames of SCR-02 (task DRW-19)](../../report/a01/figures/fig-6-10-mockup-scr-02-lobby.png)
+![Mockup frames of SCR-02 (task DRW-19)](../../report/a01/figures/fig-6-10-mockup-scr-02-lobby.png)
 
 **Figure 6.11 — Mockup of SCR-03 create room dialog** (default, private, creating)
 
-![Figma frames of SCR-03 (task DRW-19)](../../report/a01/figures/fig-6-11-mockup-scr-03-create.png)
+![Mockup frames of SCR-03 (task DRW-19)](../../report/a01/figures/fig-6-11-mockup-scr-03-create.png)
 
 **Figure 6.12 — Mockup of SCR-04 room waiting room** (host with players and bots, host alone, guest view, error)
 
-![Figma frames of SCR-04 (task DRW-19)](../../report/a01/figures/fig-6-12-mockup-scr-04-room.png)
+![Mockup frames of SCR-04 (task DRW-19)](../../report/a01/figures/fig-6-12-mockup-scr-04-room.png)
 
 **Figure 6.13 — Mockup of SCR-05 match settings panel** (room host, guest read-only, Classic, Practice with START)
 
-![Figma frames of SCR-05 (task DRW-19)](../../report/a01/figures/fig-6-13-mockup-scr-05-match.png)
+![Mockup frames of SCR-05 (task DRW-19)](../../report/a01/figures/fig-6-13-mockup-scr-05-match.png)
 
 **Figure 6.14 — Mockup of SCR-06 LAN play dialog** (rooms found, looking for rooms, join by address, error messages)
 
-![Figma frames of SCR-06 (task DRW-19)](../../report/a01/figures/fig-6-14-mockup-scr-06-lan.png)
+![Mockup frames of SCR-06 (task DRW-19)](../../report/a01/figures/fig-6-14-mockup-scr-06-lan.png)
 
 **Figure 6.15 — Mockup of SCR-07 ship skin picker**
 
-![Figma frame of SCR-07 (task DRW-19)](../../report/a01/figures/fig-6-15-mockup-scr-07-ship.png)
+![Mockup frames of SCR-07 (task DRW-19)](../../report/a01/figures/fig-6-15-mockup-scr-07-ship.png)
 
 **Figure 6.16 — Mockup of SCR-08 map picker** (host, guest)
 
-![Figma frames of SCR-08 (task DRW-19)](../../report/a01/figures/fig-6-16-mockup-scr-08-map.png)
+![Mockup frames of SCR-08 (task DRW-19)](../../report/a01/figures/fig-6-16-mockup-scr-08-map.png)
 
 **Figure 6.17 — Mockup of SCR-09 launch screen** (launching, connecting, practice)
 
-![Figma frames of SCR-09 (task DRW-19)](../../report/a01/figures/fig-6-17-mockup-scr-09-launch.png)
+![Mockup frames of SCR-09 (task DRW-19)](../../report/a01/figures/fig-6-17-mockup-scr-09-launch.png)
 
 **Figure 6.18 — Mockup of SCR-10 match HUD and touch controls** (countdown, playing, left-handed 130%, low ammo, last life, respawning, eliminated, toast, 19.5:9 and 4:3)
 
-![Figma frames of SCR-10 (task DRW-19)](../../report/a01/figures/fig-6-18-mockup-scr-10-match.png)
+![Mockup frames of SCR-10 (task DRW-19)](../../report/a01/figures/fig-6-18-mockup-scr-10-match.png)
 
 **Figure 6.19 — Mockup of SCR-11 pause menu** (online, practice paused, controls layout)
 
-![Figma frames of SCR-11 (task DRW-19)](../../report/a01/figures/fig-6-19-mockup-scr-11-pause.png)
+![Mockup frames of SCR-11 (task DRW-19)](../../report/a01/figures/fig-6-19-mockup-scr-11-pause.png)
 
 **Figure 6.20 — Mockup of SCR-12 result screen** (win host, lose client waiting, draw, Classic round, sync line)
 
-![Figma frames of SCR-12 (task DRW-19)](../../report/a01/figures/fig-6-20-mockup-scr-12-result.png)
+![Mockup frames of SCR-12 (task DRW-19)](../../report/a01/figures/fig-6-20-mockup-scr-12-result.png)
 
 **Figure 6.21 — Mockup of SCR-13 connection-lost panel**
 
-![Figma frame of SCR-13 (task DRW-19)](../../report/a01/figures/fig-6-21-mockup-scr-13-connection.png)
+![Mockup frames of SCR-13 (task DRW-19)](../../report/a01/figures/fig-6-21-mockup-scr-13-connection.png)
 
 **Figure 6.22 — Mockup of SCR-14 settings** (default, delete disabled, confirmation, deleting, deleted, error)
 
-![Figma frames of SCR-14 (task DRW-19)](../../report/a01/figures/fig-6-22-mockup-scr-14-settings.png)
+![Mockup frames of SCR-14 (task DRW-19)](../../report/a01/figures/fig-6-22-mockup-scr-14-settings.png)
 
 **Figure 6.23 — Mockup of SCR-15 tutorial and control hints**
 
-![Figma frames of SCR-15 (task DRW-19)](../../report/a01/figures/fig-6-23-mockup-scr-15-tutorial.png)
+![Mockup frames of SCR-15 (task DRW-19)](../../report/a01/figures/fig-6-23-mockup-scr-15-tutorial.png)
 
 **Figure 6.24 — Mockup of SCR-16 power-up guide**
 
-![Figma frame of SCR-16 (task DRW-19)](../../report/a01/figures/fig-6-24-mockup-scr-16-power.png)
+![Mockup frames of SCR-16 (task DRW-19)](../../report/a01/figures/fig-6-24-mockup-scr-16-power.png)
 
 **Figure 6.25 — Mockup of SCR-17 match history** (loading, list with totals, empty, offline banner, not-synced row)
 
-![Figma frames of SCR-17 (task DRW-19)](../../report/a01/figures/fig-6-25-mockup-scr-17-match.png)
+![Mockup frames of SCR-17 (task DRW-19)](../../report/a01/figures/fig-6-25-mockup-scr-17-match.png)
 
 **Figure 6.26 — Mockup of SCR-18 leaderboard** (loading, list, own row pinned, empty, offline)
 
-![Figma frames of SCR-18 (task DRW-19)](../../report/a01/figures/fig-6-26-mockup-scr-18-leaderboard.png)
+![Mockup frames of SCR-18 (task DRW-19)](../../report/a01/figures/fig-6-26-mockup-scr-18-leaderboard.png)
 
 **Figure 6.27 — Mockup of SCR-19 LAN room** (host alone, host with players and bots, guest connecting, guest waiting, launching, address copied)
 
-![Figma frames of SCR-19 (task DRW-19)](../../report/a01/figures/fig-6-27-mockup-scr-19-lan-room.png)
+![Mockup frames of SCR-19 (task DRW-19)](../../report/a01/figures/fig-6-27-mockup-scr-19-lan-room.png)
 
 `TODO(team)`: Khôi exports each board (all frames of one screen side by side) as `docs/report/a01/figures/fig-6-<n>-mockup-scr-<nn>-<word>.png` under the names above (task DRW-19), then runs the checks of section 6.9 on the frames (DRW-21).
 
@@ -788,9 +788,9 @@ The prototype links the frames of section 6.6 along the flows of section 6.2, so
 | P-5 Mid-match: pause, settings, host lost | `SCR-10 / Playing` | MENU → `SCR-11` → SETTINGS → left-handed → back → `SCR-10 / Left-handed` → `SCR-13` → `SCR-02` | Figure 6.5, UC-12, UC-13, UC-16 |
 | P-6 History, leaderboard and deletion | `SCR-01 / Default` | HISTORY → `SCR-17 / Offline banner` → RETRY → `SCR-17 / List` → LEADERBOARD → `SCR-18` → SETTINGS → DELETE ONLINE DATA → confirm → `SCR-14 / Deleted` → HISTORY → `SCR-17 / Empty` | Figure 6.6, UC-01, UC-14, UC-15 |
 
-Hotspots cover the whole button (the 144-unit hit area of `size.target-min`), so the prototype also tests the target sizes. Transitions are instant or the 0.3 s fade, as in the build.
+The prototype is `docs/report/a01/mockups/prototype.html`: it shows one frame at a time scaled to the screen, so it also runs on a phone browser, and a menu at the top starts each flow P-1 to P-6. Hotspots cover the whole button (the 144-unit hit area of `size.target-min`), so the prototype also tests the target sizes; "Show tappable areas" outlines them. Transitions are the 0.3 s fade of the build, and the screens the game leaves by itself (launch, countdown, deleting) move on after a moment.
 
-**Prototype link:** `TODO(team)`: Khôi pastes the Figma prototype link here (task DRW-20), shared as "Anyone with the link can view", and opens it in a signed-out browser to check that the lecturer can see it; the link also goes into the slides.
+**Prototype link:** `TODO(team)`: Khôi publishes the `mockups/` folder (GitHub Pages or Netlify Drop) and pastes the link here (task DRW-20), after opening it in a signed-out browser to check that the lecturer can see it; the link also goes into the slides. The same folder is included in the submission, where opening `prototype.html` works offline.
 
 ---
 

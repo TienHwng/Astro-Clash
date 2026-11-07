@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astro Clash prototype</title>
+<link rel="stylesheet" href="astro-ui.css">
+<script src="data.js"></script>
+<script src="astro-ui.js"></script>
+<script src="screens.js"></script>
+<style>
+	html, body { background: #05070d; color: #E8ECFF; height: 100%; overflow: hidden; }
+	#bar { position: fixed; left: 0; right: 0; top: 0; height: 56px; display: flex; gap: 10px; align-items: center;
+		padding: 0 16px; background: #0B1020; border-bottom: 2px solid #3C4A70; font: 16px Arial, sans-serif; z-index: 10; }
+	#bar select, #bar button { font: 15px Arial, sans-serif; background: #222D4C; color: #E8ECFF; border: 2px solid #3C4A70;
+		padding: 6px 10px; cursor: pointer; }
+	#name { margin-left: 8px; color: #FFD166; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	#hint { margin-left: auto; color: #8A96B8; white-space: nowrap; }
+	#stage { position: fixed; top: 56px; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; }
+	#holder { transform-origin: 50% 50%; transition: opacity 0.3s; }
+	.hot { cursor: pointer; }
+	body.show-hot .hot { outline: 4px solid #FFD166 !important; outline-offset: 4px; animation: pulse 1s infinite alternate; }
+	@keyframes pulse { from { outline-color: #FFD166; } to { outline-color: rgba(255,209,102,0.2); } }
+	.screen-name { display: none; }
+	.screen { outline: none; }
+	@media (max-width: 700px) { #hint { display: none; } }
+</style>
+</head>
+<body>
+<div id="bar">
+	<select id="flow" aria-label="Flow"></select>
+	<button id="restart">Restart</button>
+	<button id="back">Back</button>
+	<button id="hotBtn">Show tappable areas</button>
+	<span id="name"></span>
+	<span id="hint">Tap the buttons as on the phone</span>
+</div>
+<div id="stage"><div id="holder"></div></div>
+<script>
+// The clickable prototype: the mockup frames linked along flows P-1 to P-6 (chapter 6, Table 6.30).
+// A frame is shown alone, scaled to the window; tapping a linked button opens the next frame with a 300 ms fade
+// (motion.fade). Frames that the game leaves by itself (launch, countdown) move on after a moment.
+const frames = {};
+SCREENS.forEach(sc => sc.frames.forEach(f => frames[f.name] = f));
+
+// frame -> { button key in the object its build() returns : target frame }, plus `auto` for timed frames.
+const LINKS = {
+	'SCR-01 / First launch (welcome)': { practiceFirst: 'SCR-05 / Practice with START (Planned)', later: 'SCR-01 / Default' },
+	'SCR-01 / Default': { play: 'SCR-02 / List', practice: 'SCR-05 / Practice with START (Planned)', tutorial: 'SCR-15 / Tutorial page 1', settings: 'SCR-14 / Default' },
+	'SCR-01 / With HISTORY and LEADERBOARD (Planned)': { play: 'SCR-02 / List', history: 'SCR-17 / Offline banner', leaderboard: 'SCR-18 / List with own row', settings: 'SCR-14 / Default', tutorial: 'SCR-15 / Tutorial page 1' },
+	'SCR-05 / Practice with START (Planned)': { start: 'SCR-09 / PRACTICE', back: 'SCR-01 / Default' },
+	'SCR-09 / PRACTICE': { auto: 'SCR-10 / Countdown' },
+	'SCR-09 / LAUNCHING': { auto: 'SCR-10 / Countdown' },
+	'SCR-10 / Countdown': { auto: 'SCR-10 / Playing (right-handed, 100%)' },
+	'SCR-10 / Playing (right-handed, 100%)': { menu: 'SCR-11 / Online (running)', fire: 'SCR-12 / Win (host), sync line' },
+	'SCR-12 / Win (host), sync line': { 'LEAVE': 'SCR-01 / Default', 'PLAY AGAIN': 'SCR-10 / Countdown' },
+	'SCR-02 / List': { quick: 'SCR-04 / Host with players and bots', lan: 'SCR-06 / Rooms found', back: 'SCR-01 / Default', create: 'SCR-03 / Default', powerUps: 'SCR-16 / Default', ship: 'SCR-07 / Default with selection', map: 'SCR-08 / Host', settings: 'SCR-14 / Default' },
+	'SCR-02 / Empty': { create: 'SCR-03 / Default', quick: 'SCR-04 / Host alone', lan: 'SCR-06 / Looking for rooms (address with the network part)', back: 'SCR-01 / Default' },
+	'SCR-03 / Default': { create: 'SCR-04 / Host alone', cancel: 'SCR-02 / Empty' },
+	'SCR-04 / Host alone': { matchSettings: 'SCR-05 / Room (host)', start: 'SCR-09 / LAUNCHING', leave: 'SCR-02 / Empty' },
+	'SCR-04 / Host with players and bots': { matchSettings: 'SCR-05 / Room (host)', start: 'SCR-09 / LAUNCHING', leave: 'SCR-02 / List' },
+	'SCR-05 / Room (host)': { done: 'SCR-04 / Host with players and bots' },
+	'SCR-06 / Rooms found': { join: 'SCR-06 / Error message', cancel: 'SCR-02 / List', host: 'SCR-19 / Host alone (START disabled)' },
+	'SCR-06 / Looking for rooms (address with the network part)': { join: 'SCR-06 / Error message', cancel: 'SCR-02 / Empty', host: 'SCR-19 / Host alone (START disabled)' },
+	'SCR-06 / Error message': { rooms: 'SCR-19 / Guest waiting', cancel: 'SCR-02 / List' },
+	'SCR-19 / Guest waiting': { leave: 'SCR-06 / Rooms found' },
+	'SCR-19 / Host alone (START disabled)': { leave: 'SCR-06 / Rooms found', change: 'SCR-05 / Room (host)' },
+	'SCR-07 / Default with selection': { done: 'SCR-02 / List' },
+	'SCR-08 / Host': { done: 'SCR-02 / List' },
+	'SCR-16 / Default': { done: 'SCR-02 / List' },
+	'SCR-11 / Online (running)': { 'RESUME': 'SCR-10 / Playing (right-handed, 100%)', 'SETTINGS': 'SCR-14 / Default', 'CONTROLS LAYOUT': 'SCR-11 / Controls layout editing', 'POWER-UPS': 'SCR-16 / Default', 'LEAVE': 'SCR-02 / List' },
+	'SCR-11 / Controls layout editing': { done: 'SCR-10 / Playing (right-handed, 100%)', reset: 'SCR-10 / Playing (right-handed, 100%)' },
+	'SCR-14 / Default': { close: 'SCR-01 / With HISTORY and LEADERBOARD (Planned)', hints: 'SCR-15 / Control-hint overlay (first match)', delete: 'SCR-14 / Confirmation (Planned)' },
+	'SCR-14 / Confirmation (Planned)': { cancel: 'SCR-14 / Default', delete: 'SCR-14 / Deleting (Planned)' },
+	'SCR-14 / Deleting (Planned)': { auto: 'SCR-14 / Deleted (Planned)' },
+	'SCR-14 / Deleted (Planned)': { close: 'SCR-01 / With HISTORY and LEADERBOARD (Planned)' },
+	'SCR-15 / Tutorial page 1': { next: 'SCR-15 / Tutorial page 2' },
+	'SCR-15 / Tutorial page 2': { next: 'SCR-15 / Tutorial page 4', back: 'SCR-15 / Tutorial page 1' },
+	'SCR-15 / Tutorial page 4': { next: 'SCR-01 / Default', back: 'SCR-15 / Tutorial page 2' },
+	'SCR-15 / Control-hint overlay (first match)': { any: 'SCR-10 / Playing (right-handed, 100%)' },
+	'SCR-17 / Offline banner': { retry: 'SCR-17 / List with totals', close: 'SCR-01 / With HISTORY and LEADERBOARD (Planned)' },
+	'SCR-17 / List with totals': { close: 'SCR-01 / With HISTORY and LEADERBOARD (Planned)' },
+	'SCR-17 / Empty': { practice: 'SCR-05 / Practice with START (Planned)', close: 'SCR-01 / With HISTORY and LEADERBOARD (Planned)' },
+	'SCR-18 / List with own row': { close: 'SCR-01 / With HISTORY and LEADERBOARD (Planned)' },
+	'SCR-10 / Left-handed at 130%': { auto: 'SCR-13 / Default with countdown' },
+	'SCR-13 / Default with countdown': { back: 'SCR-02 / List' },
+};
+
+// Where each flow starts (Table 6.30) and, for P-5, the extra step: SETTINGS > HAND LEFT shows the left-handed HUD.
+const FLOWS = [
+	['P-1 First launch to practice', 'SCR-01 / First launch (welcome)'],
+	['P-2 Online quick join', 'SCR-01 / Default'],
+	['P-3 Create a room', 'SCR-02 / Empty'],
+	['P-4 LAN join with an error', 'SCR-02 / List'],
+	['P-5 Pause, settings, host lost', 'SCR-10 / Playing (right-handed, 100%)'],
+	['P-6 History, leaderboard, deletion', 'SCR-01 / With HISTORY and LEADERBOARD (Planned)'],
+	['All screens: start at the title', 'SCR-01 / Default'],
+];
+
+const holder = document.getElementById('holder');
+const flowSelect = document.getElementById('flow');
+FLOWS.forEach(([n], i) => flowSelect.add(new Option(n, i)));
+let trail = [], autoTimer = null;
+
+function fit() {
+	const s = holder.firstChild;
+	if (!s) return;
+	const stage = document.getElementById('stage');
+	const k = Math.min(stage.clientWidth / s._w, stage.clientHeight / s._h);
+	holder.style.transform = `scale(${k})`;
+	holder.style.width = s._w + 'px'; holder.style.height = s._h + 'px';
+}
+
+function show(name, push = true) {
+	const f = frames[name];
+	if (!f) return;
+	clearTimeout(autoTimer);
+	if (push) trail.push(name);
+	holder.style.opacity = 0;
+	setTimeout(() => {
+		holder.innerHTML = '';
+		const s = el(holder, 'screen');
+		s._w = f.w || 1920; s._h = f.h || 1080;
+		s.style.width = s._w + 'px'; s.style.height = s._h + 'px';
+		const parts = f.build(s) || {};
+		// P-5: in the settings opened from a match, HAND LEFT leads to the left-handed HUD.
+		const links = Object.assign({}, LINKS[name] || {});
+		if (name === 'SCR-14 / Default' && trail.includes('SCR-11 / Online (running)')) {
+			links.close = 'SCR-10 / Left-handed at 130%';
+			const left = [...s.querySelectorAll('.btn')].find(b => b.dataset.label === 'LEFT');
+			if (left) hot(left, 'SCR-10 / Left-handed at 130%');
+		}
+		for (const [key, target] of Object.entries(links)) {
+			if (key === 'auto') { autoTimer = setTimeout(() => show(target), 1600); continue; }
+			if (key === 'any') { s.classList.add('hot'); s.addEventListener('click', () => show(target)); continue; }
+			let e = parts[key];
+			if (Array.isArray(e)) e = e[0];
+			if (!e) e = [...s.querySelectorAll('.btn')].find(b => b.dataset.label === key);
+			if (e) hot(e, target);
+		}
+		document.getElementById('name').textContent = name;
+		fit();
+		holder.style.opacity = 1;
+	}, 300);
+}
+
+function hot(e, target) {
+	e.classList.add('hot');
+	e.addEventListener('click', ev => { ev.stopPropagation(); show(target); });
+}
+
+flowSelect.onchange = () => { trail = []; show(FLOWS[flowSelect.value][1]); };
+document.getElementById('restart').onclick = flowSelect.onchange;
+document.getElementById('back').onclick = () => { if (trail.length > 1) { trail.pop(); show(trail[trail.length - 1], false); } };
+document.getElementById('hotBtn').onclick = () => document.body.classList.toggle('show-hot');
+window.addEventListener('resize', fit);
+document.fonts.ready.then(() => show(FLOWS[0][1]));
+</script>
+</body>
+</html>

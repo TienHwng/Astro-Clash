@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Design system</title>
 <link rel="stylesheet" href="astro-ui.css">
-<script src="glyphs.js"></script>
+<script src="data.js"></script>
 <script src="astro-ui.js"></script>
 <style>
 	.sheet { position: relative; width: 3200px; height: 2140px; background: #0B1020; }
@@ -97,7 +97,7 @@ placeIn(pixelText(bar, 'SETTINGS', 6, T.yellow, T.orange), bar, [0.5, 0.5], [0, 
 placeIn(pixelText(win, 'MUSIC', 4, T.text), win, [0, 1], [40, -150]);
 // Slider: edge-coloured well, fill, square knob.
 const well = frame(win, T.edge, T.border); placeIn(well, win, [0, 1], [230, -144], [380, 36]);
-const fill = el(well); at(fill, 0, 0, 230, 28); fill.style.background = T.cyan;
+const level = el(well); at(level, 0, 0, 230, 28); level.style.background = T.cyan;
 const knob = button(win, '', 40, 56, T.text, 4); placeIn(knob, win, [0, 1], [440, -134]);
 placeIn(label(win, '60%', 32, T.text, 'left'), win, [0, 1], [640, -144], [100, 40]);
 placeIn(pixelText(win, 'AIM HELP', 4, T.text), win, [0, 1], [40, -250]);
@@ -107,7 +107,7 @@ placeIn(pixelText(win, 'PLAYERS', 4, T.text), win, [0, 1], [40, -350]);
 placeIn(button(win, '-', 80, 80, T.surfaceRaised, 5), win, [0, 1], [230, -330]);
 placeIn(pixelText(win, '4', 6, T.yellow, T.orange), win, [0, 1], [350, -342]);
 placeIn(button(win, '+', 80, 80, T.surfaceRaised, 5), win, [0, 1], [430, -330]);
-placeIn(inputField(win, '', 'Lobby code'), win, [0, 1], [40, -440], [460, 80]);
+placeIn(field(win, '', 'Lobby code'), win, [0, 1], [40, -440], [460, 80]);
 placeIn(button(win, 'JOIN', 200, 80, T.orange, 4), win, [0, 1], [520, -440]);
 
 heading('List row and status line', 2140, 1150);

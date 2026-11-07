@@ -161,7 +161,7 @@ Why each chosen variant won (the rejected ones are in Figure 6.7):
 
 \section{Design System}
 
-The UI is drawn in code by one kit, \texttt{Pixel\allowbreak{}UI} (CMP-01), so every screen already shares one palette, one frame and two fonts. This section turns that kit into named tokens, so the Figma mockups (section 6.6) and any new screen use exactly the same values, and so A02 can check ``matches the mockups'' value by value.
+The UI is drawn in code by one kit, \texttt{Pixel\allowbreak{}UI} (CMP-01), so every screen already shares one palette, one frame and two fonts. This section turns that kit into named tokens, so the mockups (section 6.6) and any new screen use exactly the same values, and so A02 can check ``matches the mockups'' value by value.
 
 \subsection{Canvas, units and dp}
 
@@ -328,11 +328,11 @@ Launch overlay & Full-screen starfield, PixelFont headline, TIP + random tip & -
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-8-design-system-sheet}{Figma design system page (task DRW-18, Khôi)}
+  \astroimage{fig-6-8-design-system-sheet}{Design system sheet (task DRW-18, Khôi)}
   \caption{Design system sheet}\label{fig:fig-6-8-design-system-sheet}
 \end{figure}
 
-\texttt{TODO(team)}: Khôi builds the sheet as Figma components and variables named exactly as the tokens above, so that a token change updates every mockup.
+The sheet and every mockup are drawn by one small UI kit (\texttt{docs/\allowbreak{}report/\allowbreak{}a01/\allowbreak{}mockups/\allowbreak{}astro-\allowbreak{}ui.\allowbreak{}js}) that copies \texttt{Pixel\allowbreak{}UI} and reads the pixel font, the item icons and the map previews straight from the game code (\texttt{Pixel\allowbreak{}Font.\allowbreak{}cs}, \texttt{Item\allowbreak{}Icons.\allowbreak{}cs}, \texttt{Map\allowbreak{}Catalog.\allowbreak{}cs}). A token is defined once there, so changing it changes every mockup, and the mockups cannot drift from the build.
 
 \section{Screen Specifications}
 
@@ -807,7 +807,7 @@ Error & Guest not connected after 15 s, or refused: back to SCR-06 with ``Could 
 
 \section{High-Fidelity Mockups}
 
-The hi-fi mockups are Figma frames built from the components of Figure 6.8, one frame per screen and state. They follow three rules so that A02 can compare the build with them screen by screen (criterion 2.3):
+The hi-fi mockups are frames built from the components of Figure 6.8, one frame per screen and state. Instead of redrawing the game in a design tool, they are drawn by the UI kit of section 6.4 in HTML (\texttt{docs/\allowbreak{}report/\allowbreak{}a01/\allowbreak{}mockups/\allowbreak{}}): each built screen is transcribed from its \texttt{Build()} method with the same anchors, sizes and positions, and uses the game's own pixel font, ship art and item icons, so a mockup and the build show the same pixels. The Planned screens (SCR-17, SCR-18, the Practice setup and the deletion) follow the wireframes chosen in Figure 6.7. They were drawn with an AI assistant and reviewed by Khôi (Appendix A). \texttt{node export.\allowbreak{}mjs} re-exports Figures 6.8--6.27. They follow three rules so that A02 can compare the build with them screen by screen (criterion 2.3):
 
 \begin{enumerate}
   \item \textbf{Same sizes as the build.} Frames are 1920 $\times$ 1080 (the reference canvas), with a 2340 $\times$ 1080 variant (19.5:9, DEV-02) for SCR-02, SCR-10 and SCR-12 and a 1920 $\times$ 1440 variant (4:3) for SCR-10, showing how anchors share the extra space (NFR-11). The safe area of a notched phone is drawn as a guide.
@@ -853,115 +853,115 @@ SCR-19 & Host alone (START disabled); Host with players and bots; Guest connecti
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-9-mockup-scr-01-title}{Figma frames of SCR-01 (task DRW-19)}
+  \astroimage{fig-6-9-mockup-scr-01-title}{Mockup frames of SCR-01 (task DRW-19)}
   \caption{Mockup of SCR-01 title screen}\label{fig:fig-6-9-mockup-scr-01-title}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-10-mockup-scr-02-lobby}{Figma frames of SCR-02 (task DRW-19)}
+  \astroimage{fig-6-10-mockup-scr-02-lobby}{Mockup frames of SCR-02 (task DRW-19)}
   \caption{Mockup of SCR-02 lobby room list}\label{fig:fig-6-10-mockup-scr-02-lobby}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-11-mockup-scr-03-create}{Figma frames of SCR-03 (task DRW-19)}
+  \astroimage{fig-6-11-mockup-scr-03-create}{Mockup frames of SCR-03 (task DRW-19)}
   \caption{Mockup of SCR-03 create room dialog}\label{fig:fig-6-11-mockup-scr-03-create}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-12-mockup-scr-04-room}{Figma frames of SCR-04 (task DRW-19)}
+  \astroimage{fig-6-12-mockup-scr-04-room}{Mockup frames of SCR-04 (task DRW-19)}
   \caption{Mockup of SCR-04 room waiting room}\label{fig:fig-6-12-mockup-scr-04-room}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-13-mockup-scr-05-match}{Figma frames of SCR-05 (task DRW-19)}
+  \astroimage{fig-6-13-mockup-scr-05-match}{Mockup frames of SCR-05 (task DRW-19)}
   \caption{Mockup of SCR-05 match settings panel}\label{fig:fig-6-13-mockup-scr-05-match}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-14-mockup-scr-06-lan}{Figma frames of SCR-06 (task DRW-19)}
+  \astroimage{fig-6-14-mockup-scr-06-lan}{Mockup frames of SCR-06 (task DRW-19)}
   \caption{Mockup of SCR-06 LAN play dialog}\label{fig:fig-6-14-mockup-scr-06-lan}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-15-mockup-scr-07-ship}{Figma frame of SCR-07 (task DRW-19)}
+  \astroimage{fig-6-15-mockup-scr-07-ship}{Mockup frames of SCR-07 (task DRW-19)}
   \caption{Mockup of SCR-07 ship skin picker}\label{fig:fig-6-15-mockup-scr-07-ship}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-16-mockup-scr-08-map}{Figma frames of SCR-08 (task DRW-19)}
+  \astroimage{fig-6-16-mockup-scr-08-map}{Mockup frames of SCR-08 (task DRW-19)}
   \caption{Mockup of SCR-08 map picker}\label{fig:fig-6-16-mockup-scr-08-map}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-17-mockup-scr-09-launch}{Figma frames of SCR-09 (task DRW-19)}
+  \astroimage{fig-6-17-mockup-scr-09-launch}{Mockup frames of SCR-09 (task DRW-19)}
   \caption{Mockup of SCR-09 launch screen}\label{fig:fig-6-17-mockup-scr-09-launch}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-18-mockup-scr-10-match}{Figma frames of SCR-10 (task DRW-19)}
+  \astroimage{fig-6-18-mockup-scr-10-match}{Mockup frames of SCR-10 (task DRW-19)}
   \caption{Mockup of SCR-10 match HUD and touch controls}\label{fig:fig-6-18-mockup-scr-10-match}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-19-mockup-scr-11-pause}{Figma frames of SCR-11 (task DRW-19)}
+  \astroimage{fig-6-19-mockup-scr-11-pause}{Mockup frames of SCR-11 (task DRW-19)}
   \caption{Mockup of SCR-11 pause menu}\label{fig:fig-6-19-mockup-scr-11-pause}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-20-mockup-scr-12-result}{Figma frames of SCR-12 (task DRW-19)}
+  \astroimage{fig-6-20-mockup-scr-12-result}{Mockup frames of SCR-12 (task DRW-19)}
   \caption{Mockup of SCR-12 result screen}\label{fig:fig-6-20-mockup-scr-12-result}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-21-mockup-scr-13-connection}{Figma frame of SCR-13 (task DRW-19)}
+  \astroimage{fig-6-21-mockup-scr-13-connection}{Mockup frames of SCR-13 (task DRW-19)}
   \caption{Mockup of SCR-13 connection-lost panel}\label{fig:fig-6-21-mockup-scr-13-connection}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-22-mockup-scr-14-settings}{Figma frames of SCR-14 (task DRW-19)}
+  \astroimage{fig-6-22-mockup-scr-14-settings}{Mockup frames of SCR-14 (task DRW-19)}
   \caption{Mockup of SCR-14 settings}\label{fig:fig-6-22-mockup-scr-14-settings}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-23-mockup-scr-15-tutorial}{Figma frames of SCR-15 (task DRW-19)}
+  \astroimage{fig-6-23-mockup-scr-15-tutorial}{Mockup frames of SCR-15 (task DRW-19)}
   \caption{Mockup of SCR-15 tutorial and control hints}\label{fig:fig-6-23-mockup-scr-15-tutorial}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-24-mockup-scr-16-power}{Figma frame of SCR-16 (task DRW-19)}
+  \astroimage{fig-6-24-mockup-scr-16-power}{Mockup frames of SCR-16 (task DRW-19)}
   \caption{Mockup of SCR-16 power-up guide}\label{fig:fig-6-24-mockup-scr-16-power}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-25-mockup-scr-17-match}{Figma frames of SCR-17 (task DRW-19)}
+  \astroimage{fig-6-25-mockup-scr-17-match}{Mockup frames of SCR-17 (task DRW-19)}
   \caption{Mockup of SCR-17 match history}\label{fig:fig-6-25-mockup-scr-17-match}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-26-mockup-scr-18-leaderboard}{Figma frames of SCR-18 (task DRW-19)}
+  \astroimage{fig-6-26-mockup-scr-18-leaderboard}{Mockup frames of SCR-18 (task DRW-19)}
   \caption{Mockup of SCR-18 leaderboard}\label{fig:fig-6-26-mockup-scr-18-leaderboard}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-6-27-mockup-scr-19-lan}{Figma frames of SCR-19 (task DRW-19)}
+  \astroimage{fig-6-27-mockup-scr-19-lan}{Mockup frames of SCR-19 (task DRW-19)}
   \caption{Mockup of SCR-19 LAN room}\label{fig:fig-6-27-mockup-scr-19-lan}
 \end{figure}
 
@@ -994,9 +994,9 @@ P-6 History, leaderboard and deletion & \texttt{SCR-\allowbreak{}01 /\allowbreak
 \end{longtable}
 \endgroup
 
-Hotspots cover the whole button (the 144-unit hit area of \texttt{size.\allowbreak{}target-\allowbreak{}min}), so the prototype also tests the target sizes. Transitions are instant or the 0.3 s fade, as in the build.
+The prototype is \texttt{docs/\allowbreak{}report/\allowbreak{}a01/\allowbreak{}mockups/\allowbreak{}prototype.\allowbreak{}html}: it shows one frame at a time scaled to the screen, so it also runs on a phone browser, and a menu at the top starts each flow P-1 to P-6. Hotspots cover the whole button (the 144-unit hit area of \texttt{size.\allowbreak{}target-\allowbreak{}min}), so the prototype also tests the target sizes; ``Show tappable areas'' outlines them. Transitions are the 0.3 s fade of the build, and the screens the game leaves by itself (launch, countdown, deleting) move on after a moment.
 
-\textbf{Prototype link:} \texttt{TODO(team)}: Khôi pastes the Figma prototype link here (task DRW-20), shared as ``Anyone with the link can view'', and opens it in a signed-out browser to check that the lecturer can see it; the link also goes into the slides.
+\textbf{Prototype link:} \texttt{TODO(team)}: Khôi publishes the \texttt{mockups/\allowbreak{}} folder (GitHub Pages or Netlify Drop) and pastes the link here (task DRW-20), after opening it in a signed-out browser to check that the lecturer can see it; the link also goes into the slides. The same folder is included in the submission, where opening \texttt{prototype.\allowbreak{}html} works offline.
 
 \section{Following Material Design and Apple's HIG}
 

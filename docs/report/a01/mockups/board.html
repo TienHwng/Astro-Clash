@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Astro Clash mockups</title>
+<link rel="stylesheet" href="astro-ui.css">
+<script src="data.js"></script>
+<script src="astro-ui.js"></script>
+<script src="screens.js"></script>
+</head>
+<body>
+<div class="board" id="board"></div>
+<script>
+// board.html?s=02 draws every state of SCR-02 side by side (the report figure); ?s=02&figma&frame=3 draws one state.
+// Without ?s the page lists the boards.
+const board = document.getElementById('board');
+const id = QUERY.get('s');
+const screen = SCREENS.find(x => x.id === id);
+if (!screen) {
+	board.style.display = 'block';
+	board.innerHTML = '<p class="board-title">Astro Clash hi-fi mockups</p>' +
+		'<p class="board-note"><a href="prototype.html">Open the clickable prototype</a> · <a href="design-system.html">Design system</a></p>' +
+		SCREENS.map(x => `<p class="board-note"><a href="board.html?s=${x.id}">${x.title}</a> (${x.frames.length} states)</p>`).join('');
+} else {
+	document.title = screen.title;
+	const wide = screen.frames.some(f => (f.w || 1920) > 1920);
+	board.style.gridTemplateColumns = wide ? 'repeat(2, max-content)' : '1920px 1920px';
+	screen.frames.forEach(f => f.build(screenFrame(board, f.name, f.w, f.h)));
+}
+</script>
+</body>
+</html>

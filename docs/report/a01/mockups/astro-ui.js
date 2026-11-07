@@ -1,9 +1,10 @@
 // Astro Clash hi-fi mockups: the game's UI kit (PixelUI.cs, PixelFont.cs) redrawn in HTML so each mockup frame
-// matches the build pixel for pixel. Every value below comes from the code and from the tokens of chapter 6,
-// section 6.4. A frame is 1920 x 1080 CSS pixels = the game's reference canvas (PixelUI.ReferenceWidth/Height).
+// matches the build. Every value comes from the code and from the tokens of chapter 6, section 6.4. A frame is
+// 1920 x 1080 CSS pixels = the game's reference canvas (PixelUI.ReferenceWidth/Height).
 //
-// Coordinates follow Unity: place(el, parent, anchor, position, size, pivot) with anchor and pivot in 0..1 and
-// y pointing up, exactly like PixelUI.Place, so screens can be transcribed from their C# Build() methods.
+// Layout follows Unity: place(el, anchor, position, size, pivot) with anchor and pivot in 0..1 and y pointing up,
+// exactly like PixelUI.Place, and offsets(el, anchorMin, anchorMax, offsetMin, offsetMax) like RectTransform
+// offsets, so screens are transcribed from their C# Build() methods. Data (font, icons, maps) is in data.js.
 
 const T = {
 	background: '#0B1020', surface: '#161E34', surfaceRaised: '#222D4C', edge: '#0A0D17', border: '#3C4A70',
@@ -14,7 +15,7 @@ const PX = 4;                 // PixelUI.PixelScale: one art pixel = 4 units
 const BODY_SCALE = 1.2;       // PixelUI.BodyFontScale for VT323
 const SHADOW = 'rgba(5,7,13,0.706)';
 
-// ---- Colour helpers -------------------------------------------------------------------------------------------
+// ---- Colour -----------------------------------------------------------------------------------------------------
 
 function rgb(hex) {
 	const n = parseInt(hex.slice(1), 16);
@@ -25,11 +26,14 @@ function lerp(a, b, t) {
 	return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('');
 }
 
-// ---- Pixel font (PixelFont.Render) ----------------------------------------------------------------------------
+// ---- Pixel font (PixelFont.Render) ------------------------------------------------------------------------------
 
 const HORN = '̛', DOT_BELOW = '̣';
+const pixelCache = new Map();
 
 function renderPixelText(text, top, bottom, outline = T.edge, shadow = SHADOW) {
+	const key = [text, top, bottom, outline, shadow].join('|');
+	if (pixelCache.has(key)) return pixelCache.get(key);
 	const runs = [];
 	for (const ch of text.normalize('NFD').toUpperCase()) {
 		if (/\p{Mn}/u.test(ch)) {
@@ -91,30 +95,28 @@ function renderPixelText(text, top, bottom, outline = T.edge, shadow = SHADOW) {
 		else if (shadow && x > 0 && y > 0 && outlined(x - 1, y - 1)) c = shadow;
 		if (c) { g.fillStyle = c; g.fillRect(x, y, 1, 1); }
 	}
-	return { url: canvas.toDataURL(), w: width, h: height, above, below };
+	const r = { url: canvas.toDataURL(), w: width, h: height, above, below };
+	pixelCache.set(key, r);
+	return r;
 }
 
-// A pixel-font label as an <img>; size in units = sprite pixels x `pixel`.
+// A pixel-font label as an <img>; size in units = sprite pixels x `pixel`. maxWidth steps the size down to fit.
 function pixelText(parent, text, pixel, top, bottom = top, opts = {}) {
 	const r = renderPixelText(text, top, bottom);
+	let p = pixel;
+	while (opts.maxWidth && p > 2 && r.w * p > opts.maxWidth) p -= 0.5;
 	const img = document.createElement('img');
 	img.src = r.url;
 	img.alt = text;
 	img.className = 'px';
-	img.dataset.text = text;
-	img._w = r.w * pixel; img._h = r.h * pixel; img._shift = (r.above - r.below) / 2 * pixel;
+	img._w = r.w * p; img._h = r.h * p; img._shift = (r.above - r.below) / 2 * p;
+	img._lettersTopRow = 1 + r.above; img._pixel = p;
 	img.style.width = img._w + 'px'; img.style.height = img._h + 'px';
-	if (opts.maxWidth) {
-		let p = pixel;
-		while (p > 2 && r.w * p > opts.maxWidth) p -= 0.5;
-		img._w = r.w * p; img._h = r.h * p; img._shift = (r.above - r.below) / 2 * p;
-		img.style.width = img._w + 'px'; img.style.height = img._h + 'px';
-	}
 	parent.appendChild(img);
 	return img;
 }
 
-// ---- Layout (PixelUI.Place) -----------------------------------------------------------------------------------
+// ---- Layout (PixelUI.Place, RectTransform offsets) ----------------------------------------------------------------
 
 function el(parent, cls = '', tag = 'div') {
 	const e = document.createElement(tag);
@@ -123,135 +125,187 @@ function el(parent, cls = '', tag = 'div') {
 	return e;
 }
 
-function size(e) {
-	return [e._w ?? parseFloat(e.style.width), e._h ?? parseFloat(e.style.height)];
-}
+// A framed parent draws its 1-pixel edge as a CSS border, so its children are laid out from inside that border;
+// Unity measures from the outer edge. The inset puts children back where Unity puts them.
+const inset = p => p._framed ? PX : 0;
 
 function place(e, anchor, pos, sz, pivot = anchor) {
 	const p = e.parentElement;
-	const pw = p._w ?? p.clientWidth, ph = p._h ?? p.clientHeight;
-	const [w, h] = sz || size(e);
+	const [w, h] = sz || [e._w, e._h];
 	e._w = w; e._h = h;
 	e.style.position = 'absolute';
 	e.style.width = w + 'px'; e.style.height = h + 'px';
-	e.style.left = (anchor[0] * pw + pos[0] - pivot[0] * w) + 'px';
-	e.style.top = ((1 - anchor[1]) * ph - pos[1] - (1 - pivot[1]) * h) + 'px';
+	e.style.left = (anchor[0] * p._w + pos[0] - pivot[0] * w - inset(p)) + 'px';
+	e.style.top = ((1 - anchor[1]) * p._h - pos[1] - (1 - pivot[1]) * h - inset(p)) + 'px';
+	if (e._afterPlace) e._afterPlace();
 	return e;
 }
 
-function stretch(e, inset = 0) {
+function offsets(e, aMin, aMax, oMin, oMax) {
 	const p = e.parentElement;
+	const left = aMin[0] * p._w + oMin[0], right = aMax[0] * p._w + oMax[0];
+	const bottom = aMin[1] * p._h + oMin[1], top = aMax[1] * p._h + oMax[1];
+	e._w = right - left; e._h = top - bottom;
 	e.style.position = 'absolute';
-	e.style.left = e.style.top = inset + 'px';
-	e.style.right = e.style.bottom = inset + 'px';
-	e._w = (p._w ?? p.clientWidth) - 2 * inset; e._h = (p._h ?? p.clientHeight) - 2 * inset;
+	e.style.left = (left - inset(p)) + 'px';
+	e.style.top = (p._h - top - inset(p)) + 'px';
+	e.style.width = e._w + 'px'; e.style.height = e._h + 'px';
+	if (e._afterPlace) e._afterPlace();
 	return e;
 }
 
-// ---- Frames (PixelUI.FrameSprite: 12 x 12 sprite, 9-sliced, 4 units per art pixel) -------------------------------
+function stretch(e, pad = 0) {
+	return offsets(e, [0, 0], [1, 1], [pad, pad], [-pad, -pad]);
+}
 
-function applyFrame(e, fill, border, raised = false) {
+// Older pages used placeIn for children of frames; place() now handles the frame edge itself.
+const placeIn = (e, framed, anchor, pos, sz, pivot = anchor) => place(e, anchor, pos, sz, pivot);
+
+// PixelUI.PlaceByLetters: top-left anchored so the top of the letters (not the accents) is `lettersTop` down.
+function placeByLetters(img, x, lettersTop) {
+	return place(img, [0, 1], [x, -lettersTop + img._lettersTopRow * img._pixel]);
+}
+
+// ---- Frames (PixelUI.FrameSprite: 12 x 12 sprite, 9-sliced, 4 units per art pixel) ---------------------------------
+
+function applyFrame(e, fillColor, border, raised = false) {
+	e._framed = true;
 	e.style.boxSizing = 'border-box';
-	e.style.background = fill;
+	e.style.background = fillColor;
 	e.style.border = `${PX}px solid ${T.edge}`;
 	const shadows = [`inset 0 0 0 ${PX}px ${border}`];
 	if (raised) {
-		shadows.push(`inset 0 ${2 * PX}px 0 0 ${lerp(fill, '#ffffff', 0.25)}`);
-		shadows.push(`inset 0 -${2 * PX}px 0 0 ${lerp(fill, '#000000', 0.35)}`);
+		shadows.push(`inset 0 ${2 * PX}px 0 0 ${lerp(fillColor, '#ffffff', 0.25)}`);
+		shadows.push(`inset 0 -${2 * PX}px 0 0 ${lerp(fillColor, '#000000', 0.35)}`);
 	}
 	e.style.boxShadow = shadows.join(', ');
-	// The cut corners: one art pixel missing at each corner.
 	e.style.clipPath = `polygon(${PX}px 0, calc(100% - ${PX}px) 0, calc(100% - ${PX}px) ${PX}px, 100% ${PX}px,
 		100% calc(100% - ${PX}px), calc(100% - ${PX}px) calc(100% - ${PX}px), calc(100% - ${PX}px) 100%, ${PX}px 100%,
 		${PX}px calc(100% - ${PX}px), 0 calc(100% - ${PX}px), 0 ${PX}px, ${PX}px ${PX}px)`;
 	return e;
 }
 
-function frame(parent, fill, border, cls = '') {
-	return applyFrame(el(parent, 'frame ' + cls), fill, border);
+function frame(parent, fillColor, border, cls = '') {
+	return applyFrame(el(parent, 'frame ' + cls), fillColor, border);
 }
 
-// ---- Widgets --------------------------------------------------------------------------------------------------
+function fill(parent, color) {
+	const e = el(parent, 'fill');
+	stretch(e);
+	e.style.background = color;
+	return e;
+}
 
-// VT323 text, as PixelUI.Label (font size x 1.2).
+function dim(parent, alpha = 0.7) {
+	return fill(parent, `rgba(0,0,0,${alpha})`);
+}
+
+// ---- Widgets ------------------------------------------------------------------------------------------------------
+
+// VT323 text, as PixelUI.Label (font size x 1.2). Supports <color=#hex> tags like TextMeshPro.
 function label(parent, text, sz, color, align = 'center', valign = 'middle') {
 	const e = el(parent, 'label');
-	e.textContent = text;
+	e.innerHTML = '<div>' + String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+		.replace(/&lt;color=(#[0-9a-fA-F]{6})>/g, '<span style="color:$1">').replace(/&lt;\/color>/g, '</span>')
+		.replace(/\n/g, '<br>');
 	e.style.fontSize = sz * BODY_SCALE + 'px';
 	e.style.color = color;
 	e.style.textAlign = align;
 	e.style.display = 'flex';
-	e.style.alignItems = valign === 'top' ? 'flex-start' : valign === 'bottom' ? 'flex-end' : 'center';
-	e.style.justifyContent = align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center';
+	e.style.flexDirection = 'column';
+	e.style.justifyContent = valign === 'top' ? 'flex-start' : valign === 'bottom' ? 'flex-end' : 'center';
 	return e;
 }
 
 // PixelButton: raised frame, border = fill lightened 35%, white pixel label that shrinks to fit.
 // state: 'default' | 'pressed' | 'disabled'
-function button(parent, text, w, h, fill, labelPixel = 4, state = 'default') {
-	let color = fill;
-	if (state === 'disabled') color = lerp(fill, T.surface, 0.65);
-	if (state === 'pressed') color = lerp(fill, '#000000', 0.2);
+function button(parent, text, w, h, fillColor, labelPixel = 4, state = 'default') {
+	let color = fillColor;
+	if (state === 'disabled') color = lerp(fillColor, T.surface, 0.65);
+	if (state === 'pressed') color = lerp(fillColor, '#000000', 0.2);
 	const b = applyFrame(el(parent, 'btn'), color, lerp(color, '#ffffff', 0.35), state !== 'pressed');
 	b._w = w; b._h = h;
 	b.style.width = w + 'px'; b.style.height = h + 'px';
 	b.dataset.label = text;
-	const img = pixelText(b, text, labelPixel, T.text, T.text, { maxWidth: w - 24 });
-	if (state === 'disabled') img.style.opacity = 0.45;
-	const dy = (state === 'pressed' ? 2 - 4 : 2) + img._shift;
-	placeIn(img, b, [0.5, 0.5], [0, dy], null, [0.5, 0.5]);
+	if (text) {
+		const img = pixelText(b, text, labelPixel, T.text, T.text, { maxWidth: w - 24 });
+		if (state === 'disabled') img.style.opacity = 0.45;
+		place(img, [0.5, 0.5], [0, (state === 'pressed' ? -2 : 2) + img._shift], null, [0.5, 0.5]);
+	}
 	return b;
 }
 
-// A framed window with a pixel title bar (PixelUI.Window).
+// PixelUI.Window: a framed panel with a pixel title bar, centred on its parent.
 function windowBox(parent, title, w, h, accent, pos = [0, 0]) {
 	const win = frame(parent, T.surface, T.border, 'window');
 	place(win, [0.5, 0.5], pos, [w, h]);
 	if (title) {
 		const bar = frame(win, T.surfaceRaised, accent, 'titlebar');
-		placeIn(bar, win, [0.5, 1], [0, -16], [w - 32, 84]);
-		const t = pixelText(bar, title, 6, T.yellow, T.orange);
-		placeIn(t, bar, [0.5, 0.5], [0, 0], null, [0.5, 0.5]);
+		place(bar, [0.5, 1], [0, -16], [w - 32, 84]);
+		win._titleBar = bar;
+		win._title = place(pixelText(bar, title, 6, T.yellow, T.orange), [0.5, 0.5], [0, 0], null, [0.5, 0.5]);
 	}
 	return win;
 }
 
-// Place inside a framed element: Unity measures from the frame's outer edge, CSS from inside the border.
-function placeIn(e, framed, anchor, pos, sz, pivot = anchor) {
-	place(e, anchor, pos, sz, pivot);
-	e.style.left = (parseFloat(e.style.left) - PX) + 'px';
-	e.style.top = (parseFloat(e.style.top) - PX) + 'px';
-	return e;
-}
-
-// Input field (PixelUI.InputField): edge-coloured well with VT323 text or a muted placeholder.
-function inputField(parent, value, placeholder, fontSize = 34) {
+// PixelUI.InputField: an edge-coloured well with VT323 text or an italic muted placeholder. Built once placed.
+function field(parent, value, placeholder = '', fontSize = 34) {
 	const f = frame(parent, T.edge, T.border, 'field');
-	const t = label(f, value || placeholder, fontSize, value ? T.text : T.muted, 'left');
-	if (!value) t.style.fontStyle = 'italic';
-	stretch(t, 0);
-	t.style.paddingLeft = '16px';
+	f._afterPlace = () => {
+		f.innerHTML = '';
+		const t = label(f, value || placeholder, fontSize, value ? T.text : T.muted, 'left');
+		if (!value) t.style.fontStyle = 'italic';
+		stretch(t, 0);
+		t.style.paddingLeft = '16px';
+	};
 	return f;
 }
 
-// Starfield: a dark sky with two layers of small pixel stars (PixelUI.Starfield).
-function starfield(parent, seed, count = 220) {
-	const c = document.createElement('canvas');
-	c.width = 480; c.height = 270;
-	const g = c.getContext('2d');
-	g.fillStyle = T.background; g.fillRect(0, 0, c.width, c.height);
-	let s = seed;
-	const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
-	for (let i = 0; i < count; i++) {
-		const x = Math.floor(rnd() * c.width), y = Math.floor(rnd() * c.height), b = rnd();
-		g.fillStyle = b > 0.85 ? '#ffffff' : b > 0.5 ? '#9aa6d0' : '#4a5480';
-		g.fillRect(x, y, 1, 1);
-		if (b > 0.97) { g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); }
+// PixelUI.Slider: an edge well with a cyan fill and a white handle with a yellow border. Built once placed.
+function slider(parent, value) {
+	const s = frame(parent, T.edge, T.border, 'slider');
+	s._afterPlace = () => {
+		s.innerHTML = '';
+		const area = el(s); offsets(area, [0, 0], [1, 1], [12, 12], [-12, -12]);
+		const f = el(area); f.style.background = T.cyan; offsets(f, [0, 0], [value, 1], [0, 0], [0, 0]);
+		const handle = applyFrame(el(s), T.text, T.yellow, true);
+		const x = 20 + (s._w - 40) * value;
+		offsets(handle, [0, 0], [0, 1], [x - 20, 0], [x + 20, 0]);
+	};
+	return s;
+}
+
+// PixelUI.Row: a framed list row, stacked top to bottom in `list` like ScrollList (spacing `gap`).
+function rows(list, height, builders, gap = 12, top = 0) {
+	builders.forEach((b, i) => {
+		const r = frame(list, b.fill || T.surfaceRaised, T.border, 'row');
+		offsets(r, [0, 1], [1, 1], [0, -top - i * (height + gap) - height], [0, -top - i * (height + gap)]);
+		b(r);
+	});
+}
+
+// Starfield: a dark sky with small pixel stars (PixelUI.Starfield), drawn once per seed.
+const starCache = new Map();
+function starfield(parent, seed = 7, count = 220) {
+	if (!starCache.has(seed)) {
+		const c = document.createElement('canvas');
+		c.width = 480; c.height = 270;
+		const g = c.getContext('2d');
+		g.fillStyle = T.background; g.fillRect(0, 0, c.width, c.height);
+		let s = seed;
+		const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+		for (let i = 0; i < count; i++) {
+			const x = Math.floor(rnd() * c.width), y = Math.floor(rnd() * c.height), b = rnd();
+			g.fillStyle = b > 0.85 ? '#ffffff' : b > 0.5 ? '#9aa6d0' : '#4a5480';
+			g.fillRect(x, y, 1, 1);
+			if (b > 0.97) { g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); }
+		}
+		starCache.set(seed, c.toDataURL());
 	}
 	const bg = el(parent, 'starfield');
 	stretch(bg);
-	bg.style.backgroundImage = `url(${c.toDataURL()})`;
-	bg.style.backgroundSize = '100% 100%';
+	bg.style.backgroundImage = `url(${starCache.get(seed)})`;
+	bg.style.backgroundSize = '1920px 1080px';
 	bg.style.imageRendering = 'pixelated';
 	return bg;
 }
@@ -265,25 +319,67 @@ function ship(parent, index, sz, rotate = 0, opacity = 1) {
 	e.style.backgroundSize = `${sz}px ${sz * 6}px`;
 	e.style.backgroundPosition = `0 ${-index * sz}px`;
 	e.style.imageRendering = 'pixelated';
-	e.style.transform = `rotate(${rotate}deg)`;
+	if (rotate) e.style.transform = `rotate(${rotate}deg)`;
 	e.style.opacity = opacity;
 	return e;
 }
 
+// A 16 x 16 item icon from ItemIcons.cs (Missile, Laser, Shockwave, SpreadShot, BlackHole, Shield, Repair ...).
+const iconCache = new Map();
+function itemIcon(parent, name, sz) {
+	if (!iconCache.has(name)) {
+		const c = document.createElement('canvas');
+		c.width = c.height = 16;
+		const g = c.getContext('2d');
+		ICONS[name].forEach((r, y) => [...r].forEach((ch, x) => { if (ICON_COLORS[ch]) { g.fillStyle = ICON_COLORS[ch]; g.fillRect(x, y, 1, 1); } }));
+		iconCache.set(name, c.toDataURL());
+	}
+	const img = el(parent, 'px', 'img');
+	img.src = iconCache.get(name);
+	img._w = img._h = sz;
+	img.style.width = img.style.height = sz + 'px';
+	return img;
+}
+
+// MapCatalog.CreatePreview: one pixel per preview character, walls in the map's accent on a dark floor.
+function mapPreview(parent, map, scale) {
+	const c = document.createElement('canvas');
+	c.width = map.preview[0].length; c.height = map.preview.length;
+	const g = c.getContext('2d');
+	map.preview.forEach((r, y) => [...r].forEach((ch, x) => { g.fillStyle = ch === '#' ? map.accent : '#101628'; g.fillRect(x, y, 1, 1); }));
+	const img = el(parent, 'px', 'img');
+	img.src = c.toDataURL();
+	img._w = c.width * scale; img._h = c.height * scale;
+	img.style.width = img._w + 'px'; img.style.height = img._h + 'px';
+	return img;
+}
+
+// A round touch button (MobileControls.CreateButton): filled circle, dark rim, lighter inner ring, pixel label.
+function touchButton(parent, text, sz, color, labelPixel, icon = null) {
+	const b = el(parent, 'touch');
+	b._w = b._h = sz;
+	b.style.width = b.style.height = sz + 'px';
+	b.style.borderRadius = '50%';
+	b.style.background = `radial-gradient(circle at 50% 42%, ${lerp(color, '#ffffff', 0.1)} 0 60%, ${color} 61% 100%)`;
+	b.style.boxShadow = `inset 0 0 0 ${PX}px ${lerp(color, '#ffffff', 0.3)}, 0 0 0 ${PX}px ${T.edge}, inset 0 -${2 * PX}px 0 ${lerp(color, '#000000', 0.3)}`;
+	if (icon) place(itemIcon(b, icon, 96), [0.5, 0.5], [0, 0], null, [0.5, 0.5]);
+	else if (text) { const t = pixelText(b, text, labelPixel, T.text); place(t, [0.5, 0.5], [0, t._shift], null, [0.5, 0.5]); }
+	return b;
+}
+
 // ---- Boards ---------------------------------------------------------------------------------------------------
 
-// A mockup frame of the reference canvas with its name above it ("SCR-01 / Default").
-// ?figma&frame=N shows only the N-th frame of the board (1-based), alone and without its name, so one
-// html.to.design capture gives exactly one clean Figma frame.
+// ?figma&frame=N shows only the N-th frame of the board (1-based), alone, so one capture gives one clean frame.
 const QUERY = new URLSearchParams(location.search);
 const ONLY_FRAME = QUERY.has('frame') ? parseInt(QUERY.get('frame'), 10) : 0;
 let frameCount = 0;
 
+// A mockup frame of the reference canvas with its name above it ("SCR-01 / Default").
 function screenFrame(board, name, w = 1920, h = 1080) {
 	frameCount++;
 	const wrap = el(board, 'screen-wrap');
 	if (ONLY_FRAME && frameCount !== ONLY_FRAME) wrap.style.display = 'none';
-	if (ONLY_FRAME) document.title = name;
+	if (ONLY_FRAME === frameCount) document.title = name;
 	const cap = el(wrap, 'screen-name');
 	cap.textContent = name;
 	const s = el(wrap, 'screen');
@@ -293,8 +389,8 @@ function screenFrame(board, name, w = 1920, h = 1080) {
 	return s;
 }
 
-// ?figma in the address: the single-column layout for html.to.design (see README).
-if (location.search.includes('figma')) document.addEventListener('DOMContentLoaded', () => {
+// ?figma in the address: one column 1920 wide; with &frame=N, one frame filling the page.
+if (QUERY.has('figma')) document.addEventListener('DOMContentLoaded', () => {
 	document.body.classList.add('figma');
 	if (ONLY_FRAME) { document.body.classList.add('single'); document.documentElement.classList.add('single'); }
 });
