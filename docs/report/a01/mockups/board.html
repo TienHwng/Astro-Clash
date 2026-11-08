@@ -26,6 +26,7 @@ if (!screen) {
 	const wide = screen.frames.some(f => (f.w || 1920) > 1920);
 	board.style.gridTemplateColumns = wide ? 'repeat(2, max-content)' : '1920px 1920px';
 	screen.frames.forEach(f => f.build(screenFrame(board, f.name, f.w, f.h)));
+	document.fonts.load('40px VT323').then(() => { fitLabels(board); window.__fitted = true; });
 }
 </script>
 </body>

@@ -278,7 +278,7 @@ function matchBase(s, o = {}) {
 	const side = (x) => left ? [0, 0] : [1, 0];
 	const stick = el(s); place(stick, left ? [1, 0] : [0, 0], [(left ? -1 : 1) * (80 + 160) * k, (80 + 160) * k], [320 * k, 320 * k], [0.5, 0.5]);
 	stick.style.borderRadius = '50%'; stick.style.background = 'rgba(34,45,76,0.55)';
-	stick.style.boxShadow = `0 0 0 6px #2a3656, inset 0 0 0 60px rgba(28,38,66,0.6)`;
+	stick.style.boxShadow = `0 0 0 6px ${T.muted}, inset 0 0 0 60px rgba(28,38,66,0.6)`;
 	const knob = el(stick); place(knob, [0.5, 0.5], [0, 0], [130 * k, 130 * k], [0.5, 0.5]);
 	knob.style.borderRadius = '50%'; knob.style.background = '#3a5a8a'; knob.style.boxShadow = `0 0 0 6px ${T.cyan}, 0 0 0 10px ${T.edge}`;
 	const mirror = x => left ? -x : x;
@@ -497,7 +497,7 @@ function historyWindow(s, o = {}) {
 		rows(list, 72, data.map(d => r => {
 			const cell = (text, x, color, wdt = 300) => place(label(r, text, 32, color, 'left'), [0, 0.5], [x, 0], [wdt, 50]);
 			cell(d[0], cols[0][1] - 40 + 40, T.text); cell(d[1], cols[1][1], d[1] === 'Classic' ? T.orange : T.cyan);
-			cell(d[2], cols[2][1], T.text); cell(d[3], cols[3][1], d[3] === 'WIN' ? T.green : d[3] === 'LOSS' ? T.red : T.muted);
+			cell(d[2], cols[2][1], T.text); cell(d[3], cols[3][1], d[3] === 'WIN' ? T.green : d[3] === 'LOSS' ? '#FF8080' : T.muted);
 			cell(String(d[4]), cols[4][1], T.text, 120); cell(String(d[5]), cols[5][1], T.text, 120);
 			if (d[6] && o.notSynced) place(label(r, 'Not synced', 26, T.yellow, 'right'), [1, 0.5], [-20, 0], [220, 40]);
 		}), 8);
@@ -530,9 +530,9 @@ function leaderboardWindow(s, o = {}) {
 			place(ship(r, d[1], 56), [0, 0.5], [cols[1][1] - 30, 0]);
 			cell(d[2] + (d[5] ? '  (you)' : ''), cols[2][1], d[5] ? T.cyan : T.text, 500);
 			cell(String(d[3]), cols[3][1], T.text); cell(String(d[4]), cols[4][1], T.text);
-		}, { fill: d[5] ? lerp(T.surfaceRaised, T.cyan, 0.2) : T.surfaceRaised })), 8);
+		}, { fill: d[5] ? lerp(T.surfaceRaised, T.cyan, 0.12) : T.surfaceRaised })), 8);
 		if (o.pinned) {
-			const r = offsets(frame(w, lerp(T.surfaceRaised, T.cyan, 0.2), T.cyan), [0, 0], [1, 0], [30, 140], [-30, 212]);
+			const r = offsets(frame(w, lerp(T.surfaceRaised, T.cyan, 0.12), T.cyan), [0, 0], [1, 0], [30, 140], [-30, 212]);
 			const cell = (t, x, c, wdt = 200) => place(label(r, t, 32, c, 'left'), [0, 0.5], [x - 30, 0], [wdt, 50]);
 			cell('87', cols[0][1], T.cyan); place(ship(r, 5, 56), [0, 0.5], [cols[1][1] - 30, 0]);
 			cell('khoi  (you)', cols[2][1], T.cyan, 500); cell('5', cols[3][1], T.text); cell('31', cols[4][1], T.text);
@@ -664,7 +664,7 @@ const SCREENS = [
 				const c = place(frame(w, sel ? lerp(T.surfaceRaised, m.accent, 0.25) : T.surfaceRaised, sel ? m.accent : T.border), [0.5, 0.5], [(i - 0.5) * 560, 10], [520, 500], [0.5, 0.5]);
 				const pv = mapPreview(c, m, 9); place(pv, [0.5, 1], [0, -30]);
 				place(pixelText(c, m.name, 5, m.accent, lerp(m.accent, '#ffffff', 0.4)), [0.5, 1], [0, -60 - pv._h]);
-				place(label(c, m.description, 25, T.muted, 'center', 'top'), [0.5, 0], [0, 26], [460, 110]);
+				place(label(c, m.description, 25, sel ? T.text : T.muted, 'center', 'top'), [0.5, 0], [0, 26], [460, 110]);
 			});
 			return { done: place(button(w, 'DONE', 300, 90, T.blue, 5), [0.5, 0], [0, 30]) };
 		} },

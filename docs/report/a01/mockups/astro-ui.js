@@ -250,7 +250,7 @@ function windowBox(parent, title, w, h, accent, pos = [0, 0]) {
 
 // PixelUI.InputField: an edge-coloured well with VT323 text or an italic muted placeholder. Built once placed.
 function field(parent, value, placeholder = '', fontSize = 34) {
-	const f = frame(parent, T.edge, T.border, 'field');
+	const f = frame(parent, T.edge, T.muted, 'field'); // border.input: 5.6:1, Table 6.34
 	f._afterPlace = () => {
 		f.innerHTML = '';
 		const t = label(f, value || placeholder, fontSize, value ? T.text : T.muted, 'left');
@@ -263,7 +263,7 @@ function field(parent, value, placeholder = '', fontSize = 34) {
 
 // PixelUI.Slider: an edge well with a cyan fill and a white handle with a yellow border. Built once placed.
 function slider(parent, value) {
-	const s = frame(parent, T.edge, T.border, 'slider');
+	const s = frame(parent, T.edge, T.muted, 'slider'); // border.input: 5.6:1, Table 6.34
 	s._afterPlace = () => {
 		s.innerHTML = '';
 		const area = el(s); offsets(area, [0, 0], [1, 1], [12, 12], [-12, -12]);
@@ -365,6 +365,17 @@ function touchButton(parent, text, sz, color, labelPixel, icon = null) {
 	if (icon) place(itemIcon(b, icon, 96), [0.5, 0.5], [0, 0], null, [0.5, 0.5]);
 	else if (text) { const t = pixelText(b, text, labelPixel, T.text); place(t, [0.5, 0.5], [0, t._shift], null, [0.5, 0.5]); }
 	return b;
+}
+
+// TextMeshPro auto-size (PixelUI.Label): a label too long for its box shrinks, down to 60% of its size.
+function fitLabels(root) {
+	root.querySelectorAll('.label').forEach(e => {
+		const inner = e.firstElementChild;
+		if (!inner || !e.clientHeight) return;
+		let size = parseFloat(e.style.fontSize);
+		const min = size * 0.6;
+		while (size > min && inner.offsetHeight > e.clientHeight + 1) { size -= 1; e.style.fontSize = size + 'px'; }
+	});
 }
 
 // ---- Boards ---------------------------------------------------------------------------------------------------

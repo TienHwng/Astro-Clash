@@ -164,6 +164,7 @@ function show(name, push = true) {
 			if (!e) e = [...s.querySelectorAll('.btn')].find(b => b.dataset.label === key);
 			if (e) hot(e, target);
 		}
+		fitLabels(s);
 		document.getElementById('name').textContent = name;
 		fit();
 		holder.style.opacity = 1;
@@ -185,7 +186,7 @@ document.getElementById('restart').onclick = flowSelect.onchange;
 document.getElementById('back').onclick = () => { if (trail.length > 1) go('<'); };
 document.getElementById('hotBtn').onclick = () => document.body.classList.toggle('show-hot');
 window.addEventListener('resize', fit);
-document.fonts.ready.then(() => show(FLOWS[0][1]));
+document.fonts.load('40px VT323').then(() => show(FLOWS[0][1]));
 </script>
 </body>
 </html>

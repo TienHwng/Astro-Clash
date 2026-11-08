@@ -29,6 +29,7 @@ for (const b of boards.filter(b => !wanted.length || wanted.includes(b.id))) {
 	await page.setViewport({ width: 8000, height: 1000, deviceScaleFactor: SCALE });
 	await page.goto(url, { waitUntil: 'load' });
 	await page.evaluate(() => document.fonts.ready);
+	if (!b.file) await page.waitForFunction('window.__fitted === true');
 	const box = await page.$eval('#board', e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; });
 	await page.setViewport({ width: Math.ceil(box.width), height: Math.ceil(box.height), deviceScaleFactor: SCALE });
 	const out = path.join(here, '../figures', b.figure + '.png');

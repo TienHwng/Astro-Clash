@@ -769,7 +769,7 @@ The hi-fi mockups are frames built from the components of Figure 6.8, one frame 
 
 ![Mockup frames of SCR-19 (task DRW-19)](../../report/a01/figures/fig-6-27-mockup-scr-19-lan-room.png)
 
-`TODO(team)`: Khôi exports each board (all frames of one screen side by side) as `docs/report/a01/figures/fig-6-<n>-mockup-scr-<nn>-<word>.png` under the names above (task DRW-19), then runs the checks of section 6.9 on the frames (DRW-21).
+Each board shows all frames of one screen side by side. `node export.mjs` writes them under the names above; `node audit.mjs` runs the checks of section 6.9 on the frames (section 6.9.7).
 
 ---
 
@@ -830,7 +830,7 @@ A pixel-art game cannot look like a stock Android or iOS app, and players would 
 
 | # | Check | Threshold and source | How Astro Clash meets it | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| A1 | Text contrast | ≥ 4.5:1 (WCAG 2.2 SC 1.4.3, NFR-09) | Every text token on every surface it is used on | Table 6.33 (computed) | Met (computed); DRW-21 re-checks the mockups |
+| A1 | Text contrast | ≥ 4.5:1 (WCAG 2.2 SC 1.4.3, NFR-09) | Every text token on every surface it is used on | Tables 6.33, section 6.9.7 | Met (computed; re-checked on the mockups by DRW-21) |
 | A2 | Non-text contrast: button edges, fields, joystick, HUD | ≥ 3:1 (SC 1.4.11, NFR-09) | Button borders 3.7–11.5:1; HUD and knob pass; field, slider-well and joystick-base edges do not yet | Table 6.34 | Gap: 3 components (section 6.12) |
 | A3 | Touch targets | ≥ 48 dp / 44 pt (lecture; Material; HIG; NFR-09) | Match controls pass; menu buttons do not | Table 6.35 | Gap, proposal O-16 |
 | A4 | Colour-blind-safe player colours | Ship tints distinguishable under protanopia, deuteranopia, tritanopia (NFR-09) | Names on every ship; tints to be recoloured | Table 6.36 | Gap, proposal O-17 |
@@ -909,9 +909,20 @@ Each ship has one of six tints (`ShipSkins.Tints`, used for the ship, its bullet
 
 Today blue and purple look the same to about 1 in 12 men (red-green colour blindness), and green and teal are close for tritanopes. **Proposal O-17** (open until the team decides) keeps red and grey and recolours the other four ship sprites to the set above, built from the Okabe–Ito colour-blind-safe palette and lightened for the dark floor; every pair then stays at least 12 apart under all three simulations and above 5:1 against the floor. NFR-09 in chapter 3 speaks of "8 player colours"; with 6 skins, its wording would become "the 6 ship tints, with names on every ship" (decided with O-17).
 
+**Re-check on the mockups (task DRW-21, 2026-11-08).** `docs/report/a01/mockups/audit.mjs` recomputed Table 6.36 independently: today's tints 3.8 (protanopia), 2.6 (deuteranopia), 5.5 (tritanopia); proposal O-17 12.2, 14.8, 12.7. The small differences from the table are rounding; the conclusion is the same.
+
 ### 6.9.5 One-handed and left-handed play
 
 The game needs two thumbs, so "one-handed" here means the menus: every menu action can be done with one thumb with a single tap (no swipe-only or long-press-only action; sliders also move by tapping on their track). In the match, DASH and POWER also work with a plain tap, so their drag-to-aim is never required; only the aim joystick needs a drag, which WCAG 2.2 SC 2.5.7 Dragging Movements allows because aiming by drag is essential to the game. For left-handed players HAND = LEFT mirrors the whole control layout, and CONTROLS LAYOUT lets any player drag each control where their thumb rests; positions are saved per device.
+
+### 6.9.7 Accessibility check on the mockups
+
+Task DRW-21 ran the checks on the rendered mockups with a script (`docs/report/a01/mockups/audit.mjs`, WCAG 2.2 formula) instead of on the token list alone, reading every label and control that is on top in all 18 boards. It covers the mockups, not the build, and was not repeated with an outside tool.
+
+- **Text contrast.** The first run found three pairs under 4.5:1 that the token table could not show, because they sit on tinted fills: the muted map description on the selected map card (2.75), LOSS in `color.danger` on a history row (3.25) and the cyan own name on the highlighted leaderboard row (4.43). The mockups now use `color.on-surface`, `#FF8080` and a weaker row tint. The map card exists in the build, which must make the same change in A02.
+- **Non-text contrast.** Field, slider-well and joystick-base borders use `color.on-surface-muted`, as Table 6.34 requires. The build still uses `color.border` until A02.
+- **Layout.** No text overflows its box after auto-size, and no two match controls overlap, including left-handed at 130%.
+- **Touch targets.** The mockups keep today's button heights (50–110 units, 17–37 dp), so every menu button still fails 48 dp, as Table 6.35 says; the match controls pass (57–104 dp). This stays open until proposal O-16 is decided.
 
 ### 6.9.6 Known limits and what the game does instead
 
