@@ -636,7 +636,7 @@ const SCREENS = [
 		{ name: 'SCR-06 / Rooms found', build: s => { browseView(lobbyBase(s), {}); return lanDialog(s, { address: '192.168.1.14',
 			rooms: [{ host: 'khoi', details: '1 player   ·   Quick Match 90s  -  no bots' }, { host: 'Linh', details: '2 players + 1 bots   ·   Classic  -  1 normal bot' }] }); } },
 		{ name: 'SCR-06 / Looking for rooms (address with the network part)', build: s => { browseView(lobbyBase(s), {}); return lanDialog(s, {}); } },
-		{ name: 'SCR-06 / Error message', build: s => { browseView(lobbyBase(s), {}); return lanDialog(s, { address: '192.168.1.20',
+		{ name: 'SCR-06 / Error message', build: s => { browseView(lobbyBase(s), {}); return lanDialog(s, { address: '192.168.1.20', rooms: [{ host: 'khoi', details: '1 player   ·   Quick Match 90s  -  no bots' }],
 			status: 'Could not reach the host. Check the IP and that both devices are on the same Wi-Fi.' }); } },
 	] },
 	{ id: '07', figure: 'fig-6-15-mockup-scr-07-ship', title: 'SCR-07 Ship skin picker', frames: [

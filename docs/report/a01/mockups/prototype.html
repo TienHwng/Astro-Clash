@@ -47,7 +47,7 @@ SCREENS.forEach(sc => sc.frames.forEach(f => frames[f.name] = f));
 
 // frame -> { button key in the object its build() returns, or a button label : target }.
 // Targets: a frame name; '<' back to the screen that opened this one; '<<' back two steps (a window that closed
-// its opener, like the control hints opened from Settings); '<!PREFIX' back past every frame starting with PREFIX.
+// its opener); '<@PREFIX' back to the newest frame of that screen; '<!PREFIX' back past every frame starting with PREFIX.
 // `auto` moves on by itself after a moment (launch, countdown, deleting); `any` is a tap anywhere.
 const LINKS = {
 	'SCR-01 / First launch (welcome)': { practiceFirst: 'SCR-05 / Practice with START (Planned)', later: 'SCR-01 / Default' },
@@ -62,7 +62,7 @@ const LINKS = {
 	'SCR-02 / List': { quick: 'SCR-04 / Host with players and bots', lan: 'SCR-06 / Rooms found', back: 'SCR-01 / Default', create: 'SCR-03 / Default', powerUps: 'SCR-16 / Default', ship: 'SCR-07 / Default with selection', map: 'SCR-08 / Host', settings: 'SCR-14 / Over the lobby', rows: 'SCR-04 / Guest view' },
 	'SCR-02 / Empty': { create: 'SCR-03 / Default', quick: 'SCR-04 / Host alone', lan: 'SCR-06 / Looking for rooms (address with the network part)', back: 'SCR-01 / Default', settings: 'SCR-14 / Over the lobby' },
 	'SCR-03 / Default': { create: 'SCR-04 / Host alone', cancel: '<' },
-	'SCR-04 / Host alone': { matchSettings: 'SCR-05 / Room (host)', start: 'SCR-09 / LAUNCHING', leave: '<!SCR-0' },
+	'SCR-04 / Host alone': { matchSettings: 'SCR-05 / Room (host)', start: 'SCR-09 / LAUNCHING', leave: '<@SCR-02' },
 	'SCR-04 / Host with players and bots': { matchSettings: 'SCR-05 / Room (host)', start: 'SCR-09 / LAUNCHING', leave: '<' },
 	'SCR-04 / Guest view': { matchSettings: 'SCR-05 / Room (guest, read-only)', leave: '<' },
 	'SCR-05 / Room (host)': { done: '<' },
@@ -144,6 +144,14 @@ function fit() {
 // Resolve a back target against the trail (the frames shown so far, newest last).
 function resolve(target) {
 	if (!target.startsWith('<')) return { name: target, push: true };
+	if (target.startsWith('<@')) {
+		// Back to the newest frame of that screen, however many windows are in between.
+		const prefix = target.slice(2);
+		const at = trail.map(n => n.startsWith(prefix)).lastIndexOf(true);
+		if (at < 0) return { name: 'SCR-02 / List', push: true };
+		trail.splice(at + 1);
+		return { name: trail[at], push: false };
+	}
 	let n = target === '<<' ? 2 : 1;
 	if (target.startsWith('<!')) {
 		const prefix = target.slice(2);
