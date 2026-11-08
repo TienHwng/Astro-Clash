@@ -42,7 +42,7 @@ Settled with Hwng on 2026-11-02 and recorded in `docs/en/decisions.md`:
 
 5. Open items O-1–O-8 below are **decided as suggested**, and O-9 is decided as **Android 8.0 (API 26)** (Hwng, 2026-11-02; rows in `docs/en/decisions.md`).
 
-## 3. Docs-vs-Code Items (decided 2026-11-02; O-13–O-15 on 2026-11-03; O-16–O-17 open)
+## 3. Docs-vs-Code Items (decided 2026-11-02; O-13–O-15 on 2026-11-03; O-16–O-17 on 2026-11-08, built in A02)
 
 Kept for the record: each conflict found while building this outline and how it was settled. The "Decision" column is final; chapters follow it.
 
@@ -63,8 +63,8 @@ Kept for the record: each conflict found while building this outline and how it 
 | O-13 | Loading scene: `LoadingSceneControl` (added 2026-01-21) shows a timed 3 s progress bar, then loads `GameScene`, which is disabled in Build Settings; a merge on 2026-01-23 removed the only call to it, so Practice, LAN and Online load the map directly behind the `LobbyScreen` launch overlay, which already shows a tip | `LoadingSceneControl.cs`, `GameSessionManager.cs`, `EditorBuildSettings` | **Remove** `LoadingScene` and `LoadingSceneControl`; the launch overlay is SCR-09 (Hwng, 2026-11-03; done in the Editor the same day) | Ch2, Ch4 |
 | O-14 | Deleting the profile: chapter 3 Table 3.9 (Data safety) promised that a player can delete their data, but no endpoint or FR did it | Chapter 3 section 3.6.2 | **Keep the promise**: new FR-33 (Must) DELETE ONLINE DATA in Settings, endpoint API-09 (Hwng, 2026-11-03) | Ch2, Ch3, Ch5 |
 | O-15 | Match ID: SD-4 had each phone generate its own match ID, so one match of 4 players became 4 unrelated matches on the backend | Chapter 4 SD-4; chapter 5 ERD | **The host generates one UUID per match** and sends it in `MatchState` (API-20); each phone still uploads only its own result, keyed by (match ID, player) (Hwng, 2026-11-03) | Ch4, Ch5 |
-| O-16 | Touch targets: NFR-09 promises ≥ 48 dp, but at the 360 dp design floor (3 reference units per dp) menu buttons are 64–110 units = 21–37 dp tall, DASH/POWER at 80% size 45 dp, captions 24–28 units ≈ 10 sp | `PixelUI.Button` callers, `MobileControls`, chapter 6 Table 6.35 | **Proposal, awaiting Hwng:** keep 48 dp / 12 sp; hit area ≥ 144 units via raycast padding, visible frame ≥ 112, centre pitch ≥ 144, captions ≥ 30, PixelFont ≥ p 4 | Ch3, Ch6 |
-| O-17 | Ship tints: blue and purple ships differ by CIEDE2000 2.7 under deuteranopia (3.8 protanopia), green–teal 5.4 under tritanopia; NFR-09 says "8 player colours" but there are 6 skins | `ShipSkins.Tints`, `Ships.png`, chapter 6 Table 6.36 | **Proposal, awaiting Hwng:** recolour 4 sprites to red, yellow, green, pink, blue, grey (min 12.0 under all simulations); NFR-09 reworded to "the 6 ship tints, with the pilot name on every ship" | Ch3, Ch6 |
+| O-16 | Touch targets: NFR-09 promises ≥ 48 dp, but at the 360 dp design floor (3 reference units per dp) menu buttons are 64–110 units = 21–37 dp tall, DASH/POWER at 80% size 45 dp, captions 24–28 units ≈ 10 sp | `PixelUI.Button` callers, `MobileControls`, chapter 6 Table 6.35 | **Decided 2026-11-08, built in A02:** keep 48 dp / 12 sp; hit area ≥ 144 units via raycast padding, visible frame ≥ 112, centre pitch ≥ 144, captions ≥ 30, PixelFont ≥ p 4 | Ch3, Ch6 |
+| O-17 | Ship tints: blue and purple ships differ by CIEDE2000 2.7 under deuteranopia (3.8 protanopia), green–teal 5.4 under tritanopia; NFR-09 says "8 player colours" but there are 6 skins | `ShipSkins.Tints`, `Ships.png`, chapter 6 Table 6.36 | **Decided 2026-11-08, built in A02:** recolour 4 sprites to red, yellow, green, pink, blue, grey (min 12.0 under all simulations); NFR-09 reworded to "the 6 ship tints, with the pilot name on every ship" | Ch3, Ch6 |
 
 ## 4. Master ID Tables
 
@@ -422,8 +422,8 @@ Every Must below is Partial or Planned, so A02 criterion 2.1 fails if it is not 
 | DELETE ONLINE DATA in Settings with a confirmation (O-14) | FR-33 | Small |
 | Match history screen with loading/empty/error states | FR-26 | Medium |
 | UI fixes of chapter 6 section 6.12: input, slider and joystick borders to 3:1; lobby offline state; HISTORY / LEADERBOARD buttons; result sync line, button order and victory/defeat sounds; hint for a room with only the host | NFR-09, NFR-13, FR-06, FR-18, FR-25–FR-27 | Small each |
-| If O-16 is accepted: menu touch targets and caption sizes | NFR-09 | Medium |
-| If O-17 is accepted: recolour 4 ship sprites and their tints | NFR-09 | Medium (art) |
+| O-16: menu touch targets and caption sizes | NFR-09 | Medium |
+| O-17: recolour 4 ship sprites and their tints | NFR-09 | Medium (art) |
 | Fix the README build instructions (the A02 build gate) | NFR-08 | Small |
 | ~~Merge the LAN room finder and waiting room (`60f1dfa`) into `dev`~~ **Done 2026-11-04** (PR #5, merge commit `e92f092`) | FR-05, FR-06, FR-11 | Small |
 
@@ -451,6 +451,6 @@ Chapter 7 (section 7.4, Table 7.10) is the version of this list that the report 
 | 1.6 | Consistent hi-fi mockups following Material/HIG | 6.4, 6.6, 6.8 | Tokens, frame list and Material/HIG mapping written; images `TODO(team)` Figma (DRW-18, DRW-19) |
 | 1.6 | Loading/empty/error states | 6.5 | Written (all 19 screens) |
 | 1.6 | Clickable prototype | 6.7 | Six flows specified; link `TODO(team)` (DRW-20) |
-| 1.6 | Accessibility considered | 6.9, NFR-09 | Written; computed contrast and colour-blind checks; O-16, O-17 open |
+| 1.6 | Accessibility considered | 6.9, NFR-09 | Written; computed contrast and colour-blind checks; O-16, O-17 decided for A02 |
 | 1.7 | Requirement → use case → screen → component matrix | 7.1, Table 4.1 columns | Written (`ch7-traceability.md`, 2026-11-04): Tables 7.1–7.5, links checked both ways |
-| 1.7 | Consistent, professional presentation | Section 1 settings, 7.2, 7.3, front matter | Written: 12 checks, 32 defects fixed in their chapters, glossary; O-16, O-17 open |
+| 1.7 | Consistent, professional presentation | Section 1 settings, 7.2, 7.3, front matter | Written: 12 checks, 32 defects fixed in their chapters, glossary |

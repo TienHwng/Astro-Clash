@@ -1,13 +1,13 @@
 # Chapter 6 — UI/UX and Mockups
 
 > A01 specification, criterion 1.6 (15 points). Written with `/a01-chapter 6` on 2026-11-04 against the code on `feat/a01-outline` (based on `dev` at `f3f280d`). Every colour, size, label, message and timing below was read from `Assets/_Project/Scripts/UI/` (`PixelUI`, `PixelFont`, `LobbyScreen`, `MainMenu`, `MatchHud`, `MobileControls`, `SettingsPanel`, `GameMenu` and the others named in each table); Planned screens and states follow chapters 2 and 5.
-> IDs come from the master tables in `outline.md` (SCR-01–SCR-19; SCR-09 is the launch screen since decision O-13; SCR-14 carries DELETE ONLINE DATA, FR-33). SCR-19 (LAN room) was added on 2026-11-04, when Khôi's LAN commit `60f1dfa` replaced typing an IP and port with a room finder and a waiting room; sections 6.1, 6.2.3, 6.5, 6.6 and 6.9.3 follow that code. Two new docs-vs-code items found while writing are listed as proposals O-16 (touch targets and text sizes) and O-17 (ship tints) in `outline.md` and `decisions.md`; until the user confirms them this chapter states the suggested option and marks it "proposal".
+> IDs come from the master tables in `outline.md` (SCR-01–SCR-19; SCR-09 is the launch screen since decision O-13; SCR-14 carries DELETE ONLINE DATA, FR-33). SCR-19 (LAN room) was added on 2026-11-04, when Khôi's LAN commit `60f1dfa` replaced typing an IP and port with a room finder and a waiting room; sections 6.1, 6.2.3, 6.5, 6.6 and 6.9.3 follow that code. Two new docs-vs-code items found while writing are listed as decisions O-16 (touch targets and text sizes) and O-17 (ship tints) in `outline.md` and `decisions.md`; both were decided on 2026-11-08 for A02.
 > Contrast ratios and colour distances in sections 6.4 and 6.9 were computed by the agent from the hex tokens with the WCAG 2.2 relative-luminance formula, the Machado et al. (2009) colour-vision-deficiency matrices and CIEDE2000; task DRW-21 re-checks them on the mockups with WebAIM and a Figma simulator. Mockup images, the prototype link, the lo-fi photos and the usability results are `TODO(team)`.
 > **A02 is accepted against this chapter** under criterion 2.3 (matches the mockups, handles loading/empty/error states, works across screen sizes).
 
 This chapter specifies what the player sees and touches. Section 6.1 lays out the information architecture: every screen, how it is reached and how it is left. Section 6.2 draws the user flows from launch to the end of a match, including every error branch. Section 6.3 records the low-fidelity stage. Section 6.4 is the design system: units, colour, type, spacing and motion tokens and the states of every component. Section 6.5 specifies each of the 19 screens with its loading, empty and error states. Sections 6.6 and 6.7 hold the high-fidelity mockups and the clickable prototype. Section 6.8 maps the design to Material Design 3 and Apple's Human Interface Guidelines, and says where pixel art deviates and why. Section 6.9 is the accessibility checklist, section 6.10 the micro-interactions that give the game its feel, section 6.11 the usability evaluation, and section 6.12 lists where today's UI differs from this design.
 
-**Status words.** *Built* = works on `dev`; *Partial* = exists but differs from this design; *Planned* = not in code yet; *Proposal* = depends on O-16 or O-17, which the team has not decided yet.
+**Status words.** *Built* = works on `dev`; *Partial* = exists but differs from this design; *Planned* = not in code yet; *Decided for A02* = decided in O-16 or O-17 (2026-11-08) and built in A02; the build and the mockups still show today's values.
 
 ---
 
@@ -297,7 +297,7 @@ flowchart TD
 
 ## 6.3 Low-Fidelity Stage
 
-Most screens already exist in the build, so the low-fidelity stage is used where layout is still open: the Planned screens (SCR-17 history, SCR-18 leaderboard, the Practice setup in SCR-05, the DELETE ONLINE DATA confirmation) and the menus that must grow to meet the touch-target rule of section 6.9 (proposal O-16). Following the lecture, each is drawn in two or three quick layouts, the team picks one, and only that one is drawn in Figma. The wireframes are grey boxes on a 16:9 landscape frame, with no colour, font or art, so the choice is about layout only. They were drawn digitally with an AI assistant from the screen specifications of section 6.5 and reviewed by Khôi, who confirmed each choice (Appendix A). For the match HUD the equivalent of a wireframe is the greybox: the HUD is already playable, so its layout is judged in a real match on a phone.
+Most screens already exist in the build, so the low-fidelity stage is used where layout is still open: the Planned screens (SCR-17 history, SCR-18 leaderboard, the Practice setup in SCR-05, the DELETE ONLINE DATA confirmation) and the menus that must grow to meet the touch-target rule of section 6.9 (decision O-16). Following the lecture, each is drawn in two or three quick layouts, the team picks one, and only that one is drawn in Figma. The wireframes are grey boxes on a 16:9 landscape frame, with no colour, font or art, so the choice is about layout only. They were drawn digitally with an AI assistant from the screen specifications of section 6.5 and reviewed by Khôi, who confirmed each choice (Appendix A). For the match HUD the equivalent of a wireframe is the greybox: the HUD is already playable, so its layout is judged in a real match on a phone.
 
 **Figure 6.7 — Low-fidelity wireframes of the key screens** (task DRW-17: title screen with the new row, Practice setup, SCR-17, SCR-18, delete confirmation; three variants each, the chosen one in a thick frame)
 
@@ -358,7 +358,7 @@ The palette is 14 colours, all from `PixelUI` (the 16–32 colour limit of the a
 | `color.special` | `#7B52C9` | `PixelUI.Purple` | Learning and options: TUTORIAL, POWER-UPS, MATCH SETTINGS, private room | Tertiary container |
 | `color.scrim` | black at 70% (85% for HOST LEFT) | `PixelUI.Dim` | Behind every window | Scrim |
 
-Player identity colours are separate tokens: own name `color.accent-cyan`, other players white `#FFFFFF` on the ship, `#FF8080` in the kill feed, bots grey; and the six ship tints of `ShipSkins` (section 6.9.4, proposal O-17).
+Player identity colours are separate tokens: own name `color.accent-cyan`, other players white `#FFFFFF` on the ship, `#FF8080` in the kill feed, bots grey; and the six ship tints of `ShipSkins` (section 6.9.4, decision O-17).
 
 ### 6.4.3 Type tokens
 
@@ -373,12 +373,12 @@ A PixelFont size is given as the *pixel size* p (units per font pixel); its capi
 | `type.display` | PixelFont, yellow→orange gradient | p = 17 | caps 119 units | 40 sp | Logo | ASTRO CLASH |
 | `type.headline` | PixelFont | p = 11 | caps 77 units | 26 sp | Result title, countdown (p = 22) | YOU WIN!, TIME UP |
 | `type.title` | PixelFont | p = 6–8 | caps 42–56 units | 14–19 sp | Window and screen titles | LOBBY, SETTINGS |
-| `type.label` | PixelFont, white on the button fill | p = 4–6 (buttons shrink to 2 to fit; floor 4 for text the player must read, proposal O-16) | caps 28–42 units | 13–20 sp | Buttons, row labels, HUD labels | PLAY, HP, DASH |
+| `type.label` | PixelFont, white on the button fill | p = 4–6 (buttons shrink to 2 to fit; floor 4 for text the player must read, decision O-16) | caps 28–42 units | 13–20 sp | Buttons, row labels, HUD labels | PLAY, HP, DASH |
 | `type.body-large` | VT323 | 34–44 | 41–53 units drawn | 14–18 sp | Names, room name, messages in windows | "What should we call you?" |
-| `type.body` | VT323 | 32–38 (floor 32, proposal O-16) | 38–46 units drawn | 13–15 sp | Scoreboard, list rows, tips | "No open lobbies yet. Create one!" |
+| `type.body` | VT323 | 32–38 (floor 32, decision O-16) | 38–46 units drawn | 13–15 sp | Scoreboard, list rows, tips | "No open lobbies yet. Create one!" |
 | `type.caption` | VT323, `color.on-surface-muted` | 30 (24–28 today) | 36 units drawn | 12 sp | Notes, footers, hints | "The host picks the map" |
 
-The floor of 12 sp for any text is Material 3's Body Small size. Today's captions at 24–28 (about 10–11 sp at the floor) and the two PixelFont lines at p = 3 ("TAP ANYWHERE TO CLOSE", "SHOW") are below it; they grow under proposal O-16 (section 6.12).
+The floor of 12 sp for any text is Material 3's Body Small size. Today's captions at 24–28 (about 10–11 sp at the floor) and the two PixelFont lines at p = 3 ("TAP ANYWHERE TO CLOSE", "SHOW") are below it; they grow under decision O-16 (section 6.12).
 
 ### 6.4.4 Spacing, shape, elevation and motion
 
@@ -389,9 +389,9 @@ The floor of 12 sp for any text is Material 3's Body Small size. Today's caption
 | `space.unit` | 8 units (2 art pixels) | `PixelUI.PixelScale` = 4 | Every margin, gap and size is a multiple of 8 |
 | `space.window-padding` | 16 / 32 units | `PixelUI.Window` (title bar inset 16, side inset 32) | Content starts below the 84-unit title bar |
 | `space.screen-margin` | 30–80 units inside the safe area | `LobbyScreen` (30), `MobileControls.Margin` (80) | Controls never touch the safe-area edge |
-| `size.target-min` | **144 × 144 units hit area** (48 dp at the floor) | NFR-09, Material 48 dp, HIG 44 pt | Proposal O-16: the visible frame may be smaller (≥ 112 units tall) if transparent padding (`Graphic.raycastPadding`) brings the hit area to 144; centres of neighbouring targets ≥ 144 apart |
-| `size.button` | Primary 144 tall (proposal O-16; 88–110 today); window buttons 112 visual + padding (80–100 today) | `PixelUI.Button` callers | Width fits the longest translation; the label shrinks before it overflows |
-| `size.control` | Joystick 320, FIRE 240, DASH and POWER 170, × button size 0.8–1.3 | `MobileControls` constants, `GameSettings.ControlScale` | Hit area never below 144 at any button size (proposal O-16) |
+| `size.target-min` | **144 × 144 units hit area** (48 dp at the floor) | NFR-09, Material 48 dp, HIG 44 pt | Decision O-16 (A02): the visible frame may be smaller (≥ 112 units tall) if transparent padding (`Graphic.raycastPadding`) brings the hit area to 144; centres of neighbouring targets ≥ 144 apart |
+| `size.button` | Primary 144 tall (decision O-16; 88–110 today); window buttons 112 visual + padding (80–100 today) | `PixelUI.Button` callers | Width fits the longest translation; the label shrinks before it overflows |
+| `size.control` | Joystick 320, FIRE 240, DASH and POWER 170, × button size 0.8–1.3 | `MobileControls` constants, `GameSettings.ControlScale` | Hit area never below 144 at any button size (decision O-16) |
 | `shape.frame` | Pixel frame with clipped corners, 1-art-pixel border, light bevel (+25% white) top-left and dark bevel (−35%) bottom-right | `PixelUI.FrameSprite` | Every window, card, button and field uses it |
 | `elevation.raised` | Bevel shown | `FrameSprite(raised: true)` | Buttons at rest; pressing removes the bevel, so the button looks pushed in |
 | `elevation.modal` | `color.scrim` behind the window | `PixelUI.Dim` | Every window that blocks the screen behind it |
@@ -802,7 +802,7 @@ A pixel-art game cannot look like a stock Android or iOS app, and players would 
 
 | Guideline (source) | How Astro Clash applies it | Where | Deviation and reason |
 | --- | --- | --- | --- |
-| Touch targets 48 × 48 dp (Material) / 44 × 44 pt (HIG) | `size.target-min` = 144 units hit area at the 360 dp floor | Every button, field and control | Today's menu buttons are 21–37 dp tall: gap, proposal O-16 (section 6.9.3) |
+| Touch targets 48 × 48 dp (Material) / 44 × 44 pt (HIG) | `size.target-min` = 144 units hit area at the 360 dp floor | Every button, field and control | Today's menu buttons are 21–37 dp tall: gap, decision O-16 (section 6.9.3) |
 | Colour roles and contrast (Material colour system) | 14 tokens with one role each (Table 6.5); text ≥ 4.5:1 | All | No light theme: a dark space game; the dark palette meets the contrast rules on its own |
 | Typography scale (Material type scale; HIG Dynamic Type) | Named type tokens with an sp floor of 12 sp (Table 6.6) | All | Pixel fonts instead of Roboto / San Francisco for the art style; VT323 for any text with Vietnamese; no Dynamic Type (section 6.9.6) |
 | Dialogs: scrim, title, short content, actions at the bottom; dismiss on the left, confirm on the right (Material dialogs; HIG alerts) | `PixelUI.Window` with scrim and title bar; CANCEL left, CREATE / DELETE right | SCR-03, SCR-06, SCR-14 confirmation | Result window puts LEAVE on the right: gap (section 6.12) |
@@ -832,8 +832,8 @@ A pixel-art game cannot look like a stock Android or iOS app, and players would 
 | --- | --- | --- | --- | --- | --- |
 | A1 | Text contrast | ≥ 4.5:1 (WCAG 2.2 SC 1.4.3, NFR-09) | Every text token on every surface it is used on | Table 6.33, section 6.9.7 | Met (computed; re-checked on the mockups by DRW-21) |
 | A2 | Non-text contrast: button edges, fields, joystick, HUD | ≥ 3:1 (SC 1.4.11, NFR-09) | Button borders 3.7–11.5:1; HUD and knob pass; field, slider-well and joystick-base edges do not yet | Table 6.34 | Gap: 3 components (section 6.12) |
-| A3 | Touch targets | ≥ 48 dp / 44 pt (lecture; Material; HIG; NFR-09) | Match controls pass; menu buttons do not | Table 6.35 | Gap, proposal O-16 |
-| A4 | Colour-blind-safe player colours | Ship tints distinguishable under protanopia, deuteranopia, tritanopia (NFR-09) | Names on every ship; tints to be recoloured | Table 6.36 | Gap, proposal O-17 |
+| A3 | Touch targets | ≥ 48 dp / 44 pt (lecture; Material; HIG; NFR-09) | Match controls pass; menu buttons do not | Table 6.35 | Decided (O-16), built in A02 |
+| A4 | Colour-blind-safe player colours | Ship tints distinguishable under protanopia, deuteranopia, tritanopia (NFR-09) | Names on every ship; tints to be recoloured | Table 6.36 | Decided (O-17), built in A02 |
 | A5 | Colour is never the only cue | SC 1.4.1 Use of Color | Result as text (YOU WIN!), health as a count of blocks, own row in cyan and listed by name, kill feed with words, WIN/LOSS as text in history | Screen specs, section 6.5 | Met |
 | A6 | Left-handed layout | NFR-09; lecture | HAND = LEFT mirrors joystick and buttons (AC-28.3); any control can be dragged (CONTROLS LAYOUT) | `MobileControls.SetMirrored`, `LayoutPrefix` | Met (Built) |
 | A7 | Adjustable control size | FR-28 | BUTTONS 80–130% | `GameSettings.ControlScale` | Met (Built); hit area at 80% under O-16 |
@@ -894,7 +894,7 @@ Ratios below were computed from the hex tokens with the WCAG 2.2 relative-lumina
 | Row buttons JOIN, KICK, REMOVE | 64 | 21 | 24 | Fail |
 | LAN room-list JOIN, address JOIN (SCR-06) | 50 / 70 | 17 / 23 | 19 / 26 | Fail |
 
-The match controls, where speed matters most, pass at the default size; nearly every menu button is too short, although all are wide. **Proposal O-16** (open until the team decides): keep NFR-09 at 48 dp and change the menus. Every target gets a hit area of at least 144 × 144 units through transparent padding (`Graphic.raycastPadding`) on a visible frame at least 112 units tall; stacked buttons are spaced so that hit areas do not overlap (centre pitch ≥ 144); list rows grow to 144 units; DASH and POWER keep a 144-unit hit area at any button size, so 80% shrinks only how they look. Lowering the bar instead (for example to WCAG 2.2's 24 px minimum) was not suggested, because the lecture teaches 48 dp and NFR-09 already promises it.
+The match controls, where speed matters most, pass at the default size; nearly every menu button is too short, although all are wide. **Decision O-16** (2026-11-08, built in A02): keep NFR-09 at 48 dp and change the menus. Every target gets a hit area of at least 144 × 144 units through transparent padding (`Graphic.raycastPadding`) on a visible frame at least 112 units tall; stacked buttons are spaced so that hit areas do not overlap (centre pitch ≥ 144); list rows grow to 144 units; DASH and POWER keep a 144-unit hit area at any button size, so 80% shrinks only how they look. Lowering the bar instead (for example to WCAG 2.2's 24 px minimum) was not suggested, because the lecture teaches 48 dp and NFR-09 already promises it.
 
 ### 6.9.4 Colour-blind-safe player colours
 
@@ -905,11 +905,11 @@ Each ship has one of six tints (`ShipSkins.Tints`, used for the ship, its bullet
 | Set | Tints | Normal vision | Protanopia | Deuteranopia | Tritanopia | Contrast with the arena floor |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today | red `#FF5A5A`, green `#5AE07A`, blue `#5A9AFF`, purple `#C07AFF`, teal `#5AE0E6`, grey `#E8ECFF` | 24.0 | **3.8** (blue–purple) | **2.7** (blue–purple) | **5.4** (green–teal) | 5.5–14.3 |
-| Proposal O-17 | red `#FF5A5A`, yellow `#F0E442`, green `#1FBF8F`, pink `#E07AB8`, blue `#3C8CFF`, grey `#E8ECFF` | 23.3 | 12.0 | 14.8 | 12.7 | 5.1–14.3 |
+| Decision O-17 | red `#FF5A5A`, yellow `#F0E442`, green `#1FBF8F`, pink `#E07AB8`, blue `#3C8CFF`, grey `#E8ECFF` | 23.3 | 12.0 | 14.8 | 12.7 | 5.1–14.3 |
 
-Today blue and purple look the same to about 1 in 12 men (red-green colour blindness), and green and teal are close for tritanopes. **Proposal O-17** (open until the team decides) keeps red and grey and recolours the other four ship sprites to the set above, built from the Okabe–Ito colour-blind-safe palette and lightened for the dark floor; every pair then stays at least 12 apart under all three simulations and above 5:1 against the floor. NFR-09 in chapter 3 speaks of "8 player colours"; with 6 skins, its wording would become "the 6 ship tints, with names on every ship" (decided with O-17).
+Today blue and purple look the same to about 1 in 12 men (red-green colour blindness), and green and teal are close for tritanopes. **Decision O-17** (2026-11-08, built in A02) keeps red and grey and recolours the other four ship sprites to the set above, built from the Okabe–Ito colour-blind-safe palette and lightened for the dark floor; every pair then stays at least 12 apart under all three simulations and above 5:1 against the floor. With 6 skins, NFR-09 now reads "the 6 ship tints, with the pilot name on every ship".
 
-**Re-check on the mockups (task DRW-21, 2026-11-08).** `docs/report/a01/mockups/audit.mjs` recomputed Table 6.36 independently: today's tints 3.8 (protanopia), 2.6 (deuteranopia), 5.5 (tritanopia); proposal O-17 12.2, 14.8, 12.7. The small differences from the table are rounding; the conclusion is the same.
+**Re-check on the mockups (task DRW-21, 2026-11-08).** `docs/report/a01/mockups/audit.mjs` recomputed Table 6.36 independently: today's tints 3.8 (protanopia), 2.6 (deuteranopia), 5.5 (tritanopia); decision O-17 12.2, 14.8, 12.7. The small differences from the table are rounding; the conclusion is the same.
 
 ### 6.9.5 One-handed and left-handed play
 
@@ -930,7 +930,7 @@ Task DRW-21 ran the checks on the rendered mockups with a script (`docs/report/a
 - **Text contrast.** The first run found three pairs under 4.5:1 that the token table could not show, because they sit on tinted fills: the muted map description on the selected map card (2.75), LOSS in `color.danger` on a history row (3.25) and the cyan own name on the highlighted leaderboard row (4.43). The mockups now use `color.on-surface`, `#FF8080` and a weaker row tint. The map card exists in the build, which must make the same change in A02.
 - **Non-text contrast.** Field, slider-well and joystick-base borders use `color.on-surface-muted`, as Table 6.34 requires. The build still uses `color.border` until A02.
 - **Layout.** No text overflows its box after auto-size, and no two match controls overlap, including left-handed at 130%.
-- **Touch targets.** The mockups keep today's button heights (50–110 units, 17–37 dp), so every menu button still fails 48 dp, as Table 6.35 says; the match controls pass (57–104 dp). This stays open until proposal O-16 is decided.
+- **Touch targets.** The mockups keep today's button heights (50–110 units, 17–37 dp), so every menu button still fails 48 dp, as Table 6.35 says; the match controls pass (57–104 dp). Decision O-16 closes this in A02. The boards of the affected screens are redrawn then, because rows closer than 144 units must be re-laid out; until that work they show today's sizes.
 
 ---
 
@@ -1001,7 +1001,7 @@ Measures per task: completion rate, time on task, misclicks (taps outside a targ
 
 ## 6.12 Gaps Between Today's UI and This Design
 
-Each row is work committed before A02 and is listed in section 7.4; rows marked O-16 or O-17 depend on the team's decision on that proposal.
+Each row is work committed before A02 and is listed in section 7.4; rows marked O-16 or O-17 follow those decisions of 2026-11-08.
 
 **Table 6.41 — UI gaps to close before A02**
 

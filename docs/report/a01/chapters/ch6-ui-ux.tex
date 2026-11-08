@@ -4,7 +4,7 @@
 
 This chapter specifies what the player sees and touches. Section 6.1 lays out the information architecture: every screen, how it is reached and how it is left. Section 6.2 draws the user flows from launch to the end of a match, including every error branch. Section 6.3 records the low-fidelity stage. Section 6.4 is the design system: units, colour, type, spacing and motion tokens and the states of every component. Section 6.5 specifies each of the 19 screens with its loading, empty and error states. Sections 6.6 and 6.7 hold the high-fidelity mockups and the clickable prototype. Section 6.8 maps the design to Material Design 3 and Apple's Human Interface Guidelines, and says where pixel art deviates and why. Section 6.9 is the accessibility checklist, section 6.10 the micro-interactions that give the game its feel, section 6.11 the usability evaluation, and section 6.12 lists where today's UI differs from this design.
 
-\textbf{Status words.} \emph{Built} = works on \texttt{dev}; \emph{Partial} = exists but differs from this design; \emph{Planned} = not in code yet; \emph{Proposal} = depends on O-16 or O-17, which the team has not decided yet.
+\textbf{Status words.} \emph{Built} = works on \texttt{dev}; \emph{Partial} = exists but differs from this design; \emph{Planned} = not in code yet; \emph{Decided for A02} = decided in O-16 or O-17 (2026-11-08) and built in A02; the build and the mockups still show today's values.
 
 \section{Information Architecture}
 
@@ -141,7 +141,7 @@ UC-18 Bot plays a match & No screen of its own: bots appear in SCR-10 under thei
 
 \section{Low-Fidelity Stage}
 
-Most screens already exist in the build, so the low-fidelity stage is used where layout is still open: the Planned screens (SCR-17 history, SCR-18 leaderboard, the Practice setup in SCR-05, the DELETE ONLINE DATA confirmation) and the menus that must grow to meet the touch-target rule of section 6.9 (proposal O-16). Following the lecture, each is drawn in two or three quick layouts, the team picks one, and only that one is drawn in Figma. The wireframes are grey boxes on a 16:9 landscape frame, with no colour, font or art, so the choice is about layout only. They were drawn digitally with an AI assistant from the screen specifications of section 6.5 and reviewed by Khôi, who confirmed each choice (Appendix A). For the match HUD the equivalent of a wireframe is the greybox: the HUD is already playable, so its layout is judged in a real match on a phone.
+Most screens already exist in the build, so the low-fidelity stage is used where layout is still open: the Planned screens (SCR-17 history, SCR-18 leaderboard, the Practice setup in SCR-05, the DELETE ONLINE DATA confirmation) and the menus that must grow to meet the touch-target rule of section 6.9 (decision O-16). Following the lecture, each is drawn in two or three quick layouts, the team picks one, and only that one is drawn in Figma. The wireframes are grey boxes on a 16:9 landscape frame, with no colour, font or art, so the choice is about layout only. They were drawn digitally with an AI assistant from the screen specifications of section 6.5 and reviewed by Khôi, who confirmed each choice (Appendix A). For the match HUD the equivalent of a wireframe is the greybox: the HUD is already playable, so its layout is judged in a real match on a phone.
 
 \begin{figure}[htbp]
   \centering
@@ -228,7 +228,7 @@ The palette is 14 colours, all from \texttt{Pixel\allowbreak{}UI} (the 16--32 co
 \end{longtable}
 \endgroup
 
-Player identity colours are separate tokens: own name \texttt{color.\allowbreak{}accent-\allowbreak{}cyan}, other players white \texttt{\#FFFFFF} on the ship, \texttt{\#FF8080} in the kill feed, bots grey; and the six ship tints of \texttt{Ship\allowbreak{}Skins} (section 6.9.4, proposal O-17).
+Player identity colours are separate tokens: own name \texttt{color.\allowbreak{}accent-\allowbreak{}cyan}, other players white \texttt{\#FFFFFF} on the ship, \texttt{\#FF8080} in the kill feed, bots grey; and the six ship tints of \texttt{Ship\allowbreak{}Skins} (section 6.9.4, decision O-17).
 
 \subsection{Type tokens}
 
@@ -253,19 +253,19 @@ A PixelFont size is given as the \emph{pixel size} p (units per font pixel); its
 \texttt{type.\allowbreak{}display} & PixelFont, yellow$\rightarrow$orange gradient & p = 17 & caps 119 units & 40 sp & Logo & ASTRO CLASH \\
 \texttt{type.\allowbreak{}headline} & PixelFont & p = 11 & caps 77 units & 26 sp & Result title, countdown (p = 22) & YOU WIN!, TIME UP \\
 \texttt{type.\allowbreak{}title} & PixelFont & p = 6--8 & caps 42--56 units & 14--19 sp & Window and screen titles & LOBBY, SETTINGS \\
-\texttt{type.\allowbreak{}label} & PixelFont, white on the button fill & p = 4--6 (buttons shrink to 2 to fit; floor 4 for text the player must read, proposal O-16) & caps 28--42 units & 13--20 sp & Buttons, row labels, HUD labels & PLAY, HP, DASH \\
+\texttt{type.\allowbreak{}label} & PixelFont, white on the button fill & p = 4--6 (buttons shrink to 2 to fit; floor 4 for text the player must read, decision O-16) & caps 28--42 units & 13--20 sp & Buttons, row labels, HUD labels & PLAY, HP, DASH \\
 \texttt{type.\allowbreak{}body-\allowbreak{}large} & VT323 & 34--44 & 41--53 units drawn & 14--18 sp & Names, room name, messages in windows & ``What should we call you?'' \\
-\texttt{type.\allowbreak{}body} & VT323 & 32--38 (floor 32, proposal O-16) & 38--46 units drawn & 13--15 sp & Scoreboard, list rows, tips & ``No open lobbies yet. Create one!'' \\
+\texttt{type.\allowbreak{}body} & VT323 & 32--38 (floor 32, decision O-16) & 38--46 units drawn & 13--15 sp & Scoreboard, list rows, tips & ``No open lobbies yet. Create one!'' \\
 \texttt{type.\allowbreak{}caption} & VT323, \texttt{color.\allowbreak{}on-\allowbreak{}surface-\allowbreak{}muted} & 30 (24--28 today) & 36 units drawn & 12 sp & Notes, footers, hints & ``The host picks the map'' \\
 \end{longtable}
 \endgroup
 
-The floor of 12 sp for any text is Material 3's Body Small size. Today's captions at 24--28 (about 10--11 sp at the floor) and the two PixelFont lines at p = 3 (``TAP ANYWHERE TO CLOSE'', ``SHOW'') are below it; they grow under proposal O-16 (section 6.12).
+The floor of 12 sp for any text is Material 3's Body Small size. Today's captions at 24--28 (about 10--11 sp at the floor) and the two PixelFont lines at p = 3 (``TAP ANYWHERE TO CLOSE'', ``SHOW'') are below it; they grow under decision O-16 (section 6.12).
 
 \subsection{Spacing, shape, elevation and motion}
 
 \begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.160\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.312\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.202\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.327\linewidth-2\tabcolsep\relax}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.160\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.311\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.202\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.327\linewidth-2\tabcolsep\relax}@{}}
 \caption[Spacing, size, shape and motion tokens]{Spacing, size, shape and motion tokens}\label{tab:6.7} \\
 \toprule
 \textbf{Token} & \textbf{Value} & \textbf{Where it comes from} & \textbf{Rule} \\
@@ -281,9 +281,9 @@ The floor of 12 sp for any text is Material 3's Body Small size. Today's caption
 \texttt{space.\allowbreak{}unit} & 8 units (2 art pixels) & \texttt{Pixel\allowbreak{}UI.\allowbreak{}Pixel\allowbreak{}Scale} = 4 & Every margin, gap and size is a multiple of 8 \\
 \texttt{space.\allowbreak{}window-\allowbreak{}padding} & 16 / 32 units & \texttt{Pixel\allowbreak{}UI.\allowbreak{}Window} (title bar inset 16, side inset 32) & Content starts below the 84-unit title bar \\
 \texttt{space.\allowbreak{}screen-\allowbreak{}margin} & 30--80 units inside the safe area & \texttt{Lobby\allowbreak{}Screen} (30), \texttt{Mobile\allowbreak{}Controls.\allowbreak{}Margin} (80) & Controls never touch the safe-area edge \\
-\texttt{size.\allowbreak{}target-\allowbreak{}min} & \textbf{144 $\times$ 144 units hit area} (48 dp at the floor) & NFR-09, Material 48 dp, HIG 44 pt & Proposal O-16: the visible frame may be smaller ($\ge$ 112 units tall) if transparent padding (\texttt{Graphic.\allowbreak{}raycast\allowbreak{}Padding}) brings the hit area to 144; centres of neighbouring targets $\ge$ 144 apart \\
-\texttt{size.\allowbreak{}button} & Primary 144 tall (proposal O-16; 88--110 today); window buttons 112 visual + padding (80--100 today) & \texttt{Pixel\allowbreak{}UI.\allowbreak{}Button} callers & Width fits the longest translation; the label shrinks before it overflows \\
-\texttt{size.\allowbreak{}control} & Joystick 320, FIRE 240, DASH and POWER 170, $\times$ button size 0.8--1.3 & \texttt{Mobile\allowbreak{}Controls} constants, \texttt{Game\allowbreak{}Settings.\allowbreak{}Control\allowbreak{}Scale} & Hit area never below 144 at any button size (proposal O-16) \\
+\texttt{size.\allowbreak{}target-\allowbreak{}min} & \textbf{144 $\times$ 144 units hit area} (48 dp at the floor) & NFR-09, Material 48 dp, HIG 44 pt & Decision O-16 (A02): the visible frame may be smaller ($\ge$ 112 units tall) if transparent padding (\texttt{Graphic.\allowbreak{}raycast\allowbreak{}Padding}) brings the hit area to 144; centres of neighbouring targets $\ge$ 144 apart \\
+\texttt{size.\allowbreak{}button} & Primary 144 tall (decision O-16; 88--110 today); window buttons 112 visual + padding (80--100 today) & \texttt{Pixel\allowbreak{}UI.\allowbreak{}Button} callers & Width fits the longest translation; the label shrinks before it overflows \\
+\texttt{size.\allowbreak{}control} & Joystick 320, FIRE 240, DASH and POWER 170, $\times$ button size 0.8--1.3 & \texttt{Mobile\allowbreak{}Controls} constants, \texttt{Game\allowbreak{}Settings.\allowbreak{}Control\allowbreak{}Scale} & Hit area never below 144 at any button size (decision O-16) \\
 \texttt{shape.\allowbreak{}frame} & Pixel frame with clipped corners, 1-art-pixel border, light bevel (+25\% white) top-left and dark bevel ($-$35\%) bottom-right & \texttt{Pixel\allowbreak{}UI.\allowbreak{}Frame\allowbreak{}Sprite} & Every window, card, button and field uses it \\
 \texttt{elevation.\allowbreak{}raised} & Bevel shown & \texttt{Frame\allowbreak{}Sprite(raised: true)} & Buttons at rest; pressing removes the bevel, so the button looks pushed in \\
 \texttt{elevation.\allowbreak{}modal} & \texttt{color.\allowbreak{}scrim} behind the window & \texttt{Pixel\allowbreak{}UI.\allowbreak{}Dim} & Every window that blocks the screen behind it \\
@@ -1016,7 +1016,7 @@ A pixel-art game cannot look like a stock Android or iOS app, and players would 
 \endhead
 \bottomrule
 \endlastfoot
-Touch targets 48 $\times$ 48 dp (Material) / 44 $\times$ 44 pt (HIG) & \texttt{size.\allowbreak{}target-\allowbreak{}min} = 144 units hit area at the 360 dp floor & Every button, field and control & Today's menu buttons are 21--37 dp tall: gap, proposal O-16 (section 6.9.3) \\
+Touch targets 48 $\times$ 48 dp (Material) / 44 $\times$ 44 pt (HIG) & \texttt{size.\allowbreak{}target-\allowbreak{}min} = 144 units hit area at the 360 dp floor & Every button, field and control & Today's menu buttons are 21--37 dp tall: gap, decision O-16 (section 6.9.3) \\
 Colour roles and contrast (Material colour system) & 14 tokens with one role each (Table 6.5); text $\ge$ 4.5:1 & All & No light theme: a dark space game; the dark palette meets the contrast rules on its own \\
 Typography scale (Material type scale; HIG Dynamic Type) & Named type tokens with an sp floor of 12 sp (Table 6.6) & All & Pixel fonts instead of Roboto / San Francisco for the art style; VT323 for any text with Vietnamese; no Dynamic Type (section 6.9.6) \\
 Dialogs: scrim, title, short content, actions at the bottom; dismiss on the left, confirm on the right (Material dialogs; HIG alerts) & \texttt{Pixel\allowbreak{}UI.\allowbreak{}Window} with scrim and title bar; CANCEL left, CREATE / DELETE right & SCR-03, SCR-06, SCR-14 confirmation & Result window puts LEAVE on the right: gap (section 6.12) \\
@@ -1056,8 +1056,8 @@ Localisation (Material and HIG writing guidance) & English and Vietnamese for ev
 \endlastfoot
 A1 & Text contrast & $\ge$ 4.5:1 (WCAG 2.2 SC 1.4.3, NFR-09) & Every text token on every surface it is used on & Table 6.33, section 6.9.7 & Met (computed; re-checked on the mockups by DRW-21) \\
 A2 & Non-text contrast: button edges, fields, joystick, HUD & $\ge$ 3:1 (SC 1.4.11, NFR-09) & Button borders 3.7--11.5:1; HUD and knob pass; field, slider-well and joystick-base edges do not yet & Table 6.34 & Gap: 3 components (section 6.12) \\
-A3 & Touch targets & $\ge$ 48 dp / 44 pt (lecture; Material; HIG; NFR-09) & Match controls pass; menu buttons do not & Table 6.35 & Gap, proposal O-16 \\
-A4 & Colour-blind-safe player colours & Ship tints distinguishable under protanopia, deuteranopia, tritanopia (NFR-09) & Names on every ship; tints to be recoloured & Table 6.36 & Gap, proposal O-17 \\
+A3 & Touch targets & $\ge$ 48 dp / 44 pt (lecture; Material; HIG; NFR-09) & Match controls pass; menu buttons do not & Table 6.35 & Decided (O-16), built in A02 \\
+A4 & Colour-blind-safe player colours & Ship tints distinguishable under protanopia, deuteranopia, tritanopia (NFR-09) & Names on every ship; tints to be recoloured & Table 6.36 & Decided (O-17), built in A02 \\
 A5 & Colour is never the only cue & SC 1.4.1 Use of Color & Result as text (YOU WIN!), health as a count of blocks, own row in cyan and listed by name, kill feed with words, WIN/LOSS as text in history & Screen specs, section 6.5 & Met \\
 A6 & Left-handed layout & NFR-09; lecture & HAND = LEFT mirrors joystick and buttons (AC-28.3); any control can be dragged (CONTROLS LAYOUT) & \texttt{Mobile\allowbreak{}Controls.\allowbreak{}Set\allowbreak{}Mirrored}, \texttt{Layout\allowbreak{}Prefix} & Met (Built) \\
 A7 & Adjustable control size & FR-28 & BUTTONS 80--130\% & \texttt{Game\allowbreak{}Settings.\allowbreak{}Control\allowbreak{}Scale} & Met (Built); hit area at 80\% under O-16 \\
@@ -1156,7 +1156,7 @@ LAN room-list JOIN, address JOIN (SCR-06) & 50 / 70 & 17 / 23 & 19 / 26 & Fail \
 \end{longtable}
 \endgroup
 
-The match controls, where speed matters most, pass at the default size; nearly every menu button is too short, although all are wide. \textbf{Proposal O-16} (open until the team decides): keep NFR-09 at 48 dp and change the menus. Every target gets a hit area of at least 144 $\times$ 144 units through transparent padding (\texttt{Graphic.\allowbreak{}raycast\allowbreak{}Padding}) on a visible frame at least 112 units tall; stacked buttons are spaced so that hit areas do not overlap (centre pitch $\ge$ 144); list rows grow to 144 units; DASH and POWER keep a 144-unit hit area at any button size, so 80\% shrinks only how they look. Lowering the bar instead (for example to WCAG 2.2's 24 px minimum) was not suggested, because the lecture teaches 48 dp and NFR-09 already promises it.
+The match controls, where speed matters most, pass at the default size; nearly every menu button is too short, although all are wide. \textbf{Decision O-16} (2026-11-08, built in A02): keep NFR-09 at 48 dp and change the menus. Every target gets a hit area of at least 144 $\times$ 144 units through transparent padding (\texttt{Graphic.\allowbreak{}raycast\allowbreak{}Padding}) on a visible frame at least 112 units tall; stacked buttons are spaced so that hit areas do not overlap (centre pitch $\ge$ 144); list rows grow to 144 units; DASH and POWER keep a 144-unit hit area at any button size, so 80\% shrinks only how they look. Lowering the bar instead (for example to WCAG 2.2's 24 px minimum) was not suggested, because the lecture teaches 48 dp and NFR-09 already promises it.
 
 \subsection{Colour-blind-safe player colours}
 
@@ -1177,13 +1177,13 @@ Each ship has one of six tints (\texttt{Ship\allowbreak{}Skins.\allowbreak{}Tint
 \bottomrule
 \endlastfoot
 Today & red \texttt{\#FF5A5A}, green \texttt{\#5AE07A}, blue \texttt{\#5A9AFF}, purple \texttt{\#C07AFF}, teal \texttt{\#5AE0E6}, grey \texttt{\#E8ECFF} & 24.0 & \textbf{3.8} (blue--purple) & \textbf{2.7} (blue--purple) & \textbf{5.4} (green--teal) & 5.5--14.3 \\
-Proposal O-17 & red \texttt{\#FF5A5A}, yellow \texttt{\#F0E442}, green \texttt{\#1FBF8F}, pink \texttt{\#E07AB8}, blue \texttt{\#3C8CFF}, grey \texttt{\#E8ECFF} & 23.3 & 12.0 & 14.8 & 12.7 & 5.1--14.3 \\
+Decision O-17 & red \texttt{\#FF5A5A}, yellow \texttt{\#F0E442}, green \texttt{\#1FBF8F}, pink \texttt{\#E07AB8}, blue \texttt{\#3C8CFF}, grey \texttt{\#E8ECFF} & 23.3 & 12.0 & 14.8 & 12.7 & 5.1--14.3 \\
 \end{longtable}
 \endgroup
 
-Today blue and purple look the same to about 1 in 12 men (red-green colour blindness), and green and teal are close for tritanopes. \textbf{Proposal O-17} (open until the team decides) keeps red and grey and recolours the other four ship sprites to the set above, built from the Okabe--Ito colour-blind-safe palette and lightened for the dark floor; every pair then stays at least 12 apart under all three simulations and above 5:1 against the floor. NFR-09 in chapter 3 speaks of ``8 player colours''; with 6 skins, its wording would become ``the 6 ship tints, with names on every ship'' (decided with O-17).
+Today blue and purple look the same to about 1 in 12 men (red-green colour blindness), and green and teal are close for tritanopes. \textbf{Decision O-17} (2026-11-08, built in A02) keeps red and grey and recolours the other four ship sprites to the set above, built from the Okabe--Ito colour-blind-safe palette and lightened for the dark floor; every pair then stays at least 12 apart under all three simulations and above 5:1 against the floor. With 6 skins, NFR-09 now reads ``the 6 ship tints, with the pilot name on every ship''.
 
-\textbf{Re-check on the mockups (task DRW-21, 2026-11-08).} \texttt{docs/\allowbreak{}report/\allowbreak{}a01/\allowbreak{}mockups/\allowbreak{}audit.\allowbreak{}mjs} recomputed Table 6.36 independently: today's tints 3.8 (protanopia), 2.6 (deuteranopia), 5.5 (tritanopia); proposal O-17 12.2, 14.8, 12.7. The small differences from the table are rounding; the conclusion is the same.
+\textbf{Re-check on the mockups (task DRW-21, 2026-11-08).} \texttt{docs/\allowbreak{}report/\allowbreak{}a01/\allowbreak{}mockups/\allowbreak{}audit.\allowbreak{}mjs} recomputed Table 6.36 independently: today's tints 3.8 (protanopia), 2.6 (deuteranopia), 5.5 (tritanopia); decision O-17 12.2, 14.8, 12.7. The small differences from the table are rounding; the conclusion is the same.
 
 \subsection{One-handed and left-handed play}
 
@@ -1219,7 +1219,7 @@ Task DRW-21 ran the checks on the rendered mockups with a script (\texttt{docs/\
   \item \textbf{Text contrast.} The first run found three pairs under 4.5:1 that the token table could not show, because they sit on tinted fills: the muted map description on the selected map card (2.75), LOSS in \texttt{color.\allowbreak{}danger} on a history row (3.25) and the cyan own name on the highlighted leaderboard row (4.43). The mockups now use \texttt{color.\allowbreak{}on-\allowbreak{}surface}, \texttt{\#FF8080} and a weaker row tint. The map card exists in the build, which must make the same change in A02.
   \item \textbf{Non-text contrast.} Field, slider-well and joystick-base borders use \texttt{color.\allowbreak{}on-\allowbreak{}surface-\allowbreak{}muted}, as Table 6.34 requires. The build still uses \texttt{color.\allowbreak{}border} until A02.
   \item \textbf{Layout.} No text overflows its box after auto-size, and no two match controls overlap, including left-handed at 130\%.
-  \item \textbf{Touch targets.} The mockups keep today's button heights (50--110 units, 17--37 dp), so every menu button still fails 48 dp, as Table 6.35 says; the match controls pass (57--104 dp). This stays open until proposal O-16 is decided.
+  \item \textbf{Touch targets.} The mockups keep today's button heights (50--110 units, 17--37 dp), so every menu button still fails 48 dp, as Table 6.35 says; the match controls pass (57--104 dp). Decision O-16 closes this in A02. The boards of the affected screens are redrawn then, because rows closer than 144 units must be re-laid out; until that work they show today's sizes.
 \end{itemize}
 
 \section{Micro-Interactions and Game Feel}
@@ -1333,7 +1333,7 @@ U-1 to U-7 & TODO(team) & TODO(team) & TODO(team) & TODO(team) & TODO(team) \\
 
 \section{Gaps Between Today's UI and This Design}
 
-Each row is work committed before A02 and is listed in section 7.4; rows marked O-16 or O-17 depend on the team's decision on that proposal.
+Each row is work committed before A02 and is listed in section 7.4; rows marked O-16 or O-17 follow those decisions of 2026-11-08.
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.224\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.277\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.181\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.140\linewidth-2\tabcolsep\relax}@{}}
