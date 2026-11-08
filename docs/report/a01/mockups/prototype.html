@@ -97,7 +97,8 @@ const LINKS = {
 	'SCR-17 / List with totals': { close: '<!SCR-17' },
 	'SCR-17 / Empty': { practice: 'SCR-05 / Practice with START (Planned)', close: '<!SCR-17' },
 	'SCR-18 / List with own row': { close: '<' },
-	'SCR-10 / Left-handed at 130%': { auto: 'SCR-13 / Default with countdown' },
+	'SCR-10 / Left-handed at 130%': { menu: 'SCR-11 / Online (running)', fire: 'SCR-12 / Win (host), sync line' },
+	'SCR-11 / Practice (paused)': { 'RESUME': '<', 'SETTINGS': 'SCR-14 / In a match', 'CONTROLS LAYOUT': 'SCR-11 / Controls layout editing', 'POWER-UPS': 'SCR-16 / Over the pause menu', 'LEAVE': 'SCR-01 / Default' },
 	'SCR-13 / Default with countdown': { back: 'SCR-02 / List' },
 };
 
@@ -116,6 +117,20 @@ const holder = document.getElementById('holder');
 const flowSelect = document.getElementById('flow');
 FLOWS.forEach(([n], i) => flowSelect.add(new Option(n, i)));
 let trail = [], autoTimer = null;
+let practiceMatch = false;   // true from SCR-09 / PRACTICE until the flow restarts or another match launches
+const P5 = 4;                // index of flow P-5 in FLOWS
+
+// Links that depend on the kind of match: a practice match has no host to lose and leaves to the title screen.
+function linksFor(name) {
+	if (name === 'SCR-09 / PRACTICE') practiceMatch = true;
+	if (name === 'SCR-09 / LAUNCHING') practiceMatch = false;
+	const links = Object.assign({}, LINKS[name] || {});
+	if (practiceMatch && links.menu) links.menu = 'SCR-11 / Practice (paused)';
+	if (!practiceMatch && name.startsWith('SCR-12 / Win')) links['LEAVE'] = 'SCR-02 / List';
+	// Flow P-5 only: after the player switches hands the host is lost.
+	if (name === 'SCR-10 / Left-handed at 130%' && !practiceMatch && Number(flowSelect.value) === P5) links.auto = 'SCR-13 / Default with countdown';
+	return links;
+}
 
 function fit() {
 	const s = holder.firstChild;
@@ -156,7 +171,7 @@ function show(name, push = true) {
 		s._w = f.w || 1920; s._h = f.h || 1080;
 		s.style.width = s._w + 'px'; s.style.height = s._h + 'px';
 		const parts = f.build(s) || {};
-		for (const [key, target] of Object.entries(LINKS[name] || {})) {
+		for (const [key, target] of Object.entries(linksFor(name))) {
 			if (key === 'auto') { autoTimer = setTimeout(() => go(target), 1600); continue; }
 			if (key === 'any') { s.classList.add('hot-screen'); s.addEventListener('click', () => go(target)); continue; }
 			let e = parts[key];
@@ -181,7 +196,7 @@ function hot(e, target) {
 	e.parentElement.appendChild(m);
 }
 
-flowSelect.onchange = () => { trail = []; show(FLOWS[flowSelect.value][1]); };
+flowSelect.onchange = () => { trail = []; practiceMatch = false; show(FLOWS[flowSelect.value][1]); };
 document.getElementById('restart').onclick = flowSelect.onchange;
 document.getElementById('back').onclick = () => { if (trail.length > 1) go('<'); };
 document.getElementById('hotBtn').onclick = () => document.body.classList.toggle('show-hot');
