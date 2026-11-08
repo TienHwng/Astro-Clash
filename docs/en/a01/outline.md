@@ -352,8 +352,8 @@ Game depth: frame budget 16.6 ms, fixed timestep for physics, object pooling and
 | 6.3 Low-fidelity stage | Low-fidelity wireframes of key screens (Figure 6.7) | (process evidence) | Done 2026-11-07 (Khôi, AI-assisted, Appendix A) |
 | 6.4 Design system | Tokens: palette hex values from `PixelUI`, VT323 type scale, 8-unit grid; components and their states (default, pressed, disabled, error, empty) | Consistent hi-fi mockups | — |
 | 6.5 Screen specifications | Per SCR: purpose, elements, actions → FR, loading / empty / error states | Loading/empty/error states | — |
-| 6.6 Hi-fi mockups | One figure per SCR | Consistent hi-fi mockups following Material/HIG | `TODO(team)`: Figma frames (Khôi) |
-| 6.7 Clickable prototype | Link and the flows it covers | Clickable prototype | `TODO(team)`: Figma prototype link (Khôi) |
+| 6.6 Hi-fi mockups | One figure per SCR | Consistent hi-fi mockups following Material/HIG | Done 2026-11-07: HTML boards drawn with the game's UI kit, Figures 6.8–6.27 (Khôi, AI-assisted) |
+| 6.7 Clickable prototype | Link and the flows it covers | Clickable prototype | Done 2026-11-07: `mockups/prototype.html`, https://visionary-froyo-b11846.netlify.app (Khôi, AI-assisted) |
 | 6.8 Material/HIG mapping | Which guideline each pattern follows, and where pixel art deviates and why | Following Material/HIG | — |
 | 6.9 Accessibility | Checklist: text contrast 4.5:1 and non-text contrast 3:1 (WCAG 2.2), touch targets, colour-blind palette, left-handed layout, button size, language; system font scaling and TalkBack labels, which a Unity canvas does not get for free, stated as known limits with the reason and what the game does instead | Accessibility considered | — |
 | 6.10 Micro-interactions and game feel | Trigger → rules → feedback for hits, kills, dash, low ammo; haptics | (supports hi-fi quality) | — |

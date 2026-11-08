@@ -3,7 +3,7 @@
 \chapter{Decision and Change Log}\label{ch:B}
 
 \begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.140\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.382\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.319\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.159\linewidth-2\tabcolsep\relax}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.140\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.380\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.321\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.159\linewidth-2\tabcolsep\relax}@{}}
 \toprule
 \textbf{Date} & \textbf{Decision} & \textbf{Reason} & \textbf{Decided by} \\
 \midrule
@@ -38,7 +38,7 @@
 2026-11-02 & \textbf{Backend provider (O-4): Supabase} (Postgres, Auth, auto REST, Row Level Security) & Free tier, no server to host, anonymous auth built in & Hwng \\
 2026-11-02 & \textbf{Players per match (O-3):} up to 8 ships (players + bots), as in code (\texttt{Lobby\allowbreak{}Manager.\allowbreak{}MAX\_\allowbreak{}PLAYERS = 8}); NFR-01 is measured with 8 ships & Already works; no code change & Hwng \\
 2026-11-02 & \textbf{Power-ups (O-2):} the 7 power-ups in code (Missile, Repair, Shield, Laser, Shockwave, Spread Shot, Black Hole) are Must; Mine and Clone are Won't (design change of commit \texttt{097be2a}) & Built in commit \texttt{097be2a}; the spec follows what is built & Hwng \\
-2026-11-02 & \textbf{Dash (O-1):} a straight 6-unit dash with 3 stamina charges replaces the ArcDash orbit (design change of commit \texttt{097be2a}; class and RPC names \texttt{Arc\allowbreak{}Dash} kept) & Built by Khoi Pham in commit \texttt{097be2a}; the spec follows what is built. \texttt{TODO(team)}: Khoi adds the original design reason & Hwng \\
+2026-11-02 & \textbf{Dash (O-1):} a straight 6-unit dash with 3 stamina charges replaces the ArcDash orbit (design change of commit \texttt{097be2a}; class and RPC names \texttt{Arc\allowbreak{}Dash} kept) & Built by Khoi Pham in commit \texttt{097be2a}; the spec follows what is built. Design reason (Khôi): recoil movement is already hard to control, and an arc dash on top of it would frustrate new players, so the dash goes straight to stay easy to use & Hwng \\
 2026-11-02 & \textbf{Bot AI: the code follows the spec.} The bot becomes an explicit FSM with the six states of \texttt{ai-\allowbreak{}features.\allowbreak{}md} (Roam, Chase, Attack, Evade, Collect, Reload); AI-01 and AI-02, including Evade, are \textbf{Must}. \texttt{Bot\allowbreak{}Brain.\allowbreak{}Think()} (priority list, no Evade) must be rewritten before A02 & The FSM is the AI the lecturer grades and the team explains in the defense; a priority list without dodging is weaker game AI & Hwng \\
 2026-11-02 & \textbf{MoSCoW:} Quick Match, Classic and AI-03 (bots in LAN/Online rooms) are all \textbf{Must} & All three already run on \texttt{feature/\allowbreak{}ios-\allowbreak{}port}, so they can pass A02 acceptance & Hwng \\
 2026-11-02 & \textbf{Official mode names: Quick Match and Classic} (code: \texttt{Match\allowbreak{}Mode.\allowbreak{}Deathmatch}, \texttt{Match\allowbreak{}Mode.\allowbreak{}Rounds}). The UI labels \texttt{DEATHMATCH} / \texttt{ROUNDS} are renamed, and the lobby button \texttt{QUICK MATCH} (join any open room) gets another name (suggested \texttt{QUICK JOIN}) & Keep the names already used in every document & Hwng \\
