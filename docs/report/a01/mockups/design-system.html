@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design system</title>
+<link rel="stylesheet" href="astro-ui.css">
+<script src="data.js"></script>
+<script src="astro-ui.js"></script>
+<style>
+	.sheet { position: relative; width: 3200px; height: 2140px; background: #0B1020; }
+	.h { position: absolute; font: bold 34px Arial, sans-serif; color: #E8ECFF; }
+	.note { position: absolute; font: 22px Arial, sans-serif; color: #8A96B8; }
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<script>
+// Figure 6.8: the tokens of chapter 6 Tables 6.5-6.7 and the component states of Table 6.8, drawn with the same
+// code as the mockups (astro-ui.js), which copies PixelUI.cs and PixelFont.cs.
+const board = document.getElementById('board');
+const s = el(board, 'sheet');
+s._w = 3200; s._h = 2140;
+const at = (e, x, y, w, h) => { e.style.position = 'absolute'; e.style.left = x + 'px'; e.style.top = y + 'px';
+	if (w) { e.style.width = w + 'px'; e._w = w; } if (h) { e.style.height = h + 'px'; e._h = h; } return e; };
+const heading = (text, x, y) => { const e = el(s, 'h'); e.textContent = text; return at(e, x, y); };
+const note = (text, x, y, w = 600) => { const e = el(s, 'note'); e.textContent = text; return at(e, x, y, w); };
+
+// ---- Colour -----------------------------------------------------------------------------------------------------
+heading('Colour tokens', 60, 40);
+const colours = [
+	['color.background', T.background], ['color.surface', T.surface], ['color.surface-raised', T.surfaceRaised],
+	['color.edge', T.edge], ['color.border', T.border], ['color.on-surface', T.text], ['color.on-surface-muted', T.muted],
+	['color.accent-cyan', T.cyan], ['color.accent-yellow', T.yellow], ['color.accent-orange', T.orange],
+	['color.success', T.green], ['color.danger', T.red], ['color.info', T.blue], ['color.special', T.purple],
+];
+colours.forEach(([name, hex], i) => {
+	const x = 60 + (i % 7) * 220, y = 110 + Math.floor(i / 7) * 220;
+	const sw = at(el(s), x, y, 180, 120);
+	sw.style.background = hex; sw.style.outline = '2px solid #3C4A70';
+	note(name, x, y + 130, 210).style.color = '#E8ECFF';
+	note(hex, x, y + 186, 200);
+});
+const scrim = at(el(s), 60 + 0 * 220, 550, 180, 120);
+scrim.style.background = 'linear-gradient(45deg, #4FC3E6 25%, transparent 25%, transparent 75%, #4FC3E6 75%), #FFD166';
+scrim.style.backgroundSize = '30px 30px';
+const scrimTop = at(el(s), 60, 550, 180, 120); scrimTop.style.background = T.scrim;
+note('color.scrim', 60, 680, 210).style.color = '#E8ECFF'; note('black 70% (85% HOST LEFT)', 60, 708, 220);
+
+// ---- Type -------------------------------------------------------------------------------------------------------
+heading('Type tokens', 1640, 40);
+const typeRows = [
+	['type.display', 'PixelFont p17, yellow to orange', () => pixelText(s, 'ASTRO', 12, T.yellow, T.orange)],
+	['type.headline', 'PixelFont p11', () => pixelText(s, 'YOU WIN!', 11, T.yellow, T.green)],
+	['type.title', 'PixelFont p6-8', () => pixelText(s, 'SETTINGS', 6, T.yellow, T.orange)],
+	['type.label', 'PixelFont p4-6, white', () => pixelText(s, 'PLAY AGAIN', 5, T.text)],
+	['type.body-large', 'VT323 34-44', () => label(s, 'What should we call you?', 40, T.text, 'left')],
+	['type.body', 'VT323 32-38', () => label(s, 'No open lobbies yet. Create one!', 34, T.text, 'left')],
+	['type.caption', 'VT323 30, muted', () => label(s, 'The host picks the map', 30, T.muted, 'left')],
+];
+let ty = 110;
+typeRows.forEach(([name, spec, make]) => {
+	note(name, 1640, ty + 8, 280).style.color = '#E8ECFF';
+	note(spec, 1640, ty + 36, 280);
+	const e = make();
+	const h = e._h || 60;
+	at(e, 1940, ty, e._w || 1100, e._h || 60);
+	ty += Math.max(h, 70) + 30;
+});
+
+// ---- Spacing and shape ----------------------------------------------------------------------------------------
+heading('Spacing, size, shape', 60, 780);
+for (let i = 0; i < 6; i++) { const b = at(el(s), 60 + i * 40, 850, 8 * (i + 1) > 32 ? 32 : 8 * (i + 1), 32); b.style.background = T.cyan; }
+note('space.unit = 8 (2 art pixels); every size is a multiple of 8', 330, 852, 700);
+const target = at(el(s), 60, 920, 144, 144); target.style.outline = '3px dashed #FFD166';
+const inner = at(el(target), 16, 16, 112, 112); applyFrame(inner, T.blue, lerp(T.blue, '#ffffff', 0.35), true);
+note('size.target-min: 144 x 144 hit area (48 dp); visible frame may be 112', 230, 960, 520);
+const zoom = at(el(s), 800, 900, 192, 192); applyFrame(zoom, T.green, lerp(T.green, '#ffffff', 0.35), true);
+zoom.style.transform = 'scale(1)';
+note('shape.frame: 1-pixel dark edge, coloured border, cut corners; elevation.raised adds a light top and dark bottom bevel',
+	1020, 930, 560);
+
+// ---- Components -------------------------------------------------------------------------------------------------
+heading('Buttons: default, pressed, disabled', 60, 1150);
+const fills = [['success', T.green, 'START'], ['danger', T.red, 'LEAVE'], ['info', T.blue, 'DONE'],
+	['special', T.purple, 'TUTORIAL'], ['neutral', T.surfaceRaised, 'CANCEL'], ['accent', T.orange, 'PRACTICE']];
+fills.forEach(([name, fill, text], i) => {
+	const y = 1220 + i * 120;
+	note(name, 60, y + 30, 160).style.color = '#E8ECFF';
+	['default', 'pressed', 'disabled'].forEach((state, j) => at(button(s, text, 290, 96, fill, 4, state), 220 + j * 320, y));
+});
+
+heading('Window, field, controls', 1240, 1150);
+const win = at(frame(s, T.surface, T.border, 'window'), 1240, 1220, 820, 560);
+win._w = 820; win._h = 560;
+const bar = frame(win, T.surfaceRaised, T.cyan); placeIn(bar, win, [0.5, 1], [0, -16], [788, 84]);
+placeIn(pixelText(bar, 'SETTINGS', 6, T.yellow, T.orange), bar, [0.5, 0.5], [0, 0], null, [0.5, 0.5]);
+placeIn(pixelText(win, 'MUSIC', 4, T.text), win, [0, 1], [40, -150]);
+// Slider: edge-coloured well, fill, square knob.
+const well = frame(win, T.edge, T.border); placeIn(well, win, [0, 1], [230, -144], [380, 36]);
+const level = el(well); at(level, 0, 0, 230, 28); level.style.background = T.cyan;
+const knob = button(win, '', 40, 56, T.text, 4); placeIn(knob, win, [0, 1], [440, -134]);
+placeIn(label(win, '60%', 32, T.text, 'left'), win, [0, 1], [640, -144], [100, 40]);
+placeIn(pixelText(win, 'AIM HELP', 4, T.text), win, [0, 1], [40, -250]);
+placeIn(button(win, 'ON', 180, 80, T.blue, 4), win, [0, 1], [230, -230]);
+placeIn(button(win, 'OFF', 180, 80, T.surfaceRaised, 4), win, [0, 1], [430, -230]);
+placeIn(pixelText(win, 'PLAYERS', 4, T.text), win, [0, 1], [40, -350]);
+placeIn(button(win, '-', 80, 80, T.surfaceRaised, 5), win, [0, 1], [230, -330]);
+placeIn(pixelText(win, '4', 6, T.yellow, T.orange), win, [0, 1], [350, -342]);
+placeIn(button(win, '+', 80, 80, T.surfaceRaised, 5), win, [0, 1], [430, -330]);
+placeIn(field(win, '', 'Lobby code'), win, [0, 1], [40, -440], [460, 80]);
+placeIn(button(win, 'JOIN', 200, 80, T.orange, 4), win, [0, 1], [520, -440]);
+
+heading('List row and status line', 2140, 1150);
+const row = at(frame(s, T.surfaceRaised, T.border), 2140, 1220, 1000, 96); row._w = 1000; row._h = 96;
+placeIn(label(row, "khoi's room", 34, T.text, 'left'), row, [0, 0.5], [24, 0], [500, 50]);
+placeIn(label(row, '2 + 1 bots / 4', 30, T.muted, 'left'), row, [0, 0.5], [520, 0], [260, 50]);
+placeIn(button(row, 'JOIN', 160, 70, T.green, 4), row, [1, 0.5], [-16, 0]);
+note('status line (yellow), disappears after 6 s', 2140, 1340, 600);
+at(label(s, 'Could not join with that code.', 32, T.yellow, 'left'), 2140, 1380, 900, 44);
+
+heading('HUD and touch controls', 2140, 1470);
+const hud = at(frame(s, 'rgba(22,30,52,0.9)', T.border), 2140, 1540, 330, 130); hud._w = 330; hud._h = 130;
+placeIn(pixelText(hud, 'HP', 4, T.text), hud, [0, 1], [20, -22]);
+[T.green, T.green, T.red].forEach((c, i) => { const p = frame(hud, c, lerp(c, '#ffffff', 0.35)); placeIn(p, hud, [0, 1], [120 + i * 62, -20], [52, 32]); });
+placeIn(pixelText(hud, 'DASH', 4, T.text), hud, [0, 1], [20, -78]);
+[0, 1, 2].forEach(i => { const p = frame(hud, i < 2 ? T.yellow : T.edge, T.border); placeIn(p, hud, [0, 1], [120 + i * 62, -80], [56, 24]); });
+const circle = (x, y, d, c, text, px) => {
+	const b = at(el(s), x, y, d, d); b.style.borderRadius = '50%'; b.style.background = c;
+	b.style.boxShadow = `inset 0 -8px 0 ${lerp(c, '#000000', 0.3)}, 0 0 0 6px ${lerp(c, '#000000', 0.45)}`;
+	if (text) { const t = pixelText(b, text, px, T.text); b._w = b._h = d; place(t, [0.5, 0.5], [0, 0], null, [0.5, 0.5]); }
+};
+circle(2560, 1520, 240, '#2A8CA8', 'FIRE', 8);
+circle(2840, 1500, 170, '#C8742A', 'DASH', 5);
+circle(2840, 1700, 170, T.purple, 'POWER', 5);
+const stick = at(el(s), 2140, 1720, 320, 320); stick.style.borderRadius = '50%';
+stick.style.background = 'rgba(34,45,76,0.6)'; stick.style.border = '6px solid #3C4A70';
+const nub = at(el(stick), 100, 100, 108, 108); nub.style.borderRadius = '50%'; nub.style.background = '#3a5a8a'; nub.style.border = '6px solid #4FC3E6';
+note('Joystick 320, FIRE 240, DASH and POWER 170 (size.control, x 0.8-1.3)', 2500, 1960, 640);
+</script>
+</body>
+</html>

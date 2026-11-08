@@ -1,13 +1,13 @@
 # Chapter 6 — UI/UX and Mockups
 
 > A01 specification, criterion 1.6 (15 points). Written with `/a01-chapter 6` on 2026-11-04 against the code on `feat/a01-outline` (based on `dev` at `f3f280d`). Every colour, size, label, message and timing below was read from `Assets/_Project/Scripts/UI/` (`PixelUI`, `PixelFont`, `LobbyScreen`, `MainMenu`, `MatchHud`, `MobileControls`, `SettingsPanel`, `GameMenu` and the others named in each table); Planned screens and states follow chapters 2 and 5.
-> IDs come from the master tables in `outline.md` (SCR-01–SCR-19; SCR-09 is the launch screen since decision O-13; SCR-14 carries DELETE ONLINE DATA, FR-33). SCR-19 (LAN room) was added on 2026-11-04, when Khôi's LAN commit `60f1dfa` replaced typing an IP and port with a room finder and a waiting room; sections 6.1, 6.2.3, 6.5, 6.6 and 6.9.3 follow that code. Two new docs-vs-code items found while writing are listed as proposals O-16 (touch targets and text sizes) and O-17 (ship tints) in `outline.md` and `decisions.md`; until the user confirms them this chapter states the suggested option and marks it "proposal".
+> IDs come from the master tables in `outline.md` (SCR-01–SCR-19; SCR-09 is the launch screen since decision O-13; SCR-14 carries DELETE ONLINE DATA, FR-33). SCR-19 (LAN room) was added on 2026-11-04, when Khôi's LAN commit `60f1dfa` replaced typing an IP and port with a room finder and a waiting room; sections 6.1, 6.2.3, 6.5, 6.6 and 6.9.3 follow that code. Two new docs-vs-code items found while writing are listed as decisions O-16 (touch targets and text sizes) and O-17 (ship tints) in `outline.md` and `decisions.md`; both were decided on 2026-11-08 for A02.
 > Contrast ratios and colour distances in sections 6.4 and 6.9 were computed by the agent from the hex tokens with the WCAG 2.2 relative-luminance formula, the Machado et al. (2009) colour-vision-deficiency matrices and CIEDE2000; task DRW-21 re-checks them on the mockups with WebAIM and a Figma simulator. Mockup images, the prototype link, the lo-fi photos and the usability results are `TODO(team)`.
 > **A02 is accepted against this chapter** under criterion 2.3 (matches the mockups, handles loading/empty/error states, works across screen sizes).
 
 This chapter specifies what the player sees and touches. Section 6.1 lays out the information architecture: every screen, how it is reached and how it is left. Section 6.2 draws the user flows from launch to the end of a match, including every error branch. Section 6.3 records the low-fidelity stage. Section 6.4 is the design system: units, colour, type, spacing and motion tokens and the states of every component. Section 6.5 specifies each of the 19 screens with its loading, empty and error states. Sections 6.6 and 6.7 hold the high-fidelity mockups and the clickable prototype. Section 6.8 maps the design to Material Design 3 and Apple's Human Interface Guidelines, and says where pixel art deviates and why. Section 6.9 is the accessibility checklist, section 6.10 the micro-interactions that give the game its feel, section 6.11 the usability evaluation, and section 6.12 lists where today's UI differs from this design.
 
-**Status words.** *Built* = works on `dev`; *Partial* = exists but differs from this design; *Planned* = not in code yet; *Proposal* = depends on O-16 or O-17, which the team has not decided yet.
+**Status words.** *Built* = works on `dev`; *Partial* = exists but differs from this design; *Planned* = not in code yet; *Decided for A02* = decided in O-16 or O-17 (2026-11-08) and built in A02; the build and the mockups still show today's values.
 
 ---
 
@@ -27,7 +27,7 @@ Astro Clash is a landscape, full-screen game, so it does not use the bottom navi
 | SCR-02 | Lobby: room list | Full screen | SCR-01 PLAY; leaving an online or LAN match | SCR-01, SCR-03, SCR-04, SCR-06, SCR-07, SCR-08, SCR-14, SCR-16 | FR-01, FR-07–FR-09 | `UI/Lobby/LobbyScreen.cs` (Browse view) | Built |
 | SCR-03 | Create room dialog | Window | SCR-02 CREATE | SCR-04 | FR-07 | `LobbyScreen.BuildCreateDialog` | Built |
 | SCR-04 | Room (waiting room) | Full screen (replaces the list in the right panel) | SCR-03; joining a room | SCR-05, SCR-09, SCR-02 | FR-07, FR-09–FR-11, FR-23, FR-32 | `LobbyScreen.ShowRoom` | Built |
-| SCR-05 | Match settings panel | Window | SCR-04, SCR-06, SCR-19 (host), SCR-01 PRACTICE (Planned) | Back to its opener; SCR-09 (Practice START, Planned) | FR-04, FR-10, FR-22, FR-23, FR-32 | `UI/Menu/MatchSettingsPanel.cs` | Built (Practice use Planned, decision O-5) |
+| SCR-05 | Match settings panel | Window | SCR-04, SCR-06, SCR-19 (host), SCR-01 PRACTICE, offline SCR-02 PRACTICE | Back to its opener; SCR-09 (Practice START) | FR-04, FR-10, FR-22, FR-23, FR-32 | `UI/Menu/MatchSettingsPanel.cs` | Built (Practice use built 2026-11-07, decision O-5) |
 | SCR-06 | LAN play dialog: rooms on this Wi-Fi, HOST A ROOM, join by address | Window | SCR-02 LAN PLAY (SAME WI-FI); SCR-19 when the room closes | SCR-05, SCR-19 | FR-05, FR-06, FR-10, FR-23 | `LobbyScreen.BuildLanDialog` | Built |
 | SCR-07 | Ship skin picker | Window | SCR-02 loadout CHANGE | Back to SCR-02 | FR-02 | `UI/Menu/ShipSkinMenu.cs` | Built |
 | SCR-08 | Map picker | Window | SCR-02 loadout CHANGE (host or no room) | Back to SCR-02 | FR-10 | `UI/Menu/MapSelectMenu.cs` | Built |
@@ -43,88 +43,99 @@ Astro Clash is a landscape, full-screen game, so it does not use the bottom navi
 | SCR-18 | Leaderboard | Window | SCR-01 LEADERBOARD | SCR-01 | FR-27 | planned `UI/Menu/LeaderboardPanel.cs` | Planned (Should) |
 | SCR-19 | LAN room (waiting room) | Window over the lobby | SCR-06 HOST A ROOM, a room's JOIN or the address JOIN | SCR-10 (host START); SCR-05 (host CHANGE); SCR-06 (LEAVE, room closed, host unreachable) | FR-05, FR-06, FR-10, FR-11, FR-23 | `UI/Lobby/LanRoom.cs` | Built |
 
-Figure 6.1 draws the same structure as a navigation map. Solid arrows are built; dashed arrows are Planned.
+Figure 6.1 draws the same structure as a navigation map. Solid arrows are built; dashed arrows are Planned. A box with a dashed outline is a screen drawn a second time: the windows that open from several places (SCR-14, SCR-16) appear next to each opener, and the screen a button goes back to is shown at the end of that button's arrow, so no line has to cross the whole map. Table 6.1 lists every entry and exit.
 
 **Figure 6.1 — Navigation map of the screens**
 
 ```mermaid
-flowchart LR
+flowchart TD
   launch([App launch]) --> S01["SCR-01 Title"]
-  S01 -->|PLAY| S02["SCR-02 Lobby: room list"]
-  S01 -.->|PRACTICE| S05["SCR-05 Match settings"]
   S01 -->|TUTORIAL| S15["SCR-15 Tutorial"]
-  S01 -->|SETTINGS| S14["SCR-14 Settings"]
+  S01 -->|SETTINGS| S14a["SCR-14 Settings"]
   S01 -.->|HISTORY| S17["SCR-17 Match history"]
   S01 -.->|LEADERBOARD| S18["SCR-18 Leaderboard"]
+  S01 -->|PLAY| S02["SCR-02 Lobby: room list"]
+  S01 -.->|PRACTICE| S05["SCR-05 Match settings"]
+  S17 -.->|PRACTICE on empty state| S05
+  S02 -->|SHIP CHANGE| S07["SCR-07 Skin picker"]
+  S02 -->|MAP CHANGE| S08["SCR-08 Map picker"]
+  S02 -->|POWER-UPS| S16a["SCR-16 Power-up guide"]
+  S02 -->|SETTINGS| S14b["SCR-14 Settings"]
+  S02 -->|BACK| B01a(["back to SCR-01"])
   S02 -->|CREATE| S03["SCR-03 Create room"]
   S03 -->|CREATE| S04["SCR-04 Room"]
   S02 -->|JOIN / QUICK JOIN / row JOIN| S04
   S02 -->|LAN PLAY| S06["SCR-06 LAN dialog"]
-  S02 -->|SHIP CHANGE| S07["SCR-07 Skin picker"]
-  S02 -->|MAP CHANGE| S08["SCR-08 Map picker"]
-  S02 -->|POWER-UPS| S16["SCR-16 Power-up guide"]
-  S02 -->|SETTINGS| S14
-  S02 -->|BACK| S01
+  S06 -->|HOST A ROOM / JOIN| S19["SCR-19 LAN room"]
+  S19 -->|LEAVE / room closed| B06(["back to SCR-06"])
   S04 -->|MATCH SETTINGS| S05
   S06 -->|CHANGE| S05
-  S04 -->|START| S09["SCR-09 Launch screen"]
-  S06 -->|HOST A ROOM / JOIN| S19["SCR-19 LAN room"]
   S19 -->|CHANGE, host| S05
-  S19 -->|host: START| S10
-  S19 -->|LEAVE / room closed| S06
+  S04 -->|START| S09["SCR-09 Launch screen"]
   S05 -.->|START in Practice| S09
   S09 --> S10["SCR-10 Match HUD"]
+  S19 -->|host: START| S10
   S10 -->|MENU / Back| S11["SCR-11 Pause menu"]
-  S11 -->|SETTINGS| S14
-  S11 -->|POWER-UPS| S16
-  S11 -->|RESUME| S10
   S10 -->|time up / round end| S12["SCR-12 Result"]
-  S12 -->|PLAY AGAIN / NEXT ROUND| S10
   S10 -->|host lost| S13["SCR-13 Connection lost"]
-  S13 -->|BACK TO LOBBY or 6 s| S02
-  S11 -->|LEAVE| S02
-  S12 -->|LEAVE| S02
-  S11 -->|LEAVE from Practice| S01
-  S17 -.->|PRACTICE on empty state| S05
+  S11 -->|RESUME| B10a(["back to SCR-10"])
+  S11 -->|SETTINGS| S14c["SCR-14 Settings"]
+  S11 -->|POWER-UPS| S16b["SCR-16 Power-up guide"]
+  S11 -->|LEAVE| B02a(["back to SCR-02"])
+  S11 -->|LEAVE from Practice| B01b(["back to SCR-01"])
+  S12 -->|PLAY AGAIN / NEXT ROUND| B10b(["back to SCR-10"])
+  S12 -->|LEAVE| B02b(["back to SCR-02"])
+  S13 -->|BACK TO LOBBY or 6 s| B02c(["back to SCR-02"])
+  classDef again stroke-dasharray: 5 4,fill:#ffffff
+  class S14b,S14c,S16b,B01a,B01b,B02a,B02b,B02c,B06,B10a,B10b again
 ```
 
 ---
 
 ## 6.2 User Flows
 
-A user flow is the path a player takes to finish one task; every arrow is a place where the player may hesitate or give up, so each one below has a screen, a feedback and an error branch. Figure 6.2 is the whole journey from launch to the end of a match; Figures 6.3–6.6 open each part with its error branches. Diamonds are decisions, rounded boxes are states the system shows, and the red-labelled branches are errors.
+A user flow is the path a player takes to finish one task; every arrow is a place where the player may hesitate or give up, so each one below has a screen, a feedback and an error branch. Figure 6.2 is the whole journey from launch to the end of a match; Figures 6.3–6.6 open each part with its error branches. Diamonds are decisions, rounded boxes are states the system shows, and the red-labelled branches are errors. In Figure 6.2 a rounded box with a dashed outline is a step the flow returns to, drawn where the flow goes back instead of as a long arrow.
 
 ### 6.2.1 Main flow: launch to the end of a match
 
 **Figure 6.2 — Main user flow from launch to the end of a match**
 
 ```mermaid
-flowchart TD
-  A([Launch]) --> B{"Name saved on this phone?"}
-  B -- no --> C["Welcome window: suggested name Player####"]
-  C -->|PRACTICE FIRST| P["Practice setup (SCR-05)"]
-  C -->|LATER| T["Title screen (SCR-01)"]
-  B -- yes --> T
-  T -->|PRACTICE| P
-  T -->|PLAY| L["Lobby (SCR-02)"]
-  L --> M{"How to play?"}
-  M -->|QUICK JOIN or JOIN| R["Room (SCR-04)"]
-  M -->|CREATE| R
-  M -->|LAN PLAY| N["LAN dialog (SCR-06)"]
-  R -->|host: START| G["Launch screen with tip (SCR-09)"]
-  N -->|HOST A ROOM or JOIN| NR["LAN room (SCR-19): players, bots, settings"]
-  NR -->|"host: START (screen fades)"| H
-  P -->|START| G
-  G --> H["Countdown 3-2-1, FIGHT! (SCR-10)"]
-  H --> I["Play: aim, fire, dash, power-ups"]
-  I --> J{"Match over?"}
-  J -- "no: Classic round ends" --> H
-  J -- yes --> K["Result screen (SCR-12): winner, scores, own stats; result saved"]
-  K --> Q{"Again?"}
-  Q -->|"PLAY AGAIN / READY"| H
-  Q -->|LEAVE| X{"Practice?"}
-  X -- yes --> T
-  X -- no --> L
+flowchart LR
+  subgraph S1["Before the match"]
+    direction TB
+    A([Launch]) --> B{"Name saved on this phone?"}
+    B -- no --> C["Welcome window: suggested name Player####"]
+    C -->|LATER| T["Title screen (SCR-01)"]
+    B -- yes --> T
+    C -->|PRACTICE FIRST| P["Practice setup (SCR-05)"]
+    T -->|PRACTICE| P
+    T -->|PLAY| L["Lobby (SCR-02)"]
+    L --> M{"How to play?"}
+    M -->|QUICK JOIN or JOIN| R["Room (SCR-04)"]
+    M -->|CREATE| R
+    M -->|LAN PLAY| N["LAN dialog (SCR-06)"]
+    N -->|HOST A ROOM or JOIN| NR["LAN room (SCR-19): players, bots, settings"]
+    P -->|START| G["Launch screen with tip (SCR-09)"]
+    R -->|host: START| G
+    G --> GO(["the match starts"])
+    NR -->|"host: START (screen fades)"| GO
+  end
+  subgraph S2["The match"]
+    direction TB
+    H["Countdown 3-2-1, FIGHT! (SCR-10)"] --> I["Play: aim, fire, dash, power-ups"]
+    I --> J{"Match over?"}
+    J -- "no: Classic round ends" --> H2(["next round: back to the countdown"])
+    J -- yes --> K["Result screen (SCR-12): winner, scores, own stats; result saved"]
+    K --> Q{"Again?"}
+    Q -->|"PLAY AGAIN / READY"| H3(["back to the countdown"])
+    Q -->|LEAVE| X{"Practice?"}
+    X -- yes --> T2(["back to the Title screen (SCR-01)"])
+    X -- no --> L2(["back to the Lobby (SCR-02)"])
+  end
+  S1 --> S2
+  classDef again stroke-dasharray: 5 4,fill:#ffffff
+  class GO,H2,H3,T2,L2 again
 ```
 
 **Table 6.2 — Main flow: steps, feedback and effort**
@@ -174,7 +185,7 @@ flowchart TD
 
 ### 6.2.3 Practice and LAN flows and their errors
 
-Practice (Offline vs Bot) never touches the network (NFR-05); LAN needs only the shared Wi-Fi. Figure 6.4 shows both, with the Practice setup of decision O-5 (Planned: today PRACTICE starts at once with 3 bots).
+Practice (Offline vs Bot) never touches the network (NFR-05); LAN needs only the shared Wi-Fi. Figure 6.4 shows both, with the Practice setup of decision O-5 (built on 2026-11-07: PRACTICE opens it before the match).
 
 **Figure 6.4 — Practice and LAN flow with error branches**
 
@@ -286,19 +297,25 @@ flowchart TD
 
 ## 6.3 Low-Fidelity Stage
 
-Most screens already exist in the build, so the low-fidelity stage is used where layout is still open: the Planned screens (SCR-17 history, SCR-18 leaderboard, the Practice setup in SCR-05, the DELETE ONLINE DATA confirmation) and the menus that must grow to meet the touch-target rule of section 6.9 (proposal O-16). Following the lecture, each is sketched on paper in two or three layouts in a few minutes, the team picks one, and only that one is drawn in Figma. For the match HUD the equivalent of a paper sketch is the greybox: the HUD is already playable, so its layout is judged in a real match on a phone rather than on paper.
+Most screens already exist in the build, so the low-fidelity stage is used where layout is still open: the Planned screens (SCR-17 history, SCR-18 leaderboard, the Practice setup in SCR-05, the DELETE ONLINE DATA confirmation) and the menus that must grow to meet the touch-target rule of section 6.9 (decision O-16). Following the lecture, each is drawn in two or three quick layouts, the team picks one, and only that one is drawn in Figma. The wireframes are grey boxes on a 16:9 landscape frame, with no colour, font or art, so the choice is about layout only. They were drawn digitally with an AI assistant from the screen specifications of section 6.5 and reviewed by Khôi, who confirmed each choice (Appendix A). For the match HUD the equivalent of a wireframe is the greybox: the HUD is already playable, so its layout is judged in a real match on a phone.
 
-**Figure 6.7 — Paper wireframes of the key screens** (task DRW-17: SCR-17, SCR-18, Practice setup, delete confirmation, title screen with the new row; two or three variants each, the chosen one marked)
+**Figure 6.7 — Low-fidelity wireframes of the key screens** (task DRW-17: title screen with the new row, Practice setup, SCR-17, SCR-18, delete confirmation; three variants each, the chosen one in a thick frame)
 
-![Photo of the paper wireframes (task DRW-17, Khôi)](../../report/a01/figures/fig-6-7-paper-wireframes-key-screens.png)
+![Low-fidelity wireframes (task DRW-17, Khôi)](../../report/a01/figures/fig-6-7-low-fidelity-wireframes-key.png)
 
-`TODO(team)`: Khôi photographs the sketches (DRW-17) and writes one line per screen on why the chosen variant won.
+Why each chosen variant won (the rejected ones are in Figure 6.7):
+
+- **SCR-01 title:** a third row of two buttons under TUTORIAL / SETTINGS keeps one column and one size, so every target stays ≥ 48 dp (section 6.9.3) and one tap away. Corner icons are guessed and too small; one PROFILE button adds a tap and a tab switch.
+- **SCR-05 Practice setup:** the built match settings window, titled PRACTICE with START instead of DONE, shows every option with its default, so starting is one tap. A three-step wizard needs three screens; starting at once with a "change settings" link hides mode, time and bot level.
+- **SCR-17 history:** totals cards per mode above the list show the totals first (AC-26.2) and leave the list the full width for date, mode, map, result, kills and deaths. Mode tabs drop the totals; a totals column halves the list.
+- **SCR-18 leaderboard:** mode tabs and a table, with the player's own row pinned under the list when outside the top 50 (AC-27.1), reuse the history's table pattern. A podium uses half the window; one list for both modes mixes scores that are not comparable.
+- **SCR-14 delete confirmation (FR-33):** two lists, DELETED and KEPT, with CANCEL on the left and DELETE on the right, show both sides before the decision. Typing DELETE brings up a keyboard that covers a landscape window; hold-to-delete is not discoverable and does not say what goes.
 
 ---
 
 ## 6.4 Design System
 
-The UI is drawn in code by one kit, `PixelUI` (CMP-01), so every screen already shares one palette, one frame and two fonts. This section turns that kit into named tokens, so the Figma mockups (section 6.6) and any new screen use exactly the same values, and so A02 can check "matches the mockups" value by value.
+The UI is drawn in code by one kit, `PixelUI` (CMP-01), so every screen already shares one palette, one frame and two fonts. This section turns that kit into named tokens, so the mockups (section 6.6) and any new screen use exactly the same values, and so A02 can check "matches the mockups" value by value.
 
 ### 6.4.1 Canvas, units and dp
 
@@ -341,7 +358,7 @@ The palette is 14 colours, all from `PixelUI` (the 16–32 colour limit of the a
 | `color.special` | `#7B52C9` | `PixelUI.Purple` | Learning and options: TUTORIAL, POWER-UPS, MATCH SETTINGS, private room | Tertiary container |
 | `color.scrim` | black at 70% (85% for HOST LEFT) | `PixelUI.Dim` | Behind every window | Scrim |
 
-Player identity colours are separate tokens: own name `color.accent-cyan`, other players white `#FFFFFF` on the ship, `#FF8080` in the kill feed, bots grey; and the six ship tints of `ShipSkins` (section 6.9.4, proposal O-17).
+Player identity colours are separate tokens: own name `color.accent-cyan`, other players white `#FFFFFF` on the ship, `#FF8080` in the kill feed, bots grey; and the six ship tints of `ShipSkins` (section 6.9.4, decision O-17).
 
 ### 6.4.3 Type tokens
 
@@ -356,12 +373,12 @@ A PixelFont size is given as the *pixel size* p (units per font pixel); its capi
 | `type.display` | PixelFont, yellow→orange gradient | p = 17 | caps 119 units | 40 sp | Logo | ASTRO CLASH |
 | `type.headline` | PixelFont | p = 11 | caps 77 units | 26 sp | Result title, countdown (p = 22) | YOU WIN!, TIME UP |
 | `type.title` | PixelFont | p = 6–8 | caps 42–56 units | 14–19 sp | Window and screen titles | LOBBY, SETTINGS |
-| `type.label` | PixelFont, white on the button fill | p = 4–6 (buttons shrink to 2 to fit; floor 4 for text the player must read, proposal O-16) | caps 28–42 units | 13–20 sp | Buttons, row labels, HUD labels | PLAY, HP, DASH |
+| `type.label` | PixelFont, white on the button fill | p = 4–6 (buttons shrink to 2 to fit; floor 4 for text the player must read, decision O-16) | caps 28–42 units | 13–20 sp | Buttons, row labels, HUD labels | PLAY, HP, DASH |
 | `type.body-large` | VT323 | 34–44 | 41–53 units drawn | 14–18 sp | Names, room name, messages in windows | "What should we call you?" |
-| `type.body` | VT323 | 32–38 (floor 32, proposal O-16) | 38–46 units drawn | 13–15 sp | Scoreboard, list rows, tips | "No open lobbies yet. Create one!" |
+| `type.body` | VT323 | 32–38 (floor 32, decision O-16) | 38–46 units drawn | 13–15 sp | Scoreboard, list rows, tips | "No open lobbies yet. Create one!" |
 | `type.caption` | VT323, `color.on-surface-muted` | 30 (24–28 today) | 36 units drawn | 12 sp | Notes, footers, hints | "The host picks the map" |
 
-The floor of 12 sp for any text is Material 3's Body Small size. Today's captions at 24–28 (about 10–11 sp at the floor) and the two PixelFont lines at p = 3 ("TAP ANYWHERE TO CLOSE", "SHOW") are below it; they grow under proposal O-16 (section 6.12).
+The floor of 12 sp for any text is Material 3's Body Small size. Today's captions at 24–28 (about 10–11 sp at the floor) and the two PixelFont lines at p = 3 ("TAP ANYWHERE TO CLOSE", "SHOW") are below it; they grow under decision O-16 (section 6.12).
 
 ### 6.4.4 Spacing, shape, elevation and motion
 
@@ -372,9 +389,9 @@ The floor of 12 sp for any text is Material 3's Body Small size. Today's caption
 | `space.unit` | 8 units (2 art pixels) | `PixelUI.PixelScale` = 4 | Every margin, gap and size is a multiple of 8 |
 | `space.window-padding` | 16 / 32 units | `PixelUI.Window` (title bar inset 16, side inset 32) | Content starts below the 84-unit title bar |
 | `space.screen-margin` | 30–80 units inside the safe area | `LobbyScreen` (30), `MobileControls.Margin` (80) | Controls never touch the safe-area edge |
-| `size.target-min` | **144 × 144 units hit area** (48 dp at the floor) | NFR-09, Material 48 dp, HIG 44 pt | Proposal O-16: the visible frame may be smaller (≥ 112 units tall) if transparent padding (`Graphic.raycastPadding`) brings the hit area to 144; centres of neighbouring targets ≥ 144 apart |
-| `size.button` | Primary 144 tall (proposal O-16; 88–110 today); window buttons 112 visual + padding (80–100 today) | `PixelUI.Button` callers | Width fits the longest translation; the label shrinks before it overflows |
-| `size.control` | Joystick 320, FIRE 240, DASH and POWER 170, × button size 0.8–1.3 | `MobileControls` constants, `GameSettings.ControlScale` | Hit area never below 144 at any button size (proposal O-16) |
+| `size.target-min` | **144 × 144 units hit area** (48 dp at the floor) | NFR-09, Material 48 dp, HIG 44 pt | Decision O-16 (A02): the visible frame may be smaller (≥ 112 units tall) if transparent padding (`Graphic.raycastPadding`) brings the hit area to 144; centres of neighbouring targets ≥ 144 apart |
+| `size.button` | Primary 144 tall (decision O-16; 88–110 today); window buttons 112 visual + padding (80–100 today) | `PixelUI.Button` callers | Width fits the longest translation; the label shrinks before it overflows |
+| `size.control` | Joystick 320, FIRE 240, DASH and POWER 170, × button size 0.8–1.3 | `MobileControls` constants, `GameSettings.ControlScale` | Hit area never below 144 at any button size (decision O-16) |
 | `shape.frame` | Pixel frame with clipped corners, 1-art-pixel border, light bevel (+25% white) top-left and dark bevel (−35%) bottom-right | `PixelUI.FrameSprite` | Every window, card, button and field uses it |
 | `elevation.raised` | Bevel shown | `FrameSprite(raised: true)` | Buttons at rest; pressing removes the bevel, so the button looks pushed in |
 | `elevation.modal` | `color.scrim` behind the window | `PixelUI.Dim` | Every window that blocks the screen behind it |
@@ -403,11 +420,11 @@ The lecture's hand-off list asks for every component in its Default, Pressed, Di
 | Loading indicator | Animated PixelFont dots ("Updating...", "Joining...") or skeleton rows | — | — | — | Shown within 100 ms of a request (NFR-13) | status line today; skeleton rows Planned |
 | Launch overlay | Full-screen starfield, PixelFont headline, TIP + random tip | — | — | Times out after 25 s | It is itself the loading state | `LobbyScreen.BuildLaunchOverlay` |
 
-**Figure 6.8 — Design system sheet** (task DRW-18: tokens of Tables 6.5–6.7 and every state of Table 6.8, built as Figma components that the mockups reuse)
+**Figure 6.8 — Design system sheet** (task DRW-18: tokens of Tables 6.5–6.7 and every state of Table 6.8, drawn with the same UI kit as the mockups)
 
-![Figma design system page (task DRW-18, Khôi)](../../report/a01/figures/fig-6-8-design-system-sheet.png)
+![Design system sheet (task DRW-18, Khôi)](../../report/a01/figures/fig-6-8-design-system-sheet.png)
 
-`TODO(team)`: Khôi builds the sheet as Figma components and variables named exactly as the tokens above, so that a token change updates every mockup.
+The sheet and every mockup are drawn by one small UI kit (`docs/report/a01/mockups/astro-ui.js`) that copies `PixelUI` and reads the pixel font, the item icons and the map previews straight from the game code (`PixelFont.cs`, `ItemIcons.cs`, `MapCatalog.cs`). A token is defined once there, so changing it changes every mockup, and the mockups cannot drift from the build.
 
 ---
 
@@ -477,12 +494,12 @@ Each table lists the screen's elements with the FR they serve, then its three st
 | Empty | Only the host in the room: the list shows the host's row and, Planned, the line "Share the code or add bots in MATCH SETTINGS." The host may start alone with bots (FR-23) |
 | Error | Status line: "Could not change the mode.", "Could not change the bots.", "Could not change the map.", "Could not change the bot level.", "Could not change the match time.", "Could not remove that player.", "Could not tell the lobby that the game started." Kicked or room closed → list with "You are no longer in that lobby." Start failure → "The game did not start. Check your connection and try again." (AC-11.2) |
 
-**Table 6.14 — SCR-05 Match settings panel** (`MatchSettingsPanel`, Built; Practice use Planned)
+**Table 6.14 — SCR-05 Match settings panel** (`MatchSettingsPanel`, Built, including the Practice use)
 
 | Item | Specification |
 | --- | --- |
 | Purpose | Every match option on one window, all choices visible (no cycling buttons) |
-| Elements | MODE: two cards QUICK MATCH (blue) and CLASSIC (orange), each with one line on what it means; TIME 30 / 60 / 90 / 120 s (for Classic replaced by the note "No clock: rounds go on until one pilot is left."); BOTS stepper and level EASY / NORMAL / HARD; DONE. Practice (Planned, O-5): title PRACTICE, bots 1–7, START instead of DONE |
+| Elements | MODE: two cards QUICK MATCH (blue) and CLASSIC (orange), each with one line on what it means; TIME 30 / 60 / 90 / 120 s (for Classic replaced by the note "No clock: rounds go on until one pilot is left."); BOTS stepper and level EASY / NORMAL / HARD; DONE. Practice (O-5): title PRACTICE, bots 1–7, BACK and START instead of DONE, choices remembered on the phone |
 | Actions → FR | Mode, time → FR-10; bots, level → FR-22, FR-23 (FR-32 per-bot level is Should); START (Practice) → SCR-09 (FR-04) |
 | Loading | Not applicable: values are local (LAN, Practice) or written to the lobby data in the background (room); the card changes at once |
 | Empty | Not applicable: every option has a default (Quick Match, 120 s, Normal; 0 bots in a room or LAN, 3 in Practice) |
@@ -581,7 +598,7 @@ Each table lists the screen's elements with the FR they serve, then its three st
 | Item | Specification |
 | --- | --- |
 | Purpose | Adjust sound, performance, language, controls and data |
-| Elements | Window SETTINGS (cyan), two columns. Left: MASTER, MUSIC, SOUND FX sliders with %; FPS 30 / 60 / 120; VIBRATE ON / OFF (plays a sample). Right: LANGUAGE ENGLISH / TIẾNG VIỆT; BUTTONS size slider 80–130%; HAND RIGHT / LEFT; AIM HELP ON / OFF; GUIDE: SHOW CONTROL HINTS (preview over sample controls). Planned: DELETE ONLINE DATA (`color.danger`, bottom-left, away from CLOSE); FR-30 link email (Could). CLOSE |
+| Elements | Window SETTINGS (cyan), two columns. Left: MASTER, MUSIC, SOUND FX sliders with %; FPS 30 / 60 / 120; VIBRATE ON / OFF (plays a sample). Right: LANGUAGE ENGLISH / TIẾNG VIỆT; BUTTONS size slider 80–130%; HAND RIGHT / LEFT; AIM HELP ON / OFF; GUIDE: SHOW CONTROL HINTS (preview over sample controls). Planned: DELETE ONLINE DATA (`color.danger`, bottom-left, away from CLOSE; only when Settings is opened outside a match, from SCR-01 or SCR-02, so it cannot be tapped by mistake mid-match); FR-30 link email (Could). CLOSE |
 | Actions → FR | Every value → applied and saved at once (FR-28, AC-28.1–AC-28.4); DELETE ONLINE DATA → confirmation → API-09 (FR-33) |
 | Loading | Settings: not applicable (local, instant). Deletion: "Deleting..." on the confirmation window with its buttons disabled, at most 10 s |
 | Empty | Never signed in or nothing uploaded: DELETE ONLINE DATA disabled with "Nothing is stored online yet." |
@@ -646,7 +663,7 @@ Each table lists the screen's elements with the FR they serve, then its three st
 
 ## 6.6 High-Fidelity Mockups
 
-The hi-fi mockups are Figma frames built from the components of Figure 6.8, one frame per screen and state. They follow three rules so that A02 can compare the build with them screen by screen (criterion 2.3):
+The hi-fi mockups are frames built from the components of Figure 6.8, one frame per screen and state. Instead of redrawing the game in a design tool, they are drawn by the UI kit of section 6.4 in HTML (`docs/report/a01/mockups/`): each built screen is transcribed from its `Build()` method with the same anchors, sizes and positions, and uses the game's own pixel font, ship art and item icons, so a mockup and the build show the same pixels. The Planned screens (SCR-17, SCR-18, the Practice setup and the deletion) follow the wireframes chosen in Figure 6.7. They were drawn with an AI assistant and reviewed by Khôi (Appendix A). `node export.mjs` re-exports Figures 6.8–6.27. They follow three rules so that A02 can compare the build with them screen by screen (criterion 2.3):
 
 1. **Same sizes as the build.** Frames are 1920 × 1080 (the reference canvas), with a 2340 × 1080 variant (19.5:9, DEV-02) for SCR-02, SCR-10 and SCR-12 and a 1920 × 1440 variant (4:3) for SCR-10, showing how anchors share the extra space (NFR-11). The safe area of a notched phone is drawn as a guide.
 2. **Only tokens.** Every colour, font size, spacing and frame comes from section 6.4; a value that is not a token is a defect.
@@ -678,81 +695,81 @@ The hi-fi mockups are Figma frames built from the components of Figure 6.8, one 
 
 **Figure 6.9 — Mockup of SCR-01 title screen** (default, first-launch welcome, Planned HISTORY / LEADERBOARD row)
 
-![Figma frames of SCR-01 (task DRW-19)](../../report/a01/figures/fig-6-9-mockup-scr-01-title.png)
+![Mockup frames of SCR-01 (task DRW-19)](../../report/a01/figures/fig-6-9-mockup-scr-01-title.png)
 
 **Figure 6.10 — Mockup of SCR-02 lobby room list** (connecting, list, empty, filter empty, offline, error status)
 
-![Figma frames of SCR-02 (task DRW-19)](../../report/a01/figures/fig-6-10-mockup-scr-02-lobby.png)
+![Mockup frames of SCR-02 (task DRW-19)](../../report/a01/figures/fig-6-10-mockup-scr-02-lobby.png)
 
 **Figure 6.11 — Mockup of SCR-03 create room dialog** (default, private, creating)
 
-![Figma frames of SCR-03 (task DRW-19)](../../report/a01/figures/fig-6-11-mockup-scr-03-create.png)
+![Mockup frames of SCR-03 (task DRW-19)](../../report/a01/figures/fig-6-11-mockup-scr-03-create.png)
 
 **Figure 6.12 — Mockup of SCR-04 room waiting room** (host with players and bots, host alone, guest view, error)
 
-![Figma frames of SCR-04 (task DRW-19)](../../report/a01/figures/fig-6-12-mockup-scr-04-room.png)
+![Mockup frames of SCR-04 (task DRW-19)](../../report/a01/figures/fig-6-12-mockup-scr-04-room.png)
 
 **Figure 6.13 — Mockup of SCR-05 match settings panel** (room host, guest read-only, Classic, Practice with START)
 
-![Figma frames of SCR-05 (task DRW-19)](../../report/a01/figures/fig-6-13-mockup-scr-05-match.png)
+![Mockup frames of SCR-05 (task DRW-19)](../../report/a01/figures/fig-6-13-mockup-scr-05-match.png)
 
 **Figure 6.14 — Mockup of SCR-06 LAN play dialog** (rooms found, looking for rooms, join by address, error messages)
 
-![Figma frames of SCR-06 (task DRW-19)](../../report/a01/figures/fig-6-14-mockup-scr-06-lan.png)
+![Mockup frames of SCR-06 (task DRW-19)](../../report/a01/figures/fig-6-14-mockup-scr-06-lan.png)
 
 **Figure 6.15 — Mockup of SCR-07 ship skin picker**
 
-![Figma frame of SCR-07 (task DRW-19)](../../report/a01/figures/fig-6-15-mockup-scr-07-ship.png)
+![Mockup frames of SCR-07 (task DRW-19)](../../report/a01/figures/fig-6-15-mockup-scr-07-ship.png)
 
 **Figure 6.16 — Mockup of SCR-08 map picker** (host, guest)
 
-![Figma frames of SCR-08 (task DRW-19)](../../report/a01/figures/fig-6-16-mockup-scr-08-map.png)
+![Mockup frames of SCR-08 (task DRW-19)](../../report/a01/figures/fig-6-16-mockup-scr-08-map.png)
 
 **Figure 6.17 — Mockup of SCR-09 launch screen** (launching, connecting, practice)
 
-![Figma frames of SCR-09 (task DRW-19)](../../report/a01/figures/fig-6-17-mockup-scr-09-launch.png)
+![Mockup frames of SCR-09 (task DRW-19)](../../report/a01/figures/fig-6-17-mockup-scr-09-launch.png)
 
 **Figure 6.18 — Mockup of SCR-10 match HUD and touch controls** (countdown, playing, left-handed 130%, low ammo, last life, respawning, eliminated, toast, 19.5:9 and 4:3)
 
-![Figma frames of SCR-10 (task DRW-19)](../../report/a01/figures/fig-6-18-mockup-scr-10-match.png)
+![Mockup frames of SCR-10 (task DRW-19)](../../report/a01/figures/fig-6-18-mockup-scr-10-match.png)
 
 **Figure 6.19 — Mockup of SCR-11 pause menu** (online, practice paused, controls layout)
 
-![Figma frames of SCR-11 (task DRW-19)](../../report/a01/figures/fig-6-19-mockup-scr-11-pause.png)
+![Mockup frames of SCR-11 (task DRW-19)](../../report/a01/figures/fig-6-19-mockup-scr-11-pause.png)
 
 **Figure 6.20 — Mockup of SCR-12 result screen** (win host, lose client waiting, draw, Classic round, sync line)
 
-![Figma frames of SCR-12 (task DRW-19)](../../report/a01/figures/fig-6-20-mockup-scr-12-result.png)
+![Mockup frames of SCR-12 (task DRW-19)](../../report/a01/figures/fig-6-20-mockup-scr-12-result.png)
 
 **Figure 6.21 — Mockup of SCR-13 connection-lost panel**
 
-![Figma frame of SCR-13 (task DRW-19)](../../report/a01/figures/fig-6-21-mockup-scr-13-connection.png)
+![Mockup frames of SCR-13 (task DRW-19)](../../report/a01/figures/fig-6-21-mockup-scr-13-connection.png)
 
 **Figure 6.22 — Mockup of SCR-14 settings** (default, delete disabled, confirmation, deleting, deleted, error)
 
-![Figma frames of SCR-14 (task DRW-19)](../../report/a01/figures/fig-6-22-mockup-scr-14-settings.png)
+![Mockup frames of SCR-14 (task DRW-19)](../../report/a01/figures/fig-6-22-mockup-scr-14-settings.png)
 
 **Figure 6.23 — Mockup of SCR-15 tutorial and control hints**
 
-![Figma frames of SCR-15 (task DRW-19)](../../report/a01/figures/fig-6-23-mockup-scr-15-tutorial.png)
+![Mockup frames of SCR-15 (task DRW-19)](../../report/a01/figures/fig-6-23-mockup-scr-15-tutorial.png)
 
 **Figure 6.24 — Mockup of SCR-16 power-up guide**
 
-![Figma frame of SCR-16 (task DRW-19)](../../report/a01/figures/fig-6-24-mockup-scr-16-power.png)
+![Mockup frames of SCR-16 (task DRW-19)](../../report/a01/figures/fig-6-24-mockup-scr-16-power.png)
 
 **Figure 6.25 — Mockup of SCR-17 match history** (loading, list with totals, empty, offline banner, not-synced row)
 
-![Figma frames of SCR-17 (task DRW-19)](../../report/a01/figures/fig-6-25-mockup-scr-17-match.png)
+![Mockup frames of SCR-17 (task DRW-19)](../../report/a01/figures/fig-6-25-mockup-scr-17-match.png)
 
 **Figure 6.26 — Mockup of SCR-18 leaderboard** (loading, list, own row pinned, empty, offline)
 
-![Figma frames of SCR-18 (task DRW-19)](../../report/a01/figures/fig-6-26-mockup-scr-18-leaderboard.png)
+![Mockup frames of SCR-18 (task DRW-19)](../../report/a01/figures/fig-6-26-mockup-scr-18-leaderboard.png)
 
 **Figure 6.27 — Mockup of SCR-19 LAN room** (host alone, host with players and bots, guest connecting, guest waiting, launching, address copied)
 
-![Figma frames of SCR-19 (task DRW-19)](../../report/a01/figures/fig-6-27-mockup-scr-19-lan-room.png)
+![Mockup frames of SCR-19 (task DRW-19)](../../report/a01/figures/fig-6-27-mockup-scr-19-lan-room.png)
 
-`TODO(team)`: Khôi exports each board (all frames of one screen side by side) as `docs/report/a01/figures/fig-6-<n>-mockup-scr-<nn>-<word>.png` under the names above (task DRW-19), then runs the checks of section 6.9 on the frames (DRW-21).
+Each board shows all frames of one screen side by side. `node export.mjs` writes them under the names above; `node audit.mjs` runs the checks of section 6.9 on the frames (section 6.9.7).
 
 ---
 
@@ -771,9 +788,9 @@ The prototype links the frames of section 6.6 along the flows of section 6.2, so
 | P-5 Mid-match: pause, settings, host lost | `SCR-10 / Playing` | MENU → `SCR-11` → SETTINGS → left-handed → back → `SCR-10 / Left-handed` → `SCR-13` → `SCR-02` | Figure 6.5, UC-12, UC-13, UC-16 |
 | P-6 History, leaderboard and deletion | `SCR-01 / Default` | HISTORY → `SCR-17 / Offline banner` → RETRY → `SCR-17 / List` → LEADERBOARD → `SCR-18` → SETTINGS → DELETE ONLINE DATA → confirm → `SCR-14 / Deleted` → HISTORY → `SCR-17 / Empty` | Figure 6.6, UC-01, UC-14, UC-15 |
 
-Hotspots cover the whole button (the 144-unit hit area of `size.target-min`), so the prototype also tests the target sizes. Transitions are instant or the 0.3 s fade, as in the build.
+The prototype is `docs/report/a01/mockups/prototype.html`: it shows one frame at a time scaled to the screen, so it also runs on a phone browser, and a menu at the top starts each flow P-1 to P-6. Hotspots cover the whole button (the 144-unit hit area of `size.target-min`), so the prototype also tests the target sizes; "Show tappable areas" outlines them. Transitions are the 0.3 s fade of the build, and the screens the game leaves by itself (launch, countdown, deleting) move on after a moment.
 
-**Prototype link:** `TODO(team)`: Khôi pastes the Figma prototype link here (task DRW-20), shared as "Anyone with the link can view", and opens it in a signed-out browser to check that the lecturer can see it; the link also goes into the slides.
+**Prototype link:** <https://visionary-froyo-b11846.netlify.app> (opens `prototype.html`; the menu at the top starts flows P-1 to P-6). The same `mockups/` folder is in the submission, where opening `prototype.html` works offline.
 
 ---
 
@@ -785,7 +802,7 @@ A pixel-art game cannot look like a stock Android or iOS app, and players would 
 
 | Guideline (source) | How Astro Clash applies it | Where | Deviation and reason |
 | --- | --- | --- | --- |
-| Touch targets 48 × 48 dp (Material) / 44 × 44 pt (HIG) | `size.target-min` = 144 units hit area at the 360 dp floor | Every button, field and control | Today's menu buttons are 21–37 dp tall: gap, proposal O-16 (section 6.9.3) |
+| Touch targets 48 × 48 dp (Material) / 44 × 44 pt (HIG) | `size.target-min` = 144 units hit area at the 360 dp floor | Every button, field and control | Today's menu buttons are 21–37 dp tall: gap, decision O-16 (section 6.9.3) |
 | Colour roles and contrast (Material colour system) | 14 tokens with one role each (Table 6.5); text ≥ 4.5:1 | All | No light theme: a dark space game; the dark palette meets the contrast rules on its own |
 | Typography scale (Material type scale; HIG Dynamic Type) | Named type tokens with an sp floor of 12 sp (Table 6.6) | All | Pixel fonts instead of Roboto / San Francisco for the art style; VT323 for any text with Vietnamese; no Dynamic Type (section 6.9.6) |
 | Dialogs: scrim, title, short content, actions at the bottom; dismiss on the left, confirm on the right (Material dialogs; HIG alerts) | `PixelUI.Window` with scrim and title bar; CANCEL left, CREATE / DELETE right | SCR-03, SCR-06, SCR-14 confirmation | Result window puts LEAVE on the right: gap (section 6.12) |
@@ -813,10 +830,10 @@ A pixel-art game cannot look like a stock Android or iOS app, and players would 
 
 | # | Check | Threshold and source | How Astro Clash meets it | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| A1 | Text contrast | ≥ 4.5:1 (WCAG 2.2 SC 1.4.3, NFR-09) | Every text token on every surface it is used on | Table 6.33 (computed) | Met (computed); DRW-21 re-checks the mockups |
+| A1 | Text contrast | ≥ 4.5:1 (WCAG 2.2 SC 1.4.3, NFR-09) | Every text token on every surface it is used on | Table 6.33, section 6.9.7 | Met (computed; re-checked on the mockups by DRW-21) |
 | A2 | Non-text contrast: button edges, fields, joystick, HUD | ≥ 3:1 (SC 1.4.11, NFR-09) | Button borders 3.7–11.5:1; HUD and knob pass; field, slider-well and joystick-base edges do not yet | Table 6.34 | Gap: 3 components (section 6.12) |
-| A3 | Touch targets | ≥ 48 dp / 44 pt (lecture; Material; HIG; NFR-09) | Match controls pass; menu buttons do not | Table 6.35 | Gap, proposal O-16 |
-| A4 | Colour-blind-safe player colours | Ship tints distinguishable under protanopia, deuteranopia, tritanopia (NFR-09) | Names on every ship; tints to be recoloured | Table 6.36 | Gap, proposal O-17 |
+| A3 | Touch targets | ≥ 48 dp / 44 pt (lecture; Material; HIG; NFR-09) | Match controls pass; menu buttons do not | Table 6.35 | Decided (O-16), built in A02 |
+| A4 | Colour-blind-safe player colours | Ship tints distinguishable under protanopia, deuteranopia, tritanopia (NFR-09) | Names on every ship; tints to be recoloured | Table 6.36 | Decided (O-17), built in A02 |
 | A5 | Colour is never the only cue | SC 1.4.1 Use of Color | Result as text (YOU WIN!), health as a count of blocks, own row in cyan and listed by name, kill feed with words, WIN/LOSS as text in history | Screen specs, section 6.5 | Met |
 | A6 | Left-handed layout | NFR-09; lecture | HAND = LEFT mirrors joystick and buttons (AC-28.3); any control can be dragged (CONTROLS LAYOUT) | `MobileControls.SetMirrored`, `LayoutPrefix` | Met (Built) |
 | A7 | Adjustable control size | FR-28 | BUTTONS 80–130% | `GameSettings.ControlScale` | Met (Built); hit area at 80% under O-16 |
@@ -877,7 +894,7 @@ Ratios below were computed from the hex tokens with the WCAG 2.2 relative-lumina
 | Row buttons JOIN, KICK, REMOVE | 64 | 21 | 24 | Fail |
 | LAN room-list JOIN, address JOIN (SCR-06) | 50 / 70 | 17 / 23 | 19 / 26 | Fail |
 
-The match controls, where speed matters most, pass at the default size; nearly every menu button is too short, although all are wide. **Proposal O-16** (open until the team decides): keep NFR-09 at 48 dp and change the menus. Every target gets a hit area of at least 144 × 144 units through transparent padding (`Graphic.raycastPadding`) on a visible frame at least 112 units tall; stacked buttons are spaced so that hit areas do not overlap (centre pitch ≥ 144); list rows grow to 144 units; DASH and POWER keep a 144-unit hit area at any button size, so 80% shrinks only how they look. Lowering the bar instead (for example to WCAG 2.2's 24 px minimum) was not suggested, because the lecture teaches 48 dp and NFR-09 already promises it.
+The match controls, where speed matters most, pass at the default size; nearly every menu button is too short, although all are wide. **Decision O-16** (2026-11-08, built in A02): keep NFR-09 at 48 dp and change the menus. Every target gets a hit area of at least 144 × 144 units through transparent padding (`Graphic.raycastPadding`) on a visible frame at least 112 units tall; stacked buttons are spaced so that hit areas do not overlap (centre pitch ≥ 144); list rows grow to 144 units; DASH and POWER keep a 144-unit hit area at any button size, so 80% shrinks only how they look. Lowering the bar instead (for example to WCAG 2.2's 24 px minimum) was not suggested, because the lecture teaches 48 dp and NFR-09 already promises it.
 
 ### 6.9.4 Colour-blind-safe player colours
 
@@ -888,9 +905,11 @@ Each ship has one of six tints (`ShipSkins.Tints`, used for the ship, its bullet
 | Set | Tints | Normal vision | Protanopia | Deuteranopia | Tritanopia | Contrast with the arena floor |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today | red `#FF5A5A`, green `#5AE07A`, blue `#5A9AFF`, purple `#C07AFF`, teal `#5AE0E6`, grey `#E8ECFF` | 24.0 | **3.8** (blue–purple) | **2.7** (blue–purple) | **5.4** (green–teal) | 5.5–14.3 |
-| Proposal O-17 | red `#FF5A5A`, yellow `#F0E442`, green `#1FBF8F`, pink `#E07AB8`, blue `#3C8CFF`, grey `#E8ECFF` | 23.3 | 12.0 | 14.8 | 12.7 | 5.1–14.3 |
+| Decision O-17 | red `#FF5A5A`, yellow `#F0E442`, green `#1FBF8F`, pink `#E07AB8`, blue `#3C8CFF`, grey `#E8ECFF` | 23.3 | 12.0 | 14.8 | 12.7 | 5.1–14.3 |
 
-Today blue and purple look the same to about 1 in 12 men (red-green colour blindness), and green and teal are close for tritanopes. **Proposal O-17** (open until the team decides) keeps red and grey and recolours the other four ship sprites to the set above, built from the Okabe–Ito colour-blind-safe palette and lightened for the dark floor; every pair then stays at least 12 apart under all three simulations and above 5:1 against the floor. NFR-09 in chapter 3 speaks of "8 player colours"; with 6 skins, its wording would become "the 6 ship tints, with names on every ship" (decided with O-17).
+Today blue and purple look the same to about 1 in 12 men (red-green colour blindness), and green and teal are close for tritanopes. **Decision O-17** (2026-11-08, built in A02) keeps red and grey and recolours the other four ship sprites to the set above, built from the Okabe–Ito colour-blind-safe palette and lightened for the dark floor; every pair then stays at least 12 apart under all three simulations and above 5:1 against the floor. With 6 skins, NFR-09 now reads "the 6 ship tints, with the pilot name on every ship".
+
+**Re-check on the mockups (task DRW-21, 2026-11-08).** `docs/report/a01/mockups/audit.mjs` recomputed Table 6.36 independently: today's tints 3.8 (protanopia), 2.6 (deuteranopia), 5.5 (tritanopia); decision O-17 12.2, 14.8, 12.7. The small differences from the table are rounding; the conclusion is the same.
 
 ### 6.9.5 One-handed and left-handed play
 
@@ -903,6 +922,15 @@ The game needs two thumbs, so "one-handed" here means the menus: every menu acti
 | **System font size** (Android font scale, iOS Dynamic Type) is not applied | Unity draws its own UI on one surface; it does not receive the system font scale, and the pixel font is rendered to bitmaps at whole art-pixel sizes, so arbitrary scaling would blur it and break the fixed landscape layouts | Every text is at least 12 sp at the 360 dp floor (Table 6.6, O-16); VT323 auto-sizes to its box; the BUTTONS slider enlarges the match controls to 130%. Reading system font scale and scaling the type tokens (by whole art pixels, up to 1.5×) is a Could for a later version |
 | **TalkBack / VoiceOver** do not read the menus | A Unity canvas is one view for the operating system; Unity 6 offers an accessibility-hierarchy API, but each screen's nodes would have to be built and kept in sync by hand. The match itself is a real-time visual shooter that cannot be played without sight, so labels would make only the menus accessible | Menus use few, large, clearly labelled buttons; every message is text, not only an icon. Labelling the menus with Unity's accessibility API is listed as a Could |
 | **Reduce motion** is not offered | Screen shake is short (strength 0.25 for 0.18 s, only when the own ship is hit) and no scene animates for long | Shake and flashes are kept below the NFR-21 limit; a REDUCE MOTION switch is a Could |
+
+### 6.9.7 Accessibility check on the mockups
+
+Task DRW-21 ran the checks on the rendered mockups with a script (`docs/report/a01/mockups/audit.mjs`, WCAG 2.2 formula) instead of on the token list alone, reading every label and control that is on top in all 19 boards. It covers the mockups, not the build, and was not repeated with an outside tool.
+
+- **Text contrast.** The first run found three pairs under 4.5:1 that the token table could not show, because they sit on tinted fills: the muted map description on the selected map card (2.75), LOSS in `color.danger` on a history row (3.25) and the cyan own name on the highlighted leaderboard row (4.43). The mockups now use `color.on-surface`, `#FF8080` and a weaker row tint. The map card exists in the build, which must make the same change in A02.
+- **Non-text contrast.** Field, slider-well and joystick-base borders use `color.on-surface-muted`, as Table 6.34 requires. The build still uses `color.border` until A02.
+- **Layout.** No text overflows its box after auto-size, and no two match controls overlap, including left-handed at 130%.
+- **Touch targets.** The mockups keep today's button heights (50–110 units, 17–37 dp), so every menu button still fails 48 dp, as Table 6.35 says; the match controls pass (57–104 dp). Decision O-16 closes this in A02. The boards of the affected screens are redrawn then, because rows closer than 144 units must be re-laid out; until that work they show today's sizes.
 
 ---
 
@@ -973,7 +1001,7 @@ Measures per task: completion rate, time on task, misclicks (taps outside a targ
 
 ## 6.12 Gaps Between Today's UI and This Design
 
-Each row is work committed before A02 and is listed in section 7.4; rows marked O-16 or O-17 depend on the team's decision on that proposal.
+Each row is work committed before A02 and is listed in section 7.4; rows marked O-16 or O-17 follow those decisions of 2026-11-08.
 
 **Table 6.41 — UI gaps to close before A02**
 
@@ -984,8 +1012,8 @@ Each row is work committed before A02 and is listed in section 7.4; rows marked 
 | Captions at 24–28 units and PixelFont at p = 3 (O-16) | SCR-01, SCR-02, SCR-06, SCR-15, SCR-19 (address line at 22) | Caption ≥ 30, PixelFont ≥ 4 for anything the player must read | NFR-09 | Small |
 | Field, slider-well and joystick-base borders at 1.9:1 | SCR-02, SCR-03, SCR-06, SCR-10, SCR-14 | Border `color.on-surface-muted` | NFR-09 | Small |
 | Blue and purple ships the same under red-green colour blindness (O-17) | SCR-07, SCR-10 | Recolour 4 ship sprites and `ShipSkins.Tints` to the proposed set | NFR-09 | Medium (art) |
-| No offline state in the lobby | SCR-02 | After 10 s without Internet: offline message + RETRY | NFR-13, R2 | Small |
-| PRACTICE starts at once with 3 bots (O-5) | SCR-01, SCR-05 | Practice setup in SCR-05 with START | FR-04 | Medium (already in section 7.4) |
+| No offline state in the lobby | SCR-02 | After 10 s without Internet: offline message + RETRY | NFR-13, R2 | Done 2026-11-06 (PR #6) |
+| PRACTICE starts at once with 3 bots (O-5) | SCR-01, SCR-05 | Practice setup in SCR-05 with START | FR-04 | Done 2026-11-07 (PR #7) |
 | No HISTORY / LEADERBOARD entry | SCR-01 | Row of two buttons | FR-26, FR-27 | Small |
 | No match history screen | SCR-17 | Screen with the states of Table 6.26 | FR-26 | Medium (already in section 7.4) |
 | No leaderboard screen | SCR-18 | Screen with the states of Table 6.27 | FR-27 (Should) | Medium |
