@@ -830,7 +830,7 @@ A pixel-art game cannot look like a stock Android or iOS app, and players would 
 
 | # | Check | Threshold and source | How Astro Clash meets it | Evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| A1 | Text contrast | ≥ 4.5:1 (WCAG 2.2 SC 1.4.3, NFR-09) | Every text token on every surface it is used on | Tables 6.33, section 6.9.7 | Met (computed; re-checked on the mockups by DRW-21) |
+| A1 | Text contrast | ≥ 4.5:1 (WCAG 2.2 SC 1.4.3, NFR-09) | Every text token on every surface it is used on | Table 6.33, section 6.9.7 | Met (computed; re-checked on the mockups by DRW-21) |
 | A2 | Non-text contrast: button edges, fields, joystick, HUD | ≥ 3:1 (SC 1.4.11, NFR-09) | Button borders 3.7–11.5:1; HUD and knob pass; field, slider-well and joystick-base edges do not yet | Table 6.34 | Gap: 3 components (section 6.12) |
 | A3 | Touch targets | ≥ 48 dp / 44 pt (lecture; Material; HIG; NFR-09) | Match controls pass; menu buttons do not | Table 6.35 | Gap, proposal O-16 |
 | A4 | Colour-blind-safe player colours | Ship tints distinguishable under protanopia, deuteranopia, tritanopia (NFR-09) | Names on every ship; tints to be recoloured | Table 6.36 | Gap, proposal O-17 |
@@ -915,15 +915,6 @@ Today blue and purple look the same to about 1 in 12 men (red-green colour blind
 
 The game needs two thumbs, so "one-handed" here means the menus: every menu action can be done with one thumb with a single tap (no swipe-only or long-press-only action; sliders also move by tapping on their track). In the match, DASH and POWER also work with a plain tap, so their drag-to-aim is never required; only the aim joystick needs a drag, which WCAG 2.2 SC 2.5.7 Dragging Movements allows because aiming by drag is essential to the game. For left-handed players HAND = LEFT mirrors the whole control layout, and CONTROLS LAYOUT lets any player drag each control where their thumb rests; positions are saved per device.
 
-### 6.9.7 Accessibility check on the mockups
-
-Task DRW-21 ran the checks on the rendered mockups with a script (`docs/report/a01/mockups/audit.mjs`, WCAG 2.2 formula) instead of on the token list alone, reading every label and control that is on top in all 18 boards. It covers the mockups, not the build, and was not repeated with an outside tool.
-
-- **Text contrast.** The first run found three pairs under 4.5:1 that the token table could not show, because they sit on tinted fills: the muted map description on the selected map card (2.75), LOSS in `color.danger` on a history row (3.25) and the cyan own name on the highlighted leaderboard row (4.43). The mockups now use `color.on-surface`, `#FF8080` and a weaker row tint. The map card exists in the build, which must make the same change in A02.
-- **Non-text contrast.** Field, slider-well and joystick-base borders use `color.on-surface-muted`, as Table 6.34 requires. The build still uses `color.border` until A02.
-- **Layout.** No text overflows its box after auto-size, and no two match controls overlap, including left-handed at 130%.
-- **Touch targets.** The mockups keep today's button heights (50–110 units, 17–37 dp), so every menu button still fails 48 dp, as Table 6.35 says; the match controls pass (57–104 dp). This stays open until proposal O-16 is decided.
-
 ### 6.9.6 Known limits and what the game does instead
 
 | Limit | Reason | What the game does instead |
@@ -931,6 +922,15 @@ Task DRW-21 ran the checks on the rendered mockups with a script (`docs/report/a
 | **System font size** (Android font scale, iOS Dynamic Type) is not applied | Unity draws its own UI on one surface; it does not receive the system font scale, and the pixel font is rendered to bitmaps at whole art-pixel sizes, so arbitrary scaling would blur it and break the fixed landscape layouts | Every text is at least 12 sp at the 360 dp floor (Table 6.6, O-16); VT323 auto-sizes to its box; the BUTTONS slider enlarges the match controls to 130%. Reading system font scale and scaling the type tokens (by whole art pixels, up to 1.5×) is a Could for a later version |
 | **TalkBack / VoiceOver** do not read the menus | A Unity canvas is one view for the operating system; Unity 6 offers an accessibility-hierarchy API, but each screen's nodes would have to be built and kept in sync by hand. The match itself is a real-time visual shooter that cannot be played without sight, so labels would make only the menus accessible | Menus use few, large, clearly labelled buttons; every message is text, not only an icon. Labelling the menus with Unity's accessibility API is listed as a Could |
 | **Reduce motion** is not offered | Screen shake is short (strength 0.25 for 0.18 s, only when the own ship is hit) and no scene animates for long | Shake and flashes are kept below the NFR-21 limit; a REDUCE MOTION switch is a Could |
+
+### 6.9.7 Accessibility check on the mockups
+
+Task DRW-21 ran the checks on the rendered mockups with a script (`docs/report/a01/mockups/audit.mjs`, WCAG 2.2 formula) instead of on the token list alone, reading every label and control that is on top in all 19 boards. It covers the mockups, not the build, and was not repeated with an outside tool.
+
+- **Text contrast.** The first run found three pairs under 4.5:1 that the token table could not show, because they sit on tinted fills: the muted map description on the selected map card (2.75), LOSS in `color.danger` on a history row (3.25) and the cyan own name on the highlighted leaderboard row (4.43). The mockups now use `color.on-surface`, `#FF8080` and a weaker row tint. The map card exists in the build, which must make the same change in A02.
+- **Non-text contrast.** Field, slider-well and joystick-base borders use `color.on-surface-muted`, as Table 6.34 requires. The build still uses `color.border` until A02.
+- **Layout.** No text overflows its box after auto-size, and no two match controls overlap, including left-handed at 130%.
+- **Touch targets.** The mockups keep today's button heights (50–110 units, 17–37 dp), so every menu button still fails 48 dp, as Table 6.35 says; the match controls pass (57–104 dp). This stays open until proposal O-16 is decided.
 
 ---
 
