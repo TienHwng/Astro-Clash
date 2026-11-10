@@ -25,7 +25,7 @@ Sau đó chỉ đọc những gì việc đang làm cần, theo bảng dưới.
 | [`current-state.md`](current-state.md) | Nhánh, những gì đã làm trên `dev` và `feature/ios-port`, phần còn thiếu, rủi ro kỹ thuật | Luôn luôn; cập nhật sau mỗi lần merge lớn |
 | [`decisions.md`](decisions.md) | Nhật ký quyết định và các đề xuất còn mở | Luôn luôn; thêm một dòng cho mỗi quyết định mới |
 | [`a01-plan.md`](a01-plan.md) | Checklist viết A01 theo từng chương | Khi viết tài liệu đặc tả |
-| [`a01/`](../en/a01/outline.md) | Bản thân tài liệu A01 (tiếng Anh): dàn ý và bảng ID gốc (`outline.md`), mỗi chương một file, công cụ khảo sát trong `a01/survey/`, bảng chia việc `../vi/a01/task-split.md`, máy test `../vi/a01/test-devices.md` | Khi viết bất kỳ chương A01 nào (`/a01-chapter N`) |
+| [`a01/`](../en/a01/outline.md) | Bản thân tài liệu A01 (tiếng Anh): dàn ý và bảng ID gốc (`outline.md`), mỗi chương một file, công cụ khảo sát trong `a01/survey/`, dữ liệu gốc ở `a01/evidence/`, bảng chia việc `../vi/a01/task-split.md`, máy test `../vi/a01/test-devices.md` | Khi viết bất kỳ chương A01 nào (`/a01-chapter N`) |
 | [`report/a01/`](../report/a01/README.md) | Báo cáo LaTeX và slide A01, sinh từ Markdown của các chương bằng `tools/build.mjs` | Khi build hoặc nộp báo cáo |
 | [`ai-features.md`](ai-features.md) | Đặc tả bot AI (FSM, mức độ khó) và AI Coach | Khi làm bot hoặc AI Coach |
 | [`game-design.md`](../game-design.md) | GDD 1.0: luật Classic chi tiết (`MatchMode.Classic` trong code; cũ hơn đặc tả A01); chưa có bản tiếng Việt, link tới bản gốc | Khi làm luật Classic, tàu, power-up |

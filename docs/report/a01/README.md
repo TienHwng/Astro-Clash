@@ -21,7 +21,8 @@ The template's look: A4 portrait, margins 2.5 cm left and right, 3.5 cm top (roo
 | `main.tex`, `slides.tex` | Main files: options, order of chapters and appendices | Yes |
 | `config/metadata.tex` | Course, semester, lecturer, title, class, members (name, student ID, contribution, share) | Yes, start here |
 | `config/abbreviations.tex` | List of abbreviations, one `\abbreviation` per line (all are printed) | Yes |
-| `config/report.sty`, `config/assets/` | Template layout, logo and cover background; change only to change the look | Rarely |
+| `config/notation.tex` | List of symbols; A01 declares none, so that page is not printed | Rarely |
+| `config/report.sty`, `config/covers/`, `config/headers/`, `config/assets/` | Template layout, cover and header styles, logo and cover background; change only to change the look | Rarely |
 | `astro-macros.tex` | Game palette, `\teamtodo`, `\astroimage`, `\astrofigure` | Yes |
 | `frontmatter/` | Member list and assessment, revision history, executive summary | Yes |
 | `bib/references.bib` | Bibliography (IEEEtran style); every entry is printed. Vietnamese names in double braces: `{{Phan Trần Minh Khuê}}` | Yes |
@@ -65,5 +66,5 @@ The list of figures to make, with owners and dates, is in `docs/en/a01/task-spli
 
 - No orange TODO box left in the PDF (search the PDF for "TODO").
 - No `pending` left in Appendix A: every member has filled "Checked and understood by" in `docs/en/ai-usage-log.md`; then rebuild.
-- References checked (task REP-04); class code, Khôi's student ID and every member's share filled in `config/metadata.tex` (task COL-07).
+- References checked (task REP-04).
 - The build has no warnings and no overfull page (`grep -cF 'Overfull \vbox' build/main.log` prints `0`). With the figures still missing, the placeholder of Figure 6.4 runs past the footer of its page; this goes away once the figures are exported, so check again then.

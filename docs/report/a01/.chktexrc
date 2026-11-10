@@ -22,5 +22,8 @@ Silent
 {
     \makecover \listoftodos \printstudenttable
     \printcontributiontable \printassessmenttable
-    \printsignaturetable \printfrontlists \ifreportvietnamese
+    \printsignaturetable \printworktable \printfrontlists \ifreportvietnamese
+    \theuniversity \theschool \thefaculty \thecourse \thesemester
+    \theinstructor \thecity \thereporttype \theclasscode \thegroup
+    \thetitle \themembercount
 }

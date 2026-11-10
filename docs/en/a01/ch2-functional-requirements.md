@@ -735,7 +735,7 @@ The rule the team used (from the CO3043 grading rubric, where A02 accepts every 
 | --- | --- | --- |
 | Must | FR-01, FR-02 | Players must recognise each other in a shared match; built |
 | Must | FR-03 | The rubric (2.4) requires a real backend; anonymous sign-in has no login screen, so it adds no friction; Supabase gives it ready-made |
-| Must | FR-04 | The core promise "play anywhere, even with no network" (problem statement, chapter 1) and NFR-05; the work left is medium (decision O-5) |
+| Must | FR-04 | Part (3) of the problem statement (chapter 1), the lecture's offline column, the course AI requirement and NFR-05; the survey refuted H-4, so it left the USP but stays Must; the work left is medium (decision O-5) |
 | Must | FR-05, FR-06 | Same-room play on Wi-Fi is one of the three connection methods; built |
 | Must | FR-07–FR-11 | Online play with a room code is the third connection method; built on Unity Lobby and Relay |
 | Must | FR-12–FR-14 | The core loop shoot → move → dodge → score; without them there is no game; built |

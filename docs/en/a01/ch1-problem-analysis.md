@@ -2,7 +2,7 @@
 
 > A01 specification, criterion 1.1 (15 points). Written with `/a01-chapter 1` on 2026-11-04, after chapters 2–6, on branch `feat/a01-outline`.
 > IDs come from the master tables in `outline.md`; this chapter adds no FR, NFR, UC, SCR, CMP or API. Its own local IDs are H-1–H-8 (hypotheses), F-01–F-16 (findings from desk and competitor research), S-01–S-08 and I-01–I-05 (survey and interview findings, filled from the data) and PA–PC (personas).
-> **Data state on 2026-11-04:** the survey (COL-02), the interviews (COL-03), the competitor play sessions (COL-04) and the re-check of the market figures (COL-05) have not arrived. Everything that does not need them is written in full: context with sourced figures, problem statement, stakeholders, method, competitor analysis from public store pages, SWOT, USP, findings → requirements, vision and MVP. Every number or quote that must come from the team is a `TODO(team)` slot that names what is needed, who brings it, its format and where it goes. **No response, quote or persona number in this chapter is invented**; the personas are hypotheses until section 1.5 confirms them.
+> **Data state on 2026-11-10:** the survey (COL-02) is in: 35 responses, results in Appendix E, figures copied into section 1.5 and Tables 1.3 and 1.29. The competitor desk research of COL-04 is in. The interviews (COL-03), the 30-minute competitor sessions and the Google Play re-check (rest of COL-04) and the market re-check (COL-05) have not arrived; every number or quote they must supply stays a `TODO(team)` slot. **No response, quote or persona number in this chapter is invented**; the personas stay hypotheses until the interviews check their remaining lines.
 > Store-page facts in section 1.8 were read by the agent from the US App Store on 2026-11-04 (the Google Play pages could not be read by the tool). Huy re-opens each page on an Android phone during COL-04, corrects any cell that differs on Google Play and sets the access date in the references.
 > Competitors are described only by their public features and store facts, never by copying their content, art or levels.
 
@@ -36,13 +36,13 @@ Phones are the main computer of the players this game is for. Table 1.1 gives th
 
 The lecture asks for a problem statement that is concrete and testable, "not 'we want to help people'", followed by the target users and the USP (CO3043 Chapter 2, idea initiation). Following that template:
 
-> **Problem statement.** Vietnamese students who want to play a quick player-versus-player game with their friends, sitting together or apart, have no mobile game that (1) puts them in a match **less than one minute after opening the app**, **without creating an account**; (2) lets **every friend play on their own phone**, over **the same Wi-Fi** or **with a room code online**; (3) still gives a **full match with no network**, against bots; and (4) **fits a 2–5-minute break**. The games they can choose from either put every player on one device, play only online with long downloads and progress to grind, or have split local play off into a separate app (section 1.8).
+> **Problem statement.** Vietnamese students who want to play a quick player-versus-player game with their friends, sitting together or apart, have no mobile game that (1) puts them in a match **less than one minute after opening the app**, **without creating an account**; (2) lets **every friend play on their own phone**, over **the same Wi-Fi** or **with a room code online**; (3) still gives a **full match with no network**, against bots; and (4) **offers matches of at most two minutes**, short enough for a break and easy to repeat in a longer session. The games they can choose from either put every player on one device, play only online with long downloads and progress to grind, or have split local play off into a separate app (section 1.8).
 >
-> **Target users:** students aged about 18–25 with an Android phone, who play mobile games in short breaks and play with friends at least sometimes (personas, section 1.7).
+> **Target users:** students aged about 18–25 with an Android phone, who play mobile games regularly and play with friends at least sometimes (personas, section 1.7).
 >
 > **App category:** game (casual competitive multiplayer).
 >
-> **USP (derived in section 1.10):** *every shot is also your move* — and you and your friends are fighting on your own phones in under a minute, on the same Wi-Fi, online with a code, or alone against bots with no network; no account, no ads, no pay-to-win.
+> **USP (derived in section 1.10):** *every shot is also your move* — and you and your friends are fighting on your own phones in under a minute, on the same Wi-Fi, online with a code, or alone against bots; no account, no ads, no pay-to-win.
 
 Table 1.2 splits the statement into claims and says how each one is checked, so that the statement can be proved wrong. The "Evidence" column points to the section where the result is reported.
 
@@ -50,10 +50,10 @@ Table 1.2 splits the statement into claims and says how each one is checked, so 
 
 | Claim | How it is checked | Evidence |
 | --- | --- | --- |
-| C-1 The target players play in short breaks | Survey Q5–Q7: frequency, session length, when they play | Section 1.5, H-1 |
+| C-1 The target players play in short breaks | Survey Q5–Q7: frequency, session length, when they play | Section 1.5, H-1 (refuted; part (4) of the statement reworded) |
 | C-2 They play with friends, often in the same place | Survey Q10; interview questions 2 and 4 | Sections 1.5, 1.6, H-2 |
 | C-3 Accounts, matchmaking, weak networks and large downloads put them off | Survey Q11, Q15; interview questions 4–6 | Sections 1.5, 1.6, H-3, H-7 |
-| C-4 Playing with no network and with bots matters to them | Survey Q12 (rows "no network", "bots"); interview questions 6–7 | Sections 1.5, 1.6, H-4, H-5 |
+| C-4 Playing with no network and with bots matters to them | Survey Q12 (rows "no network", "bots"); interview questions 6–7 | Sections 1.5, 1.6, H-4 (refuted), H-5 (confirmed) |
 | C-5 No competitor meets (1)–(4) together | Feature comparison and timed sessions on each competitor | Section 1.8, Tables 1.20 and 1.23 |
 | C-6 Astro Clash meets (1)–(4) | Playtest tasks T1–T2 and T7 (interviews); usability task U-1 (chapter 6, section 6.11); NFR-02, NFR-05 tests in A02 | Section 1.6; chapter 6 |
 
@@ -63,16 +63,19 @@ Before the data arrived, the team wrote down what it expects and what it will ch
 
 | ID | Hypothesis | Survey item and pass mark | Requirements it supports | If refuted | Result |
 | --- | --- | --- | --- | --- | --- |
-| H-1 | Most sessions are short | Q6: ≥ 50% answer "under 5 min" or "5–15 min" | FR-10 (Quick Match 30–120 s), FR-15, NFR-02 | Part (4) of the problem statement is reworded; Quick Match keeps its longest option (120 s) as the default and Classic, the longer mode, is promoted in the tutorial | `TODO(team)` |
-| H-2 | Playing together in the same place is common | Q10: ≥ 40% answer "same place" or "both" | FR-05, FR-06 (LAN) | LAN stays Must (built and cheap to keep), but the online room becomes the main path in the title screen order and the tutorial | `TODO(team)` |
-| H-3 | Friction, not interest, stops group play | Q11: ≥ 50% tick at least one of "account", "slow matchmaking", "lag", "heavy download" | FR-03 (anonymous sign-in), NFR-02, NFR-03, NFR-04 | The problem statement is reworded around the reason that ranks first in Q11 | `TODO(team)` |
-| H-4 | Play with no network matters | Q12 row "no network": ≥ 50% rate 4–5 | FR-04, NFR-05 | FR-04 stays Must (the lecture's offline column and the AI requirement depend on it), but it leaves the USP sentence | `TODO(team)` |
-| H-5 | Bots are welcome when friends are missing | Q12 row "bots": ≥ 50% rate 4–5; interview question 7 | FR-21–FR-23 | Bots stay (course AI requirement), but FR-32 (level per bot) drops from Should to Could | `TODO(team)` |
-| H-6 | Recoil-only movement is attractive, not off-putting | Q13: mean ≥ 3.5 of 5 | FR-12, FR-29, USP | The USP leads with instant play instead of recoil, and the tutorial (FR-29) is tested first in REP-02 | `TODO(team)` |
-| H-7 | A download up to 150 MB is acceptable | Q15: ≥ 70% accept "50–150 MB" or more | NFR-03 | NFR-03 is lowered to the size the majority accepts | `TODO(team)` |
-| H-8 | Android is the main platform of the target players | Q3: ≥ 60% Android | NFR-08; iOS is Could | iOS on a real device rises from Could to Should, and an iPhone joins the test devices | `TODO(team)` |
+| H-1 | Most sessions are short | Q6: ≥ 50% answer "under 5 min" or "5–15 min" | FR-10 (Quick Match 30–120 s), FR-15, NFR-02 | Part (4) of the problem statement is reworded; Quick Match keeps its longest option (120 s) as the default and Classic, the longer mode, is promoted in the tutorial | 45.7% (16 of 35): **refuted** |
+| H-2 | Playing together in the same place is common | Q10: ≥ 40% answer "same place" or "both" | FR-05, FR-06 (LAN) | LAN stays Must (built and cheap to keep), but the online room becomes the main path in the title screen order and the tutorial | 45.7% (16 of 35): confirmed |
+| H-3 | Friction, not interest, stops group play | Q11: ≥ 50% tick at least one of "account", "slow matchmaking", "lag", "heavy download" | FR-03 (anonymous sign-in), NFR-02, NFR-03, NFR-04 | The problem statement is reworded around the reason that ranks first in Q11 | 82.9% (29 of 35): confirmed |
+| H-4 | Play with no network matters | Q12 row "no network": ≥ 50% rate 4–5 | FR-04, NFR-05 | FR-04 stays Must (the lecture's offline column and the AI requirement depend on it), but it leaves the USP sentence | 42.9% (15 of 35): **refuted** |
+| H-5 | Bots are welcome when friends are missing | Q12 row "bots": ≥ 50% rate 4–5; interview question 7 | FR-21–FR-23 | Bots stay (course AI requirement), but FR-32 (level per bot) drops from Should to Could | 60.0% (21 of 35): confirmed |
+| H-6 | Recoil-only movement is attractive, not off-putting | Q13: mean ≥ 3.5 of 5 | FR-12, FR-29, USP | The USP leads with instant play instead of recoil, and the tutorial (FR-29) is tested first in REP-02 | Mean 3.71: confirmed |
+| H-7 | A download up to 150 MB is acceptable | Q15: ≥ 70% accept "50–150 MB" or more | NFR-03 | NFR-03 is lowered to the size the majority accepts | 91.4% (32 of 35): confirmed |
+| H-8 | Android is the main platform of the target players | Q3: ≥ 60% Android | NFR-08; iOS is Could | iOS on a real device rises from Could to Should, and an iPhone joins the test devices | 68.6% (24 of 35): confirmed |
 
-`TODO(team)`: once Appendix E exists, Hưng fills the "Result" column with the figure and "confirmed" or "refuted" (for example "62% — confirmed"), applies the "If refuted" column where needed, and logs every change in Appendix B. If fewer than 30 responses arrive, write the real n and mark each result "indicative".
+Six hypotheses were confirmed and two refuted, with n = 35. The "If refuted" column was applied as written and logged in Appendix B:
+
+- **H-1 (sessions).** Only 45.7% of sessions last under 15 minutes, so part (4) of the problem statement no longer promises a 2–5-minute break. It now promises matches of at most two minutes, which also fit the 54.3% of sessions that last 15 minutes or more. Quick Match already defaults to its longest option, 120 s (AC-10.1). Promoting Classic in the tutorial is added to the work before A02 (section 7.4, W-28).
+- **H-4 (no network).** Only 42.9% rate play with no network 4 or 5, so it leaves the USP sentence. FR-04 stays Must, because the lecture's offline column and the course AI requirement depend on it, and part (3) of the problem statement keeps it as a fact about the product.
 
 ---
 
@@ -109,7 +112,7 @@ No single method can show both *what* players do and *why*, so the team combined
 
 | Method | Why | Sample and period | Instrument | Output |
 | --- | --- | --- | --- | --- |
-| Online survey (quantitative) | Measures how common a habit or a pain point is; tests H-1–H-8 with numbers | ≥ 30 respondents, 2026-11-03 to 2026-11-05, shared in class groups, game clubs and friends' chats | Google Form, 18 questions in Vietnamese (Appendix C) | Appendix E; section 1.5 |
+| Online survey (quantitative) | Measures how common a habit or a pain point is; tests H-1–H-8 with numbers | 35 respondents, answers received 2026-11-04 to 2026-11-05 (channels in Table 1.6) | Google Form, 18 questions in Vietnamese (Appendix C) | Appendix E; section 1.5 |
 | Semi-structured interviews with a playtest (qualitative) | Explains *why*; shows real behaviour with the build instead of opinions about an idea | 5 people outside the team, about 20 minutes each (8 of the 20 minutes for the playtest; the invitation in Q18 of the form says 15 minutes, so the consent line states the real length), by 2026-11-06; at least one iOS user, one rare player, one daily PvP player | Interview and playtest script with 7 timed tasks (Appendix D) | Appendix F; section 1.6 |
 | Competitor play sessions (observation) | Measures what competitors really make a new player do: taps, time, prompts, ads | 30 minutes per competitor on an Android test phone, by 2026-11-06 | Session checklist in section 1.8 (Table 1.23) | Tables 1.20–1.23, screenshots (Figure 1.4) |
 | Store-page and review analysis (desk research) | Public, checkable facts (size, platforms, monetisation, privacy labels) and recurring complaints of real players | Store pages of three competitors; the newest 1–3-star reviews | Section 1.8 | Tables 1.20 and 1.22 |
@@ -154,99 +157,152 @@ flowchart TD
     FR --> MO
 ```
 
-**Ethics and data protection.** The survey is anonymous and collects no email address; the only contact field (Q18, for interview recruiting) is optional, and the exported file stays outside the repository. Interviewees are coded P1–P5, give consent before the session, and may stop at any time; screen recording happens only with consent. Only counts and anonymous quotes enter this document (Appendices E and F).
+**Ethics and data protection.** The survey is anonymous and collects no email address; the only contact field (Q18, for interview recruiting) is optional and is not part of the stored export, which holds no name, email address or phone number. Interviewees are coded P1–P5, give consent before the session, and may stop at any time; screen recording happens only with consent. Only counts and anonymous quotes enter this document (Appendices E and F).
 
 **Limits of the method, and what reduces them.**
 
 | Limit | Effect | Mitigation |
 | --- | --- | --- |
-| Convenience sample (classmates and friends) | Over-represents engineering students who play | Results are reported for the target group the sample fits (students 18–25); Q1–Q2 show the real mix; claims are not extended beyond it |
+| Convenience sample | Is not limited to the target group: 54.3% are students, 37.1% work, 54.3% are aged 18–22 (Table 1.7) | Q1–Q2 show the real mix; percentages use all 35 respondents, and pass marks are not re-read for subgroups |
 | Section D of the survey describes the game | Respondents may be polite about an idea | Q13 is read against the playtest (T3), where behaviour, not opinion, is observed |
 | The interviewer belongs to the team | Participants may hold back criticism | The script says "we are testing the game, not you"; the note-taker records hesitations, not only answers |
 | Store facts read from the US App Store | A value may differ on Google Play in Vietnam | Every cell is re-checked on an Android phone during COL-04 |
-| Small n (30 surveys, 5 interviews) | Percentages have wide margins | Hypotheses use coarse pass marks (≥ 40%, ≥ 50%), and results near the mark are reported as "indicative" |
+| Small n (35 surveys, 5 interviews) | Percentages have wide margins | Hypotheses use coarse pass marks (≥ 40%, ≥ 50%), and results near the mark are reported as "indicative" |
 
 ---
 
 ## 1.5 Survey Results
 
-`TODO(team)`: **this whole section waits for task COL-02 (Huy, due 2026-11-05).** Huy closes the form, exports the CSV (kept outside the repository), and writes the survey results, which become Appendix E: collection dates, channels and n; one table per question with count and percentage; for Q12 and Q13 the mean and the distribution 1–5; open answers grouped by theme with up to 10 short anonymous quotes. Hưng then copies the figures below (count and %, one decimal) and fills H-1–H-8 in Table 1.3. Khôi makes one chart per key question from the same CSV (task DRW-01, Figure 1.2). Nothing may be filled from memory or estimates.
+The form closed with 35 responses, above the target of 30. Appendix E has one table per question. Percentages below use all 35 responses, including for optional questions, and have one decimal.
 
 **Table 1.6 — Survey collection**
 
 | Item | Value |
 | --- | --- |
-| Responses (n) | `TODO(team)` (target ≥ 30) |
-| Collection period | `TODO(team)` (planned 2026-11-03 to 2026-11-05) |
-| Channels and date shared | `TODO(team)` (one line per group or chat) |
-| Responses removed and why | `TODO(team)` (e.g. duplicates, "I do not play" answered to every question) |
+| Responses (n) | 35 |
+| Collection period | First answer 2026-11-04 19:18, last answer 2026-11-05 10:01 |
+| Channels and date shared | `TODO(team)`: Huy adds one line per group or chat |
+| Responses removed and why | 0 removed |
 
 **Table 1.7 — Respondent profile (Q1–Q4)**
 
 | Question | Option | n | % |
 | --- | --- | --- | --- |
-| Q1 Age | Under 18 / 18–22 / 23–27 / 28 or more | `TODO(team)` | `TODO(team)` |
-| Q2 Occupation | Pupil / student / working / other | `TODO(team)` | `TODO(team)` |
-| Q3 Main phone OS | Android / iOS / both | `TODO(team)` | `TODO(team)` |
-| Q4 Phone price | < 5 / 5–10 / 10–20 / > 20 million VND / do not remember | `TODO(team)` | `TODO(team)` |
+| Q1 Age | Under 18 | 3 | 8.6% |
+| Q1 Age | 18–22 | 19 | 54.3% |
+| Q1 Age | 23–27 | 9 | 25.7% |
+| Q1 Age | 28 or more | 4 | 11.4% |
+| Q2 Occupation | Pupil | 3 | 8.6% |
+| Q2 Occupation | Student | 19 | 54.3% |
+| Q2 Occupation | Working | 13 | 37.1% |
+| Q2 Occupation | Other | 0 | 0.0% |
+| Q3 Main phone OS | Android | 24 | 68.6% |
+| Q3 Main phone OS | iOS | 7 | 20.0% |
+| Q3 Main phone OS | Both | 4 | 11.4% |
+| Q4 Phone price | Under 5 million VND | 10 | 28.6% |
+| Q4 Phone price | 5–10 million VND | 11 | 31.4% |
+| Q4 Phone price | 10–20 million VND | 5 | 14.3% |
+| Q4 Phone price | Over 20 million VND | 3 | 8.6% |
+| Q4 Phone price | Do not remember | 6 | 17.1% |
 
 **Table 1.8 — Play habits (Q5–Q8)**
 
 | Question | Option | n | % |
 | --- | --- | --- | --- |
-| Q5 How often | Daily / several times a week / weekly / rarely / never | `TODO(team)` | `TODO(team)` |
-| Q6 Session length | < 5 min / 5–15 / 15–30 / > 30 min | `TODO(team)` | `TODO(team)` |
-| Q7 When (several allowed) | Commuting / breaks / at home / with friends / other | `TODO(team)` | `TODO(team)` |
-| Q8 Genres (several allowed) | Shooter / MOBA / battle royale / party / puzzle-casual / other | `TODO(team)` | `TODO(team)` |
+| Q5 How often | Daily | 14 | 40.0% |
+| Q5 How often | Several times a week | 11 | 31.4% |
+| Q5 How often | Once a week | 5 | 14.3% |
+| Q5 How often | Rarely | 4 | 11.4% |
+| Q5 How often | Never | 1 | 2.9% |
+| Q6 Session length | Under 5 minutes | 2 | 5.7% |
+| Q6 Session length | 5–15 minutes | 14 | 40.0% |
+| Q6 Session length | 15–30 minutes | 8 | 22.9% |
+| Q6 Session length | Over 30 minutes | 11 | 31.4% |
+| Q7 When (several allowed) | At home | 29 | 82.9% |
+| Q7 When (several allowed) | Breaks at school or work | 17 | 48.6% |
+| Q7 When (several allowed) | Commuting | 16 | 45.7% |
+| Q7 When (several allowed) | Sitting with friends | 15 | 42.9% |
+| Q7 When (several allowed) | No answer | 3 | 8.6% |
+| Q8 Genres (several allowed) | MOBA | 17 | 48.6% |
+| Q8 Genres (several allowed) | Shooter | 13 | 37.1% |
+| Q8 Genres (several allowed) | Multiplayer party game | 11 | 31.4% |
+| Q8 Genres (several allowed) | Puzzle, casual | 9 | 25.7% |
+| Q8 Genres (several allowed) | Battle royale | 8 | 22.9% |
+| Q8 Genres (several allowed) | No answer | 4 | 11.4% |
 
-**Table 1.9 — Playing with friends and its pain points (Q10–Q11)**, ranked by share once the data is in
+**Table 1.9 — Playing with friends and its pain points (Q10–Q11)**, pain points ranked by share
 
 | Item | n | % |
 | --- | --- | --- |
-| Q10 Same place / online apart / both / do not play with friends | `TODO(team)` | `TODO(team)` |
-| Q11 Account and login | `TODO(team)` | `TODO(team)` |
-| Q11 Slow matchmaking | `TODO(team)` | `TODO(team)` |
-| Q11 Lag, weak network | `TODO(team)` | `TODO(team)` |
-| Q11 Heavy game, long download | `TODO(team)` | `TODO(team)` |
-| Q11 Matches too long | `TODO(team)` | `TODO(team)` |
-| Q11 Pay to be strong | `TODO(team)` | `TODO(team)` |
-| Q11 Friends on another OS | `TODO(team)` | `TODO(team)` |
-| Q11 Not enough players | `TODO(team)` | `TODO(team)` |
+| Q10 Online, each in a different place | 15 | 42.9% |
+| Q10 Both | 12 | 34.3% |
+| Q10 Sitting in the same place | 4 | 11.4% |
+| Q10 Do not play with friends | 4 | 11.4% |
+| Q11 Lag, weak network | 23 | 65.7% |
+| Q11 Must pay to be strong | 16 | 45.7% |
+| Q11 Account and login | 13 | 37.1% |
+| Q11 Slow matchmaking | 13 | 37.1% |
+| Q11 Heavy game, long download | 13 | 37.1% |
+| Q11 Not enough players | 10 | 28.6% |
+| Q11 Matches too long | 9 | 25.7% |
+| Q11 Friends on another OS | 5 | 14.3% |
+| Q11 No answer | 3 | 8.6% |
 
-**Table 1.10 — Importance of candidate features (Q12, 1 = not important, 5 = very important)**
+**Table 1.10 — Importance of candidate features (Q12, 1 = not important, 5 = very important)**, ranked by mean
 
 | Feature (row of Q12) | Mean | % rating 4–5 | Requirement |
 | --- | --- | --- | --- |
-| Short matches of about 2 minutes | `TODO(team)` | `TODO(team)` | FR-10, FR-15 |
-| Playable without logging in | `TODO(team)` | `TODO(team)` | FR-03 |
-| Playable with no network | `TODO(team)` | `TODO(team)` | FR-04, NFR-05 |
-| Play together over the same Wi-Fi | `TODO(team)` | `TODO(team)` | FR-05, FR-06 |
-| Join a room with a code | `TODO(team)` | `TODO(team)` | FR-07, FR-09 |
-| Bots when people are missing | `TODO(team)` | `TODO(team)` | FR-21–FR-23 |
-| Move and resize the buttons | `TODO(team)` | `TODO(team)` | FR-28 |
-| Vietnamese language | `TODO(team)` | `TODO(team)` | NFR-15 |
+| Join a room with a code | 4.31 | 88.6% | FR-07, FR-09 |
+| Playable without logging in | 3.94 | 74.3% | FR-03 |
+| Vietnamese language | 3.74 | 62.9% | NFR-15 |
+| Short matches of about 2 minutes | 3.71 | 57.1% | FR-10, FR-15 |
+| Play together over the same Wi-Fi | 3.63 | 54.3% | FR-05, FR-06 |
+| Bots when people are missing | 3.63 | 60.0% | FR-21–FR-23 |
+| Playable with no network | 3.40 | 42.9% | FR-04, NFR-05 |
+| Move and resize the buttons | 2.94 | 28.6% | FR-28 |
 
 **Table 1.11 — Reaction to the game idea (Q13–Q16)**
 
 | Question | Result | Requirement |
 | --- | --- | --- |
-| Q13 Interest in recoil-only movement (1–5) | Mean `TODO(team)`; distribution `TODO(team)` | FR-12, USP |
-| Q14 Preferred controls; share left-handed | `TODO(team)` | FR-12, FR-28, NFR-09 |
-| Q15 Largest acceptable download | `TODO(team)` | NFR-03 |
-| Q16 Quit a game because of heat or battery | Yes `TODO(team)` % | NFR-01, NFR-10 |
+| Q13 Interest in recoil-only movement (1–5) | Mean 3.71; scores 1–5: 0, 4, 12, 9, 10 | FR-12, USP |
+| Q14 Preferred controls; share left-handed | Virtual joystick and buttons 21 (60.0%), touching the screen 7 (20.0%), external controller 4 (11.4%), tilting the phone 3 (8.6%); left-handed 2 (5.7%) | FR-12, FR-28, NFR-09 |
+| Q15 Largest acceptable download | Under 50 MB 3 (8.6%), 50–150 MB 13 (37.1%), 150–300 MB 11 (31.4%), any size 8 (22.9%) | NFR-03 |
+| Q16 Quit a game because of heat or battery | Yes 21 (60.0%), no 10 (28.6%), no answer 4 (11.4%) | NFR-01, NFR-10 |
 
-**Table 1.12 — Open answers grouped by theme (Q9, Q11 "other", Q17)**
+**Table 1.12 — Open answers grouped by theme (Q9, Q11 "other", Q17)** (quotes translated from Vietnamese)
 
 | Theme | Answers (n) | Example quote (translated, anonymous) | Requirement or decision |
 | --- | --- | --- | --- |
-| Games played most with friends (Q9) | `TODO(team)` | — | Adds a substitute row to Table 1.20 if one game is named by ≥ 20% |
-| `TODO(team)`: one row per theme found in Q17 | | | |
+| Games played most with friends (Q9) | 17 answered; Liên Quân 3, Free Fire 2, others 1 each | — | No game is named by 20% of respondents, so no substitute is added to Table 1.19 |
+| Friction beyond the listed options (Q11 "other") | 2 | "A friend must update before everyone can join" | No requirement added |
+| Inviting friends directly into a room (Q17) | 3 | "Send the room code over Zalo and your friend is in straight away." | Confirms FR-07, FR-09; invitation links and QR codes are not added to this release |
+| Weak network or no mobile data needed (Q17) | 2 | "Doesn't need a strong network; the school network keeps dropping." | Confirms FR-05, NFR-04 |
+| Simple for new players (Q17) | 2 | "A short guide when you first start." | Confirms FR-29 |
+| No login (Q17) | 1 | "Don't force a login." | Confirms FR-03 |
+| Light and quick to download (Q17) | 1 | "Light on the phone, quick to download." | Confirms NFR-03 |
+| Short matches (Q17) | 1 | "Just a short match, so we can play 2–3 in a break." | Confirms FR-10, FR-15 |
+| Bots while waiting (Q17) | 1 | "Bots to play with while waiting for friends to join." | Confirms FR-23 |
+| Playable on iPhone (Q17) | 1 | "Playable on iPhone too." | iOS stays Could (H-8 confirmed) |
+| Ship colours (Q17) | 1 | "Let us change the ship colour so we can tell each other apart." | Confirms FR-02 |
+| Reward for inviting (Q17) | 1 | "A small reward for inviting a new friend." | Not adopted: outside the vision of section 1.12 |
 
 **Figure 1.2 — Survey results for the key questions**
 
 ![Survey charts from the COL-02 export, one per key question (Q3, Q6, Q10, Q11, Q12, Q13, Q15), task DRW-01](../../report/a01/figures/fig-1-2-survey-results-key-questions.png)
 
-**Findings from the survey.** `TODO(team)`: Hưng writes three to five findings S-01–S-0n here, each one sentence with its figure and the table it comes from, then adds them to Table 1.29.
+**Findings from the survey.** Table 1.29 traces each finding to its requirements.
+
+- **S-01.** Sessions are longer than assumed: 45.7% last under 15 minutes and 54.3% last 15 minutes or more (Table 1.8), which refutes H-1.
+- **S-02.** Joining with a code is the most valued feature, with a mean of 4.31 (Table 1.10), and 77.1% play online apart or both ways (Table 1.9).
+- **S-03.** Lag and weak networks are the top pain point, at 65.7% (Table 1.9).
+- **S-04.** Playing with no network is rated 4–5 by only 42.9% (Table 1.10), which refutes H-4.
+- **S-05.** Not having to log in matters to 74.3%, and 37.1% name accounts as a pain point (Tables 1.9, 1.10).
+- **S-06.** 91.4% accept a download of 50–150 MB or more (Table 1.11), which confirms NFR-03.
+- **S-07.** Recoil-only movement interests respondents, with a mean of 3.71 (Table 1.11), which confirms H-6.
+- **S-08.** Moving and resizing the buttons is the least valued feature, at 28.6%, and 5.7% are left-handed (Tables 1.10, 1.11).
+
+Pass marks were fixed for the whole sample, so the verdicts stand as reported. Among the 19 students alone, 52.6% have sessions under 15 minutes and 52.6% rate play with no network 4 or 5, which is above the pass marks. Interviews should test whether the two refuted results differ for students.
 
 ---
 
@@ -296,45 +352,47 @@ Score for interview question 11 ("how likely are you to play this again with fri
 
 ## 1.7 Personas
 
-The lecture defines a persona as "a semi-fictional user based on real research" with four parts: demographics, goals and motivations, pain points, and mobile usage behaviour. The three personas below were drafted **as hypotheses** from the stakeholder situations (Table 1.4), the competitor reviews (section 1.8) and the lecture's mobile characteristics, so that the survey and interviews had something concrete to confirm or overturn. Each line names the evidence that will confirm it. **Until that column is filled they are not research results**, and the report says so.
+The lecture defines a persona as "a semi-fictional user based on real research" with four parts: demographics, goals and motivations, pain points, and mobile usage behaviour. The three personas below were drafted **as hypotheses** from the stakeholder situations (Table 1.4), the competitor reviews (section 1.8) and the lecture's mobile characteristics. Each line is now checked against the survey (n = 35); lines the survey refuted were rewritten. **They remain hypotheses until the interviews check the lines the survey cannot.**
 
-`TODO(team)`: after sections 1.5 and 1.6 are filled, Hưng checks every line: a confirmed line gets its figure (for example "Q6: 58% play 5–15 min"); a refuted line is rewritten from the data; a persona that no respondent resembles is dropped. Each persona must end up matching at least 15% of respondents (Q1–Q7, Q10). Khôi then draws the cards (task DRW-02, Figure 1.3) with an icon, not a photo of a real person. Remove the word "hypothesis" from the titles only when every line has evidence.
+Each persona must match at least 15% of respondents. Because the stakeholders are split by situation, not by age (section 1.3), the match uses the situation that defines each persona: PA ticks "breaks" in Q7 and answers "same place" or "both" in Q10, 8 respondents (22.9%), or 5 (14.3%) when also limited to students or ages 18–22; PB ticks "commuting" in Q7 and rates no network or bots 4–5 in Q12, 13 (37.1%); PC plays daily (Q5) and answers "online" or "both" in Q10, 13 (37.1%).
 
-**Table 1.16 — Persona PA "Minh, the break-time player"** (hypothesis)
+`TODO(team)`: after the interviews (COL-03), Hưng checks the lines marked "interviews pending" and removes the word "hypothesis" from the titles when every line has evidence. Khôi then draws the cards (task DRW-02, Figure 1.3) with an icon, not a photo of a real person.
 
-| Part | Content | Evidence that confirms it |
+**Table 1.16 — Persona PA "Minh, the break-time player"** (hypothesis; survey checked, interviews pending)
+
+| Part | Content | Evidence |
 | --- | --- | --- |
 | Tagline | "One match before the next class." | — |
-| Demographics | 20, second-year engineering student in Ho Chi Minh City; Android phone of 5–10 million VND; lives in a dormitory | Q1, Q2, Q3, Q4 |
-| Goals and motivations | A quick, fun duel with the classmates around the same table; bragging rights until the next break | Q7 "breaks", Q10 "same place", interviews Q2 |
-| Pain points | Big games take a whole break to load and update; matchmaking takes longer than the match; one friend always has to make an account first | Q11, Q15; review themes (Table 1.22) |
-| Mobile usage | Daily, sessions of 5–15 minutes; landscape with two thumbs; on campus Wi-Fi that is busy at noon; battery often below 50% by the afternoon | Q5, Q6, Q16 |
+| Demographics | 20, second-year engineering student in Ho Chi Minh City; Android phone of 5–10 million VND; lives in a dormitory | Q1 18–22 54.3%; Q2 student 54.3%; Q3 Android 68.6%; Q4 5–10 million VND 31.4%, the most common price; dormitory: interviews pending |
+| Goals and motivations | A quick, fun duel with the classmates around the same table; bragging rights until the next break | Q7 breaks 48.6%; Q10 same place or both 45.7% |
+| Pain points | Big games take a whole break to load and update; matchmaking takes longer than the match; one friend always has to make an account first | Q11 heavy game 37.1%, slow matchmaking 37.1%, account 37.1% |
+| Mobile usage | Daily, sessions of 5–15 minutes; landscape with two thumbs; on campus Wi-Fi that is busy at noon; battery often below 50% by the afternoon | Q5 daily 40.0%; Q6 5–15 minutes 40.0%, the most common length; Q16 quit over heat or battery 60.0%; Wi-Fi and battery level: interviews pending |
 | Design test | *Can Minh and three classmates be fighting each other within one minute, on the canteen Wi-Fi, without anyone signing up?* | Tasks T2, T7; U-1, U-4 |
 | Requirements | FR-05, FR-06, FR-10, FR-15, FR-19, NFR-02, NFR-03 | |
 
-**Table 1.17 — Persona PB "Lan, the offline commuter"** (hypothesis)
+**Table 1.17 — Persona PB "Lan, the offline commuter"** (hypothesis; survey checked, interviews pending)
 
-| Part | Content | Evidence that confirms it |
+| Part | Content | Evidence |
 | --- | --- | --- |
-| Tagline | "No signal on the bus, still want a fight." | — |
-| Demographics | 22, final-year student with a part-time job; older mid-range Android phone; commutes 40 minutes by bus | Q1, Q2, Q3, Q4 |
-| Goals and motivations | Pass the time alone with a game that feels like playing people, not a puzzle; get better before playing friends | Q7 "commuting", Q12 "no network", "bots" |
-| Pain points | Games that refuse to start without Internet; mobile data running out; games that drain the battery and heat the phone; ads between every round | Q11, Q16; review themes (Table 1.22) |
-| Mobile usage | Several times a week, one hand on a rail, sessions of a few minutes, often interrupted by a stop or a call; airplane mode or a weak signal | Q5, Q6, Q7; interviews Q6 |
+| Tagline | "Bad signal on the bus, still want a fight." | — |
+| Demographics | 22, final-year student with a part-time job; mid-range Android phone; commutes 40 minutes by bus | Q1 18–22 54.3%; Q2 student 54.3%, working 37.1%; Q4 under 10 million VND 60.0%; length of commute: interviews pending |
+| Goals and motivations | Pass the time alone with a game that feels like playing people, not a puzzle; get better before playing friends | Q7 commuting 45.7%; Q12 bots 60.0% rate 4–5, no network 42.9% |
+| Pain points | Weak networks on the way; games that drain the battery and heat the phone; ads between every round | Q11 lag 65.7%; Q16 quit over heat or battery 60.0%; ads: no survey item, interviews pending |
+| Mobile usage | Several times a week, one hand on a rail, sessions of 5–15 minutes, often interrupted by a stop or a call; a weak signal more often than none | Q5 several times a week 31.4%; Q6 under 5 minutes is only 5.7%, so "a few minutes" was rewritten to the most common length; interruptions: interviews pending |
 | Design test | *Does a full match against bots start and finish in airplane mode, and does the game survive Lan switching to a message app mid-match?* | NFR-05, NFR-22; T2 |
 | Requirements | FR-04, FR-20, FR-21, FR-22, FR-28 (30 FPS cap), NFR-05, NFR-10, NFR-22 | |
 
-**Table 1.18 — Persona PC "Khang, the room host"** (hypothesis)
+**Table 1.18 — Persona PC "Khang, the room host"** (hypothesis; survey checked, interviews pending)
 
-| Part | Content | Evidence that confirms it |
+| Part | Content | Evidence |
 | --- | --- | --- |
 | Tagline | "I set it up, you just join." | — |
-| Demographics | 21, third-year student, plays PvP every day (a MOBA with friends); recent Android phone; left-handed | Q1, Q2, Q5, Q8, Q14 |
-| Goals and motivations | Organise game nights in the dorm and online with friends from other campuses; fair matches decided by skill | Q10 "both", Q11 "pay to be strong"; interviews Q2, Q4 |
-| Pain points | Friends on iPhone cannot join some games; never enough players for a full room; pay-to-win and cheaters ruin matches; controls fixed for right-handed players | Q11; review themes (Table 1.22); Q14 left-handed |
-| Mobile usage | Daily, sessions over 15 minutes when hosting; uses both the dorm Wi-Fi and 4G; keeps a few game apps installed and deletes those that grow too large | Q5, Q6, Q15 |
-| Design test | *Can Khang fill a room of 8 with friends and bots, set the mode and length, and start it for everyone, playing with the joystick on the right?* | U-3, U-5; T7 |
-| Requirements | FR-07–FR-11, FR-23, FR-28 (left-handed layout), FR-32, NFR-04, NFR-09 | |
+| Demographics | 21, third-year student, plays PvP every day (a MOBA with friends); recent Android phone | Q1 18–22 54.3%; Q5 daily 40.0%; Q8 MOBA 48.6%; left-handed was removed from this persona because only 5.7% are (Q14) |
+| Goals and motivations | Organise game nights in the dorm and online with friends from other campuses; fair matches decided by skill | Q10 both 34.3%, online 42.9%; Q11 pay to be strong 45.7% |
+| Pain points | Never enough players for a full room; pay-to-win and cheaters ruin matches; friends on iPhone cannot join some games | Q11 pay to be strong 45.7%, not enough players 28.6%, another OS 14.3%; cheaters: interviews pending |
+| Mobile usage | Daily, sessions over 15 minutes when hosting; uses both the dorm Wi-Fi and 4G; keeps a few game apps installed and deletes those that grow too large | Q5 daily 40.0%; Q6 15 minutes or more 54.3%; Q15 under 150 MB 45.7%; network use and deleting apps: interviews pending |
+| Design test | *Can Khang fill a room of 8 with friends and bots, set the mode and length, and start it for everyone?* | U-3, U-5; T7 |
+| Requirements | FR-07–FR-11, FR-23, FR-32, NFR-04 | |
 
 **Figure 1.3 — Persona cards**
 
@@ -346,7 +404,7 @@ The lecture defines a persona as "a semi-fictional user based on real research" 
 
 ## 1.8 Competitor Analysis
 
-The lecture distinguishes direct competitors (same need, same kind of product) from indirect ones (the same need met another way). Table 1.19 gives the three chosen and why. Each was picked because it covers a different part of the problem statement: same-room play, local network play, and short online matches.
+The lecture distinguishes direct competitors (same need, same kind of product) from indirect ones (the same need met another way). Table 1.19 gives the three chosen and why. Each was picked because it covers a different part of the problem statement: same-room play, local network play, and short online matches. Survey Q9 added no substitute: the game named most, Liên Quân, reached 3 of 35 respondents (8.6%), below the 20% rule (Table 1.12).
 
 **Table 1.19 — Competitors analysed**
 
@@ -355,7 +413,6 @@ The lecture distinguishes direct competitors (same need, same kind of product) f
 | Astro Party | Rusty Moyher (Wild Rooster) | Direct | Party space shooter for up to four players; the closest in genre and in the "play together in the same room" situation |
 | Mini Militia – Doodle Army 2 (and Mini Militia Classic) | Appsomniacs, published by Miniclip | Direct | 2D shooter on phones, long known among students for local network matches with friends |
 | Brawl Stars | Supercell | Indirect | The leading short-match PvP game on phones; competes for the same break time and the same friends |
-| Substitute named in the survey (Q9) | — | Indirect | `TODO(team)`: added if one game is named by ≥ 20% of respondents (Table 1.12) |
 
 ### 1.8.1 Feature comparison
 
@@ -372,14 +429,15 @@ Table 1.20 compares the four products on the points of the problem statement, th
 | Bots fill missing players in a room | Yes (FR-23) | No | No (not mentioned) † | Yes: in friendly rooms † |
 | Account needed to start | No: anonymous, automatic (FR-03) | No | Partly: guest, or Facebook/Apple sign-in † | Partly: guest; Supercell ID for friends † |
 | Match length | 30–120 s (Quick Match); a few minutes (Classic) | short rounds † | † | under 3 minutes (listing) |
+| Players in one match | Up to 8 ships, players and bots | Up to 4 | Online up to 6; local Wi-Fi up to 12 (Wikipedia) † | Team modes † |
 | Download size (iOS listing) | target ≤ 150 MB (NFR-03); measured `TODO(team)` (COL-09) | 111.1 MB | 72.2 MB (Classic 87.5 MB) | 2.2 GB |
-| Monetisation | Free, no ads, no purchases | Free; ads; one purchase unlocks a ship and removes ads | Free; ads with rewards; purchases including random items and a battle pass | Free; gems, passes and bundles |
+| Monetisation | Free, no ads, no purchases | Free; ads; one purchase (US$3.99) unlocks a ship and removes ads | Free; ads with rewards; purchases including random items and a battle pass | Free; gems, passes and bundles; random loot boxes removed on 2022-12-12 |
 | Vietnamese interface | Yes (NFR-15) | † | No: English only (listing) | † |
 | Data linked to the user (privacy label) | Pilot name, anonymous ID, match statistics (NFR-16) | † | Purchases, coarse location, contact info, identifiers, usage, diagnostics; some used for tracking | Purchases, coarse location, email, user content, identifiers, usage, diagnostics; usage data used for tracking |
 | Movement model | Recoil from shooting plus dash; no movement buttons | Two-button controls † | Free movement with a jetpack | Free movement with a joystick |
 | Store rating (US App Store) | — | 4.6 (about 15 thousand ratings) | 4.5 (about 37 thousand) | 4.7 (about 3.1 million) |
 
-No competitor has a "Yes" on all of the first four rows; Astro Clash is designed to. That gap is the opening the USP takes (section 1.10). The comparison also shows where Astro Clash is weaker: it has far less content than Brawl Stars and no player base yet (SWOT, section 1.9).
+The desk research of task COL-04 agrees with the store facts above and adds the player counts and the loot-box change (see References). Its table leaves bots, accounts, offline play, controls and match length unverified, so the † cells stay open until the play sessions. No competitor has a "Yes" on all of the first four rows; Astro Clash is designed to. That gap is the opening the USP takes (section 1.10). The comparison also shows where Astro Clash is weaker: it has far less content than Brawl Stars and no player base yet (SWOT, section 1.9).
 
 ### 1.8.2 Why each competitor works
 
@@ -410,7 +468,7 @@ Store reviews show the problems real players meet. The reviews shown on each com
 
 ### 1.8.4 Timed play sessions
 
-`TODO(team)`: Huy plays each competitor and today's Astro Clash build for 30 minutes on the same Android test phone (task COL-04), starting from a fresh install, and fills Table 1.23. Time is measured with a stopwatch from the tap on the app icon to the first moment the player controls a character in a match. Screenshots of the first menu, the lobby or room screen and the in-match HUD go to `docs/report/a01/figures/competitors/` and into Figure 1.4. If a competitor is not on Google Play in Vietnam (Astro Party had no current listing found on 2026-11-04), play the iOS version and say so.
+`TODO(team)`: the desk research of COL-04 is done, but its document states that the play sessions are not. Huy plays each competitor and today's Astro Clash build for 30 minutes on the same Android test phone (task COL-04), starting from a fresh install, and fills Table 1.23. Time is measured with a stopwatch from the tap on the app icon to the first moment the player controls a character in a match. Reference screenshots from the COL-04 document are in `docs/report/a01/figures/competitors/`; Huy confirms where each came from or replaces it with one from the session, and they go into Figure 1.4. If a competitor is not on Google Play in Vietnam (Astro Party had no current listing found on 2026-11-04), play the iOS version and say so.
 
 **Table 1.23 — First-session benchmark** (fresh install, same Android phone)
 
@@ -466,14 +524,16 @@ The lecture derives the USP from three overlapping circles: what our product doe
 
 | Zone (lecture) | Meaning | Astro Clash features in it | Evidence |
 | --- | --- | --- | --- |
-| **Winning zone** | We do it well, players want it, competitors do not match it | Every friend on their own phone in the same room, found automatically, no Internet needed; a full match against bots with no network; no account; recoil-only movement | Table 1.20 rows 1–4 and "movement model"; players' wish: Q10, Q12, Q13 `TODO(team)` |
-| Risky zone | All three overlap: a battleground won on execution | Short matches; free to play; online play with friends | Brawl Stars (under 3 minutes, online), Mini Militia (online); Q12 row "short matches" `TODO(team)` |
+| **Winning zone** | We do it well, players want it, competitors do not match it | Every friend on their own phone in the same room, found automatically, no Internet needed; no account; recoil-only movement | Table 1.20 rows 1–3 and "movement model"; players' wish: Q10 same place or both 45.7%, Q12 same Wi-Fi 54.3% and no login 74.3%, Q13 mean 3.71 |
+| Risky zone | All three overlap: a battleground won on execution | Short matches; free to play; online play with friends | Brawl Stars (under 3 minutes, online), Mini Militia (online); Q12 short matches 57.1%, room code 88.6% |
 | Losing zone | Players want it and a competitor does it better | Many characters, maps and modes; polished art; large online player base; global matchmaking | Brawl Stars (Table 1.20, 1.21) |
-| "Who cares" zone | We and competitors fight over something players do not care about | Hypothesis: ranked seasons and long progression for a game played in breaks | `TODO(team)`: confirm with Q17 and the interviews; if players do care, FR-27 (leaderboard) rises |
+| "Who cares" zone | We and competitors fight over something players do not care about | Hypothesis: ranked seasons and long progression for a game played in breaks | None of the 14 answers to Q17 asks for ranked seasons or progression. `TODO(team)`: confirm with the interviews; if players do care, FR-27 (leaderboard) rises |
+
+A full match against bots with no network is something competitors do not match, but only 42.9% of respondents rate it 4–5 (H-4 refuted), so it is not in the winning zone or the USP. It stays in the product as FR-04.
 
 **The USP**, from the winning zone:
 
-> **Every shot is also your move.** Open Astro Clash and you and your friends are fighting on your own phones in under a minute — on the same Wi-Fi, online with a code, or alone against bots with no network. No account, no ads, no pay-to-win.
+> **Every shot is also your move.** Open Astro Clash and you and your friends are fighting on your own phones in under a minute — on the same Wi-Fi, online with a code, or alone against bots. No account, no ads, no pay-to-win.
 
 Table 1.27 shows that each claim in the USP is a requirement with an acceptance test, so the USP is a promise A02 can check rather than a slogan.
 
@@ -485,13 +545,13 @@ Table 1.27 shows that each claim in the USP is a requirement with an acceptance 
 | In under a minute | NFR-02, FR-04, FR-11 | Cold start < 5 s; U-1 practice match ≤ 30 s (chapter 6) |
 | On your own phones, same Wi-Fi | FR-05, FR-06 | AC-05.x, AC-06.x: room found and joined with one tap |
 | Online with a code | FR-07, FR-09 | AC-07.x, AC-09.x |
-| Alone against bots, no network | FR-04, FR-21, NFR-05 | Full match in airplane mode |
+| Alone against bots | FR-04, FR-21, NFR-05 | Full match in airplane mode |
 | No account | FR-03 | Anonymous sign-in in the background; the game stays playable if it fails |
 | No ads, no pay-to-win | Product vision (1.12) | Code review: no advertising or purchase SDK in the build; skins change only the look (FR-02) |
 
 ### 1.10.1 The core loop as the value proposition
 
-The CO3045 view of a game adds the *core loop*: the short cycle of actions a player repeats every few seconds. In Astro Clash the loop is one decision repeated: **a shot is an attack, it costs ammunition and it moves the ship** (design pillar "every shot is a commitment"). Figure 1.5 shows the loop; because one cycle takes about a second and a match 30–120 seconds, the loop fits the short sessions that define the problem, and because the movement comes from shooting, two players with the same few buttons still play very differently, which keeps short matches varied.
+The CO3045 view of a game adds the *core loop*: the short cycle of actions a player repeats every few seconds. In Astro Clash the loop is one decision repeated: **a shot is an attack, it costs ammunition and it moves the ship** (design pillar "every shot is a commitment"). Figure 1.5 shows the loop; because one cycle takes about a second and a match 30–120 seconds, the loop fits matches that a break can hold and a longer session can repeat, and because the movement comes from shooting, two players with the same few buttons still play very differently, which keeps short matches varied.
 
 **Figure 1.5 — Core loop of Astro Clash: shoot, move, dodge, score**
 
@@ -516,7 +576,7 @@ flowchart TD
 
 ## 1.11 Findings → Requirements
 
-Every requirement in chapters 2 and 3 must come from somewhere. Table 1.28 traces the findings that do not depend on the survey, from desk research, competitor analysis and the lecture, to the requirements they produced or shaped. Table 1.29 holds the survey and interview findings once they exist. Chapter 7 adds the FR → UC → SCR → CMP chain after these sources.
+Every requirement in chapters 2 and 3 must come from somewhere. Table 1.28 traces the findings that do not depend on the survey, from desk research, competitor analysis and the lecture, to the requirements they produced or shaped. Table 1.29 holds the survey findings, and the interview findings once they exist. Chapter 7 adds the FR → UC → SCR → CMP chain after these sources.
 
 **Table 1.28 — Findings from desk research, competitors and the lecture**
 
@@ -543,13 +603,18 @@ Every requirement in chapters 2 and 3 must come from somewhere. Table 1.28 trace
 
 | ID | Finding (with its figure or quote) | Source | Requirements confirmed, changed or added |
 | --- | --- | --- | --- |
-| S-01 | `TODO(team)` | Section 1.5, Q… | `TODO(team)` |
-| S-02 | `TODO(team)` | | |
-| S-03 | `TODO(team)` | | |
+| S-01 | 54.3% of sessions last 15 minutes or more; 45.7% are under 15 minutes (H-1 refuted) | Q6, Table 1.8 | Changes part (4) of the problem statement; FR-10 default of 120 s confirmed; adds W-28 under FR-29 (section 7.4) |
+| S-02 | Joining with a code is the most valued feature (mean 4.31, 88.6% rate 4–5); 77.1% play online apart or both ways | Q10, Q12; Tables 1.9, 1.10 | Confirms FR-07, FR-09 |
+| S-03 | Lag and weak networks are the top pain point (65.7%) | Q11, Table 1.9 | Confirms NFR-04, FR-24 |
+| S-04 | Only 42.9% rate play with no network 4–5 (H-4 refuted) | Q12, Table 1.10 | Removes no network from the USP; FR-04 and NFR-05 stay Must |
+| S-05 | 74.3% rate playing without login 4–5; 37.1% name accounts as a pain point | Q11, Q12; Tables 1.9, 1.10 | Confirms FR-03 |
+| S-06 | 91.4% accept a download of 50–150 MB or more | Q15, Table 1.11 | Confirms NFR-03 |
+| S-07 | Interest in recoil-only movement has a mean of 3.71 (H-6 confirmed); bots are rated 4–5 by 60.0% (H-5 confirmed) | Q12, Q13; Tables 1.10, 1.11 | Confirms FR-12, USP, FR-21–FR-23; FR-32 stays Should |
+| S-08 | Moving and resizing buttons is the least valued feature (28.6% rate 4–5); 5.7% are left-handed | Q12, Q14; Tables 1.10, 1.11 | FR-28 stays for accessibility (F-16), not because of demand |
 | I-01 | `TODO(team)` (from Table 1.15) | Section 1.6, P… | `TODO(team)` |
 | I-02 | `TODO(team)` | | |
 
-`TODO(team)`: Hưng fills Table 1.29 from sections 1.5 and 1.6 (at least three survey and three interview findings). A finding that changes a requirement updates chapter 2 or 3 in the same change and gets a row in Appendix B; a finding that confirms one says so ("confirms NFR-03: 81% accept 150 MB").
+`TODO(team)`: Hưng fills the interview rows of Table 1.29 from section 1.6 (at least three findings). A finding that changes a requirement updates chapter 2 or 3 in the same change and gets a row in Appendix B.
 
 ---
 
@@ -582,7 +647,7 @@ The lecture judges an app on three pillars; a weak pillar drags the whole produc
 | (2) Every friend on their own phone, same Wi-Fi | FR-05, FR-06, FR-10, FR-23 | F-01, F-02, H-2 |
 | (2) Online with a room code | FR-07, FR-08, FR-09, FR-24 | F-10, F-13 |
 | (3) Full match with no network, against bots | FR-04, FR-21, FR-22, NFR-05 | F-10, F-14, H-4, H-5 |
-| (4) Fits a 2–5-minute break | FR-10, FR-15, FR-16, FR-18, FR-19, FR-20 | F-04, F-12, H-1 |
+| (4) Matches of at most two minutes | FR-10, FR-15, FR-16, FR-18, FR-19, FR-20 | F-04, F-12, H-1 |
 | The core loop itself | FR-12, FR-13, FR-14, FR-29 | F-07, H-6 |
 | Results kept and the player in control of their data | FR-25, FR-26, FR-28, FR-33 | F-09, F-16 |
 
@@ -596,14 +661,14 @@ The Should items (FR-27 leaderboard, FR-31 ricochet, FR-32 level per bot) are th
 
 | Excellent phrase (rubric 1.1) | Where this chapter meets it | Status |
 | --- | --- | --- |
-| Clear problem statement | 1.1 context with sourced figures (Table 1.1); 1.2 statement in the lecture's template, split into six checkable claims (Table 1.2) and eight hypotheses with pass marks fixed before the results were read (Table 1.3); 1.12 vision statement and the MVP mapped to each part of the statement (Table 1.31) | Met; figures re-checked by Huy (COL-05); hypothesis results `TODO(team)` |
+| Clear problem statement | 1.1 context with sourced figures (Table 1.1); 1.2 statement in the lecture's template, split into six checkable claims (Table 1.2) and eight hypotheses with pass marks fixed before the results were read (Table 1.3); 1.12 vision statement and the MVP mapped to each part of the statement (Table 1.31) | Met; hypothesis results filled from the survey (two refuted and applied); figures re-checked by Huy `TODO(team)` (COL-05) |
 | Stakeholders | 1.3, Table 1.4: twelve stakeholders with type, interest, needs, the requirements serving them and their place on the power/interest grid | Met |
-| Personas | 1.7, Tables 1.16–1.18: three personas with all four parts of the lecture's definition, a design test and the requirements each drives; Figure 1.3 | Structure met; **hypotheses until** the survey and interviews confirm each line `TODO(team)` (COL-02, COL-03, DRW-02) |
-| Evidence of real elicitation: surveys | 1.4 method (Table 1.5, Figure 1.1, ethics, limits); 1.5 result tables 1.6–1.12 and Figure 1.2; Appendices C and E | Method met; **results `TODO(team)`** (COL-02, DRW-01) |
+| Personas | 1.7, Tables 1.16–1.18: three personas with all four parts of the lecture's definition, a design test and the requirements each drives; Figure 1.3 | Structure met and checked against the survey; **hypotheses until** the interviews check the remaining lines `TODO(team)` (COL-03, DRW-02) |
+| Evidence of real elicitation: surveys | 1.4 method (Table 1.5, Figure 1.1, ethics, limits); 1.5 result tables 1.6–1.12 and Figure 1.2; Appendices C and E | Met with n = 35 (Appendix E); channels and Figure 1.2 `TODO(team)` (COL-02, DRW-01) |
 | Evidence of real elicitation: interviews | 1.6, Tables 1.13–1.15 with playtest tasks tied to FRs; Appendices D and F | Method met; **results `TODO(team)`** (COL-03) |
 | Evidence of real elicitation: competitor app analysis | 1.8: three competitors (Table 1.19), feature comparison from store pages (Table 1.20), why each works (Table 1.21), review themes (Table 1.22), timed session benchmark (Table 1.23), screenshots (Figure 1.4); 1.9 SWOT and strategic moves (Tables 1.24, 1.25); 1.10 USP zones and claims (Tables 1.26, 1.27, Figures 1.5, 1.6) | Met from public sources; session numbers, Google Play re-check and screenshots `TODO(team)` (COL-04, DRW-03, DRW-05) |
-| (Supports 1.7) findings traced to requirements | 1.11, Table 1.28 (16 findings → FR/NFR) and Table 1.29 for the survey and interviews | Met for desk research; survey and interview rows `TODO(team)` |
+| (Supports 1.7) findings traced to requirements | 1.11, Table 1.28 (16 findings → FR/NFR) and Table 1.29 for the survey and interviews | Met for desk research and the survey; interview rows `TODO(team)` |
 
 ### Self-grade
 
-**Good today (about 80%), Excellent once COL-02–COL-05 are in.** Everything the team controls is written to the Excellent band: the problem statement is testable and falsifiable, stakeholders and personas are complete, the competitor analysis has sourced facts, design lessons, review themes, SWOT with moves and a USP derived from the zones, and every finding is traced to a requirement. What holds it below Excellent is exactly what the rubric's word *real* asks for: the survey figures, the interview quotes and the confirmed personas. Without them a grader would read the users as "mostly assumed", the Satisfactory description. With them filled into the slots above (and Appendices E and F present), nothing structural is left to add.
+**Good today, Excellent once COL-03–COL-05 are in.** The survey now gives real evidence: 35 responses, eight hypotheses judged against pass marks set in advance, two of them refuted and applied, and personas checked and partly rewritten. What still holds the chapter below Excellent is the rest of what the rubric's word *real* asks for: the interviews and the competitor play sessions. With those filled into their slots (and Appendix F present), nothing structural is left to add.

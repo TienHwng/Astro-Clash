@@ -25,7 +25,7 @@ Then read only what the task needs, from the table below.
 | [`current-state.md`](current-state.md) | Branches, what is built on `dev` and `feature/ios-port`, gaps, technical risks | Always; update after a large merge |
 | [`decisions.md`](decisions.md) | Decision log and open proposals | Always; add a row for every new decision |
 | [`a01-plan.md`](a01-plan.md) | Chapter-by-chapter checklist for writing A01 | Writing the specification |
-| [`a01/`](a01/outline.md) | The A01 document itself: outline and master ID table (`outline.md`), one file per chapter, survey tools in `a01/survey/`, task split in `a01/task-split.md`, test devices in `a01/test-devices.md` | Writing any A01 chapter (`/a01-chapter N`), splitting A01 work |
+| [`a01/`](a01/outline.md) | The A01 document itself: outline and master ID table (`outline.md`), one file per chapter, survey tools in `a01/survey/`, raw evidence in `a01/evidence/`, task split in `a01/task-split.md`, test devices in `a01/test-devices.md` | Writing any A01 chapter (`/a01-chapter N`), splitting A01 work |
 | [`report/a01/`](../report/a01/README.md) | LaTeX report and slides of A01, generated from the chapter Markdown by `tools/build.mjs` | Building or submitting the report |
 | [`ai-features.md`](ai-features.md) | Bot AI (FSM, difficulty levels) and AI Coach specification | Working on bots or the AI Coach |
 | [`game-design.md`](../game-design.md) | GDD 1.0: detailed Classic rules (`MatchMode.Classic` in code; older than the A01 spec) | Working on Classic rules, ships, power-ups |

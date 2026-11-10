@@ -52,7 +52,7 @@ Two rules make the matrix trustworthy. First, it is built from the master tables
 | FR-25 Save and upload matches | Must, Planned | PS-6 | 14 | 25.1–25.3 (3) | 12, 17 | 08, 10, 22, 23, 25 | 04, 20 |
 | FR-26 Match history, totals | Must, Planned | PS-6 | 14 | 26.1–26.4 (4) | 17 | 22, 23, 25 | 05, 11 |
 | FR-27 Leaderboard | Should, Planned | M6 | 15 | 27.1–27.3 (3) | 18 | 22, 25 | 06 |
-| FR-28 Settings | Must, Built | F-08, F-11, F-16, PB, PC, PS-6 | 16 | 28.1–28.6 (6) | 14 | 02, 05, 06, 07, 17 | — |
+| FR-28 Settings | Must, Built | F-08, F-11, F-16, PB, PS-6 | 16 | 28.1–28.6 (6) | 14 | 02, 05, 06, 07, 17 | — |
 | FR-29 Tutorial, hints, guide | Must, Built | F-07, H-6, M3 | 17 | 29.1–29.3 (3) | 15, 16 | 02, 05 | — |
 | FR-30 Email link | Could, Planned | O-8 | 01 | 30.1 (1) | 14 | 22, 25 | 07 |
 | FR-31 Ricochet bullets | Should, Planned | O-10 | 08, 18 | 31.1–31.2 (2) | 10 | 14, 15 | 24 |
@@ -249,7 +249,7 @@ Four things in the document are deliberately unfinished, and a reader should not
 
 - **O-16 (touch targets)** and **O-17 (ship tints)** were decided on 2026-11-08 and are built in A02 (rows W-26 and W-27 of Table 7.10). NFR-09 now speaks of the 6 ship tints; chapter 6 sections 6.9.3 and 6.9.4 show the measured values and the decision.
 - **Diagram images.** The 26 diagrams with a text source (Figures 1.1, 1.5, 2.1, 2.2, 4.1–4.13, 5.1–5.3, 6.1–6.6) are written in full in their chapters; Khôi checks each against the code and exports it as an image (tasks DRW-06–DRW-15). Until then the PDF shows a box in their place.
-- **Team data.** Survey results, interview notes, personas confirmed by data, competitor session numbers, two reference devices, baseline measurements, the Unity data types for Data safety, mockup images, the prototype link and the usability results are marked with orange `TODO(team)` boxes where they belong. They are evidence that only the team can collect; nothing in their place is invented.
+- **Team data.** Survey channels, interview notes, personas confirmed by data, competitor session numbers, two reference devices, baseline measurements, the Unity data types for Data safety, mockup images, the prototype link and the usability results are marked with orange `TODO(team)` boxes where they belong. They are evidence that only the team can collect; nothing in their place is invented.
 - **Thresholds to tune** (marked † in chapter 2) can change after playtesting through a dated row in the decision log (chapter 2, T-5).
 
 ### 7.2.5 Presentation rules
@@ -355,6 +355,7 @@ Every earlier chapter ends with the gaps between today's code and its design (Ta
 | W-25 | **Should:** a level per bot (decision O-11) | FR-32 | 2.6 | Small | AC-32.1 |
 | W-26 | **O-16:** menu touch targets ≥ 48 dp and caption sizes | NFR-09 | 6.12 | Medium | Table 6.35 |
 | W-27 | **O-17:** 4 ship sprites and their tints recoloured | NFR-09 | 6.12 | Medium (art) | Table 6.36 |
+| W-28 | **H-1 refuted:** the tutorial presents Classic as the mode for longer sessions | FR-29 | 1.2 | Small | A tutorial page names Classic and when to choose it |
 
 FR-30 (email link, Could) is built only if time remains after every row above. At least two of W-23–W-25 must pass for "most Should-have features" (criterion 2.1).
 

@@ -6,7 +6,9 @@
 %
 %    config/metadata.tex       title, course, lecturer, members  <- edit first
 %    config/abbreviations.tex  list of abbreviations
+%    config/notation.tex       symbols for the "List of Symbols" (none in A01)
 %    config/report.sty         template layout (do not put report text in it)
+%    config/covers/, headers/  cover and header/footer styles
 %    config/assets/            HCMUT logo, cover background
 %    frontmatter/              member list, revision history, executive summary
 %    chapters/, appendices/    GENERATED from docs/en by tools/build.mjs;
@@ -19,12 +21,13 @@
 
 \PassOptionsToPackage{hyphens}{url}        % long URLs break at hyphens (url is loaded by hyperref)
 
-% Options: english | vietnamese, final | draft, print, lists (see config/report.sty)
-\usepackage[english,lists]{config/report}
+% Options: english | vietnamese, final | draft, print, lists, style=modern | classic, background (see config/report.sty)
+\usepackage[style=classic,english,lists]{config/report}
 \usepackage{longtable}                     % the generated tables span pages
 \input{astro-macros}
 \input{config/metadata}
 \input{config/abbreviations}
+\input{config/notation}
 
 % --- Report-specific settings --------------------------------------------------
 \setcounter{tocdepth}{2}                   % chapters and sections, as before

@@ -262,10 +262,10 @@ Each row names the Excellent phrase of the rubric it serves. `TODO(team)` marks 
 | Section | Content | Excellent phrase | Needs from the team |
 | --- | --- | --- | --- |
 | 1.1 Context | Mobile gaming in Vietnam and worldwide; why a phone PvP game with short sessions | Clear problem statement | `TODO(team)`: figures from GSMA Mobile Economy and Digital 2025 (Huy), with sources |
-| 1.2 Problem statement | Concrete and verifiable: friends who meet in person or online lack a PvP game that starts in under a minute, needs no account, works on the same Wi-Fi or with no network, and fits a 2–5-minute break. Final wording after the survey | Clear problem statement | Survey numbers that confirm or change it |
+| 1.2 Problem statement | Concrete and verifiable: friends who meet in person or online lack a PvP game that starts in under a minute, needs no account, works on the same Wi-Fi or with no network, and offers matches of at most two minutes. Reworded after the survey (H-1 refuted) | Clear problem statement | Survey numbers that confirm or change it |
 | 1.3 Stakeholders | Casual players, players with friends, room hosts, development team, lecturer, Unity Gaming Services, backend provider | Stakeholders | — |
 | 1.4 Elicitation method | Survey (n ≥ 30), 5 interviews with a moderated playtest, competitor play sessions; why each method | Evidence of real elicitation | — |
-| 1.5 Survey results | Charts and tables per question (Table 1.x) | Evidence of real elicitation (surveys) | `TODO(team)`: ≥ 30 responses to `survey/google-form.md` (Huy) |
+| 1.5 Survey results | Charts and tables per question (Table 1.x) | Evidence of real elicitation (surveys) | Done 2026-11-10: 35 responses (Appendix E); channels `TODO(team)` (Huy) |
 | 1.6 Interviews and playtest | Key quotes, task completion and time per task, observed problems | Evidence of real elicitation (interviews) | `TODO(team)`: 5 sessions with `survey/interview-script.md` (Huy) |
 | 1.7 Personas | 2–3 personas: demographics, goals, pain points, mobile usage behaviour, built from 1.5–1.6 | Personas | Survey and interview data |
 | 1.8 Competitor analysis | Astro Party (direct, same-device party game), Mini Militia (direct, Wi-Fi/online PvP shooter on phones), Brawl Stars (indirect, online PvP with long sessions and accounts); feature comparison table; why each works | Competitor app analysis | `TODO(team)`: play each for 30 min, screenshots (Huy) |
@@ -380,7 +380,7 @@ Game depth: frame budget 16.6 ms, fixed timestep for physics, object pooling and
 | Appendix F | Interview and playtest notes from `survey/interview-notes.md` (task COL-03) | Evidence of real elicitation (interviews) |
 | References | Bibliography after the appendices (market reports, Material/HIG, Unity docs) | Professional presentation |
 
-**Written** in `ch7-traceability.md` (2026-11-04): matrices (Tables 7.1–7.5), consistency check with 32 defects fixed in their source chapters (Tables 7.6–7.8), glossary (Table 7.9), work before A02 W-01–W-27 (Table 7.10).
+**Written** in `ch7-traceability.md` (2026-11-04): matrices (Tables 7.1–7.5), consistency check with 32 defects fixed in their source chapters (Tables 7.6–7.8), glossary (Table 7.9), work before A02 W-01–W-28 (Table 7.10).
 
 ## 6. Data the Team Must Collect
 
@@ -427,15 +427,15 @@ Every Must below is Partial or Planned, so A02 criterion 2.1 fails if it is not 
 | Fix the README build instructions (the A02 build gate) | NFR-08 | Small |
 | ~~Merge the LAN room finder and waiting room (`60f1dfa`) into `dev`~~ **Done 2026-11-04** (PR #5, merge commit `e92f092`) | FR-05, FR-06, FR-11 | Small |
 
-Chapter 7 (section 7.4, Table 7.10) is the version of this list that the report prints, numbered W-01–W-27 and merged with the gap tables of chapters 3–6.
+Chapter 7 (section 7.4, Table 7.10) is the version of this list that the report prints, numbered W-01–W-28 and merged with the gap tables of chapters 3–6.
 
 ## Rubric Check (coverage of every Excellent phrase)
 
 | Criterion | Excellent phrase | Where the outline meets it | Status |
 | --- | --- | --- | --- |
-| 1.1 | Clear problem statement | 1.1, 1.2, 1.10, 1.12 | Drafted (`ch1-problem-analysis.md`, 2026-11-04); hypothesis results need survey data |
-| 1.1 | Stakeholders and personas | 1.3, 1.7 | Stakeholders written; personas drafted as hypotheses, confirmed by survey data |
-| 1.1 | Evidence of real elicitation (interviews, surveys, competitor analysis) | 1.4–1.6, 1.8–1.11, Appendix C–F; tools in `survey/` | Method and competitor analysis written; survey, interview and session data `TODO(team)` |
+| 1.1 | Clear problem statement | 1.1, 1.2, 1.10, 1.12 | Drafted (`ch1-problem-analysis.md`, 2026-11-04); hypothesis results filled from the survey (H-1 and H-4 refuted) |
+| 1.1 | Stakeholders and personas | 1.3, 1.7 | Stakeholders written; personas checked against the survey; interviews pending |
+| 1.1 | Evidence of real elicitation (interviews, surveys, competitor analysis) | 1.4–1.6, 1.8–1.11, Appendix C–F; tools in `survey/` | Method and competitor analysis written; interview and session data `TODO(team)` |
 | 1.2 | Use case diagram | 2.2, Table 4.3 | Written (`ch2-functional-requirements.md`, 2026-11-02) |
 | 1.2 | Use case specs / user stories with testable acceptance criteria | 2.3, 2.5 | Written |
 | 1.2 | MoSCoW prioritization | 2.6, 2.7, Table 4.1 | Written |
