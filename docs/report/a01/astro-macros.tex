@@ -25,15 +25,17 @@
 % readable instead of shrinking to fit a portrait text block.
 \newsavebox\astrobox
 \newlength\astrowidth
+\newcommand{\astroturnratio}{1.4}   % how much larger a turned image must come out before it is turned
+\newcommand{\astromaxheight}{0.85} % share of \textheight an image may take; \astrofigure lowers it for diagrams
 \newcommand{\astroshow}[2][\linewidth]{%
   \sbox\astrobox{\includegraphics{#2}}%
   \setlength{\astrowidth}{#1}%
-  \edef\astroupright{\fpeval{min(\the\astrowidth/\the\wd\astrobox, 0.85*\the\textheight/\the\ht\astrobox)}}%
-  \edef\astroturned{\fpeval{min(\the\astrowidth/\the\ht\astrobox, 0.85*\the\textheight/\the\wd\astrobox)}}%
-  \ifdim\astroturned pt>\fpeval{1.4*\astroupright}pt
-    \rotatebox{90}{\includegraphics[width=0.85\textheight,height=\astrowidth,keepaspectratio]{#2}}%
+  \edef\astroupright{\fpeval{min(\the\astrowidth/\the\wd\astrobox, \astromaxheight*\the\textheight/\the\ht\astrobox)}}%
+  \edef\astroturned{\fpeval{min(\the\astrowidth/\the\ht\astrobox, \astromaxheight*\the\textheight/\the\wd\astrobox)}}%
+  \ifdim\astroturned pt>\fpeval{\astroturnratio*\astroupright}pt
+    \rotatebox{90}{\includegraphics[width=\astromaxheight\textheight,height=\astrowidth,keepaspectratio]{#2}}%
   \else
-    \includegraphics[width=\astrowidth,height=0.85\textheight,keepaspectratio]{#2}%
+    \includegraphics[width=\astrowidth,height=\astromaxheight\textheight,keepaspectratio]{#2}%
   \fi}
 
 % \astroimage[width]{name}{what to do}: shows figures/<name>.pdf, .png or .jpg, whichever exists,
@@ -46,7 +48,17 @@
     \textbf{TODO(team):} #3\\[3pt]\texttt{figures/#2.png}}}}}}}
 
 % \astrofigure{name}{caption}{diagram source}: a numbered figure for a diagram whose source is in figures/.
+% Diagrams stop at 80% of the text width and 55% of the page, so a page can hold text or a second diagram.
 \newcommand{\astrofigure}[3]{%
+  \begin{figure}[htbp]
+    \centering
+    \renewcommand{\astromaxheight}{0.55}%
+    \astroimage[0.8\linewidth]{#1}{export \texttt{figures/#3} as an image}
+    \caption{#2}\label{fig:#1}
+  \end{figure}}
+
+% \astrofigurefull: the same at full size, for a diagram that is unreadable when smaller (the ERD).
+\newcommand{\astrofigurefull}[3]{%
   \begin{figure}[htbp]
     \centering
     \astroimage{#1}{export \texttt{figures/#3} as an image}

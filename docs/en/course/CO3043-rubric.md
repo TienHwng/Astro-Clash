@@ -83,7 +83,8 @@ The application is accepted against the acceptance criteria and architecture the
 > Agents: do not fill these in from general knowledge. Ask the user for the official document, then update this file and remove the item.
 
 - A01 format: file type, page or word limit, language (English or Vietnamese), required template or chapter order, where to submit.
-- Exact dates: A01 deadline (the team assumes about 2026-11-10, not confirmed), A02 mid-term review, A02 deadline, demo and oral defense.
+- A01 deadline: **Friday 2026-11-13** (given by Hưng on 2026-11-11).
+- Exact dates: A02 mid-term review, A02 deadline, demo and oral defense.
 - A02 submission contents: APK, source link, demo video, test report format.
 - How peer review works for the individual factor.
 - Whether the late-submission deduction (10% per day) is final or still a proposal.

@@ -4,9 +4,9 @@
 > IDs come from the master tables in `outline.md` (FR, UC, SCR, CMP, API). US-nn tells the story of FR-nn; AC-nn.y is acceptance criterion y of US-nn.
 > **A02 is accepted against this chapter.** Every acceptance criterion below is a pass/fail check; changing one after submission is a design change and goes into `docs/en/decisions.md` with its reason.
 
-This chapter answers one question: *what must Astro Clash do, and how will anyone check that it does it?* It starts from the people and systems that use the game (2.1), shows them in one use case diagram (2.2), specifies each use case step by step (2.3), lists every functional requirement (2.4), turns each requirement into a user story with numbered acceptance criteria (2.5), and finally prioritises them with MoSCoW and the lecture's Impact/Effort matrix (2.6, 2.7). Section 2.8 lists the game-rule constants behind the acceptance criteria and where each lives in the code.
+This chapter answers one question: *what must Astro Clash do, and how will anyone check that it does it?*
 
-**Status words.** *Built* = works on `dev`; *Partial* = exists but differs from this specification; *Planned* = not in code yet. Every Must that is Partial or Planned is listed in section 7.4 as work the team commits to before A02.
+**Status words.** *Built* = works on `dev`; *Partial* = exists but differs from this specification; *Planned* = not in code yet. Every Must that is Partial or Planned is listed in section 7.3 as work the team commits to before A02.
 
 ---
 
@@ -121,8 +121,6 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | --- | --- |
 | Actors | Player (primary); Backend (secondary) |
 | Requirements | FR-01, FR-02, FR-03, FR-30 (Could), FR-33 |
-| Priority | Must (FR-30: Could) |
-| Screens | SCR-01 Title (welcome prompt), SCR-02 Lobby (name field), SCR-07 Skin picker, SCR-14 Settings (DELETE ONLINE DATA) |
 | Preconditions | The app is installed and launched. |
 | Trigger | First launch (no saved name), or the player edits the PILOT name or opens the skin picker, or taps DELETE ONLINE DATA in Settings. |
 | Main flow | 1. On first launch the title screen opens a welcome window with a suggested name `Player####`. 2. The player types a name and taps PRACTICE FIRST or LATER. 3. The app removes characters other than letters, digits, space, `.`, `-`, `_`, trims to 20 characters and saves the name on the device. 4. The player opens the skin picker and taps a ship. 5. The app saves the skin index on the device. 6. When the device is online, the app signs in anonymously to the Backend (API-01) with the Unity player ID and saves name and skin to the profile (API-03). |
@@ -138,8 +136,6 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | --- | --- |
 | Actors | Player as Host (primary); AI Bot (secondary) |
 | Requirements | FR-04, FR-21, FR-22 |
-| Priority | Must |
-| Screens | SCR-01 Title, SCR-05 Match settings, SCR-09 Launch screen, SCR-10 HUD, SCR-12 Result |
 | Preconditions | No network is required (airplane mode allowed). |
 | Trigger | The player taps PRACTICE on the title screen (or PRACTICE FIRST in the welcome window). |
 | Main flow | 1. The app opens the Match Settings panel with the values used last time. 2. The player picks the mode (Quick Match or Classic), the Quick Match length, the number of bots (1–7) and their level (include UC-07, configuration part). 3. The player taps START. 4. The app hosts a private session on `127.0.0.1` without contacting any online service. 5. The launch screen (SCR-09) shows a gameplay tip while the map loads. 6. The bots spawn and the match runs (UC-09 or UC-10, with UC-18 for every bot). 7. The result screen opens (UC-11). |
@@ -155,8 +151,6 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | --- | --- |
 | Actors | Host (primary) |
 | Requirements | FR-05 |
-| Priority | Must |
-| Screens | SCR-06 LAN dialog, SCR-05 Match settings, SCR-19 LAN room |
 | Preconditions | The device is on a Wi-Fi network (or a hotspot) that other players can reach. |
 | Trigger | The host taps LAN PLAY in the lobby and then HOST A ROOM. |
 | Main flow | 1. The LAN dialog shows the rooms found on this Wi-Fi and a summary of the match settings. 2. The host optionally changes the settings (UC-07). 3. The host taps HOST A ROOM. 4. The app listens on every network interface on port 7777 and opens the LAN room (SCR-19), which shows the host's address and answers the room finder of other phones (API-31). 5. Other players join (UC-04); the room lists every name in join order, the bots and the match settings, refreshed every second (API-30). 6. With at least one other player or one bot, the host taps START: the room shows LAUNCHING..., the screen fades and every device loads the same map (UC-07 step 7). |
@@ -172,8 +166,6 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | --- | --- |
 | Actors | Player (primary) |
 | Requirements | FR-06 |
-| Priority | Must |
-| Screens | SCR-06 LAN dialog, SCR-19 LAN room |
 | Preconditions | A host is running UC-03 on the same network. |
 | Trigger | The player taps LAN PLAY in the lobby. |
 | Main flow | 1. The dialog looks for rooms on this Wi-Fi (API-31) and lists each one with the host's name, players, bots and match settings, refreshed every 2.5 s. 2. The player taps JOIN next to the friend's room. 3. The app connects to that host on port 7777 and opens the LAN room (SCR-19) with "Connecting to the host...", then the list of players and "Waiting for the host to start...". 4. The host starts the match: the host's map loads and the player's ship spawns. |
@@ -189,8 +181,6 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | --- | --- |
 | Actors | Host (primary); Unity Lobby/Relay (secondary) |
 | Requirements | FR-07 |
-| Priority | Must |
-| Screens | SCR-02 Lobby, SCR-03 Create room dialog, SCR-04 Room |
 | Preconditions | The device is online and Unity Services have finished signing in (the lobby shows "Connecting to online services..." until then). |
 | Trigger | The host taps CREATE in the lobby. |
 | Main flow | 1. The create dialog asks for a room name (up to 30 characters), the maximum number of players (2–8) and PUBLIC or PRIVATE. 2. The host taps CREATE. 3. The status line shows "Creating the lobby...". 4. Unity Lobby creates the room and returns a room code; the app keeps the room alive with a heartbeat. 5. The room screen shows the room name, `CODE <code>`, the map, the player list and the match settings. |
@@ -206,8 +196,6 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | --- | --- |
 | Actors | Player (primary); Unity Lobby/Relay (secondary) |
 | Requirements | FR-08, FR-09 |
-| Priority | Must |
-| Screens | SCR-02 Lobby, SCR-04 Room |
 | Preconditions | The device is online and Unity Services are signed in. |
 | Trigger | The player taps PLAY on the title screen. |
 | Main flow | 1. The lobby lists public rooms that still have a free slot and refreshes the list every 5 s. 2. The player optionally filters by ALL, QUICK MATCH or CLASSIC. 3. The player taps a room. 4. The status line shows "Joining..." and the room screen opens with every member's name. 5. When the host starts, the player connects through Relay (UC-07, step 6). |
@@ -223,8 +211,6 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | --- | --- |
 | Actors | Host (primary); Unity Lobby/Relay, AI Bot (secondary) |
 | Requirements | FR-10, FR-11, FR-22, FR-23, FR-32 (Should) |
-| Priority | Must (FR-32: Should) |
-| Screens | SCR-04 Room, SCR-05 Match settings, SCR-06 LAN dialog, SCR-19 LAN room, SCR-08 Map picker, SCR-09 Launch screen |
 | Preconditions | The host owns a session: a Practice setup (UC-02), a LAN room (UC-03) or an online room (UC-05). |
 | Trigger | The host opens Match Settings or the map picker, or taps START. |
 | Main flow | 1. The host picks the mode: Quick Match or Classic. 2. For Quick Match the host picks the length: 30, 60, 90 or 120 s. 3. The host picks the map. 4. The host sets the number of bots (players + bots ≤ 8) and their level (Easy, Normal, Hard). 5. The app saves the choices on the device and, online, writes them to the room data (API-28) so every member sees them. 6. The host taps START: online, the app creates a Relay allocation and shares its join code through the room; every member connects. 7. Every device shows the launch screen (SCR-09) and loads the same map; the host spawns one ship per player and per bot. |
@@ -240,8 +226,6 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | --- | --- |
 | Actors | Player (primary) |
 | Requirements | FR-12, FR-13, FR-14, FR-31 (Should) |
-| Priority | Must (FR-31: Should) |
-| Screens | SCR-10 HUD and touch controls, SCR-16 Power-up guide |
 | Preconditions | The player's ship is alive in a match after the countdown. |
 | Trigger | The player touches the joystick, FIRE, DASH or POWER. |
 | Main flow | 1. The player drags the joystick: the ship turns to the aim direction and a dotted aim guide shows the shot line. 2. The player taps FIRE: if ammo > 0, the host spawns a bullet toward the aim point, takes one ammo and pushes the ship backwards (recoil); everyone sees the shot. 3. Ammo refills one bullet at a time. 4. The player holds DASH, drags to aim (a pixel arrow shows the path) and releases: the ship dashes 6 units in a straight line, using one of three stamina charges. 5. The player flies over a power-up while holding none: it is stored in the POWER slot. 6. The player taps POWER (or drags it to aim, for aimed items) and releases: the item takes effect. |
@@ -257,8 +241,6 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | --- | --- |
 | Actors | Player (primary); AI Bot (secondary) |
 | Requirements | FR-15, FR-17 |
-| Priority | Must |
-| Screens | SCR-10 HUD, SCR-12 Result |
 | Preconditions | UC-07 finished with mode Quick Match. |
 | Trigger | The map has loaded on every device. |
 | Main flow | 1. A 3-second countdown runs; players can aim but not fire; "FIGHT!" shows at 0. 2. Every ship starts with 3 health and 0.5 s of spawn protection. 3. Players fight (include UC-08); each bullet hit removes 1 health. 4. A ship at 0 health explodes; its killer gets +1 kill and the kill feed announces it; the destroyed player respawns after 3 s with full health. 5. The timer counts down in m:ss and turns urgent in the last 10 s. 6. At 0:00 the match ends and the player with the most kills wins. |
@@ -274,8 +256,6 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | --- | --- |
 | Actors | Player (primary); AI Bot (secondary) |
 | Requirements | FR-16, FR-17 |
-| Priority | Must |
-| Screens | SCR-10 HUD, SCR-12 Result |
 | Preconditions | UC-07 finished with mode Classic. |
 | Trigger | The map has loaded on every device. |
 | Main flow | 1. The HUD shows "ROUND n"; the 3-second countdown runs (FR-17). 2. Every ship has 1 hull. 3. A destroyed ship ejects its pilot (1 health). The pilot cannot shoot; FIRE pushes it toward the aim point. 4. A pilot that survives 4 s rebuilds its ship with full hull and 0.5 s of protection. 5. A pilot that is hit is out for the rest of the round; the player who hit it gets +1 point. 6. One second after only one pilot (or none) is left, the round ends; the survivor wins the round. 7. If one player has a unique top score of at least 5, that player wins the match. 8. Otherwise the host taps NEXT ROUND and the next map in the catalogue loads with scores kept. |
@@ -291,8 +271,6 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | --- | --- |
 | Actors | Player (primary) |
 | Requirements | FR-18, FR-19 |
-| Priority | Must |
-| Screens | SCR-12 Result |
 | Preconditions | UC-09 ended, or a Classic round ended (UC-10). |
 | Trigger | The host's match state changes to Ended. |
 | Main flow | 1. The result window shows the outcome for this player (YOU WIN!, YOU LOSE, DRAW, TIME UP; for a Classic round ROUND WON!, ROUND LOST, NO SURVIVOR). 2. It lists every player ranked by score, with the local player highlighted. 3. It shows the local player's kills, deaths, accuracy, favourite item and a title (for example SHARPSHOOTER) with its reason. 4. A non-host player taps READY; every device shows how many players are ready. 5. The host taps PLAY AGAIN: a new match starts with the same players, scores reset. 6. The match result is saved locally and queued for upload (extend UC-14). |
@@ -308,8 +286,6 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | --- | --- |
 | Actors | Player (primary) |
 | Requirements | FR-20 |
-| Priority | Must |
-| Screens | SCR-11 Pause menu |
 | Preconditions | The player is in a match. |
 | Trigger | The player taps MENU or presses the Android Back button. |
 | Main flow | 1. The pause window opens over the match. 2. Online or on LAN with other humans, the match keeps running for everyone, including this player's ship. 3. The player taps RESUME (or Back again) to close the window. |
@@ -325,8 +301,6 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | --- | --- |
 | Actors | Player (primary) |
 | Requirements | FR-24 |
-| Priority | Must |
-| Screens | SCR-13 Connection-lost panel |
 | Preconditions | The player is a client (not the host) in a LAN or online match. |
 | Trigger | The link to the host drops: the host quits, Wi-Fi or mobile data is lost, or the transport times out. |
 | Main flow | 1. Within 5 s of the drop (NFR-04) the HOST LEFT panel opens with the reason. 2. A countdown shows "Back to the lobby in N...". 3. After 6 s, or when the player taps BACK TO LOBBY, the app shuts the session down, leaves the room and loads the lobby. |
@@ -342,8 +316,6 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | --- | --- |
 | Actors | Player (primary); Backend (secondary) |
 | Requirements | FR-25, FR-26 |
-| Priority | Must |
-| Screens | SCR-12 Result, SCR-17 Match history |
 | Preconditions | At least one match has finished on this device. |
 | Trigger | A match ends (save and upload), or the player opens HISTORY. |
 | Main flow | 1. When a match ends, the app writes one record (the match ID chosen by the host, mode, map, duration, result, kills, deaths, accuracy, favourite item) to a local JSON file and to an upload queue. 2. When the device is online and signed in (UC-01), the app uploads queued records one by one (API-04). 3. The player opens HISTORY: the app shows the local records at once with a loading indicator, then merges the server list (API-05). 4. The screen shows the last 20 matches, newest first, and totals per mode (matches, wins, kills). 5. Scrolling to the end loads the next 20. |
@@ -359,8 +331,6 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | --- | --- |
 | Actors | Player (primary); Backend (secondary) |
 | Requirements | FR-27 |
-| Priority | Should |
-| Screens | SCR-18 Leaderboard |
 | Preconditions | The device is online and signed in. |
 | Trigger | The player opens LEADERBOARD. |
 | Main flow | 1. The screen shows a loading state. 2. The app requests the top 50 for the selected mode (API-06). 3. The list shows rank, pilot name, wins and kills; the player's own row is highlighted, or shown under the list when outside the top 50. 4. The player switches between QUICK MATCH and CLASSIC. |
@@ -376,8 +346,6 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | --- | --- |
 | Actors | Player (primary) |
 | Requirements | FR-28 |
-| Priority | Must |
-| Screens | SCR-14 Settings |
 | Preconditions | — (available from the title screen and the pause menu) |
 | Trigger | The player taps SETTINGS. |
 | Main flow | 1. The settings window shows language, master/music/SFX volume, frame-rate cap, vibration, button size, left-handed layout and aim assist with their current values. 2. The player changes a value. 3. The app applies it at once (volume plays at the new level, buttons resize or swap sides on screen) and saves it on the device. |
@@ -393,8 +361,6 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | --- | --- |
 | Actors | Player (primary) |
 | Requirements | FR-29 |
-| Priority | Must |
-| Screens | SCR-15 Tutorial and control hints, SCR-16 Power-up guide |
 | Preconditions | — |
 | Trigger | The player taps TUTORIAL, opens the power-up guide, or starts a first match. |
 | Main flow | 1. TUTORIAL opens a 5-page "HOW TO PLAY" window: Fly with recoil, Controls, Dash, Items, Game modes. 2. The player moves with NEXT and BACK; NEXT on the last page closes it. 3. In the first match on the device, the control-hint overlay labels the joystick, FIRE, DASH and POWER. 4. The power-up guide shows each of the 7 power-ups with its icon and effect. |
@@ -410,8 +376,6 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | --- | --- |
 | Actors | AI Bot (primary, system actor) |
 | Requirements | FR-21, FR-22, FR-31 (Should) |
-| Priority | Must (ricochet shots: Should) |
-| Screens | SCR-10 HUD (bots appear as ships named "Bot n") |
 | Preconditions | The host added at least one bot (UC-02 or UC-07) and the match is Playing. |
 | Trigger | The bot's decision timer expires (every 0.3 / 0.2 / 0.1 s for Easy / Normal / Hard). |
 | Main flow | 1. The bot reads only what a player could see: ship positions and velocities, bullets on screen, power-ups, walls, its own ammo, stamina and health. 2. It chooses one state of its finite state machine: Roam, Chase, Attack, Evade, Collect or Reload (transition rules in AC-21.2–AC-21.7). 3. It acts through the same server calls as a human player: set look direction, shoot, dash, use item (API-24–API-26). 4. The host simulates the result exactly as for a human. |
@@ -461,7 +425,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | FR-32 | The host shall set a different level for each bot in a room. | Should | Planned | UC-07 |
 | FR-33 | The player shall delete their online data (anonymous account, profile and uploaded match results) from Settings after a confirmation; the match history on the phone shall be erased with it, while settings, name and skin stay on the phone. | Must | Planned | UC-01 |
 
-FR-31 and FR-32 were added on 2026-11-02, and FR-33 on 2026-11-03 with chapter 5, so that the Data safety declaration of chapter 3 (Table 3.9) can promise deletion; the decisions and their reasons are in the decision log (Appendix B).
+FR-31 and FR-32 were added on 2026-11-02, and FR-33 on 2026-11-03 with chapter 5, so that the Data safety declaration (NFR-19) can promise deletion; the decisions and their reasons are in the decision log (Appendix B).
 
 ---
 
@@ -643,7 +607,7 @@ FR-31 and FR-32 were added on 2026-11-02, and FR-33 on 2026-11-03 with chapter 5
 | --- | --- | --- | --- |
 | AC-18.1 | A finished Quick Match with 3 players | The result window opens | All 3 players are listed by kills, the local player's row is highlighted, and the window opens within 1 s of time-up |
 | AC-18.2 | The local player fired 10 shots and hit 5 | — | Accuracy shows 50% |
-| AC-18.3 | 3 kills and 0 deaths | — | The title is UNTOUCHABLE with the reason "3 or more kills without going down" (title rules: last row of Table 2.33) |
+| AC-18.3 | 3 kills and 0 deaths | — | The title is UNTOUCHABLE with the reason "3 or more kills without going down" |
 | AC-18.4 | The player used Laser twice and Shield once | — | The favourite item shows Laser |
 | AC-19.1 | Result screen, host + 2 clients | Client 1 taps READY | All 3 phones show "1/2 ready" within 1 s; client 1's button cannot be pressed again |
 | AC-19.2 | Ready votes exist | The host taps PLAY AGAIN | A new match starts for everyone, kills reset to 0, and the ready count clears |
@@ -712,7 +676,7 @@ The bot is a **finite state machine** decided every *decision cycle* (not every 
 | AC-26.4 | Online, Backend unreachable | The player opens HISTORY | A loading indicator shows within 100 ms, then the local list with "Showing matches saved on this phone" and RETRY; no screen freezes |
 | AC-27.1 (Should) | 60 profiles with Quick Match results | The player opens LEADERBOARD | The top 50 show by wins, then kills; the player's own row is highlighted or shown below at its rank |
 | AC-27.2 (Should) | Offline | The player opens LEADERBOARD | "Leaderboard needs an Internet connection." with RETRY shows |
-| AC-27.3 (Should) | A player whose only results are 3 Practice wins against bots, uploaded | The player opens LEADERBOARD | The player's row counts those 3 wins: matches against bots count (decision of 2026-11-04, chapter 5, section 5.7.7) |
+| AC-27.3 (Should) | A player whose only results are 3 Practice wins against bots, uploaded | The player opens LEADERBOARD | The player's row counts those 3 wins: matches against bots count (decision of 2026-11-04) |
 | AC-28.1 | Settings | The player sets Vietnamese | Every menu text that has a Vietnamese entry switches immediately (for example QUICK MATCH → TRẬN NHANH) |
 | AC-28.2 | Settings | The player sets the frame-rate cap to 30 | The game runs at 30 FPS or less (checked with the Profiler or the GPU overlay) |
 | AC-28.3 | Settings | The player sets button size to 130% and left-handed | The joystick moves to the right side, the buttons to the left, both 1.3× larger, without overlapping |
@@ -733,19 +697,7 @@ The rule the team used (from the CO3043 grading rubric, where A02 accepts every 
 
 | Priority | Item | Reason |
 | --- | --- | --- |
-| Must | FR-01, FR-02 | Players must recognise each other in a shared match; built |
-| Must | FR-03 | The rubric (2.4) requires a real backend; anonymous sign-in has no login screen, so it adds no friction; Supabase gives it ready-made |
-| Must | FR-04 | Part (3) of the problem statement (chapter 1), the lecture's offline column, the course AI requirement and NFR-05; the survey refuted H-4, so it left the USP but stays Must; the work left is medium (decision O-5) |
-| Must | FR-05, FR-06 | Same-room play on Wi-Fi is one of the three connection methods; built |
-| Must | FR-07–FR-11 | Online play with a room code is the third connection method; built on Unity Lobby and Relay |
-| Must | FR-12–FR-14 | The core loop shoot → move → dodge → score; without them there is no game; built |
-| Must | FR-15, FR-16, FR-17 | Both rule sets are the product's two modes and already run (decision 2026-11-02) |
-| Must | FR-18, FR-19, FR-20 | Closing the loop (result, rematch) and leaving safely are basic mobile expectations (short sessions, interruptions) |
-| Must | FR-21, FR-22, FR-23 | The lecturer requires a game to integrate AI; bots are that AI. FSM with Evade is the AI the team defends (decision 2026-11-02) |
-| Must | FR-24 | Unstable mobile networks (lecture chapter 1): a dead match must never trap the player |
-| Must | FR-25, FR-26 | Offline-first sync and history make the backend useful to the player and give the data layer a real job (rubric 1.5, 2.4) |
-| Must | FR-28, FR-29 | Accessibility and onboarding (rubric 1.6); recoil movement is unusual, so teaching it is essential; built |
-| Must | FR-33 | A player must be able to remove the data the game stored online (OWASP MASVS-PRIVACY-4, user control over data; Google Play expects apps that create accounts to offer deletion); small once the backend exists: one database function and one confirmation (decision O-14) |
+| Must | FR-01, FR-02, FR-03, FR-04, FR-05, FR-06, FR-07–FR-11, FR-12–FR-14, FR-15, FR-16, FR-17, FR-18, FR-19, FR-20, FR-21, FR-22, FR-23, FR-24, FR-25, FR-26, FR-28, FR-29, FR-33 | The MVP: without these the game fails the problem statement of chapter 1 or the lecturer's requirements (a real backend, integrated AI). |
 | Should | FR-27 Leaderboard | Adds motivation, but needs enough players to be meaningful; history (Must) already proves the backend |
 | Should | FR-31 Ricochet bullets and Hard one-bounce shots | Deepens tactics and shows reflection math, but the game is complete without it and it changes game feel, so it needs playtesting (decision 2026-11-02) |
 | Should | FR-32 Level per bot | Useful for mixed groups; one level per match already covers the AI-02 requirement (decision 2026-11-02) |
@@ -762,97 +714,3 @@ The rule the team used (from the CO3043 grading rubric, where A02 accepts every 
 **Count:** 29 Must, 3 Should (FR-27, FR-31, FR-32) and 1 Could (FR-30) among FR-01–FR-33. Rubric 2.1 asks for 100% of Musts and "most" Shoulds, so at least 2 of the 3 Shoulds must pass in A02.
 
 ---
-
-## 2.7 Impact/Effort Matrix and MVP
-
-The lecture's Impact/Effort matrix ranks the work that is **not built yet**, so the team does Quick Wins first and never starts a Thankless Task. Impact is judged against the problem statement and the rubric; effort is the estimate in section 7.4. Each item is scored from 0 to 1 on both axes (its point in Figure 2.2), and the quadrant follows the score, split at 0.5; the words in the Impact and Effort columns are bands of that score (Low below 0.35, Medium 0.35–0.65, High above 0.65), so two Medium items can fall in different quadrants.
-
-**Table 2.32 — Impact/Effort of the remaining work**
-
-| Work | FR | Priority | Impact | Effort | Quadrant | Order |
-| --- | --- | --- | --- | --- | --- | --- |
-| Transport disconnect timeout 30 s → 5 s | FR-24 | Must | High | Low | Quick win | 1 |
-| Practice settings and no online services before the lobby | FR-04 | Must | High | Medium | Quick win | 2 |
-| Balance numbers into ScriptableObjects | FR-22 | Must | Medium | Medium | Major project (small) | 3 |
-| Bot FSM with Evade and state overlay | FR-21 | Must | High | High | Major project | 4 |
-| Backend sign-in, profile, match upload queue | FR-03, FR-25 | Must | High | High | Major project | 5 |
-| Match history screen | FR-26 | Must | Medium | Medium | Major project (small) | 6 |
-| Delete online data | FR-33 | Must | Medium | Low (the backend exists by then) | Quick win | 7 |
-| Leaderboard | FR-27 | Should | Medium | Low (the backend exists by then) | Quick win | 8 |
-| Level per bot | FR-32 | Should | Low | Low | Fill-in | 9 |
-| Ricochet bullets and Hard one-bounce shots | FR-31 | Should | Medium | Medium | Fill-in | 10 |
-| Email link | FR-30 | Could | Low | Medium | Fill-in | 11 |
-| ML bot (AI-05) | — | Won't | Low for players | Very high | Thankless task | — |
-
-```mermaid
-quadrantChart
-    title Figure 2.2 - Impact/Effort of the remaining work
-    x-axis Low effort --> High effort
-    y-axis Low impact --> High impact
-    quadrant-1 Major projects
-    quadrant-2 Quick wins
-    quadrant-3 Fill-ins
-    quadrant-4 Thankless tasks
-    Disconnect timeout FR-24: [0.10, 0.85]
-    Practice setup FR-04: [0.40, 0.80]
-    Balance SOs FR-22: [0.55, 0.55]
-    Bot FSM FR-21: [0.80, 0.90]
-    Backend sync FR-03 FR-25: [0.85, 0.80]
-    History screen FR-26: [0.55, 0.60]
-    Delete data FR-33: [0.20, 0.60]
-    Leaderboard FR-27: [0.25, 0.55]
-    Level per bot FR-32: [0.20, 0.25]
-    Ricochet FR-31: [0.45, 0.40]
-    Email link FR-30: [0.45, 0.15]
-    ML bot AI-05: [0.95, 0.10]
-```
-
-### MVP
-
-Following the lecture's lifecycle (Idea → Prototype → **MVP** → User feedback → Improvement → Release), the MVP is **exactly the 29 Must requirements**: a player can open the app, play alone with no network, play with friends on Wi-Fi or online with a code, against fair bots at three levels, in both modes, and find every match in their history. Everything else is left out of the first release.
-
-| Stage | Contents | State on 2026-11-04 |
-| --- | --- | --- |
-| Prototype | Recoil movement, one map, LAN | Done (GDD vertical slice) |
-| MVP (A02 acceptance) | All Must FRs: three connection methods, two modes, bot FSM, backend history | 21 of 29 Musts built; 8 Partial or Planned: FR-03, FR-04, FR-21, FR-22, FR-24, FR-25, FR-26, FR-33 (section 7.4) |
-| Improvement after feedback | Shoulds FR-27, FR-31, FR-32; tuning of every † value from playtests | Planned |
-| Future directions | AI-04 AI Coach, iOS release, more maps | Not in this version |
-
----
-
-## 2.8 Game Rules as Verifiable Values
-
-The acceptance criteria above use exact numbers so that A02 can be graded objectively. Table 2.33 lists each rule constant with the component that implements it, so a tester can find the number and a developer can change it in one place.
-
-**Table 2.33 — Rule constants behind the acceptance criteria**
-
-| Rule | Value | Formula or meaning | Where it lives (CMP) | AC |
-| --- | --- | --- | --- | --- |
-| Recoil | F = 8 impulse per shot | **v′ = v − d̂·F/m** (impulse opposite to the aim, ForceMode2D.Impulse) | `ShipStatsSO.recoilForce`, `ShipMovement.ApplyRecoil` (CMP-11, CMP-18) | AC-12.2 |
-| Ammo | 5 bullets, +1 every 0.8 s | Empty → full in 5 × 0.8 = 4.0 s | `ShipStatsSO.maxAmmo`, `reloadPerBullet` (CMP-18) | AC-12.3, AC-12.4 |
-| Bullet speed | 20 units/s, lifetime 2 s | Range ≈ 40 units | `ProjectileBase.speed`, `lifetime` (CMP-14) | AC-21.4 |
-| Dash | 6 units at 25 units/s | Duration 6 / 25 = 0.24 s; 3 charges, each 1/3 of the bar; bar refills in 2.5 s | `ShipArcDash.DashDistance`, `ShipStatsSO.arcDashSpeed`, `arcDashCooldown` → `DashStatsSO` (CMP-11, CMP-18) | AC-13.1–AC-13.3 |
-| Health | Quick Match 3, Classic hull 1, pilot 1 | 1 damage per bullet | `ShipStatsSO.maxHealth`, `MatchRules.ClassicHull`, `Health.EnterPilot` (CMP-12) | AC-15.1, AC-16.1 |
-| Respawn / rebuild | 3 s / 4 s | — | `PlayerSpawner.RespawnPlayer`, `MatchRules.PilotRecoverySeconds` → `MatchRulesSO` (CMP-08) | AC-15.2, AC-16.3 |
-| Countdown / protection | 3 s / 0.5 s | — | `MatchManager.CountdownSeconds`, `Health.SpawnProtectionSeconds` (CMP-08, CMP-12) | AC-17.1, AC-17.2 |
-| Classic target | 5 points, unique top score | Tie at ≥ 5 → sudden death among the tied players | `MatchRules.TargetScore`, `MatchManager.EndRound` (CMP-08) | AC-16.7, AC-16.8 |
-| Round end grace | 1 s | Lets a last bullet land before the round closes | `MatchRules.RoundEndGraceSeconds` (CMP-08) | AC-16.6 |
-| Quick Match length | 30 / 60 / 90 / 120 s, default 120 | — | `MatchRules.QuickMatchTimes` (CMP-08) | AC-10.1 |
-| Power-up spawns | 8 spots, 12 s respawn, one held at a time | — | `ItemSystem` (CMP-13) | AC-14.1–AC-14.3 |
-| Lead targeting | Smallest positive *t* with ‖P + V·t − B‖ = s·t | Quadratic (V·V − s²)t² + 2(V·(P−B))t + (P−B)·(P−B) = 0 | `BotBrain` (CMP-15) | AC-21.4 |
-| Ricochet (Should) | 1 bounce | **r = d − 2(d·n)n** | Planned in `ProjectileBase` (CMP-14) | AC-31.1, AC-31.2 |
-| Result titles | First rule that fits, best first | UNTOUCHABLE (≥ 3 kills, 0 deaths), SHARPSHOOTER (≥ 8 shots, ≥ 45% accuracy), HUNTER (≥ 4 kills), SURVIVOR (0 deaths, fired), GADGETEER (≥ 3 items), TRIGGER HAPPY (≥ 40 shots), ACE PILOT (kills > deaths), otherwise ROOKIE | `MatchStats.Title` (CMP-10) | AC-18.3 |
-
----
-
-## Rubric Check
-
-**Table 2.34 — Coverage of the Excellent band of criterion 1.2**
-
-| Excellent phrase (rubric 1.2) | Where this chapter meets it | Status |
-| --- | --- | --- |
-| Use case diagram | 2.1 actors, 2.2 Figure 2.1 (18 use cases, include/extend, actor generalisation, external services) | Met (render the PlantUML image for the exported document) |
-| Use case specs | 2.3, Tables 2.2–2.19: actors, FR, priority, screens, preconditions, trigger, main, alternative and error flows, postconditions for every UC | Met |
-| User stories | 2.5, one "As a…, I want…, so that…" story per FR (US-01–US-33) | Met |
-| Testable acceptance criteria | 2.5, Tables 2.22–2.30: Given/When/Then with numbers and tolerances; general test conditions Table 2.21; constants traced to code in Table 2.33 | Met; a few thresholds (AC-21.5, AC-22.2, AC-22.3) are targets to confirm in the first playtest under T-5 |
-| MoSCoW prioritisation | 2.6 Table 2.31 with a reason per item, including Won't and the future directions AI-04, AI-05; 2.7 Impact/Effort matrix and MVP (lecture chapter 2) | Met |

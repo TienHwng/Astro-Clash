@@ -25,14 +25,19 @@ const jobs = [
 	.map(job => ({ ...job, md: path.join(a01Dir, job.md), skip: ['Rubric Check'] }));
 
 const appendices = [
-	{ md: path.join(enDir, 'ai-usage-log.md'), tex: 'appendices/app-a-ai-usage.tex', chapter: 'A', title: 'AI Usage Declaration' },
-	{ md: path.join(enDir, 'decisions.md'), tex: 'appendices/app-b-decisions.tex', chapter: 'B', title: 'Decision and Change Log' },
+	// The full row-by-row AI log stays in docs/en/ai-usage-log.md; the report prints a one-page summary of it.
+	{ md: path.join(a01Dir, 'ai-usage-summary.md'), tex: 'appendices/app-a-ai-usage.tex', chapter: 'A', title: 'AI Usage Declaration' },
+	// Only the decisions with an O-n ID are printed: those are the ones the chapters cite.
+	{ md: path.join(enDir, 'decisions.md'), tex: 'appendices/app-b-decisions.tex', chapter: 'B', title: 'Decision and Change Log',
+		keepRows: /\bO-\d+\b/, skip: ['Proposals Awaiting Confirmation'] },
 	{ md: path.join(a01Dir, 'survey', 'google-form.md'), tex: 'appendices/app-c-survey-form.tex', chapter: 'C',
 		title: 'Survey Form', skip: ['How to Run It', 'After Closing'] },
 	{ md: path.join(a01Dir, 'survey', 'interview-script.md'), tex: 'appendices/app-d-interview-script.tex', chapter: 'D',
-		title: 'Interview and Playtest Script', skip: ['Before the Session', 'After All Sessions'] },
+		title: 'Interview and Playtest Script', skip: ['Before the Session', 'Note Sheet (one per participant)', 'After All Sessions'] },
 	// The evidence itself (tasks COL-02, COL-03); until the team writes these files the placeholders in appendices/ stay.
-	{ md: path.join(a01Dir, 'survey', 'results.md'), tex: 'appendices/app-e-survey-results.tex', chapter: 'E', title: 'Survey Results' },
+	{ md: path.join(a01Dir, 'survey', 'results.md'), tex: 'appendices/app-e-survey-results.tex', chapter: 'E', title: 'Survey Results',
+		// The result tables are printed once, in section 1.5; this appendix keeps how the data was collected.
+		skip: ['A. About the Respondent', 'B. Play Habits', 'C. Playing with Friends', 'D. Reaction to the Game Idea'] },
 	{ md: path.join(a01Dir, 'survey', 'interview-notes.md'), tex: 'appendices/app-f-interview-notes.tex', chapter: 'F',
 		title: 'Interview and Playtest Notes' },
 ].map(job => ({ ...job, numbered: false }));
@@ -45,7 +50,11 @@ for (const job of [...jobs, ...appendices]) {
 		continue;
 	}
 	const source = path.relative(path.join(enDir, '..', '..'), job.md).replaceAll('\\', '/');
-	const { tex, figures } = convert(fs.readFileSync(job.md, 'utf8'), { ...job, source });
+	let markdown = fs.readFileSync(job.md, 'utf8');
+	if (job.keepRows) {
+		markdown = markdown.split(/\r?\n/).filter(line => !/^\| \d{4}-/.test(line) || job.keepRows.test(line)).join('\n');
+	}
+	const { tex, figures } = convert(markdown, { ...job, source });
 	fs.mkdirSync(path.dirname(path.join(latexDir, job.tex)), { recursive: true });
 	fs.writeFileSync(path.join(latexDir, job.tex), tex);
 	// Drop this chapter's old diagram sources first, so a renamed caption leaves no stale file behind.

@@ -1,5 +1,7 @@
 # A01 Outline and Master ID Table
 
+> **Numbering note (2026-11-10):** the report was cut from 205 to 107 pages to focus on the CO3043 A01 criteria. Section, table and figure numbers in this file are those of the longer draft (commit `4ea1f41`), where the cut parts can still be read; the current numbers are in the chapters themselves.
+
 > Chapter 0 of the A01 specification (CO3043). Built with `/a01-chapter 0` on 2026-11-02, checked against the code on `feature/ios-port` at commit `13f3ede`.
 > Every later chapter (`/a01-chapter 1`–`7`) reads this file first and uses **only** the IDs defined here. A new item gets a new ID in this file in the same change; existing IDs are never renumbered.
 > Goal: Excellent (90–100%) on each of 1.1–1.7 in `docs/en/course/CO3043-rubric.md`.

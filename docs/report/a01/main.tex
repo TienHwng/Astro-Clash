@@ -22,7 +22,7 @@
 \PassOptionsToPackage{hyphens}{url}        % long URLs break at hyphens (url is loaded by hyperref)
 
 % Options: english | vietnamese, final | draft, print, lists, style=modern | classic, background (see config/report.sty)
-\usepackage[style=classic,english,lists]{config/report}
+\usepackage[style=classic,english]{config/report}
 \usepackage{longtable}                     % the generated tables span pages
 \input{astro-macros}
 \input{config/metadata}
@@ -31,33 +31,40 @@
 
 % --- Report-specific settings --------------------------------------------------
 \setcounter{tocdepth}{2}                   % chapters and sections, as before
-\renewcommand{\arraystretch}{1.2}
+\renewcommand{\arraystretch}{1.05}
 \setlength{\LTpre}{6pt}
 \setlength{\LTpost}{6pt}
 \setlist{itemsep=2pt,topsep=4pt}
 % The list of abbreviations shows every entry, not only those written with \ac.
 \acsetup{list/display=all}
 
+% Let figures share pages with text, and keep them inside their own section (\FloatBarrier).
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
 \begin{document}
 
 % --- Front matter -------------------------------------------------------------
 \makecover
 \input{frontmatter/members}
-\input{frontmatter/revision}
+% \input{frontmatter/revision}   % hidden to save pages; changes are in the decision log (Appendix B)
 \input{frontmatter/summary}
 \clearpage
 {\hypersetup{linkcolor=black}\tableofcontents}
 \listoftodos                % list of \todo / \note, printed only in [draft]
-\printfrontlists            % lists of figures and tables, abbreviations
+% \printfrontlists          % list of abbreviations, hidden to save pages
 
 % --- Main matter: one chapter per CO3043 criterion 1.1-1.7 --------------------
-\include{chapters/ch1-problem-analysis}
-\include{chapters/ch2-functional-requirements}
-\include{chapters/ch3-non-functional-requirements}
-\include{chapters/ch4-architecture}
-\include{chapters/ch5-data-and-api}
-\include{chapters/ch6-ui-ux}
-\include{chapters/ch7-traceability}
+\input{chapters/ch1-problem-analysis}
+\input{chapters/ch2-functional-requirements}
+\input{chapters/ch3-non-functional-requirements}
+\input{chapters/ch4-architecture}
+\input{chapters/ch5-data-and-api}
+\input{chapters/ch6-ui-ux}
+\input{chapters/ch7-traceability}
 
 % --- Back matter --------------------------------------------------------------
 \clearpage
@@ -66,12 +73,12 @@
 \bibliography{bib/references}
 
 \begin{appendices}
-\include{appendices/app-a-ai-usage}
-\include{appendices/app-b-decisions}
-\include{appendices/app-c-survey-form}
-\include{appendices/app-d-interview-script}
-\include{appendices/app-e-survey-results}
-\include{appendices/app-f-interview-notes}
+\input{appendices/app-a-ai-usage}
+\input{appendices/app-b-decisions}
+\input{appendices/app-c-survey-form}
+\input{appendices/app-d-interview-script}
+\input{appendices/app-e-survey-results}
+\input{appendices/app-f-interview-notes}
 \end{appendices}
 
 \end{document}

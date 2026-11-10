@@ -2,14 +2,15 @@
 
 \section{Problem Analysis and Requirements Elicitation}\label{ch:1}
 
-This chapter answers the first question a specification must answer: \emph{what problem does Astro Clash solve, for whom, and how do we know?} Section 1.1 gives the market context, 1.2 states the problem in a form that can be checked and lists the hypotheses behind it, and 1.3 names everyone with a stake in the product. Section 1.4 explains how the requirements were elicited; 1.5 and 1.6 hold the survey and interview evidence, and 1.7 turns it into personas. Sections 1.8--1.10 analyse the competitors, the SWOT and the unique selling proposition, 1.11 traces every finding to the requirement it produced in chapters 2 and 3, and 1.12 closes with the product vision and the MVP.
+This chapter answers the first question a specification must answer: \emph{what problem does Astro Clash solve, for whom, and how do we know?}
 
+\FloatBarrier
 \subsection{Context}
 
-Phones are the main computer of the players this game is for. Table 1.1 gives the figures that matter for a multiplayer game on Android in Vietnam, with what each means for the design. They come from the reports the lecture lists as sources for market figures (DataReportal's \emph{Digital} reports and the GSMA \emph{Mobile Economy}) and from Newzoo's games market report; all are in the References.
+Phones are the main computer of the players this game is for. Table 1.1 gives the figures that matter for a multiplayer game on Android in Vietnam, with what each means for the design. They come from the reports the lecture lists as sources for market figures (DataReportal's \emph{Digital} reports and the GSMA \emph{Mobile Economy}) from Newzoo's games market report and from Gamota's report on mobile games in Vietnam; all are in the References and were checked against the source pages on 2026-11-11.
 
 \begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.149\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.260\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.188\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.403\linewidth-2\tabcolsep\relax}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.149\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.268\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.188\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.395\linewidth-2\tabcolsep\relax}@{}}
 \caption[Market figures and what they mean for Astro Clash]{Market figures and what they mean for Astro Clash}\label{tab:1.1} \\
 \toprule
 \textbf{Fact} & \textbf{Figure} & \textbf{Source} & \textbf{What it means for the design} \\
@@ -26,28 +27,26 @@ Internet users in Vietnam & 85.6 million, 84.2\% of the population (October 2025
 Cellular mobile connections in Vietnam & 137 million, 134\% of the population (late 2025; many people hold more than one SIM) & DataReportal, \emph{Digital 2026: Vietnam} & The phone is the device everyone already carries; a game that needs a PC or a console leaves most of them out \\
 Median mobile download speed in Vietnam & 152.17 Mbps on cellular networks (Ookla, end of 2025) & DataReportal, \emph{Digital 2026: Vietnam} & Bandwidth is not the obstacle; coverage gaps, drops and data cost are (lecture: ``unstable networks''), so the game must stay usable when the network is weak or absent (NFR-04, NFR-05, NFR-12) \\
 Global games revenue 2025 & US\$201.6 billion, of which mobile US\$113.3 billion (about 56\%) & Newzoo, reported by PocketGamer.biz & Mobile is the largest games platform, so the genre competes with large, well-funded titles (section 1.8) and must win on something they do not do \\
-Mobile in the Asia Pacific economy & Mobile technologies and services contributed about US\$950 billion to the region's GDP in 2024 & GSMA, \emph{The Mobile Economy Asia Pacific 2025} & The region is mobile-first; Android is the realistic first platform (NFR-08) \\
+Mobile in the Asia Pacific economy & Mobile technologies and services contributed about US\$950 billion, 5.6\% of the region's GDP, in 2024 & GSMA, \emph{The Mobile Economy Asia Pacific 2025} & The region is mobile-first; Android is the realistic first platform (NFR-08) \\
+Mobile gamers in Vietnam & About 54 million players; mobile game revenue an estimated US\$825 million in 2025, up 9.16\% & Gamota, \emph{Vietnam Mobile Gaming Year-in-review 2025} & The target players already play on their phones, so Astro Clash competes with games they have installed and must win the first minute (FR-04, NFR-02) \\
 \end{longtable}
 \endgroup
-
-\texttt{TODO(team)}: Huy (task COL-05) re-opens the three sources, checks every figure above against the original page (the Newzoo figure is quoted from a trade article; replace it with Newzoo's own page if it is public), sets the access dates in the References, and adds one figure on mobile gaming in Vietnam (players or share of mobile users who play) with its source as a sixth row, or writes ``no public figure found''.
 
 \textbf{Why a short PvP game on a phone.} The lecture names four characteristics of mobile use (CO3043 Chapter 1): short sessions, immediate feedback, unstable networks, and battery and resource limits. A real-time player-versus-player game is affected by all four at once: it must start fast and finish inside a break, react to a thumb within a frame or two, survive the network dropping, and keep a phone cool for several matches. Chapter 3 turns each characteristic into a measurable requirement (Table 3.1); this chapter shows that players actually meet these limits and that today's games leave a gap.
 
 \textbf{Course frame.} Astro Clash is option 2 of the CO3043 brief, a mobile game, which must integrate AI; bots are enough (rubric, Assignment). The team of three builds on an existing Unity prototype (recoil movement, LAN and online rooms, bots), so this chapter also had a working artefact to observe and test with players, not only an idea (section 1.4).
 
+\FloatBarrier
 \subsection{Problem Statement}
-
-The lecture asks for a problem statement that is concrete and testable, ``not 'we want to help people''', followed by the target users and the USP (CO3043 Chapter 2, idea initiation). Following that template:
 
 \begin{quote}
 \textbf{Problem statement.} Vietnamese students who want to play a quick player-versus-player game with their friends, sitting together or apart, have no mobile game that (1) puts them in a match \textbf{less than one minute after opening the app}, \textbf{without creating an account}; (2) lets \textbf{every friend play on their own phone}, over \textbf{the same Wi-Fi} or \textbf{with a room code online}; (3) still gives a \textbf{full match with no network}, against bots; and (4) \textbf{offers matches of at most two minutes}, short enough for a break and easy to repeat in a longer session. The games they can choose from either put every player on one device, play only online with long downloads and progress to grind, or have split local play off into a separate app (section 1.8).  \textbf{Target users:} students aged about 18--25 with an Android phone, who play mobile games regularly and play with friends at least sometimes (personas, section 1.7).  \textbf{App category:} game (casual competitive multiplayer).  \textbf{USP (derived in section 1.10):} \emph{every shot is also your move} --- and you and your friends are fighting on your own phones in under a minute, on the same Wi-Fi, online with a code, or alone against bots; no account, no ads, no pay-to-win.
 \end{quote}
 
-Table 1.2 splits the statement into claims and says how each one is checked, so that the statement can be proved wrong. The ``Evidence'' column points to the section where the result is reported.
+Table 1.2 splits the statement into claims and says how each one is checked.
 
 \begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.308\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.445\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.247\linewidth-2\tabcolsep\relax}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.352\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.365\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.283\linewidth-2\tabcolsep\relax}@{}}
 \caption[The problem statement as checkable claims]{The problem statement as checkable claims}\label{tab:1.2} \\
 \toprule
 \textbf{Claim} & \textbf{How it is checked} & \textbf{Evidence} \\
@@ -64,8 +63,8 @@ C-1 The target players play in short breaks & Survey Q5--Q7: frequency, session 
 C-2 They play with friends, often in the same place & Survey Q10; interview questions 2 and 4 & Sections 1.5, 1.6, H-2 \\
 C-3 Accounts, matchmaking, weak networks and large downloads put them off & Survey Q11, Q15; interview questions 4--6 & Sections 1.5, 1.6, H-3, H-7 \\
 C-4 Playing with no network and with bots matters to them & Survey Q12 (rows ``no network'', ``bots''); interview questions 6--7 & Sections 1.5, 1.6, H-4 (refuted), H-5 (confirmed) \\
-C-5 No competitor meets (1)--(4) together & Feature comparison and timed sessions on each competitor & Section 1.8, Tables 1.20 and 1.23 \\
-C-6 Astro Clash meets (1)--(4) & Playtest tasks T1--T2 and T7 (interviews); usability task U-1 (chapter 6, section 6.11); NFR-02, NFR-05 tests in A02 & Section 1.6; chapter 6 \\
+C-5 No competitor meets (1)--(4) together & Feature comparison and timed sessions on each competitor & Section 1.8, Tables 1.20 and 1.22 \\
+C-6 Astro Clash meets (1)--(4) & Playtest tasks T1--T2 and T7 (interviews); NFR-02, NFR-05 tests in A02 & Section 1.6; chapter 6 \\
 \end{longtable}
 \endgroup
 
@@ -99,45 +98,47 @@ H-8 & Android is the main platform of the target players & Q3: $\ge$ 60\% Androi
 Six hypotheses were confirmed and two refuted, with n = 35. The ``If refuted'' column was applied as written and logged in Appendix B:
 
 \begin{itemize}
-  \item \textbf{H-1 (sessions).} Only 45.7\% of sessions last under 15 minutes, so part (4) of the problem statement no longer promises a 2--5-minute break. It now promises matches of at most two minutes, which also fit the 54.3\% of sessions that last 15 minutes or more. Quick Match already defaults to its longest option, 120 s (AC-10.1). Promoting Classic in the tutorial is added to the work before A02 (section 7.4, W-28).
+  \item \textbf{H-1 (sessions).} Only 45.7\% of sessions last under 15 minutes, so part (4) of the problem statement no longer promises a 2--5-minute break. It now promises matches of at most two minutes, which also fit the 54.3\% of sessions that last 15 minutes or more. Quick Match already defaults to its longest option, 120 s (AC-10.1). Promoting Classic in the tutorial is added to the work before A02 (section 7.3, W-28).
   \item \textbf{H-4 (no network).} Only 42.9\% rate play with no network 4 or 5, so it leaves the USP sentence. FR-04 stays Must, because the lecture's offline column and the course AI requirement depend on it, and part (3) of the problem statement keeps it as a fact about the product.
 \end{itemize}
 
+\FloatBarrier
 \subsection{Stakeholders}
 
-A stakeholder is anyone who uses, builds, pays for, grades or constrains the product. Table 1.4 lists them with their interest, their influence on the project, what they need from it, and where that need became a requirement. The last column places each one on the power/interest grid (Mendelow), which the lecture does not cover but which tells the team how closely to involve each stakeholder: \emph{manage closely} (high power, high interest), \emph{keep satisfied} (high power, low interest), \emph{keep informed} (low power, high interest), \emph{monitor}.
+A stakeholder is anyone who uses, builds, pays for, grades or constrains the product. Table 1.4 lists them with their interest, what they need from it, and where that need became a requirement. The last column places each one on the power/interest grid (Mendelow), which the lecture does not cover but which tells the team how closely to involve each stakeholder: \emph{manage closely} (high power, high interest), \emph{keep satisfied} (high power, low interest), \emph{keep informed} (low power, high interest), \emph{monitor}.
 
 \begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.190\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.144\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.162\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.180\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.186\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.138\linewidth-2\tabcolsep\relax}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.201\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.149\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.216\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.240\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.193\linewidth-2\tabcolsep\relax}@{}}
 \caption[Stakeholders]{Stakeholders}\label{tab:1.4} \\
 \toprule
-\textbf{Stakeholder} & \textbf{Type} & \textbf{Interest in the product} & \textbf{Needs} & \textbf{Requirements} & \textbf{Power / interest} \\
+\textbf{Stakeholder} & \textbf{Type} & \textbf{Interest in the product} & \textbf{Needs} & \textbf{Requirements} \\
 \midrule
 \endfirsthead
-\multicolumn{6}{@{}l}{\textit{Table \thetable{} (continued)}} \\
+\multicolumn{5}{@{}l}{\textit{Table \thetable{} (continued)}} \\
 \toprule
-\textbf{Stakeholder} & \textbf{Type} & \textbf{Interest in the product} & \textbf{Needs} & \textbf{Requirements} & \textbf{Power / interest} \\
+\textbf{Stakeholder} & \textbf{Type} & \textbf{Interest in the product} & \textbf{Needs} & \textbf{Requirements} \\
 \midrule
 \endhead
 \bottomrule
 \endlastfoot
-Casual player (break-time) & Primary user & A fun match that fits a short break & Start fast, short matches, clear controls & FR-04, FR-10, FR-15, FR-29, NFR-02 & Keep informed (survey and playtests speak for them) \\
-Player with friends in the same room & Primary user & Play together without one shared screen & Each on their own phone, same Wi-Fi, no typing of addresses & FR-05, FR-06, FR-19 & Keep informed \\
-Player with friends elsewhere & Primary user & Play together from different places & Room code, room list, quick join & FR-07--FR-09, NFR-04 & Keep informed \\
-Room host & Primary user (a player with more control) & Organise the match & Choose mode, map and length, add bots, remove players, start for everyone & FR-10, FR-11, FR-23, FR-32 & Keep informed \\
-Solo or offline player & Primary user & Play with no friends or no network & Bots at three levels, airplane mode works & FR-04, FR-21, FR-22, NFR-05 & Keep informed \\
-Left-handed or colour-blind player, Vietnamese-only reader & Primary user with specific needs & Play on equal terms & Mirrored controls, distinguishable ship colours, Vietnamese text & FR-28, NFR-09, NFR-15 & Keep informed \\
-Development team (Hưng, Huy, Khôi) & Builder & A product that earns full marks and that each member can explain & Achievable Musts, clean architecture, data from real players & Chapter 2 MoSCoW, chapter 4, section 7.4 & Manage closely \\
-Lecturer (Phan Trần Minh Khuê) & Grader, customer & A specification A02 can be accepted against; real elicitation; integrated AI & Testable criteria, traceability, declared AI use & All chapters; Appendix A & Manage closely \\
-Survey respondents and interviewees & Information source & Anonymity, short time cost & Consent, no names stored & Appendices C--F; NFR-16 & Monitor \\
-Unity Gaming Services (Authentication, Lobby, Relay) & External service provider & Fair use of its services & Use within its limits and terms; declared data use & CMP-24, NFR-19 & Keep satisfied \\
-Backend provider (Supabase) & External service provider & Use within its terms and free tier & No secrets in the app; row-level security & CMP-25, NFR-06 & Keep satisfied \\
-Google Play (and Apple App Store, Could) & Platform and regulator & Policy compliance & Target API level, Data safety form, permissions & NFR-07, NFR-08, NFR-19 & Keep satisfied \\
+Casual player (break-time) & Primary user & A fun match that fits a short break & Start fast, short matches, clear controls & FR-04, FR-10, FR-15, FR-29, NFR-02 \\
+Player with friends in the same room & Primary user & Play together without one shared screen & Each on their own phone, same Wi-Fi, no typing of addresses & FR-05, FR-06, FR-19 \\
+Player with friends elsewhere & Primary user & Play together from different places & Room code, room list, quick join & FR-07--FR-09, NFR-04 \\
+Room host & Primary user (a player with more control) & Organise the match & Choose mode, map and length, add bots, remove players, start for everyone & FR-10, FR-11, FR-23, FR-32 \\
+Solo or offline player & Primary user & Play with no friends or no network & Bots at three levels, airplane mode works & FR-04, FR-21, FR-22, NFR-05 \\
+Left-handed or colour-blind player, Vietnamese-only reader & Primary user with specific needs & Play on equal terms & Mirrored controls, distinguishable ship colours, Vietnamese text & FR-28, NFR-09, NFR-15 \\
+Development team (Hưng, Huy, Khôi) & Builder & A product that earns full marks and that each member can explain & Achievable Musts, clean architecture, data from real players & Chapter 2 MoSCoW, chapter 4, section 7.3 \\
+Lecturer (Phan Trần Minh Khuê) & Grader, customer & A specification A02 can be accepted against; real elicitation; integrated AI & Testable criteria, traceability, declared AI use & All chapters; Appendix A \\
+Survey respondents and interviewees & Information source & Anonymity, short time cost & Consent, no names stored & Appendices C--F; NFR-16 \\
+Unity Gaming Services (Authentication, Lobby, Relay) & External service provider & Fair use of its services & Use within its limits and terms; declared data use & CMP-24, NFR-19 \\
+Backend provider (Supabase) & External service provider & Use within its terms and free tier & No secrets in the app; row-level security & CMP-25, NFR-06 \\
+Google Play (and Apple App Store, Could) & Platform and regulator & Policy compliance & Target API level, Data safety form, permissions & NFR-07, NFR-08, NFR-19 \\
 \end{longtable}
 \endgroup
 
 The player rows were split by situation, not by age or gender, because the problem is about \emph{where and with whom} people play; the personas in section 1.7 combine these situations into three people.
 
+\FloatBarrier
 \subsection{Elicitation Method}
 
 No single method can show both \emph{what} players do and \emph{why}, so the team combined five, each covering the others' blind spots (triangulation). Table 1.5 gives each method, why it was chosen, its sample and its output.
@@ -158,13 +159,11 @@ No single method can show both \emph{what} players do and \emph{why}, so the tea
 \endlastfoot
 Online survey (quantitative) & Measures how common a habit or a pain point is; tests H-1--H-8 with numbers & 35 respondents, answers received 2026-11-04 to 2026-11-05 (channels in Table 1.6) & Google Form, 18 questions in Vietnamese (Appendix C) & Appendix E; section 1.5 \\
 Semi-structured interviews with a playtest (qualitative) & Explains \emph{why}; shows real behaviour with the build instead of opinions about an idea & 5 people outside the team, about 20 minutes each (8 of the 20 minutes for the playtest; the invitation in Q18 of the form says 15 minutes, so the consent line states the real length), by 2026-11-06; at least one iOS user, one rare player, one daily PvP player & Interview and playtest script with 7 timed tasks (Appendix D) & Appendix F; section 1.6 \\
-Competitor play sessions (observation) & Measures what competitors really make a new player do: taps, time, prompts, ads & 30 minutes per competitor on an Android test phone, by 2026-11-06 & Session checklist in section 1.8 (Table 1.23) & Tables 1.20--1.23, screenshots (Figure 1.4) \\
-Store-page and review analysis (desk research) & Public, checkable facts (size, platforms, monetisation, privacy labels) and recurring complaints of real players & Store pages of three competitors; the newest 1--3-star reviews & Section 1.8 & Tables 1.20 and 1.22 \\
+Competitor play sessions (observation) & Measures what competitors really make a new player do: taps, time, prompts, ads & 30 minutes per competitor on an Android test phone, by 2026-11-06 & Session checklist in section 1.8 (Table 1.22) & Tables 1.20--1.22, screenshots (Figure 1.2) \\
+Store-page and review analysis (desk research) & Public, checkable facts (size, platforms, monetisation, privacy labels) and recurring complaints of real players & Store pages of three competitors; the newest 1--3-star reviews & Section 1.8 & Tables 1.20 and 1.21 \\
 Document and artefact analysis & Grounds the requirements in the course, outside standards and the prototype that already runs & CO3043 lectures and rubric; Android, WCAG, OWASP standards (chapter 3); the existing code & --- & Chapters 2--6 \\
 \end{longtable}
 \endgroup
-
-\astrofigure{fig-1-1-elicitation-process-from-sources}{Elicitation process from sources to requirements}{src/fig-1-1-elicitation-process-from-sources.mmd}
 
 \textbf{Ethics and data protection.} The survey is anonymous and collects no email address; the only contact field (Q18, for interview recruiting) is optional and is not part of the stored export, which holds no name, email address or phone number. Interviewees are coded P1--P5, give consent before the session, and may stop at any time; screen recording happens only with consent. Only counts and anonymous quotes enter this document (Appendices E and F).
 
@@ -192,9 +191,10 @@ Small n (35 surveys, 5 interviews) & Percentages have wide margins & Hypotheses 
 \addtocounter{table}{-1}
 \endgroup
 
+\FloatBarrier
 \subsection{Survey Results}
 
-The form closed with 35 responses, above the target of 30. Appendix E has one table per question. Percentages below use all 35 responses, including for optional questions, and have one decimal.
+The form closed with 35 responses, above the target of 30. Appendix E records how the answers were collected. Percentages below use all 35 responses, including for optional questions, and have one decimal.
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.343\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.657\linewidth-2\tabcolsep\relax}@{}}
@@ -364,7 +364,7 @@ Q16 Quit a game because of heat or battery & Yes 21 (60.0\%), no 10 (28.6\%), no
 \endgroup
 
 \begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.219\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.148\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.321\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.312\linewidth-2\tabcolsep\relax}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.219\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.149\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.322\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.310\linewidth-2\tabcolsep\relax}@{}}
 \caption[Open answers grouped by theme (Q9, Q11 ``other'', Q17)]{Open answers grouped by theme (Q9, Q11 ``other'', Q17) (quotes translated from Vietnamese)}\label{tab:1.12} \\
 \toprule
 \textbf{Theme} & \textbf{Answers (n)} & \textbf{Example quote (translated, anonymous)} & \textbf{Requirement or decision} \\
@@ -388,17 +388,17 @@ Short matches (Q17) & 1 & ``Just a short match, so we can play 2--3 in a break.'
 Bots while waiting (Q17) & 1 & ``Bots to play with while waiting for friends to join.'' & Confirms FR-23 \\
 Playable on iPhone (Q17) & 1 & ``Playable on iPhone too.'' & iOS stays Could (H-8 confirmed) \\
 Ship colours (Q17) & 1 & ``Let us change the ship colour so we can tell each other apart.'' & Confirms FR-02 \\
-Reward for inviting (Q17) & 1 & ``A small reward for inviting a new friend.'' & Not adopted: outside the vision of section 1.12 \\
+Reward for inviting (Q17) & 1 & ``A small reward for inviting a new friend.'' & Not adopted: outside the agreed scope \\
 \end{longtable}
 \endgroup
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-1-2-survey-results-key-questions}{Survey charts from the COL-02 export, one per key question (Q3, Q6, Q10, Q11, Q12, Q13, Q15), task DRW-01}
-  \caption{Survey results for the key questions}\label{fig:fig-1-2-survey-results-key-questions}
+  \astroimage{fig-1-1-survey-results-key-questions}{Survey charts from the COL-02 export, one per key question (Q3, Q6, Q10, Q11, Q12, Q13, Q15), task DRW-01}
+  \caption{Survey results for the key questions}\label{fig:fig-1-1-survey-results-key-questions}
 \end{figure}
 
-\textbf{Findings from the survey.} Table 1.29 traces each finding to its requirements.
+\textbf{Findings from the survey.} Table 1.27 traces each finding to its requirements.
 
 \begin{itemize}
   \item \textbf{S-01.} Sessions are longer than assumed: 45.7\% last under 15 minutes and 54.3\% last 15 minutes or more (Table 1.8), which refutes H-1.
@@ -413,9 +413,10 @@ Reward for inviting (Q17) & 1 & ``A small reward for inviting a new friend.'' & 
 
 Pass marks were fixed for the whole sample, so the verdicts stand as reported. Among the 19 students alone, 52.6\% have sessions under 15 minutes and 52.6\% rate play with no network 4 or 5, which is above the pass marks. Interviews should test whether the two refuted results differ for students.
 
+\FloatBarrier
 \subsection{Interviews and Playtest}
 
-\texttt{TODO(team)}: \textbf{this section waits for task COL-03 (Huy, due 2026-11-06).} Huy runs five sessions with the script of Appendix D and writes the interview notes (Appendix F): one section per participant P1--P5 with the profile, consent, answers, exact quotes, and the time and result of each playtest task. Quotes used here are translated into English and keep the participant code. Hưng copies the summary below and adds the findings to Table 1.29.
+\texttt{TODO(team)}: \textbf{this section waits for task COL-03 (Huy, due 2026-11-06).} Huy runs five sessions with the script of Appendix D and writes the interview notes (Appendix F): one section per participant P1--P5 with the profile, consent, answers, exact quotes, and the time and result of each playtest task. Quotes used here are translated into English and keep the participant code. Hưng copies the summary below and adds the findings to Table 1.27.
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.094\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.179\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.216\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.181\linewidth-2\tabcolsep\relax}@{}}
@@ -465,7 +466,7 @@ T7 Join a friend on the same Wi-Fi (optional) & FR-05, FR-06 & \texttt{TODO(team
 \end{longtable}
 \endgroup
 
-T2 is the test of claim C-6: a new player must reach a match in well under one minute. Chapter 6 (task U-1) sets the target at $\le$ 30 s.
+T2 is the test of claim C-6: a new player must reach a match in well under one minute. The target is $\le$ 30 s.
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.083\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.186\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.383\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.348\linewidth-2\tabcolsep\relax}@{}}
@@ -491,16 +492,17 @@ I-05 & \texttt{TODO(team)} & \texttt{TODO(team)} & \texttt{TODO(team)} \\
 
 Score for interview question 11 (``how likely are you to play this again with friends'', 1--5): median \texttt{TODO(team)}.
 
+\FloatBarrier
 \subsection{Personas}
 
 The lecture defines a persona as ``a semi-fictional user based on real research'' with four parts: demographics, goals and motivations, pain points, and mobile usage behaviour. The three personas below were drafted \textbf{as hypotheses} from the stakeholder situations (Table 1.4), the competitor reviews (section 1.8) and the lecture's mobile characteristics. Each line is now checked against the survey (n = 35); lines the survey refuted were rewritten. \textbf{They remain hypotheses until the interviews check the lines the survey cannot.}
 
-Each persona must match at least 15\% of respondents. Because the stakeholders are split by situation, not by age (section 1.3), the match uses the situation that defines each persona: PA ticks ``breaks'' in Q7 and answers ``same place'' or ``both'' in Q10, 8 respondents (22.9\%), or 5 (14.3\%) when also limited to students or ages 18--22; PB ticks ``commuting'' in Q7 and rates no network or bots 4--5 in Q12, 13 (37.1\%); PC plays daily (Q5) and answers ``online'' or ``both'' in Q10, 13 (37.1\%).
+Each persona must match at least 15\% of respondents: PA 22.9\% (14.3\% if limited to students or ages 18--22), PB 37.1\%, PC 37.1\%.
 
-\texttt{TODO(team)}: after the interviews (COL-03), Hưng checks the lines marked ``interviews pending'' and removes the word ``hypothesis'' from the titles when every line has evidence. Khôi then draws the cards (task DRW-02, Figure 1.3) with an icon, not a photo of a real person.
+\texttt{TODO(team)}: after the interviews (COL-03), Hưng checks the lines marked ``interviews pending'' and removes the word ``hypothesis'' from the titles when every line has evidence.
 
 \begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.159\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.468\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.373\linewidth-2\tabcolsep\relax}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.159\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.470\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.371\linewidth-2\tabcolsep\relax}@{}}
 \caption[Persona PA ``Minh, the break-time player'']{Persona PA ``Minh, the break-time player'' (hypothesis; survey checked, interviews pending)}\label{tab:1.16} \\
 \toprule
 \textbf{Part} & \textbf{Content} & \textbf{Evidence} \\
@@ -518,7 +520,7 @@ Demographics & 20, second-year engineering student in Ho Chi Minh City; Android 
 Goals and motivations & A quick, fun duel with the classmates around the same table; bragging rights until the next break & Q7 breaks 48.6\%; Q10 same place or both 45.7\% \\
 Pain points & Big games take a whole break to load and update; matchmaking takes longer than the match; one friend always has to make an account first & Q11 heavy game 37.1\%, slow matchmaking 37.1\%, account 37.1\% \\
 Mobile usage & Daily, sessions of 5--15 minutes; landscape with two thumbs; on campus Wi-Fi that is busy at noon; battery often below 50\% by the afternoon & Q5 daily 40.0\%; Q6 5--15 minutes 40.0\%, the most common length; Q16 quit over heat or battery 60.0\%; Wi-Fi and battery level: interviews pending \\
-Design test & \emph{Can Minh and three classmates be fighting each other within one minute, on the canteen Wi-Fi, without anyone signing up?} & Tasks T2, T7; U-1, U-4 \\
+Design test & \emph{Can Minh and three classmates be fighting each other within one minute, on the canteen Wi-Fi, without anyone signing up?} & Tasks T2, T7 \\
 Requirements & FR-05, FR-06, FR-10, FR-15, FR-19, NFR-02, NFR-03 &  \\
 \end{longtable}
 \endgroup
@@ -548,7 +550,7 @@ Requirements & FR-04, FR-20, FR-21, FR-22, FR-28 (30 FPS cap), NFR-05, NFR-10, N
 \endgroup
 
 \begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.159\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.461\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.380\linewidth-2\tabcolsep\relax}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.159\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.462\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.379\linewidth-2\tabcolsep\relax}@{}}
 \caption[Persona PC ``Khang, the room host'']{Persona PC ``Khang, the room host'' (hypothesis; survey checked, interviews pending)}\label{tab:1.18} \\
 \toprule
 \textbf{Part} & \textbf{Content} & \textbf{Evidence} \\
@@ -566,19 +568,14 @@ Demographics & 21, third-year student, plays PvP every day (a MOBA with friends)
 Goals and motivations & Organise game nights in the dorm and online with friends from other campuses; fair matches decided by skill & Q10 both 34.3\%, online 42.9\%; Q11 pay to be strong 45.7\% \\
 Pain points & Never enough players for a full room; pay-to-win and cheaters ruin matches; friends on iPhone cannot join some games & Q11 pay to be strong 45.7\%, not enough players 28.6\%, another OS 14.3\%; cheaters: interviews pending \\
 Mobile usage & Daily, sessions over 15 minutes when hosting; uses both the dorm Wi-Fi and 4G; keeps a few game apps installed and deletes those that grow too large & Q5 daily 40.0\%; Q6 15 minutes or more 54.3\%; Q15 under 150 MB 45.7\%; network use and deleting apps: interviews pending \\
-Design test & \emph{Can Khang fill a room of 8 with friends and bots, set the mode and length, and start it for everyone?} & U-3, U-5; T7 \\
+Design test & \emph{Can Khang fill a room of 8 with friends and bots, set the mode and length, and start it for everyone?} & Task T7 \\
 Requirements & FR-07--FR-11, FR-23, FR-32, NFR-04 &  \\
 \end{longtable}
 \endgroup
 
-\begin{figure}[htbp]
-  \centering
-  \astroimage{fig-1-3-persona-cards}{Three persona cards PA, PB, PC with an icon, demographics, goals, pain points and phone usage, drawn from Tables 1.16--1.18 after the survey confirms them (task DRW-02)}
-  \caption{Persona cards}\label{fig:fig-1-3-persona-cards}
-\end{figure}
-
 \textbf{Who the game is not for.} Players who want long ranked seasons, deep character collections or a story campaign are not target users; the game does not compete for them (section 1.10, ``losing zone'').
 
+\FloatBarrier
 \subsection{Competitor Analysis}
 
 The lecture distinguishes direct competitors (same need, same kind of product) from indirect ones (the same need met another way). Table 1.19 gives the three chosen and why. Each was picked because it covers a different part of the problem statement: same-room play, local network play, and short online matches. Survey Q9 added no substitute: the game named most, Liên Quân, reached 3 of 35 respondents (8.6\%), below the 20\% rule (Table 1.12).
@@ -640,37 +637,13 @@ Store rating (US App Store) & --- & 4.6 (about 15 thousand ratings) & 4.5 (about
 
 The desk research of task COL-04 agrees with the store facts above and adds the player counts and the loot-box change (see References). Its table leaves bots, accounts, offline play, controls and match length unverified, so the \textsuperscript{\dag} cells stay open until the play sessions. No competitor has a ``Yes'' on all of the first four rows; Astro Clash is designed to. That gap is the opening the USP takes (section 1.10). The comparison also shows where Astro Clash is weaker: it has far less content than Brawl Stars and no player base yet (SWOT, section 1.9).
 
-\subsubsection{Why each competitor works}
-
-The CO3045 view of game design adds one question to the comparison: \emph{why are these games fun, and what does Astro Clash learn from each?} Table 1.21 answers it at the level of design principles, without copying any content.
-
-\begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.168\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.296\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.236\linewidth-2\tabcolsep\relax}@{}}
-\caption[What each competitor does well, and the lesson for Astro Clash]{What each competitor does well, and the lesson for Astro Clash}\label{tab:1.21} \\
-\toprule
-\textbf{Competitor} & \textbf{Why it works} & \textbf{What Astro Clash takes} & \textbf{What Astro Clash avoids} \\
-\midrule
-\endfirsthead
-\multicolumn{4}{@{}l}{\textit{Table \thetable{} (continued)}} \\
-\toprule
-\textbf{Competitor} & \textbf{Why it works} & \textbf{What Astro Clash takes} & \textbf{What Astro Clash avoids} \\
-\midrule
-\endhead
-\bottomrule
-\endlastfoot
-Astro Party & Minimal controls anyone learns in seconds; very short rounds; the fun is social, the players are side by side & Few buttons (aim, FIRE, DASH, POWER); matches of 30--120 s; rematch in one tap (FR-19) & Sharing one small screen: every player gets their own phone (FR-05--FR-09) \\
-Mini Militia & Local network play made it the game friends played together in one room; 2D physics movement gives a high skill ceiling & LAN as a first-class method, found automatically instead of typed (FR-05, FR-06); physics-driven movement (recoil) & Pay-to-win items and random rewards; local play moved to a separate app \\
-Brawl Stars & Matches under three minutes fit a break; constant feedback (kills, score, rematch); bots keep friendly rooms playable & Short timed mode with clear scoring (FR-15); bots in rooms (FR-23); result screen and rematch (FR-18, FR-19) & 2.2 GB download; characters to unlock and upgrade before matches feel even; online only \\
-\end{longtable}
-\endgroup
-
 \subsubsection{What players complain about}
 
 Store reviews show the problems real players meet. The reviews shown on each competitor's US App Store page were read on 2026-11-04; this is a small first sample and is not counted. Huy extends this to the 30 newest 1--3-star Google Play reviews of each competitor during COL-04 and counts the themes. Themes are summarised, never quoted at length.
 
 \begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.112\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.160\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.429\linewidth-2\tabcolsep\relax}@{}}
-\caption[Recurring complaints in public reviews]{Recurring complaints in public reviews}\label{tab:1.22} \\
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.301\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.112\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.160\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.427\linewidth-2\tabcolsep\relax}@{}}
+\caption[Recurring complaints in public reviews]{Recurring complaints in public reviews}\label{tab:1.21} \\
 \toprule
 \textbf{Theme} & \textbf{Seen in} & \textbf{Count in 30 Google Play reviews} & \textbf{Requirement it informs} \\
 \midrule
@@ -682,7 +655,7 @@ Store reviews show the problems real players meet. The reviews shown on each com
 \endhead
 \bottomrule
 \endlastfoot
-Paying for power (random items, upgrades) feels unfair & Mini Militia & \texttt{TODO(team)} & Product vision: free, no ads, no pay-to-win (1.12); skins are cosmetic only (FR-02) \\
+Paying for power (random items, upgrades) feels unfair & Mini Militia & \texttt{TODO(team)} & Product vision: free, no ads, no pay-to-win; skins are cosmetic only (FR-02) \\
 Cheaters and modified clients & Mini Militia & \texttt{TODO(team)} & Host-authoritative model: the host decides every hit and score (chapter 4, section 4.2) \\
 No tutorial; new players thrown into unbalanced lobbies & Mini Militia & \texttt{TODO(team)} & FR-29 tutorial and hints; FR-22 Easy bots to practise against \\
 An update removed playing together without Internet & Mini Militia & \texttt{TODO(team)} & FR-05, FR-06 LAN as a Must; FR-04 offline \\
@@ -693,11 +666,11 @@ Several people crowded on one phone & Astro Party & \texttt{TODO(team)} & Each p
 
 \subsubsection{Timed play sessions}
 
-\texttt{TODO(team)}: the desk research of COL-04 is done, but its document states that the play sessions are not. Huy plays each competitor and today's Astro Clash build for 30 minutes on the same Android test phone (task COL-04), starting from a fresh install, and fills Table 1.23. Time is measured with a stopwatch from the tap on the app icon to the first moment the player controls a character in a match. Reference screenshots from the COL-04 document are in \texttt{docs/\allowbreak{}report/\allowbreak{}a01/\allowbreak{}figures/\allowbreak{}competitors/\allowbreak{}}; Huy confirms where each came from or replaces it with one from the session, and they go into Figure 1.4. If a competitor is not on Google Play in Vietnam (Astro Party had no current listing found on 2026-11-04), play the iOS version and say so.
+\texttt{TODO(team)}: the desk research of COL-04 is done, but its document states that the play sessions are not. Huy plays each competitor and today's Astro Clash build for 30 minutes on the same Android test phone (task COL-04), starting from a fresh install, and fills Table 1.22. Time is measured with a stopwatch from the tap on the app icon to the first moment the player controls a character in a match. Reference screenshots from the COL-04 document are in \texttt{docs/\allowbreak{}report/\allowbreak{}a01/\allowbreak{}figures/\allowbreak{}competitors/\allowbreak{}}; Huy confirms where each came from or replaces it with one from the session, and they go into Figure 1.2. If a competitor is not on Google Play in Vietnam (Astro Party had no current listing found on 2026-11-04), play the iOS version and say so.
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.360\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.160\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.160\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.160\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.160\linewidth-2\tabcolsep\relax}@{}}
-\caption[First-session benchmark]{First-session benchmark (fresh install, same Android phone)}\label{tab:1.23} \\
+\caption[First-session benchmark]{First-session benchmark (fresh install, same Android phone)}\label{tab:1.22} \\
 \toprule
 \textbf{Measure} & \textbf{Astro Clash} & \textbf{Astro Party} & \textbf{Mini Militia} & \textbf{Brawl Stars} \\
 \midrule
@@ -722,17 +695,18 @@ Match against bots in airplane mode (yes/no) & \texttt{TODO(team)} & \texttt{TOD
 
 \begin{figure}[htbp]
   \centering
-  \astroimage{fig-1-4-competitor-screens-from-play}{Screenshots of each competitor's first menu, room screen and in-match HUD, with Astro Clash's for comparison, from the COL-04 sessions (tasks COL-04, DRW-03)}
-  \caption{Competitor screens from the play sessions}\label{fig:fig-1-4-competitor-screens-from-play}
+  \astroimage{fig-1-2-competitor-screens-from-play}{Screenshots of each competitor's first menu, room screen and in-match HUD, with Astro Clash's for comparison, from the COL-04 sessions (tasks COL-04, DRW-03)}
+  \caption{Competitor screens from the play sessions}\label{fig:fig-1-2-competitor-screens-from-play}
 \end{figure}
 
+\FloatBarrier
 \subsection{SWOT}
 
-The lecture's SWOT separates what the team controls (strengths, weaknesses) from what it does not (opportunities, threats), and ends with a strategic move. Table 1.24 is the SWOT of Astro Clash; Table 1.25 crosses its quadrants into moves (the TOWS form of SWOT), each tied to a requirement.
+The lecture's SWOT separates what the team controls (strengths, weaknesses) from what it does not (opportunities, threats), and ends with a strategic move. Table 1.23 is the SWOT of Astro Clash; Table 1.24 crosses its quadrants into moves (the TOWS form of SWOT), each tied to a requirement.
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.121\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.479\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.400\linewidth-2\tabcolsep\relax}@{}}
-\caption[SWOT of Astro Clash]{SWOT of Astro Clash}\label{tab:1.24} \\
+\caption[SWOT of Astro Clash]{SWOT of Astro Clash}\label{tab:1.23} \\
 \toprule
 \textbf{} & \textbf{Helpful} & \textbf{Harmful} \\
 \midrule
@@ -744,14 +718,14 @@ The lecture's SWOT separates what the team controls (strengths, weaknesses) from
 \endhead
 \bottomrule
 \endlastfoot
-\textbf{Internal} & \textbf{Strengths.} S1 Recoil-only movement, unique among the competitors (Table 1.20). S2 Three connection methods with the same rules, already working: offline, LAN with rooms found automatically, online with a code. S3 Bots in every method, so a match never waits for people. S4 No account, no ads, no purchases. S5 Small download target ($\le$ 150 MB). S6 English and Vietnamese. S7 Host-authoritative networking already built, so hits and scores are decided in one place. & \textbf{Weaknesses.} W1 Little content: one ship (with skins), a few maps, two modes. W2 A team of three with a deadline of weeks and no art or marketing budget. W3 Unusual controls must be learned. W4 No player base yet, so leaderboards start empty. W5 iOS is untested on a real device. W6 Backend features are not built yet (section 7.4). \\
+\textbf{Internal} & \textbf{Strengths.} S1 Recoil-only movement, unique among the competitors (Table 1.20). S2 Three connection methods with the same rules, already working: offline, LAN with rooms found automatically, online with a code. S3 Bots in every method, so a match never waits for people. S4 No account, no ads, no purchases. S5 Small download target ($\le$ 150 MB). S6 English and Vietnamese. S7 Host-authoritative networking already built, so hits and scores are decided in one place. & \textbf{Weaknesses.} W1 Little content: one ship (with skins), a few maps, two modes. W2 A team of three with a deadline of weeks and no art or marketing budget. W3 Unusual controls must be learned. W4 No player base yet, so leaderboards start empty. W5 iOS is untested on a real device. W6 Backend features are not built yet (section 7.3). \\
 \textbf{External} & \textbf{Opportunities.} O1 Very high phone and Internet use in Vietnam (Table 1.1). O2 Mobile is the largest games platform (Table 1.1), yet the leaders are large online-only downloads. O3 Same-room play on separate phones is underserved: one competitor shares a device, another moved LAN play to a separate app. O4 Students meet daily in classes and dormitories with shared Wi-Fi. O5 Players increasingly notice data collection (privacy labels in Table 1.20). & \textbf{Threats.} T1 Large free-to-play games already own players' break time and friend groups. T2 Campus and public Wi-Fi often block device-to-device traffic (client isolation), which breaks LAN discovery. T3 Store rules change every year (target API level, Data safety). T4 Free tiers of Unity Gaming Services and Supabase may change. T5 Players may reject controls they have never seen. \\
 \end{longtable}
 \endgroup
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.131\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.156\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.520\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.193\linewidth-2\tabcolsep\relax}@{}}
-\caption[Strategic moves from the SWOT]{Strategic moves from the SWOT}\label{tab:1.25} \\
+\caption[Strategic moves from the SWOT]{Strategic moves from the SWOT}\label{tab:1.24} \\
 \toprule
 \textbf{Move} & \textbf{Quadrants} & \textbf{Action} & \textbf{Requirements} \\
 \midrule
@@ -765,7 +739,7 @@ The lecture's SWOT separates what the team controls (strengths, weaknesses) from
 \endlastfoot
 \textbf{M1 (main strategic move)} & S2, S3, S4 + O3, O4 against T1 & Win the same-room moment the big games ignore: a free game with no account where friends on the same Wi-Fi find each other's rooms and fight within a minute, with bots filling empty seats; it does not try to replace their main game, it fills the break & FR-04--FR-06, FR-23, NFR-02, NFR-03 \\
 M2 & S2 against T2 & When the Wi-Fi isolates devices, the same room is reachable by its online code; joining by address stays as a manual fallback & FR-06, FR-07--FR-09, AC-06.x \\
-M3 & S1 + W3 against T5 & Teach recoil in the first minute: tutorial pages, on-screen hints, Easy bots that forgive mistakes; test it with real players & FR-29, FR-22; T3 in the playtest; U-1 \\
+M3 & S1 + W3 against T5 & Teach recoil in the first minute: tutorial pages, on-screen hints, Easy bots that forgive mistakes; test it with real players & FR-29, FR-22; T3 in the playtest \\
 M4 & S4 + O5 & Collect only what play needs and say so in the store listing & FR-03, FR-33, NFR-16, NFR-19 \\
 M5 & W1, W2 & Depth over breadth: two modes and seven power-ups balanced well instead of more ships; extra content is Could or Won't & Chapter 2, MoSCoW \\
 M6 & W4 & Count matches against bots on the leaderboard so it has content from the first day & FR-27 (decision of 2026-11-04, Appendix B) \\
@@ -773,15 +747,16 @@ M7 & T3, T4 & Track the target API rule and service limits as NFRs with sources,
 \end{longtable}
 \endgroup
 
-DRW-04 draws Table 1.24 as a 2 $\times$ 2 graphic for the slides.
+DRW-04 draws Table 1.23 as a 2 $\times$ 2 graphic for the slides.
 
+\FloatBarrier
 \subsection{Unique Selling Proposition}
 
-The lecture derives the USP from three overlapping circles: what our product does well, what players want, and what competitors do well. Table 1.26 places each candidate feature in its zone, using the competitor comparison (Table 1.20) for the third circle and the survey (Table 1.10) for the second.
+The lecture derives the USP from three overlapping circles: what our product does well, what players want, and what competitors do well. Table 1.25 places each candidate feature in its zone, using the competitor comparison (Table 1.20) for the third circle and the survey (Table 1.10) for the second.
 
 \begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.156\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.195\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.314\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.336\linewidth-2\tabcolsep\relax}@{}}
-\caption[USP zones]{USP zones}\label{tab:1.26} \\
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.156\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.195\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.314\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.335\linewidth-2\tabcolsep\relax}@{}}
+\caption[USP zones]{USP zones}\label{tab:1.25} \\
 \toprule
 \textbf{Zone (lecture)} & \textbf{Meaning} & \textbf{Astro Clash features in it} & \textbf{Evidence} \\
 \midrule
@@ -795,7 +770,7 @@ The lecture derives the USP from three overlapping circles: what our product doe
 \endlastfoot
 \textbf{Winning zone} & We do it well, players want it, competitors do not match it & Every friend on their own phone in the same room, found automatically, no Internet needed; no account; recoil-only movement & Table 1.20 rows 1--3 and ``movement model''; players' wish: Q10 same place or both 45.7\%, Q12 same Wi-Fi 54.3\% and no login 74.3\%, Q13 mean 3.71 \\
 Risky zone & All three overlap: a battleground won on execution & Short matches; free to play; online play with friends & Brawl Stars (under 3 minutes, online), Mini Militia (online); Q12 short matches 57.1\%, room code 88.6\% \\
-Losing zone & Players want it and a competitor does it better & Many characters, maps and modes; polished art; large online player base; global matchmaking & Brawl Stars (Table 1.20, 1.21) \\
+Losing zone & Players want it and a competitor does it better & Many characters, maps and modes; polished art; large online player base; global matchmaking & Brawl Stars (Table 1.20) \\
 ``Who cares'' zone & We and competitors fight over something players do not care about & Hypothesis: ranked seasons and long progression for a game played in breaks & None of the 14 answers to Q17 asks for ranked seasons or progression. \texttt{TODO(team)}: confirm with the interviews; if players do care, FR-27 (leaderboard) rises \\
 \end{longtable}
 \endgroup
@@ -808,51 +783,14 @@ A full match against bots with no network is something competitors do not match,
 \textbf{Every shot is also your move.} Open Astro Clash and you and your friends are fighting on your own phones in under a minute --- on the same Wi-Fi, online with a code, or alone against bots. No account, no ads, no pay-to-win.
 \end{quote}
 
-Table 1.27 shows that each claim in the USP is a requirement with an acceptance test, so the USP is a promise A02 can check rather than a slogan.
-
-\begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.216\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.181\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.604\linewidth-2\tabcolsep\relax}@{}}
-\caption[USP claims and how A02 checks them]{USP claims and how A02 checks them}\label{tab:1.27} \\
-\toprule
-\textbf{Claim} & \textbf{Requirement} & \textbf{Acceptance check} \\
-\midrule
-\endfirsthead
-\multicolumn{3}{@{}l}{\textit{Table \thetable{} (continued)}} \\
-\toprule
-\textbf{Claim} & \textbf{Requirement} & \textbf{Acceptance check} \\
-\midrule
-\endhead
-\bottomrule
-\endlastfoot
-Every shot is also your move & FR-12 & AC-12.2: each shot pushes the ship opposite to the aim \\
-In under a minute & NFR-02, FR-04, FR-11 & Cold start \textless{} 5 s; U-1 practice match $\le$ 30 s (chapter 6) \\
-On your own phones, same Wi-Fi & FR-05, FR-06 & AC-05.x, AC-06.x: room found and joined with one tap \\
-Online with a code & FR-07, FR-09 & AC-07.x, AC-09.x \\
-Alone against bots & FR-04, FR-21, NFR-05 & Full match in airplane mode \\
-No account & FR-03 & Anonymous sign-in in the background; the game stays playable if it fails \\
-No ads, no pay-to-win & Product vision (1.12) & Code review: no advertising or purchase SDK in the build; skins change only the look (FR-02) \\
-\end{longtable}
-\endgroup
-
-\subsubsection{The core loop as the value proposition}
-
-The CO3045 view of a game adds the \emph{core loop}: the short cycle of actions a player repeats every few seconds. In Astro Clash the loop is one decision repeated: \textbf{a shot is an attack, it costs ammunition and it moves the ship} (design pillar ``every shot is a commitment''). Figure 1.5 shows the loop; because one cycle takes about a second and a match 30--120 seconds, the loop fits matches that a break can hold and a longer session can repeat, and because the movement comes from shooting, two players with the same few buttons still play very differently, which keeps short matches varied.
-
-\astrofigure{fig-1-5-core-loop-shoot-move}{Core loop of Astro Clash: shoot, move, dodge, score}{src/fig-1-5-core-loop-shoot-move.mmd}
-
-\begin{figure}[htbp]
-  \centering
-  \astroimage{fig-1-6-usp-zones}{USP Venn diagram: our strengths, what players want, what competitors do well, with the winning zone highlighted and the features of Table 1.26 placed in each zone (task DRW-05)}
-  \caption{USP zones of Astro Clash}\label{fig:fig-1-6-usp-zones}
-\end{figure}
-
+\FloatBarrier
 \subsection{Findings \texorpdfstring{$\rightarrow$}{→} Requirements}
 
-Every requirement in chapters 2 and 3 must come from somewhere. Table 1.28 traces the findings that do not depend on the survey, from desk research, competitor analysis and the lecture, to the requirements they produced or shaped. Table 1.29 holds the survey findings, and the interview findings once they exist. Chapter 7 adds the FR $\rightarrow$ UC $\rightarrow$ SCR $\rightarrow$ CMP chain after these sources.
+Every requirement in chapters 2 and 3 must come from somewhere. Table 1.26 traces the findings that do not depend on the survey, from desk research, competitor analysis and the lecture, to the requirements they produced or shaped. Table 1.27 holds the survey findings, and the interview findings once they exist. Chapter 7 adds the FR $\rightarrow$ UC $\rightarrow$ SCR $\rightarrow$ CMP chain after these sources.
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.083\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.368\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.170\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.379\linewidth-2\tabcolsep\relax}@{}}
-\caption[Findings from desk research, competitors and the lecture]{Findings from desk research, competitors and the lecture}\label{tab:1.28} \\
+\caption[Findings from desk research, competitors and the lecture]{Findings from desk research, competitors and the lecture}\label{tab:1.26} \\
 \toprule
 \textbf{ID} & \textbf{Finding} & \textbf{Source} & \textbf{Requirements produced or shaped} \\
 \midrule
@@ -865,7 +803,7 @@ Every requirement in chapters 2 and 3 must come from somewhere. Table 1.28 trace
 \bottomrule
 \endlastfoot
 F-01 & The closest party shooter puts every player on one device & Astro Party listing (Table 1.20) & Each player on their own phone: FR-05--FR-09 are Must \\
-F-02 & Local network play was moved to a separate app, and players complained when they could no longer play together without Internet & Mini Militia listings and reviews (Tables 1.20, 1.22) & FR-05, FR-06 Must, with rooms found automatically; NFR-07 (no extra permission for LAN on Android) \\
+F-02 & Local network play was moved to a separate app, and players complained when they could no longer play together without Internet & Mini Militia listings and reviews (Tables 1.20, 1.21) & FR-05, FR-06 Must, with rooms found automatically; NFR-07 (no extra permission for LAN on Android) \\
 F-03 & The leading short-match PvP game is a 2.2 GB download & Brawl Stars listing & NFR-03 (APK $\le$ 150 MB) \\
 F-04 & Battles under three minutes are a proven format on phones & Brawl Stars listing & FR-10 (Quick Match 30--120 s), FR-15, FR-17 (3 s countdown) \\
 F-05 & Paying for power and random items is a top complaint & Mini Militia reviews & Vision: free, no ads, no pay-to-win; FR-02 skins are cosmetic only \\
@@ -885,7 +823,7 @@ F-16 & Players differ in handedness and colour vision & Accessibility (lecture, 
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.083\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.437\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.119\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.361\linewidth-2\tabcolsep\relax}@{}}
-\caption[Findings from the survey and interviews]{Findings from the survey and interviews}\label{tab:1.29} \\
+\caption[Findings from the survey and interviews]{Findings from the survey and interviews}\label{tab:1.27} \\
 \toprule
 \textbf{ID} & \textbf{Finding (with its figure or quote)} & \textbf{Source} & \textbf{Requirements confirmed, changed or added} \\
 \midrule
@@ -897,7 +835,7 @@ F-16 & Players differ in handedness and colour vision & Accessibility (lecture, 
 \endhead
 \bottomrule
 \endlastfoot
-S-01 & 54.3\% of sessions last 15 minutes or more; 45.7\% are under 15 minutes (H-1 refuted) & Q6, Table 1.8 & Changes part (4) of the problem statement; FR-10 default of 120 s confirmed; adds W-28 under FR-29 (section 7.4) \\
+S-01 & 54.3\% of sessions last 15 minutes or more; 45.7\% are under 15 minutes (H-1 refuted) & Q6, Table 1.8 & Changes part (4) of the problem statement; FR-10 default of 120 s confirmed; adds W-28 under FR-29 (section 7.3) \\
 S-02 & Joining with a code is the most valued feature (mean 4.31, 88.6\% rate 4--5); 77.1\% play online apart or both ways & Q10, Q12; Tables 1.9, 1.10 & Confirms FR-07, FR-09 \\
 S-03 & Lag and weak networks are the top pain point (65.7\%) & Q11, Table 1.9 & Confirms NFR-04, FR-24 \\
 S-04 & Only 42.9\% rate play with no network 4--5 (H-4 refuted) & Q12, Table 1.10 & Removes no network from the USP; FR-04 and NFR-05 stay Must \\
@@ -910,65 +848,4 @@ I-02 & \texttt{TODO(team)} &  &  \\
 \end{longtable}
 \endgroup
 
-\texttt{TODO(team)}: Hưng fills the interview rows of Table 1.29 from section 1.6 (at least three findings). A finding that changes a requirement updates chapter 2 or 3 in the same change and gets a row in Appendix B.
-
-\subsection{Product Vision and MVP}
-
-\textbf{Vision statement} (Moore's template: for \ldots{} who \ldots{}, the product is \ldots{} that \ldots{}; unlike \ldots{}, it \ldots{}):
-
-\begin{quote}
-For \textbf{students who want a quick fight with friends between classes}, who are put off by accounts, long downloads and games that need the Internet, \textbf{Astro Clash} is a \textbf{2D space-duel game for Android} that gets everyone playing on their own phone in under a minute, on the same Wi-Fi, online or alone against bots. \textbf{Unlike} party games that share one screen and big PvP games that are online-only and grind-heavy, \textbf{Astro Clash} turns every shot into movement and works anywhere, with no account, no ads and no pay-to-win.
-\end{quote}
-
-The lecture judges an app on three pillars; a weak pillar drags the whole product down. Table 1.30 states the goal of each pillar for Astro Clash and how it is measured.
-
-\begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.156\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.467\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.211\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.166\linewidth-2\tabcolsep\relax}@{}}
-\caption[The three pillars of the product and their measures]{The three pillars of the product and their measures}\label{tab:1.30} \\
-\toprule
-\textbf{Pillar (lecture)} & \textbf{Goal for Astro Clash} & \textbf{Measure} & \textbf{Where specified} \\
-\midrule
-\endfirsthead
-\multicolumn{4}{@{}l}{\textit{Table \thetable{} (continued)}} \\
-\toprule
-\textbf{Pillar (lecture)} & \textbf{Goal for Astro Clash} & \textbf{Measure} & \textbf{Where specified} \\
-\midrule
-\endhead
-\bottomrule
-\endlastfoot
-User experience & A new player is in a match in well under a minute and understands recoil in the first match & U-1 $\le$ 30 s; T3 crossed the arena by 4 of 5 playtesters \texttt{TODO(team)}; NFR-02 & Chapter 6, section 6.11; section 1.6 \\
-Security and privacy & Store only what play needs; no secret in the app; the player can delete their online data & NFR-06, NFR-16, NFR-19, FR-33 & Chapter 3, sections 3.5--3.6 \\
-Business goals & Free, no ads, no purchases; running costs zero by staying within the free tiers of Unity Gaming Services and Supabase; success for this release is 100\% of Musts accepted in A02 and players asking to play again (interview question 11, median $\ge$ 4 of 5 \texttt{TODO(team)}) & Rubric 2.1; Table 1.15 & Chapter 2, section 2.6; chapter 4, section 4.7 \\
-\end{longtable}
-\endgroup
-
-\textbf{Business model.} The lecture's material on free-to-play games shows how they earn money: advertising, purchases of power or time, and passes. Astro Clash deliberately uses none of them in this version, because the reviews (Table 1.22) show that paying for power is what players resent most and because the product is a course project; the free tiers of the services cover a class-sized player base. If the game were released more widely, the only model consistent with the vision would be cosmetic purchases (ship skins, FR-02), never power.
-
-\textbf{MVP.} The lecture's lifecycle runs Idea $\rightarrow$ Prototype $\rightarrow$ MVP $\rightarrow$ User feedback $\rightarrow$ Improvement $\rightarrow$ Production release. The prototype already exists (recoil movement, LAN, online rooms, bots). The MVP is exactly the 29 Must requirements of chapter 2, section 2.7: the smallest product that solves every part of the problem statement. Table 1.31 shows that each part of the statement has at least one Must behind it, and that nothing in the MVP is there without a reason from this chapter.
-
-\begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.491\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.340\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.168\linewidth-2\tabcolsep\relax}@{}}
-\caption[The problem statement covered by the MVP]{The problem statement covered by the MVP}\label{tab:1.31} \\
-\toprule
-\textbf{Part of the problem statement} & \textbf{MVP requirements (Must)} & \textbf{Finding behind it} \\
-\midrule
-\endfirsthead
-\multicolumn{3}{@{}l}{\textit{Table \thetable{} (continued)}} \\
-\toprule
-\textbf{Part of the problem statement} & \textbf{MVP requirements (Must)} & \textbf{Finding behind it} \\
-\midrule
-\endhead
-\bottomrule
-\endlastfoot
-(1) In a match less than one minute after opening the app & FR-04, FR-11, FR-17, NFR-02 & F-12, H-1 \\
-(1) Without creating an account & FR-01, FR-03 & F-09, H-3 \\
-(2) Every friend on their own phone, same Wi-Fi & FR-05, FR-06, FR-10, FR-23 & F-01, F-02, H-2 \\
-(2) Online with a room code & FR-07, FR-08, FR-09, FR-24 & F-10, F-13 \\
-(3) Full match with no network, against bots & FR-04, FR-21, FR-22, NFR-05 & F-10, F-14, H-4, H-5 \\
-(4) Matches of at most two minutes & FR-10, FR-15, FR-16, FR-18, FR-19, FR-20 & F-04, F-12, H-1 \\
-The core loop itself & FR-12, FR-13, FR-14, FR-29 & F-07, H-6 \\
-Results kept and the player in control of their data & FR-25, FR-26, FR-28, FR-33 & F-09, F-16 \\
-\end{longtable}
-\endgroup
-
-The Should items (FR-27 leaderboard, FR-31 ricochet, FR-32 level per bot) are the \emph{improvement after feedback} stage: the survey and playtests decide which comes first (H-5, Table 1.26). Everything else, including AI-04 (AI Coach) and AI-05 (machine-learning bot), is a future direction (chapter 2, Table 2.31).
+\texttt{TODO(team)}: Hưng fills the interview rows of Table 1.27 from section 1.6 (at least three findings). A finding that changes a requirement updates chapter 2 or 3 in the same change and gets a row in Appendix B.

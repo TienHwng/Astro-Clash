@@ -246,7 +246,7 @@ export function convert(md, options) {
 				const name = figureName(chapter, figureCount, caption);
 				const ext = lang === 'plantuml' ? 'puml' : 'mmd';
 				figures.push({ name, ext, code: code.join('\n') + '\n' });
-				out.push(`\\astrofigure{${name}}{${inline(caption || name)}}{src/${name}.${ext}}`, '');
+				out.push(`\\astrofigure${/^ERD/.test(caption || '') ? 'full' : ''}{${name}}{${inline(caption || name)}}{src/${name}.${ext}}`, '');
 			} else {
 				// \small fits about 95 typewriter characters on the A4 text width.
 				out.push('\\begingroup\\small', '\\begin{verbatim}', ...code, '\\end{verbatim}', '\\endgroup', '');
@@ -262,7 +262,7 @@ export function convert(md, options) {
 			let text = heading[2].trim();
 			if (level === 1) {
 				const title = options.title || text.replace(/^Chapter \d+\s*[—-]\s*/, '');
-				// The HCMUT template is an article: a chapter is a \section (each file starts a page through \include).
+				// The HCMUT template is an article: a chapter is a \section (chapters follow each other without a forced page break; placeins keeps figures inside theirs).
 				out.push(`\\section{${headingText(title)}}\\label{ch:${chapter}}`, '');
 				continue;
 			}
@@ -270,7 +270,11 @@ export function convert(md, options) {
 				skipLevel = level;
 				continue;
 			}
-			if (level === 2) seenSection = true;
+			if (level === 2) {
+				seenSection = true;
+				// A figure stays in its own section: it may not float past the next heading.
+				out.push('\\FloatBarrier');
+			}
 			const number = /^\d+(\.\d+)+\s+/.exec(text);
 			if (number) text = text.slice(number[0].length);
 			const command = ['subsection', 'subsubsection', 'paragraph'][level - 2];
@@ -309,8 +313,10 @@ export function convert(md, options) {
 			figureCount++;
 			const caption = pendingCaption && pendingCaption.kind === 'Figure' ? pendingCaption.title : image[1];
 			const name = figureName(chapter, figureCount, caption);
-			out.push('\\begin{figure}[htbp]', '  \\centering',
-				`  \\astroimage{${name}}{${inline(image[1] || 'add this image')}}`,
+			// A board holds several phone frames; 55% of the text width keeps all 19 boards to a few pages.
+			const width = /^Mockup of /.test(caption || '') ? '[0.55\\linewidth]' : '';
+			out.push(`\\begin{figure}[${width ? '!htb' : 'htbp'}]`, '  \\centering', ...(width ? ['  \\renewcommand{\\astroturnratio}{100}%'] : []),
+				`  \\astroimage${width}{${name}}{${inline(image[1] || 'add this image')}}`,
 				`  \\caption{${inline(caption || name)}}\\label{fig:${name}}`, '\\end{figure}', '');
 			pendingCaption = null;
 			continue;

@@ -1,6 +1,6 @@
 # Test Devices and Android API Levels
 
-> Results of tasks COL-06 (test devices) and COL-10 (Minimum and Target API Level) in `task-split.md`, for A01 section 3.4 and NFR-08. Owner: Huy, with Hưng helping. Started 2026-11-03.
+> Results of tasks COL-06 (test devices) and COL-10 (Minimum and Target API Level) in `task-split.md`, for A01 section 3.3 and NFR-08. Owner: Huy, with Hưng helping. Started 2026-11-03.
 > Friends who lend a phone are named by letter only (A, B, C); no real names go into A01.
 
 ## Test Devices (COL-06)
@@ -17,7 +17,7 @@ Sources for DEV-01: [AppleInsider, 2025-09-09](https://appleinsider.com/articles
 
 Still to check once the models of DEV-02–DEV-04 are known:
 
-- NFR-01 is measured "on a mid-range Android phone (4 GB RAM)". DEV-02 is a high-end phone (8 GB), so DEV-03 should fit that class; if it is high end too, add an emulator or borrow a 4 GB phone and say so in section 3.4.
+- NFR-01 is measured "on a mid-range Android phone (4 GB RAM)". DEV-02 is a high-end phone (8 GB), so DEV-03 should fit that class; if it is high end too, add an emulator or borrow a 4 GB phone and say so in section 3.3.
 - DEV-05 only proves that the game installs and starts on API 26. An emulator says nothing about FPS or battery, so COL-09 measures on DEV-01–DEV-04 only.
 - iOS on a real device is Could in the outline (section 2). With two iPhones now available, the team can test it; whether that raises its priority is a decision for `decisions.md`.
 
