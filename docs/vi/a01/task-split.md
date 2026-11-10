@@ -26,7 +26,7 @@ Nhóm làm theo gói, không theo từng mã lẻ. Chỉ việc cần thời gia
 | 04 | Huy | 05/11 | Rà tiêu chí nghiệm thu chương 2 với từng người đã viết code; gửi danh sách số sai cho Hưng | COL-08 |
 | 05 | Huy | 06/11 | Số đo và bảng Data safety cho chương 3 | COL-09, COL-11 |
 | 06 | Khôi | 04/11 | Việc nhanh, làm một buổi: chụp màn hình bản build, xuất Hình 2.1–2.2, logo | DRW-24, DRW-06, DRW-07, DRW-22 |
-| 07 | Khôi | 05/11 | Nền UI: wireframe giấy, user flow, design system | DRW-17, DRW-16, DRW-18 |
+| 07 | Khôi | 05/11 | Nền UI: wireframe lo-fi, user flow, design system | DRW-17, DRW-16, DRW-18 |
 | 08 | Khôi | 07/11 | Hình chương 1: biểu đồ khảo sát, persona, ảnh màn hình đối thủ, SWOT, USP, hai hình Mermaid | DRW-01–DRW-05, DRW-25 |
 | 09 | Khôi | 07/11 | Sơ đồ chương 4, 5, 6: đối chiếu Mermaid của agent với code, xuất ảnh | DRW-08–DRW-15 |
 | 10 | Khôi | 08/11 | Mockup hi-fi, prototype, kiểm tra accessibility | DRW-19, DRW-20, DRW-21 |
@@ -87,7 +87,7 @@ Sơ đồ có mã nguồn dạng chữ (PlantUML, Mermaid) do agent viết sẵn
 | DRW-14 | Hình 5.3 các trạng thái tải lên của một bản ghi trận (đồng bộ offline-first) | Mermaid (đã có mã nguồn) | `figures/src/fig-5-3-upload-states-match-record.mmd` | 1.5 | Khôi | 07/11 |
 | DRW-15 | Hình 6.1 bản đồ điều hướng SCR-01–SCR-19 | Mermaid (đã có nguồn) | `figures/src/fig-6-1-navigation-map-screens.mmd` | 1.6 | Khôi | 07/11 |
 | DRW-16 | Hình 6.2–6.6 user flow: luồng chính từ mở app đến hết trận, rồi các luồng online, Practice/LAN, trong trận và hồ sơ/cài đặt/lịch sử/bảng xếp hạng kèm nhánh lỗi. Xuất từ Mermaid; chỉ vẽ lại bằng Figma hoặc draw.io (giữ nguyên tên file) nếu ảnh xuất khó đọc | Mermaid (đã có nguồn) | `figures/src/fig-6-2-main-user-flow-from.mmd`, `fig-6-3-online-room-flow-error.mmd`, `fig-6-4-practice-lan-flow-error.mmd`, `fig-6-5-match-flow-from-countdown.mmd`, `fig-6-6-profile-settings-history-leaderboard.mmd` | 1.6 | Khôi | 05/11 |
-| DRW-17 | Hình 6.7 wireframe lo-fi vẽ tay trên giấy, chụp ảnh: SCR-17, SCR-18, màn chuẩn bị Practice, hộp xác nhận xoá dữ liệu, màn hình tiêu đề có hàng HISTORY / LEADERBOARD mới; mỗi màn 2–3 phương án, đánh dấu phương án chọn. Lưu thành `figures/fig-6-7-paper-wireframes-key-screens.png` | Giấy | Chương 6 mục 6.3 | 1.6 | Khôi | 04/11 |
+| DRW-17 | Hình 6.7 wireframe lo-fi (khung xám, vẽ trên máy với AI hỗ trợ, Khôi duyệt lựa chọn; xong 07/11): SCR-17, SCR-18, màn chuẩn bị Practice, hộp xác nhận xoá dữ liệu, màn hình tiêu đề có hàng HISTORY / LEADERBOARD mới; mỗi màn 2–3 phương án, đánh dấu phương án chọn. Lưu thành `figures/fig-6-7-low-fidelity-wireframes-key.png` | HTML, xuất bằng Chrome | Chương 6 mục 6.3 | 1.6 | Khôi | 04/11 |
 | DRW-18 | Hình 6.8 design system: các token trong Bảng 6.5–6.7 chương 6 (màu, thang chữ, khoảng cách, kích thước, chuyển động) làm biến Figma đặt tên giống token, và mọi trạng thái component trong Bảng 6.8. Lưu thành `figures/fig-6-8-design-system-sheet.png` | Figma | Chương 6 mục 6.4 (giá trị từ `PixelUI.cs`) | 1.6 | Khôi | 05/11 |
 | DRW-19 | **Hình 6.9–6.27 mockup hi-fi, mỗi màn SCR-01–SCR-19 một bảng** gồm mọi frame trong Bảng 6.29 chương 6 (loading, empty, error và các trạng thái khác, đúng câu chữ ở mục 6.5). Dựng lại từng ảnh chụp DRW-24 thành frame Figma, rồi vẽ thêm các trạng thái còn thiếu và SCR-17/SCR-18. Lưu thành `figures/fig-6-9-mockup-scr-01-title.png` … `fig-6-26-mockup-scr-18-leaderboard.png` (danh sách đủ ở chương 6 mục 6.6) | Figma | DRW-24, DRW-18 | 1.6 | Khôi | 08/11 |
 | DRW-20 | **Prototype bấm được**, nối các frame DRW-19 theo các luồng prototype P-1–P-6 (Bảng 6.30 chương 6). Chia sẻ ở chế độ "Anyone with the link can view", mở link bằng trình duyệt chưa đăng nhập để chắc chắn thầy xem được, rồi dán link vào chương 6 mục 6.7 | Figma prototype | DRW-19 | 1.6 | Khôi | 08/11 |
@@ -141,7 +141,7 @@ Việc của mỗi người xếp theo hạn. Các việc REP ghi một lần �
 
 | Hạn | Việc |
 | --- | --- |
-| 04/11 | DRW-24 chụp màn hình bản build; DRW-17 wireframe vẽ tay; xuất DRW-06, DRW-07; DRW-22 logo |
+| 04/11 | DRW-24 chụp màn hình bản build; DRW-17 wireframe lo-fi; xuất DRW-06, DRW-07; DRW-22 logo |
 | 05/11 | DRW-16 user flow; DRW-18 design system (Hưng cần cả hai để viết chương 6) |
 | 06/11 | DRW-01 biểu đồ khảo sát; DRW-08–DRW-12 kiểm tra và xuất từ bản nháp chương 4 của Hưng |
 | 07/11 | DRW-02 persona, DRW-03 ảnh màn hình đối thủ, DRW-04 slide SWOT, DRW-05 USP; xuất DRW-13, DRW-14, DRW-15, DRW-25 |

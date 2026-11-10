@@ -1,0 +1,9 @@
+{
+  "name": "astro-clash-diagram-tools",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@hpcc-js/wasm-graphviz": "1.29.0",
+    "@mermaid-js/mermaid-cli": "11.17.0"
+  }
+}

@@ -53,6 +53,7 @@ Task IDs avoid single letters so they never read as Appendix A–F or as A01/A02
 
 The report shows `figures/<name>.pdf`, `.png` or `.jpg`, whichever exists; until then an orange **TODO(team)** box names the file to add. Export rules:
 
+- **All at once**: `tools/diagrams/render.sh` exports every source in `figures/src/` in the report style (setup in `tools/diagrams/README.md`).
 - **PlantUML** (`.puml`): paste into the PlantUML web server or use the VS Code PlantUML extension; export PNG.
 - **Mermaid** (`.mmd`): paste into mermaid.live; export PNG at 2× (or SVG and convert to PDF).
 - Save as `figures/<same name as the source file>.png`.

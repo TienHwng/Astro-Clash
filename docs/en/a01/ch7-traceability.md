@@ -97,7 +97,7 @@ A matrix read only from the requirements can hide an orphan: a screen, component
 | NFR-06 | Security | FR-03, FR-07–FR-11, FR-25–FR-27, FR-30, FR-33 | CMP-19, CMP-20, CMP-22, CMP-24, CMP-25 | `gitleaks`, mitmproxy capture, log review | DEV-02 | Gap: Relay UDP, ID logged (W-12); backup (W-16) |
 | NFR-07 | Permissions | FR-05, FR-06, FR-28 | CMP-03, CMP-07, CMP-19 | `aapt dump permissions`; iOS `Info.plist` | DEV-02, DEV-01 | Met in design; confirm on the A02 APK |
 | NFR-08 | Platform | All | Whole build (Player Settings, `IOSPostBuild`) | `aapt dump badging`; install on API 26 | DEV-05 | Set to API 26 / 36 (done) |
-| NFR-09 | Accessibility | SCR-01–SCR-19; FR-12, FR-28 | CMP-01, CMP-05 | WebAIM checker; CIEDE2000 under Machado simulation; dp in mockups | Mockups | Gap: borders (W-19); O-16, O-17 open (W-26, W-27) |
+| NFR-09 | Accessibility | SCR-01–SCR-19; FR-12, FR-28 | CMP-01, CMP-05 | WCAG formula and CIEDE2000 under Machado simulation (`mockups/audit.mjs`); dp in mockups | Mockups | Gap: borders (W-19); O-16, O-17 decided, built in A02 (W-26, W-27) |
 | NFR-10 | Battery | FR-12–FR-17, FR-28 | CMP-17 (frame cap) | `dumpsys batterystats`, 15 min at 60 and 30 FPS | DEV-03, DEV-02 | To measure |
 | NFR-11 | Screens | SCR-01–SCR-19 | CMP-01 (with CMP-05 safe area) | Device Simulator presets + real phones | DEV-01, DEV-02 | To check on every screen |
 | NFR-12 | Network data | FR-07–FR-11 | CMP-21 | Data usage per app, 2-min online match, 8 ships | DEV-03 | To measure (budget: chapter 5, Table 5.18) |
@@ -247,7 +247,7 @@ The check combined a script over the Markdown of chapters 1–6 with a reading o
 
 Four things in the document are deliberately unfinished, and a reader should not take them for contradictions:
 
-- **Proposal O-16 (touch targets)** and **proposal O-17 (ship tints)** await the team's decision. Until then NFR-09 keeps its wording, including "the 8 player colours" although the game has 6 skins (O-17 rewords it to "the 6 ship tints, with the pilot name on every ship"); chapter 6 sections 6.9.3 and 6.9.4 show the measured values and the suggested option. Rows W-26 and W-27 of Table 7.10 depend on them.
+- **O-16 (touch targets)** and **O-17 (ship tints)** were decided on 2026-11-08 and are built in A02 (rows W-26 and W-27 of Table 7.10). NFR-09 now speaks of the 6 ship tints; chapter 6 sections 6.9.3 and 6.9.4 show the measured values and the decision.
 - **Diagram images.** The 26 diagrams with a text source (Figures 1.1, 1.5, 2.1, 2.2, 4.1–4.13, 5.1–5.3, 6.1–6.6) are written in full in their chapters; Khôi checks each against the code and exports it as an image (tasks DRW-06–DRW-15). Until then the PDF shows a box in their place.
 - **Team data.** Survey results, interview notes, personas confirmed by data, competitor session numbers, two reference devices, baseline measurements, the Unity data types for Data safety, mockup images, the prototype link and the usability results are marked with orange `TODO(team)` boxes where they belong. They are evidence that only the team can collect; nothing in their place is invented.
 - **Thresholds to tune** (marked † in chapter 2) can change after playtesting through a dated row in the decision log (chapter 2, T-5).
@@ -353,8 +353,8 @@ Every earlier chapter ends with the gaps between today's code and its design (Ta
 | W-23 | **Should:** leaderboard screen SCR-18 on API-06 | FR-27 | 6.12 | Medium | AC-27.1–AC-27.3 |
 | W-24 | **Should:** ricochet bullets and Hard one-bounce shots (decision O-10) | FR-31 | 2.6 | Medium | AC-31.1, AC-31.2 |
 | W-25 | **Should:** a level per bot (decision O-11) | FR-32 | 2.6 | Small | AC-32.1 |
-| W-26 | **If O-16 is accepted:** menu touch targets ≥ 48 dp and caption sizes | NFR-09 | 6.12 | Medium | Table 6.35 |
-| W-27 | **If O-17 is accepted:** 4 ship sprites and their tints recoloured | NFR-09 | 6.12 | Medium (art) | Table 6.36 |
+| W-26 | **O-16:** menu touch targets ≥ 48 dp and caption sizes | NFR-09 | 6.12 | Medium | Table 6.35 |
+| W-27 | **O-17:** 4 ship sprites and their tints recoloured | NFR-09 | 6.12 | Medium (art) | Table 6.36 |
 
 FR-30 (email link, Could) is built only if time remains after every row above. At least two of W-23–W-25 must pass for "most Should-have features" (criterion 2.1).
 
@@ -373,7 +373,7 @@ Already done, kept for the record: the UI labels and the lobby button renamed to
 | Excellent phrase (rubric 1.7) | Where this chapter meets it | Status |
 | --- | --- | --- |
 | Requirement → Use case → Screen → Architecture component matrix | 7.1: all 33 FRs traced from their chapter 1 source to UC, US and AC, SCR, CMP and API (Table 7.1), checked in both directions; reverse coverage (Table 7.2); UC → screens → flows → diagrams (Table 7.4); NFR → component → test (Table 7.3); AC by kind of test (Table 7.5) | Met |
-| Consistent presentation | 7.2: twelve checks (Table 7.6), 32 defects fixed in their source chapters (Table 7.7), canonical names and values (Table 7.8), open items stated (7.2.4) | Met; O-16, O-17 open |
+| Consistent presentation | 7.2: twelve checks (Table 7.6), 32 defects fixed in their source chapters (Table 7.7), canonical names and values (Table 7.8), open items stated (7.2.4) | Met |
 | Professional presentation | 7.2.5 rules; 7.3 glossary; report with cover, team, revision history, executive summary, contents, lists of figures and tables, abbreviations, references and Appendices A–F | Met; images and team data `TODO(team)` |
-| (Unsatisfactory column: "many contradictions") | 7.2: no contradiction left except those waiting on O-16 and O-17 | Met |
+| (Unsatisfactory column: "many contradictions") | 7.2: no contradiction left | Met |
 | (Supports A02 2.1, 2.2) | 7.4: every gap of chapters 3–6 as one ordered list with its acceptance check (Table 7.10) | Met; owners `TODO(team)` |

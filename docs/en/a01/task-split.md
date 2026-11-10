@@ -26,7 +26,7 @@ The team works from packages, not single IDs. Only work that takes time to draw,
 | 04 | Huy | 11-05 | Check the chapter 2 acceptance criteria with every member who wrote code; list of wrong numbers to Hưng | COL-08 |
 | 05 | Huy | 11-06 | Measurements and Data safety table for chapter 3 | COL-09, COL-11 |
 | 06 | Khôi | 11-04 | Quick, in one sitting: build screenshots, export Figures 2.1–2.2, logo | DRW-24, DRW-06, DRW-07, DRW-22 |
-| 07 | Khôi | 11-05 | UI groundwork: paper wireframes, user flows, design system | DRW-17, DRW-16, DRW-18 |
+| 07 | Khôi | 11-05 | UI groundwork: lo-fi wireframes, user flows, design system | DRW-17, DRW-16, DRW-18 |
 | 08 | Khôi | 11-07 | Chapter 1 figures: survey charts, personas, competitor screens, SWOT, USP, two Mermaid exports | DRW-01–DRW-05, DRW-25 |
 | 09 | Khôi | 11-07 | Chapter 4, 5, 6 diagrams: check the agent's Mermaid against the code, export | DRW-08–DRW-15 |
 | 10 | Khôi | 11-08 | Hi-fi mockups, prototype, accessibility check | DRW-19, DRW-20, DRW-21 |
@@ -87,7 +87,7 @@ Diagrams with a text source (PlantUML, Mermaid) are drafted by the agent inside 
 | DRW-14 | Fig 5.3 upload states of a match record (offline-first sync) | Mermaid (source ready) | `figures/src/fig-5-3-upload-states-match-record.mmd` | 1.5 | Khôi | 11-07 |
 | DRW-15 | Fig 6.1 Navigation map of SCR-01–SCR-19 | Mermaid (source ready) | `figures/src/fig-6-1-navigation-map-screens.mmd` | 1.6 | Khôi | 11-07 |
 | DRW-16 | Figs 6.2–6.6 user flows: main flow from launch to the end of a match, then the online, Practice/LAN, in-match and profile/settings/history/leaderboard flows with their error branches. Export the Mermaid; redraw in Figma or draw.io under the same file names only if an export is hard to read | Mermaid (source ready) | `figures/src/fig-6-2-main-user-flow-from.mmd`, `fig-6-3-online-room-flow-error.mmd`, `fig-6-4-practice-lan-flow-error.mmd`, `fig-6-5-match-flow-from-countdown.mmd`, `fig-6-6-profile-settings-history-leaderboard.mmd` | 1.6 | Khôi | 11-05 |
-| DRW-17 | Fig 6.7 lo-fi wireframes on paper, photographed: SCR-17, SCR-18, Practice setup, delete confirmation, title screen with the new HISTORY / LEADERBOARD row; 2–3 variants each, the chosen one marked. Saved as `figures/fig-6-7-paper-wireframes-key-screens.png` | Paper | Chapter 6 section 6.3 | 1.6 | Khôi | 11-04 |
+| DRW-17 | Fig 6.7 lo-fi wireframes (grey boxes, drawn digitally with AI help, choices confirmed by Khôi; done 2026-11-07): SCR-17, SCR-18, Practice setup, delete confirmation, title screen with the new HISTORY / LEADERBOARD row; 2–3 variants each, the chosen one marked. Saved as `figures/fig-6-7-low-fidelity-wireframes-key.png` | HTML, exported with Chrome | Chapter 6 section 6.3 | 1.6 | Khôi | 11-04 |
 | DRW-18 | Fig 6.8 design system sheet: tokens of chapter 6 Tables 6.5–6.7 (colours, type scale, spacing, sizes, motion) as Figma variables named like the tokens, and every component state of Table 6.8. Saved as `figures/fig-6-8-design-system-sheet.png` | Figma | Chapter 6 section 6.4 (values from `PixelUI.cs`) | 1.6 | Khôi | 11-05 |
 | DRW-19 | **Figs 6.9–6.27 hi-fi mockups, one board per screen SCR-01–SCR-19** with every frame of chapter 6 Table 6.29 (loading, empty, error and the other states, exact messages of section 6.5). Rebuild each DRW-24 screenshot as Figma frames, then add the missing states and SCR-17/SCR-18. Saved as `figures/fig-6-9-mockup-scr-01-title.png` … `fig-6-26-mockup-scr-18-leaderboard.png` (full list in chapter 6 section 6.6) | Figma | DRW-24, DRW-18 | 1.6 | Khôi | 11-08 |
 | DRW-20 | **Clickable prototype** linking the DRW-19 frames along prototype flows P-1–P-6 (chapter 6 Table 6.30). Share it as "Anyone with the link can view", open the link in a signed-out browser to check that the lecturer can see it, and paste it into chapter 6 section 6.7 | Figma prototype | DRW-19 | 1.6 | Khôi | 11-08 |
@@ -141,7 +141,7 @@ Each member's tasks in the order they fall due. The REP tasks are listed once at
 
 | Due | Tasks |
 | --- | --- |
-| 11-04 | DRW-24 build screenshots; DRW-17 paper wireframes; DRW-06, DRW-07 export; DRW-22 logo |
+| 11-04 | DRW-24 build screenshots; DRW-17 lo-fi wireframes; DRW-06, DRW-07 export; DRW-22 logo |
 | 11-05 | DRW-16 user flows; DRW-18 design system (Hưng needs both for chapter 6) |
 | 11-06 | DRW-01 survey charts; DRW-08–DRW-12 check and export from Hưng's chapter 4 draft |
 | 11-07 | DRW-02 personas, DRW-03 competitor screens, DRW-04 SWOT slide, DRW-05 USP; DRW-13, DRW-14, DRW-15, DRW-25 export |
