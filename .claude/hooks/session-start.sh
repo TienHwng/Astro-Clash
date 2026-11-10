@@ -6,7 +6,8 @@
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 
-LOG_DIR="Docs/worklog"
+LOG_DIR="docs/worklog"
+OLD_LOG_DIR="Docs/worklog"  # the folder was "Docs" until 2026-11-02; branches made before that still use it
 MAX_ENTRIES=6       # newest entries to show
 MAX_LINES=30        # lines shown per entry
 MAX_BRANCHES=8      # recently pushed branches to show
@@ -26,12 +27,14 @@ echo "Newest entries from \`$LOG_DIR\` on every branch ($fetch_note). Current br
 echo
 
 # Entry files committed on any local or remote branch, plus new ones not committed yet on this machine.
-# File names start with the date, so a reverse sort puts the newest first.
+# File names start with the date, so a reverse sort puts the newest first. An entry found under both spellings of
+# the folder is shown once, from docs/ (in a reverse sort "docs/" comes before "Docs/").
 entries=$(
 	{
-		git_q log --branches --remotes --format= --name-only -- "$LOG_DIR"
-		git_q ls-files --others --exclude-standard -- "$LOG_DIR"
-	} | grep -E "^$LOG_DIR/[0-9]{4}-[0-9]{2}-[0-9]{2}-[^/]+\.md$" | sort -u | sort -r | head -n "$MAX_ENTRIES"
+		git_q log --branches --remotes --format= --name-only -- "$LOG_DIR" "$OLD_LOG_DIR"
+		git_q ls-files --others --exclude-standard -- "$LOG_DIR" "$OLD_LOG_DIR"
+	} | grep -E "^[Dd]ocs/worklog/[0-9]{4}-[0-9]{2}-[0-9]{2}-[^/]+\.md$" \
+		| awk -F/ '{ print $NF "\t" $0 }' | sort -r | awk -F'\t' '!seen[$1]++ { print $2 }' | head -n "$MAX_ENTRIES"
 )
 
 if [ -z "$entries" ]; then

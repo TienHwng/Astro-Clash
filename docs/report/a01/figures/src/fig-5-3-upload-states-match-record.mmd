@@ -1,0 +1,12 @@
+stateDiagram-v2
+    [*] --> Pending: match ends, record written to match-history.json
+    Pending --> Uploading: flush triggered and network reachable
+    Uploading --> Synced: 200 stored, or 409 already stored
+    Uploading --> Pending: no network, timeout, 429, 500, 503; retry with backoff
+    Uploading --> Uploading: 401, session refreshed (API-10), retried once
+    Uploading --> Rejected: 400 or 403, the data itself is refused
+    Synced --> [*]: dropped from the file only when over 200 records
+    Pending --> LocalOnly: player deletes online data (FR-33)
+    Synced --> LocalOnly: player deletes online data (FR-33)
+    Rejected --> LocalOnly: player deletes online data (FR-33)
+    LocalOnly --> [*]: history erased with the online data

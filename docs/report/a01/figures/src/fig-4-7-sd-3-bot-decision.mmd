@@ -1,0 +1,26 @@
+sequenceDiagram
+    autonumber
+    participant U as Unity player loop, host only
+    participant B as BotBrain
+    participant W as World queries: MatchManager, Physics2D, ItemSystem
+    participant S as Ship server calls: ShipMovement, ShipCombat, ShipArcDash, ShipPowerUpInventory
+    loop every frame while MatchManager.IsPlaying
+        U->>B: Update()
+        opt decision cycle due: Easy 0.3 s, Normal 0.2 s, Hard 0.1 s (Table 2.28)
+            B->>W: FindNearestEnemy, HasLineOfSight (Linecast), WallAhead (Raycast), TryGetNearestPickup
+            W-->>B: enemy, distance, visible or not, nearest power-up, own ammo and health
+            B->>B: choose the state of ST-1 by priority: Evade, Reload, Attack, Collect, Chase, Roam
+            B->>B: aim at P + V·t·leadFactor, plus the level's aim error
+            opt the state uses the held item
+                B->>S: TryConsumePowerUpServerRpc()
+            end
+            opt the state dashes: to dodge, close in or escape
+                B->>S: ServerTryActivateServerRpc(args)
+            end
+        end
+        B->>S: SetLookDirectionServerRpc(lookDirection)
+        opt a shot is pending, the nose is within 14 degrees of the aim and the shot delay has passed
+            B->>S: ShootServerRpc(target)
+        end
+    end
+    Note over B,S: From here the shot follows SD-2 from step 3: the same checks as a human's input. The bot never moves its Rigidbody or edits its ammo (AC-21.1)

@@ -11,7 +11,7 @@
 - Có tàu bất đối xứng (hiện có Striker), power-up, vật thể phá huỷ được, tinh vân che khuất tầm nhìn và bản đồ ngẫu nhiên.
 - Multiplayer theo mô hình **host-authoritative listen-server**: người tạo phòng vừa chạy mô phỏng trận đấu vừa tham gia như client.
 
-Luật chơi chi tiết (nguồn sự thật cho gameplay): [Docs/game-design.md](Docs/game-design.md).
+Luật chơi chi tiết (nguồn sự thật cho gameplay): [docs/game-design.md](docs/game-design.md).
 
 ---
 
@@ -131,7 +131,7 @@ Assets/
 ├── Settings/                  # Cấu hình URP global
 └── TextMesh Pro/
 
-Docs/                          # en/ (tài liệu tiếng Anh, bản chính), vi/ (bản tiếng Việt), worklog/, game-design.md
+docs/                          # en/ (tài liệu tiếng Anh, bản chính), vi/ (bản tiếng Việt), worklog/, game-design.md
 ```
 
 ---

@@ -1,0 +1,35 @@
+sequenceDiagram
+    autonumber
+    actor HP as Host player
+    participant HD as Host: LAN dialog (LobbyScreen)
+    participant HN as Host: NetworkManager, UnityTransport
+    participant HR as Host: LanRoom, LanDiscovery
+    participant CD as Client: LAN dialog, LanDiscovery
+    participant CN as Client: NetworkManager, LanRoom
+    actor CP as Joining player
+    HP->>HD: HOST A ROOM
+    HD->>HN: StartHost, listen on every interface, port 7777
+    HD->>HR: LanRoom.OpenAsHost, LanDiscovery.StartAnswering
+    CP->>CD: open LAN PLAY
+    loop every 2.5 s while the dialog is open (API-31)
+        CD->>HR: UDP 47777 ASTRO_CLASH_FIND_1 to each address of the /24, loopback, broadcast
+        HR-->>CD: ASTRO_CLASH_ROOM_1, host name, players, bots, match summary, port
+        CD->>CP: room list, a room silent for 7 s is dropped
+    end
+    CP->>CD: JOIN on the friend's room
+    CD->>CN: StartClient to the host's address, port 7777; LanRoom.OpenAsClient
+    alt connected within 15 s
+        HN-->>CN: connection approved
+        CN->>HR: LanHello with the pilot name (API-30)
+        HR->>HR: clean the name as in FR-01
+        loop on every join, leave, hello or settings change, and at least every 1 s
+            HR->>CN: LanRoster: names in join order, bots, match summary (API-30)
+            CN->>CP: player list, Waiting for the host to start...
+        end
+        HP->>HR: START, with at least one other player or one bot
+        HR->>HN: LAUNCHING..., fade, NetworkManager.SceneManager.LoadScene(selected map)
+        HN-->>CN: same map loaded on every phone, ships spawn (UC-07 step 7)
+    else no answer within 15 s, or the session is full (8 ships)
+        CN->>CN: Shutdown
+        CN->>CP: Could not reach the host. Check the IP and that both devices are on the same Wi-Fi.
+    end

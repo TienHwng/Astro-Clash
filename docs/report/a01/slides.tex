@@ -1,0 +1,413 @@
+% A01 presentation, CO3043. Compile with pdfLaTeX (on Overleaf: Menu > Main document > slides.tex).
+% One section per rubric criterion, in the same order as the report. "Presenter:" comments say who speaks.
+% Diagrams already in the report use their figures/fig-<chapter>-<n>-<slug> file (no copies); only slide-only images are named slide-<slug>.png. Until a file exists an orange TODO box shows instead.
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese,english]{babel}
+\AtBeginDocument{\gdef\latinencoding{T5}} % else leaving Vietnamese switches to OT1, which cannot print Vietnamese names in English text
+\usepackage{booktabs,array}
+\usepackage{amsmath,amssymb}
+
+\input{astro-macros}
+
+% Dark theme in the game's own palette.
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=acBackground}
+\setbeamercolor{normal text}{fg=acText}
+\setbeamercolor{structure}{fg=acCyan}
+\setbeamercolor{frametitle}{fg=acYellow}
+\setbeamercolor{title}{fg=acOrange}
+\setbeamercolor{subtitle}{fg=acCyan}
+\setbeamercolor{alerted text}{fg=acOrange}
+\setbeamercolor{block title}{fg=acBackground,bg=acCyan}
+\setbeamercolor{block body}{fg=acText,bg=acPanel}
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamertemplate{itemize items}[square]
+\setbeamertemplate{footline}{%
+  \hfill\usebeamercolor[fg]{structure}\scriptsize Astro Clash --- A01\quad\insertframenumber/\inserttotalframenumber\hspace{1em}\vspace{0.6em}}
+\renewcommand{\arraystretch}{1.2}
+
+\newcommand{\criterion}[2]{\begin{center}\Large\color{acMuted}Criterion #1\\[4pt]\color{acYellow}\bfseries #2\end{center}}
+
+\title{ASTRO CLASH}
+\subtitle{A01 --- Comprehensive Specification Document}
+\author{TODO(team): member names}
+\institute{CO3043 Mobile Application Development \\ Lecturer: \foreignlanguage{vietnamese}{Phan Trần Minh Khuê} \\ Ho Chi Minh City University of Technology}
+\date{November 2026}
+
+\begin{document}
+
+% Presenter: TV2
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% Presenter: TV2
+\begin{frame}{Agenda}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \begin{enumerate}
+      \item The game in one slide
+      \item Problem and users \hfill \textcolor{acMuted}{1.1}
+      \item Functional requirements \hfill \textcolor{acMuted}{1.2}
+      \item Non-functional requirements \hfill \textcolor{acMuted}{1.3}
+    \end{enumerate}
+    \column{0.5\textwidth}
+    \begin{enumerate}\setcounter{enumi}{4}
+      \item Architecture \hfill \textcolor{acMuted}{1.4}
+      \item Data and API \hfill \textcolor{acMuted}{1.5}
+      \item UI/UX and prototype \hfill \textcolor{acMuted}{1.6}
+      \item Traceability and road to A02 \hfill \textcolor{acMuted}{1.7}
+    \end{enumerate}
+  \end{columns}
+\end{frame}
+
+% Presenter: TV2
+\begin{frame}{The game in one slide}
+  \begin{columns}[c]
+    \column{0.52\textwidth}
+    \begin{itemize}
+      \item 2D pixel-art PvP space shooter for Android
+      \item \alert{Every shot pushes your ship backwards}: shooting is moving
+      \item 2--8 ships, matches of 30--120 s
+      \item AI bots at three levels fill any match
+    \end{itemize}
+    \vspace{6pt}
+    \footnotesize
+    \begin{tabular}{@{}lccc@{}}
+      \toprule
+      & \textbf{Offline vs Bot} & \textbf{LAN} & \textbf{Online} \\
+      \midrule
+      \textbf{Quick Match} & \checkmark & \checkmark & \checkmark \\
+      \textbf{Classic} & \checkmark & \checkmark & \checkmark \\
+      \bottomrule
+    \end{tabular}
+    \column{0.45\textwidth}
+    \centering
+    \astroimage[\linewidth]{slide-gameplay}{gameplay screenshot (task DRW-23)}
+  \end{columns}
+\end{frame}
+
+\section{Problem and users}
+
+% Presenter: TV1
+\begin{frame}
+  \criterion{1.1}{Problem analysis and requirements elicitation}
+\end{frame}
+
+% Presenter: TV1
+\begin{frame}{Problem and evidence}
+  \begin{block}{Problem statement (chapter 1, section 1.2)}
+    Students who want a quick PvP game with friends have no mobile game that puts them in a match in under a minute
+    with no account, lets each friend play on their own phone over the same Wi-Fi or with a room code,
+    still plays with no network against bots, and fits a 2--5-minute break.
+  \end{block}
+  \vspace{6pt}
+  \begin{columns}[T]
+    \column{0.33\textwidth}\centering
+    \textbf{Survey}\\ \teamtodo{n = ?, 2--3 key numbers (Tables 1.9--1.10)}
+    \column{0.33\textwidth}\centering
+    \textbf{Interviews}\\ \teamtodo{5 sessions, one quote (Table 1.15)}
+    \column{0.33\textwidth}\centering
+    \textbf{Personas}\\ \footnotesize Minh, the break-time player\\ Lan, the offline commuter\\ Khang, the room host\\
+    \teamtodo{remove ``hypothesis'' once confirmed}
+  \end{columns}
+\end{frame}
+
+% Presenter: TV1
+\begin{frame}{Competitors and our USP}
+  \scriptsize
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}@{}}
+    \toprule
+    & \textbf{Astro Clash} & \textbf{Astro Party} & \textbf{Mini Militia} & \textbf{Brawl Stars} \\
+    \midrule
+    Each player on their own phone & Yes & No (one device) & Yes & Yes \\
+    Same Wi-Fi, no Internet & Yes & One device & Separate Classic app & No \\
+    Online with friends & Yes (room code) & No & Yes (6 players) & Yes \\
+    Full match offline vs bots & Yes & No & Offline survival & No \\
+    Download (iOS listing) & $\le$ 150 MB target & 111 MB & 72 MB & 2.2 GB \\
+    Monetisation & None & Ads, 1 purchase & Ads, random items, pass & Gems, passes \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{6pt}
+  \begin{block}{USP (winning zone, section 1.10)}
+    \textbf{Every shot is also your move.} You and your friends fighting on your own phones in under a minute:
+    same Wi-Fi, online with a code, or alone against bots with no network. No account, no ads, no pay-to-win.
+  \end{block}
+  \tiny Store listings read 2026-11-04; Google Play values re-checked in task COL-04.
+\end{frame}
+
+% Presenter: TV1
+\begin{frame}{SWOT and the strategic move}
+  \centering
+  \astroimage[0.8\linewidth]{slide-swot}{SWOT 2$\times$2 from Table 1.24 (task DRW-04)}
+
+  \vspace{4pt}
+  \small\textbf{Move M1:} win the same-room moment the big games ignore: no account, rooms found on the Wi-Fi,
+  bots fill empty seats; fill the break, do not replace the players' main game.
+\end{frame}
+
+\section{Functional requirements}
+
+% Presenter: TV1
+\begin{frame}
+  \criterion{1.2}{Functional requirements specification}
+\end{frame}
+
+% Presenter: TV1
+\begin{frame}{Use case diagram}
+  \centering
+  \astroimage[0.92\linewidth]{fig-2-1-use-case-diagram}{export figures/src/fig-2-1-use-case-diagram.puml (task DRW-06)}
+\end{frame}
+
+% Presenter: TV1
+\begin{frame}{Requirements you can test}
+  \begin{columns}[T]
+    \column{0.42\textwidth}
+    \begin{itemize}
+      \item \alert{18} use cases, each with main, alternative and error flows
+      \item \alert{32} functional requirements
+      \item \alert{119} Given/When/Then acceptance criteria with numbers
+      \item MoSCoW: \alert{28} Must, 3 Should, 1 Could
+      \item Won't, with reasons: AI Coach (LLM), ML bot
+    \end{itemize}
+    \column{0.55\textwidth}
+    \begin{block}{AC-15.2 (Quick Match)}
+      \small\textbf{Given} ship A is destroyed by B\\
+      \textbf{Then} B's kills +1 on every device, the kill feed shows B $\rightarrow$ A,
+      and A respawns after \alert{3.0 s} with \alert{3} health.
+    \end{block}
+    \begin{block}{AC-12.2 (unit test)}
+      \small One shot along $\hat{d}$ gives $v' = v - \hat{d}\,F/m$, with $F = 8$, within 1\%.
+    \end{block}
+  \end{columns}
+\end{frame}
+
+% Presenter: TV2
+\begin{frame}{AI: bots as a finite state machine}
+  \begin{columns}[c]
+    \column{0.45\textwidth}
+    \centering
+    \astroimage[\linewidth]{fig-4-11-st-1-bot-finite}{export figures/src/fig-4-11-st-1-bot-finite.mmd (task DRW-12)}
+    \column{0.52\textwidth}
+    \footnotesize
+    \begin{tabular}{@{}lccc@{}}
+      \toprule
+      & \textbf{Easy} & \textbf{Normal} & \textbf{Hard} \\
+      \midrule
+      Decision cycle & 0.3 s & 0.2 s & 0.1 s \\
+      Reaction time & 0.6 s & 0.35 s & 0.15 s \\
+      Aim error & $\pm15^\circ$ & $\pm7^\circ$ & $\pm2^\circ$ \\
+      Lead factor & 0 & 0.7 & 0.95 \\
+      Dodge chance & 20\% & 50\% & 85\% \\
+      \bottomrule
+    \end{tabular}
+    \par\vspace{6pt}
+    States: Roam, Chase, Attack, Evade, Collect, Reload. Bots use only what a player can see,
+    through the same server calls as a player.
+  \end{columns}
+\end{frame}
+
+\section{Non-functional requirements}
+
+% Presenter: TV2
+\begin{frame}
+  \criterion{1.3}{Non-functional requirements and mobile constraints}
+\end{frame}
+
+% Presenter: TV2
+\begin{frame}{Measurable NFRs (selection)}
+  \footnotesize
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.5\textwidth}>{\raggedright\arraybackslash}p{0.3\textwidth}@{}}
+    \toprule
+    \textbf{ID} & \textbf{Requirement} & \textbf{Measured with} \\
+    \midrule
+    NFR-01 & $\ge$ 55 FPS average, $\ge$ 30 FPS 1\% low, 8 ships, 4 GB phone & Unity Profiler, 2-min match \\
+    NFR-04 & Playable at RTT $\le$ 150 ms; lost connection shown in $\le$ 5 s & Network shaping, stopwatch \\
+    NFR-05 & Full Offline vs Bot match in airplane mode & Manual test \\
+    NFR-06 & No secrets in app or repo; HTTPS only & Secret scan, proxy \\
+    NFR-07 & Android asks only for INTERNET & Merged manifest \\
+    NFR-08 & Android 8.0 (API 26)+, landscape & Oldest test device \\
+    NFR-10 & $\le$ 8\% battery per 15 min at 60 FPS & Android battery stats \\
+    NFR-13 & Backend p95 $\le$ 800 ms, timeout 10 s, never blocks & Request logs \\
+    \bottomrule
+  \end{tabular}
+  \par\vspace{4pt}
+  \teamtodo{check against the final chapter 3.}
+\end{frame}
+
+\section{Architecture}
+
+% Presenter: TV2
+\begin{frame}
+  \criterion{1.4}{System architecture design}
+\end{frame}
+
+% Presenter: TV2
+\begin{frame}{Overall architecture}
+  \centering
+  \astroimage[0.9\linewidth]{fig-4-2-c4-container-diagram}{export figures/src/fig-4-2-c4-container-diagram.mmd (task DRW-08)}
+\end{frame}
+
+% Presenter: TV2
+\begin{frame}{In-app layers and one shot through the host}
+  \begin{columns}[c]
+    \column{0.48\textwidth}\centering
+    \astroimage[\linewidth]{fig-4-4-c4-component-diagram-app}{export figures/src/fig-4-4-c4-component-diagram-app.mmd (task DRW-09)}
+    \column{0.48\textwidth}\centering
+    \astroimage[\linewidth]{fig-4-6-sd-2-one-shot}{export figures/src/fig-4-6-sd-2-one-shot.mmd (task DRW-11)}
+  \end{columns}
+\end{frame}
+
+% Presenter: TV2
+\begin{frame}{Technology choices}
+  \footnotesize
+  \begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{0.5\textwidth}@{}}
+    \toprule
+    \textbf{Choice} & \textbf{Rejected} & \textbf{Why} \\
+    \midrule
+    Unity 6, URP 2D & Flutter, React Native & \teamtodo{reason from chapter 4} \\
+    Netcode for GameObjects & Mirror, Photon & \teamtodo{reason from chapter 4} \\
+    Unity Relay & Dedicated server & \teamtodo{reason from chapter 4} \\
+    Supabase & Firebase, own server & Free tier, no server to host, anonymous auth, row-level security \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\section{Data and API}
+
+% Presenter: TV2
+\begin{frame}
+  \criterion{1.5}{Data and API design}
+\end{frame}
+
+% Presenter: TV2
+\begin{frame}{Data model and API}
+  \begin{columns}[c]
+    \column{0.5\textwidth}\centering
+    \astroimage[\linewidth]{fig-5-1-erd-backend-database}{Figure 5.1, ERD of the backend database (task DRW-13)}
+    \column{0.47\textwidth}
+    \scriptsize
+    \begin{tabular}{@{}l l@{}}
+      \toprule
+      \textbf{ID} & \textbf{Endpoint} \\
+      \midrule
+      API-01 & \texttt{POST /auth/anonymous} \\
+      API-02 & \texttt{GET /profiles/me} \\
+      API-03 & \texttt{PUT /profiles/me} \\
+      API-04 & \texttt{POST /matches} (idempotent) \\
+      API-05 & \texttt{GET /matches?limit=20} \\
+      API-06 & \texttt{GET /leaderboard?mode=} \\
+      API-09 & \texttt{DELETE /profiles/me} \\
+      API-10 & \texttt{POST /auth/refresh} \\
+      API-11 & \texttt{GET /profiles/me/totals} \\
+      \bottomrule
+    \end{tabular}
+    \par\vspace{6pt}
+    Offline-first: every match is saved on the phone and uploaded when the network returns, never twice; all phones of a match share the host's match ID.
+  \end{columns}
+\end{frame}
+
+\section{UI/UX}
+
+% Presenter: TV3
+\begin{frame}
+  \criterion{1.6}{UI/UX and mockups}
+\end{frame}
+
+% Presenter: TV3
+\begin{frame}{User flow}
+  \centering
+  \astroimage[0.9\linewidth]{fig-6-2-main-user-flow-from}{Figure 6.2, main user flow (task DRW-16)}
+\end{frame}
+
+% Presenter: TV3
+\begin{frame}{Mockups and prototype}
+  \begin{columns}[c]
+    \column{0.32\textwidth}\centering
+    \astroimage[\linewidth]{fig-6-10-mockup-scr-02-lobby}{Figure 6.10, lobby mockup (DRW-19)}
+    \column{0.32\textwidth}\centering
+    \astroimage[\linewidth]{fig-6-18-mockup-scr-10-match}{Figure 6.18, match HUD mockup (DRW-19)}
+    \column{0.32\textwidth}\centering
+    \astroimage[\linewidth]{fig-6-20-mockup-scr-12-result}{Figure 6.20, result mockup (DRW-19)}
+  \end{columns}
+  \vspace{8pt}
+  \teamtodo{Figma prototype link (task DRW-20) and a short live demo of prototype flow P-1 (chapter 6, Table 6.30).}
+\end{frame}
+
+% Presenter: TV3
+\begin{frame}{Accessibility}
+  \begin{itemize}
+    \item Text contrast $\ge$ 4.5:1: every text token passes (4.6--16.1:1, computed from the hex values)
+    \item Touch targets $\ge$ 48 dp: match controls 57--107 dp pass; menu buttons 21--37 dp, fix proposed (O-16)
+    \item Ship colours under colour-blindness simulation: today blue and purple differ by only 2.7 (CIEDE2000); proposed palette $\ge$ 12 (O-17)
+    \item Left-handed layout, button size 80--130\%, movable controls; English and Vietnamese
+    \item Loading, empty and error states specified for all 19 screens
+  \end{itemize}
+  \teamtodo{confirm the numbers on the Figma mockups (task DRW-21) and state the decisions on O-16 and O-17.}
+\end{frame}
+
+\section{Traceability}
+
+% Presenter: TV1
+\begin{frame}
+  \criterion{1.7}{Traceability and document quality}
+\end{frame}
+
+% Presenter: TV1
+\begin{frame}{Every requirement is traceable}
+  \footnotesize
+  \begin{tabular}{@{}llllll@{}}
+    \toprule
+    \textbf{FR} & \textbf{UC} & \textbf{AC} & \textbf{Screen} & \textbf{Component} & \textbf{API} \\
+    \midrule
+    FR-15 Quick Match & UC-09 & AC-15.1--15.6 & SCR-10, 12 & CMP-04, 08, 12 & API-20, 21, 27, 29 \\
+    FR-21 Bot FSM & UC-02, 18 & AC-21.1--21.9 & SCR-10 & CMP-11, 15 & API-24--26 \\
+    FR-25 Match sync & UC-14 & AC-25.1--25.3 & SCR-12, 17 & CMP-08, 10, 22, 23, 25 & API-04, 20 \\
+    \bottomrule
+  \end{tabular}
+  \par\vspace{8pt}
+  \normalsize
+  \begin{itemize}
+    \item 33 FRs and 22 NFRs traced in chapter 7; every empty link fixed in its source chapter
+    \item Cross-chapter check and a mock grading: 32 inconsistencies found and fixed
+    \item Every design change is logged with its reason (Appendix B)
+    \item AI tool use is declared row by row (Appendix A)
+  \end{itemize}
+\end{frame}
+
+% Presenter: TV2
+\begin{frame}{Road to A02}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Already built:} 21 of 29 Musts\\[4pt]
+    \textbf{Committed before A02:} 27 items with acceptance checks (section 7.4), among them
+    \begin{itemize}\footnotesize
+      \item Disconnect timeout 30 s $\rightarrow$ 5 s (FR-24)
+      \item Practice setup, fully offline (FR-04)
+      \item Balance values in ScriptableObjects (FR-22)
+      \item Bot FSM with Evade (FR-21)
+      \item Supabase sign-in, match sync, history, data deletion (FR-03, FR-25, FR-26, FR-33)
+    \end{itemize}
+    \column{0.45\textwidth}
+    \textbf{Shoulds if time allows:}
+    \begin{itemize}\footnotesize
+      \item Leaderboard (FR-27)
+      \item Ricochet bullets (FR-31)
+      \item Level per bot (FR-32)
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}
+  \begin{center}
+    {\Huge\bfseries\color{acOrange} Thank you}\\[10pt]
+    {\Large\color{acCyan} Questions?}
+  \end{center}
+\end{frame}
+
+\end{document}

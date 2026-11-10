@@ -1,0 +1,24 @@
+flowchart TD
+  A["Lobby opens (SCR-02)"] --> B{"Online services ready?"}
+  B -- "not yet" --> C["List area: Connecting to online services..."]
+  C --> B
+  B -- "no Internet after 10 s (Planned)" --> C2["Offline state: No Internet connection. LAN PLAY and PRACTICE still work. RETRY"]
+  B -- yes --> D{"Any open room?"}
+  D -- no --> E["Empty state: No open lobbies yet. Create one!"]
+  D -- yes --> F["Room rows: name, mode, map, players, JOIN"]
+  E -->|CREATE| G["Create room window (SCR-03)"]
+  F -->|JOIN| H["Status: Joining..."]
+  A -->|"code + JOIN"| H
+  A -->|QUICK JOIN| Q["Status: Looking for a match..."]
+  Q -- "no room found" --> G2["A new room is created for the player"]
+  G -->|CREATE| G3["Status: Creating the lobby..."]
+  H --> I{"Joined?"}
+  I -- yes --> R["Room (SCR-04)"]
+  G2 --> R
+  G3 --> R
+  I -- "error" --> J["Status line: Could not join that lobby. / Could not join with that code. / The lobby is no longer available."]
+  J --> A
+  R -->|"host: START"| S["Launch screen (SCR-09)"]
+  R -->|"kicked or room closed"| K["Back to the list: You are no longer in that lobby."]
+  S -- "map loaded" --> M["Match (SCR-10)"]
+  S -- "Relay fails or 25 s pass" --> T["Back to the room: The game did not start. Check your connection and try again."]

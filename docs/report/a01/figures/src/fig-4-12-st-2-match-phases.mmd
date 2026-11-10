@@ -1,0 +1,16 @@
+stateDiagram-v2
+    [*] --> Waiting: map scene loaded
+    Waiting --> Countdown: first ship registers (StartMatch)
+    Countdown --> Fight: 3 s pass, FIGHT shown
+    Fight --> MatchOver: Quick Match timer reaches 0
+    state RoundEnd <<choice>>
+    Fight --> RoundEnd: Classic, one ship or none left for 1 s (EndRound)
+    RoundEnd --> MatchOver: unique top score of 5 or more, or the sudden-death finalist survives
+    RoundEnd --> NextRound: no winner yet, or a tie at 5 or more (only the tied players play on)
+    NextRound --> Waiting: host taps NEXT ROUND, the next map loads
+    MatchOver --> Countdown: host taps PLAY AGAIN after READY votes (RestartRoutine)
+    MatchOver --> [*]: players leave (SessionExit)
+    note right of Countdown
+        Countdown and Fight are MatchPhase.Playing.
+        NextRound and MatchOver are MatchPhase.Ended.
+    end note

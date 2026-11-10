@@ -1,0 +1,16 @@
+flowchart LR
+    player(["Player<br/>[Person]<br/>plays on an Android phone"])
+    host(["Host<br/>[Person, a Player]<br/>owns the room or LAN session"])
+    app["Astro Clash<br/>[Software system]<br/>2D PvP space shooter with AI bots"]
+    ugs["Unity Gaming Services<br/>[External system]<br/>Authentication, Lobby, Relay"]
+    backend["Astro Clash backend<br/>[Software system on Supabase, Planned]<br/>profiles, match history, leaderboard"]
+    llm["LLM provider<br/>[External system, future AI-04]<br/>coaching tips"]
+    player -->|"plays, finds and joins rooms"| app
+    host -->|"hosts, configures the match, adds bots"| app
+    app -->|"sign-in, rooms, relayed game traffic<br/>HTTPS and UDP"| ugs
+    app -->|"profile and match results<br/>HTTPS, REST"| backend
+    backend -.->|"match statistics, future<br/>HTTPS"| llm
+    classDef planned stroke-dasharray: 4 3
+    classDef future stroke-dasharray: 10 5
+    class backend planned
+    class llm future

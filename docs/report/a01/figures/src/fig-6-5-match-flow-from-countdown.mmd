@@ -1,0 +1,25 @@
+flowchart TD
+  A["Countdown 3-2-1 (aim only)"] --> B["FIGHT! 0.5 s spawn protection"]
+  B --> C["Playing"]
+  C -->|"MENU or Back"| D["Pause menu (SCR-11)"]
+  D --> D1{"Only human in the match?"}
+  D1 -- "yes (Practice)" --> D2["Game frozen, note: game paused"]
+  D1 -- no --> D3["Match keeps running behind the menu"]
+  D2 -->|RESUME| C
+  D3 -->|RESUME| C
+  D -->|LEAVE| Z["Title (Practice) or lobby"]
+  C -->|"Quick Match: ship destroyed"| E["RESPAWNING, back after 3 s"]
+  E --> C
+  C -->|"Classic: hull destroyed"| F["Pilot ejected, rebuilds after 4 s unless shot"]
+  F --> C
+  F -->|"pilot shot"| F2["ELIMINATED, then SPECTATING until the round ends"]
+  C -->|"another player leaves"| G["Toast 4 s: <name> left the match"]
+  G --> C
+  C -->|"host lost (≤ 5 s, NFR-04)"| H["HOST LEFT panel (SCR-13): Back to the lobby in 6..."]
+  H -->|"BACK TO LOBBY or 6 s"| L["Lobby (SCR-02)"]
+  C -->|"time up / round won / target score"| R["Result (SCR-12)"]
+  R --> R0["Record saved on the phone; upload queued (FR-25)"]
+  R -->|"host: PLAY AGAIN / NEXT ROUND"| A
+  R -->|"client: READY"| R2["You are ready. Waiting for the host..."]
+  R2 --> A
+  R -->|LEAVE| Z

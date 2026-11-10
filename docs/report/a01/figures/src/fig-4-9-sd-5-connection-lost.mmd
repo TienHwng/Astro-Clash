@@ -1,0 +1,26 @@
+sequenceDiagram
+    autonumber
+    participant H as Host app
+    participant T as Client: UnityTransport
+    participant N as Client: NetworkManager
+    participant HUD as Client: MatchHud
+    participant X as Client: GameSessionManager, LobbyManager, SessionExit
+    actor C as Client player
+    Note over H: The host loses Wi-Fi, quits, or stays in the background (NFR-22)
+    loop heartbeat after 500 ms of silence
+        T--xH: no answer
+    end
+    Note over T: Disconnect timeout: 30 s in today's scenes, 5 s after O-12 (FR-24, NFR-04)
+    T->>N: transport disconnect
+    N->>HUD: OnClientDisconnectCallback(LocalClientId), DisconnectReason
+    HUD->>C: HOST LEFT panel with the reason and Back to the lobby in 6
+    loop every frame, unscaled time
+        HUD->>C: countdown text
+    end
+    HUD->>X: after 6 s or BACK: QuitGame, LeaveLobby
+    X->>X: SessionExit.Leave: NetworkManager.Shutdown, load LobbyScene
+    X-->>C: lobby screen, no crash (AC-24.2)
+    alt another player leaves instead, the link to the host is fine
+        N->>HUD: OnClientDisconnectCallback(that client's ID)
+        HUD->>C: toast with the player's name for 4 s, the match goes on (AC-24.3)
+    end

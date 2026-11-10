@@ -1,0 +1,39 @@
+\clearpage
+\section*{Executive Summary}
+\markboth{Executive Summary}{}
+\addcontentsline{toc}{section}{Executive Summary}
+
+\textbf{Astro Clash} is a 2D pixel-art space-shooter for Android phones in which every shot pushes the ship backwards, so shooting is also how players move and dodge. Two to eight ships fight in short matches under two rule sets, \emph{Quick Match} (timed, most kills wins) and \emph{Classic} (rounds, a destroyed ship ejects a pilot, first to five points), over three connection methods: Offline against AI bots, LAN on the same Wi-Fi, and Online through a room code (Unity Lobby and Relay). The game integrates AI through bots driven by a finite state machine at three difficulty levels, and is designed to keep profiles and match history on a Supabase backend with an offline-first upload queue (planned for A02).
+
+This document is the specification against which the product (A02) will be accepted. It is organised so that each chapter answers exactly one criterion of the CO3043 rubric:
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.1\linewidth}>{\raggedright\arraybackslash}p{0.46\linewidth}@{}}
+\caption*{Where each rubric criterion is answered} \\
+\toprule
+\textbf{Chapter} & \textbf{Criterion} & \textbf{Main content} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\ref{ch:1} Problem Analysis and Requirements Elicitation & 1.1 & Problem statement with checkable claims and hypotheses, stakeholders, personas, survey and interview method (results in Appendices E and F), competitor analysis, SWOT, USP \\
+\ref{ch:2} Functional Requirements & 1.2 & Use case diagram and 18 use case specifications, 33 functional requirements (29 Must, 3 Should, 1 Could), 33 user stories with 132 acceptance criteria, MoSCoW and Impact/Effort \\
+\ref{ch:3} Non-Functional Requirements and Mobile Constraints & 1.3 & 22 measurable NFRs with their sources, methods and reference devices, ISO/IEC 25010 coverage, permissions, OWASP MASVS security, Data safety, offline and network behaviour \\
+\ref{ch:4} System Architecture & 1.4 & C4 context, container and component views, host-authoritative network model, three layers mapped to the code, six sequence and three state diagrams, technology choices with the options rejected, security architecture \\
+\ref{ch:5} Data and API Design & 1.5 & ERD, local storage and sync, REST API contract with error codes, in-game network messages \\
+\ref{ch:6} UI/UX and Mockups & 1.6 & Information architecture and user flows with error branches, design tokens taken from the code, specifications of all 19 screens with their loading, empty and error states, Material/HIG mapping, mockup and prototype plan, usability test plan, accessibility checklist with computed contrast and colour-blind checks \\
+\ref{ch:7} Traceability and Document Quality & 1.7 & Requirement $\rightarrow$ use case $\rightarrow$ screen $\rightarrow$ component $\rightarrow$ interface matrix, NFR $\rightarrow$ component $\rightarrow$ test matrix, consistency check, glossary, work committed before A02 \\
+\end{longtable}
+
+Identifiers are used consistently across chapters: FR (functional requirement), NFR, UC (use case), US and AC (user story and acceptance criterion), SCR (screen), CMP (architecture component), API (interface), AI (AI feature).
+
+\textbf{The problem in one sentence.} Students who want a quick player-versus-player match with friends have no mobile game that puts every friend on their own phone in a match within a minute, with no account, over the same Wi-Fi, online with a code or alone against bots with no network, and that fits a 2--5-minute break (section 1.2).
+
+\textbf{Evidence.} The problem statement is split into six checkable claims and eight hypotheses whose pass marks were fixed before any survey answer was read (section 1.2). Elicitation combines an online survey, five interviews with a moderated playtest, and an analysis of three competitors (Astro Party, Mini Militia, Brawl Stars) from their store pages, store reviews and timed play sessions, ending in a SWOT and a unique selling proposition (chapter 1). The competitor desk research is complete; the survey, the interviews and the timed sessions run from 2026-11-03 to 2026-11-06, and their results will be reported in sections 1.5, 1.6 and 1.8 and Appendices E and F.
+
+\teamtodo{write the number of survey respondents and the main survey finding into the sentence above, for example ``an online survey of 34 students'' (task COL-02, Huy; the target is at least 30).}
+
+\textbf{Scope of the first release.} The MVP is exactly the 29 Must requirements: three connection methods, two rule sets, bots driven by a six-state finite state machine at three levels, an offline-first match history on the backend, the player's control over their online data, settings and a tutorial. The Should items (leaderboard, ricochet bullets, a level per bot) follow after feedback; the AI Coach (LLM) and a machine-learning bot are future directions (section 2.6).
+
+\textbf{State of the code.} On 2026-11-04, 21 of the 29 Musts run on the team's \texttt{dev} branch. The other 8 (backend sign-in and sync, match history, data deletion, the bot state machine, bot parameters in ScriptableObjects, Practice setup with no network, and the 5-second connection-loss timeout), together with every gap found while writing chapters 3--6, are listed as 27 work items, each with its acceptance check, in section 7.4.
+
+\textbf{Quality of the specification.} Each of the 33 functional requirements is traced from its source in chapter 1 to its use case, acceptance criteria, screens, components and interfaces, and each of the 22 non-functional requirements to its components and test method, with no empty link (section 7.1). A cross-chapter check and a mock grading against the CO3043 rubric found 32 inconsistencies, each fixed in its source chapter (section 7.2). Two design proposals, O-16 (touch targets) and O-17 (colour-blind-safe ship tints), are still open and are marked where they apply.

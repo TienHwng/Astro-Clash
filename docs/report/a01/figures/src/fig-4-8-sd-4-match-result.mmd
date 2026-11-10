@@ -1,0 +1,36 @@
+sequenceDiagram
+    autonumber
+    participant HM as Host: MatchManager
+    participant MM as This phone: MatchManager and MatchHud
+    participant MS as MatchStats
+    participant HS as MatchHistoryStore (Planned)
+    participant AC as ApiClient (Planned)
+    participant SA as Supabase Auth
+    participant API as Backend REST API
+    HM->>MM: MatchState with the match ID the host created at the start (API-20, decision O-15)
+    HM->>MM: MatchState, phase Ended
+    MS-->>HS: local player's result: mode, score, kills, deaths, shots, hits, favourite item
+    HS->>HS: append the record (match ID, sync state pending) to match-history.json before any upload
+    HS->>AC: Flush() after a match, at launch, and when the network comes back
+    alt no network
+        AC-->>HS: keep the record pending, try again later
+    else network available
+        opt no session yet
+            AC->>SA: anonymous sign-in (API-01)
+            SA-->>AC: session, kept in app-private storage
+        end
+        AC->>API: POST rpc/submit_match_result (API-04): match ID, result, bearer token, 10 s timeout
+        alt 200 stored, or 409 already stored
+            API-->>AC: stored
+            AC->>HS: mark the record synced
+        else 401
+            API-->>AC: access token expired
+            AC->>SA: refresh the session (API-10), then retry once
+        else 429, 5xx or timeout
+            API-->>AC: try later
+            AC->>HS: keep it pending, retry with a growing delay
+        else 400 or 403
+            API-->>AC: record rejected
+            AC->>HS: mark it rejected: kept in local history as not synced, never retried
+        end
+    end

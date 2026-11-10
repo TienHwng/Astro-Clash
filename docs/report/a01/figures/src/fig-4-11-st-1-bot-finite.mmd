@@ -1,0 +1,22 @@
+stateDiagram-v2
+    [*] --> Play: spawned, first shot after 0.8 to 1.6 s
+    state Play {
+        [*] --> Roam
+        Roam --> Chase: enemy visible beyond engage range
+        Roam --> Attack: enemy visible within engage range
+        Roam --> Collect: power-up closer than any enemy, hand empty
+        Chase --> Attack: within engage range with line of sight
+        Chase --> Roam: target no longer visible
+        Attack --> Chase: target beyond engage range
+        Attack --> Roam: target destroyed or hidden
+        Collect --> Roam: picked up or taken by another ship
+        Collect --> Attack: enemy within engage range with line of sight
+        Roam --> Reload: ammo 0
+        Chase --> Reload: ammo 0
+        Attack --> Reload: ammo 0
+        Reload --> Roam: ammo back to 2
+    }
+    Play --> Evade: bullet predicted to hit within 0.5 s and the level's dodge roll passes
+    Evade --> Play: no hit predicted, states re-checked by priority
+    Play --> [*]: ship destroyed or pilot killed
+    Evade --> [*]: ship destroyed or pilot killed

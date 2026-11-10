@@ -1,0 +1,59 @@
+flowchart TB
+    subgraph P["Presentation: what the player sees and touches"]
+        direction LR
+        c01["CMP-01 Pixel UI kit"]
+        c02["CMP-02 Menu screens"]
+        c03["CMP-03 Lobby UI"]
+        c04["CMP-04 Match HUD"]
+        c05["CMP-05 Touch controls"]
+        c06["CMP-06 Localization"]
+        c07["CMP-07 Game feel"]
+    end
+    subgraph D["Domain: game rules, decided on the host"]
+        direction LR
+        c08["CMP-08 Match manager, rules"]
+        c09["CMP-09 Rematch votes"]
+        c10["CMP-10 Match statistics"]
+        c11["CMP-11 Ship control"]
+        c12["CMP-12 Health, pilot"]
+        c13["CMP-13 Power-ups"]
+        c14["CMP-14 Projectiles"]
+        c15["CMP-15 Bot AI, Partial"]
+        c16["CMP-16 Maps, arena"]
+    end
+    subgraph DA["Data: storage, network session, services"]
+        direction LR
+        c17["CMP-17 Settings, profile"]
+        c18["CMP-18 Balance data, Partial"]
+        c19["CMP-19 Network session"]
+        c20["CMP-20 Lobby, Relay client"]
+        c21["CMP-21 Ship network state"]
+        c22["CMP-22 Backend API client"]
+        c23["CMP-23 History, sync queue"]
+    end
+    subgraph X["External containers"]
+        direction LR
+        c24["CMP-24 Unity Gaming Services"]
+        c25["CMP-25 Supabase backend"]
+        c26["CMP-26 LLM, future"]
+    end
+    P -->|"calls; subscribes to events"| D
+    P -->|"plain data: settings, room list"| DA
+    D -->|"reads balance data, sends network state"| DA
+    DA -->|"HTTPS, UDP"| X
+    c05 -->|"aim, fire, dash"| c11
+    c04 -->|"reads MatchSnapshot"| c08
+    c15 -->|"same calls as a player"| c11
+    c11 -->|"ServerRpc, NetworkVariables"| c21
+    c08 -->|"MatchState message"| c19
+    c21 --> c19
+    c03 -->|"room list, join, start"| c20
+    c10 -->|"finished match"| c23
+    c23 --> c22
+    c22 -->|"HTTPS"| c25
+    c20 -->|"Lobby, Relay"| c24
+    c25 -.-> c26
+    classDef planned stroke-dasharray: 4 3
+    classDef future stroke-dasharray: 10 5
+    class c22,c23,c25 planned
+    class c26 future

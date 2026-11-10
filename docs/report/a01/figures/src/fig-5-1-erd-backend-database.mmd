@@ -1,0 +1,57 @@
+erDiagram
+    AUTH_USERS ||--|| PROFILES : "owns"
+    SHIP_SKINS ||--o{ PROFILES : "chosen by"
+    PROFILES ||--o{ MATCH_PARTICIPANTS : "plays as"
+    MATCHES ||--|{ MATCH_PARTICIPANTS : "has"
+    SHIP_SKINS ||--o{ MATCH_PARTICIPANTS : "flown in"
+    PROFILES |o--o{ MATCHES : "first uploaded"
+    AUTH_USERS {
+        uuid id PK "Supabase Auth user, anonymous"
+        boolean is_anonymous
+        timestamptz created_at
+    }
+    PROFILES {
+        uuid id PK, FK "= AUTH_USERS.id"
+        text unity_player_id "Unity Authentication ID, nullable"
+        text pilot_name "1 to 20 characters"
+        smallint skin_index FK "default 5"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    SHIP_SKINS {
+        smallint id PK "0 to 5"
+        text name
+        char tint_hex
+    }
+    MATCHES {
+        uuid id PK "chosen by the host, O-15"
+        smallint mode "0 Quick Match, 1 Classic"
+        smallint connection "0 Practice, 1 LAN, 2 Online"
+        text map_scene "first map"
+        timestamptz started_at
+        smallint duration_s
+        smallint rounds
+        smallint ship_count "players and bots"
+        smallint human_count
+        smallint bot_level "null when no bots"
+        uuid created_by FK "nullable"
+        timestamptz created_at
+    }
+    MATCH_PARTICIPANTS {
+        uuid match_id PK, FK
+        uuid player_id PK, FK
+        text pilot_name "name at match time"
+        smallint skin_index FK
+        text result "win, loss, draw"
+        smallint place
+        smallint score
+        smallint kills
+        smallint deaths
+        smallint shots
+        smallint hits
+        smallint items_used
+        smallint favourite_item "PowerUpType, nullable"
+        text title
+        timestamptz finished_at
+        timestamptz uploaded_at
+    }

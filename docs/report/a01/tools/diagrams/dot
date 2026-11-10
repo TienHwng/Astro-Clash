@@ -1,0 +1,3 @@
+#!/bin/bash
+# Stand-in for Graphviz's `dot` that PlantUML calls; runs dot.mjs (WebAssembly Graphviz) with Node.
+exec node "$(cd "$(dirname "$0")" && pwd)/dot.mjs" "$@"

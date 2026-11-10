@@ -1,0 +1,40 @@
+flowchart TB
+    player(["Player [Person]"])
+    subgraph phone["Player's phone"]
+        app["Astro Clash app<br/>[Container: Unity 6, C#, IL2CPP, Android ARM64]<br/>UI, game rules, bots, network session"]
+        local[("Local storage<br/>[Container: PlayerPrefs and a JSON file]<br/>settings, profile, match history, upload queue")]
+    end
+    subgraph hostphone["Host's phone: LAN, Online, or the same phone in Practice"]
+        hostapp["Astro Clash app as host<br/>[Container: the same build, NGO host]<br/>authoritative simulation, bots"]
+    end
+    subgraph ugs["Unity Gaming Services [External]"]
+        auth["Authentication<br/>anonymous player ID"]
+        lobby["Lobby<br/>rooms and room data"]
+        relay["Relay<br/>forwards game packets"]
+    end
+    subgraph supa["Backend on Supabase [Planned]"]
+        sauth["Supabase Auth<br/>anonymous sessions"]
+        rest["REST API<br/>[PostgREST]"]
+        db[("Postgres database<br/>Row Level Security")]
+        fn["Edge Function<br/>coach endpoint, future"]
+    end
+    llm["LLM provider [External, future AI-04]"]
+    player --> app
+    app --- local
+    app -->|"LAN room finder: UDP probe to port 47777"| hostapp
+    app -->|"LAN: UDP to IP:7777"| hostapp
+    app -->|"HTTPS"| auth
+    app -->|"HTTPS, poll every 1.1 s"| lobby
+    hostapp -->|"HTTPS, heartbeat every 15 s"| lobby
+    app -->|"UDP, DTLS planned"| relay
+    relay -->|"UDP, DTLS planned"| hostapp
+    app -->|"HTTPS, Planned"| sauth
+    app -->|"HTTPS, Planned"| rest
+    rest --> db
+    sauth --> db
+    app -.->|"HTTPS, future"| fn
+    fn -.->|"HTTPS, API key kept here"| llm
+    classDef planned stroke-dasharray: 4 3
+    classDef future stroke-dasharray: 10 5
+    class sauth,rest,db planned
+    class fn,llm future

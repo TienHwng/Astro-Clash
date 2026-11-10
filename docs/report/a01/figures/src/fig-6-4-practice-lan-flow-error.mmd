@@ -1,0 +1,21 @@
+flowchart TD
+  T["Title (SCR-01)"] -->|PRACTICE| P["Practice setup (SCR-05): mode, length, bots 1-7, level"]
+  P -->|START| P1{"Local host started?"}
+  P1 -- yes --> G["Launch screen: PRACTICE + tip (SCR-09)"]
+  P1 -- no --> P2["Title status: Could not start practice. Try again in a moment."]
+  L["Lobby (SCR-02)"] -->|"LAN PLAY (SAME WI-FI)"| N["LAN dialog (SCR-06): rooms found on this Wi-Fi, HOST A ROOM, address"]
+  N -->|HOST A ROOM| H1{"Port 7777 free?"}
+  H1 -- no --> H2["In dialog: Could not host. Is the port already in use?"]
+  H1 -- yes --> R["LAN room (SCR-19), host: Waiting for players to join..."]
+  R -->|"a player or a bot is in: START"| G2["Room title LAUNCHING..., screen fades"]
+  N -->|"JOIN on a listed room"| J1["LAN room (SCR-19), guest: Connecting to the host..."]
+  N -->|"JOIN by address"| J0{"Full IPv4 address?"}
+  J0 -- no --> J5["In dialog: Type the host's full address, shown in its LAN room."]
+  J0 -- yes --> J1
+  J1 --> J2{"Host reached within 15 s?"}
+  J2 -- no --> J3["Dialog again: Could not reach the host. Check the IP and that both devices are on the same Wi-Fi."]
+  J2 -- yes --> W["Waiting for the host to start..."]
+  W -->|host leaves| J4["Dialog again: The host closed the room."]
+  W -->|host starts| M["Match (SCR-10)"]
+  G --> M
+  G2 --> M
