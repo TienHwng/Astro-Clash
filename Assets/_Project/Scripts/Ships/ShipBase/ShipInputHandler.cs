@@ -66,7 +66,7 @@ public class ShipInputHandler : NetworkBehaviour {
 	private ShipNetwork self;
 
 	public void Tick() {
-		// The on-screen joystick and FIRE button are used on every platform; WASD drives the joystick on PC.
+		// The on-screen controls are the game's controls. In the Unity Editor the keyboard also works, for testing.
 		bool useTouchControls = MobileControls.IsActive;
 
 		if (useTouchControls) {
@@ -90,16 +90,22 @@ public class ShipInputHandler : NetworkBehaviour {
 		}
 
 		if (useTouchControls) {
+			ShootPressed = MobileControls.ConsumeFire();
+			DashPressed = MobileControls.ConsumeDashPressed();
+			DashReleased = MobileControls.ConsumeDashReleased();
+			TriggerPowerUpPressed = MobileControls.ConsumePowerUp();
+#if UNITY_EDITOR
+			// Editor-only test keys: Enter fires, Space dashes, Q or ' uses the item.
 			Keyboard keyboard = Keyboard.current;
-			ShootPressed = MobileControls.ConsumeFire() || (keyboard != null && keyboard.enterKey.wasPressedThisFrame);
-			DashPressed = MobileControls.ConsumeDashPressed() || dashAction.WasPressedThisFrame()
-				|| (keyboard != null && keyboard.spaceKey.wasPressedThisFrame);
-			DashReleased = MobileControls.ConsumeDashReleased() || dashAction.WasReleasedThisFrame()
-				|| (keyboard != null && keyboard.spaceKey.wasReleasedThisFrame);
-			TriggerPowerUpPressed = MobileControls.ConsumePowerUp() || triggerPowerUpAction.WasPressedThisFrame()
-				|| (keyboard != null && keyboard.quoteKey.wasPressedThisFrame);
+			if (keyboard != null) {
+				ShootPressed |= keyboard.enterKey.wasPressedThisFrame;
+				DashPressed |= keyboard.spaceKey.wasPressedThisFrame || dashAction.WasPressedThisFrame();
+				DashReleased |= keyboard.spaceKey.wasReleasedThisFrame || dashAction.WasReleasedThisFrame();
+				TriggerPowerUpPressed |= keyboard.quoteKey.wasPressedThisFrame || triggerPowerUpAction.WasPressedThisFrame();
+			}
+#endif
 
-			// A flick of DASH dashes that way; a tap (or Space) dashes the way the ship faces.
+			// DASH dragged that way dashes that way; a tap dashes the way the ship faces.
 			if (DashPressed) {
 				Vector2 dashWay = MobileControls.ConsumeDashAim(out Vector2 aim) ? aim : (Vector2)transform.up;
 				DashPivot = (Vector2)transform.position + dashWay * JoystickDashRadius;

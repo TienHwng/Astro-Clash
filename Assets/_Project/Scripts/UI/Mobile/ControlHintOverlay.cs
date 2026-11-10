@@ -62,11 +62,13 @@ public class ControlHintOverlay : MonoBehaviour {
 	}
 
 	// `parent` must be the rect the controls live in (the safe area), so the boxes line up with them.
-	public static void Attach(GameObject host, RectTransform parent, Target[] targets) {
+	// `onClosed` runs when the guide is closed (Settings uses it to come back).
+	public static void Attach(GameObject host, RectTransform parent, Target[] targets, System.Action onClosed = null) {
 		if (AlreadyShown) return;
 		ControlHintOverlay hints = host.AddComponent<ControlHintOverlay>();
 		hints.root = parent;
 		hints.targets = targets;
+		hints.closed = onClosed;
 	}
 
 	public static void AttachPreview(GameObject host, RectTransform parent, Target[] targets, System.Action onClosed) {
@@ -93,7 +95,10 @@ public class ControlHintOverlay : MonoBehaviour {
 		if (LayoutKey() != appliedLayout) Layout();
 
 		float open = Time.unscaledTime - openedAt;
-		bool pressed = open > IgnoreInputSeconds && Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame;
+		bool pressed = false;
+#if UNITY_EDITOR
+		pressed = open > IgnoreInputSeconds && Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame; // test key
+#endif
 		if (pressed || open > AutoCloseSeconds) Close();
 	}
 

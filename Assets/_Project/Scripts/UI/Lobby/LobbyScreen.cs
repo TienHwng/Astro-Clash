@@ -55,6 +55,14 @@ public class LobbyScreen : MonoBehaviour {
 	private GameObject roomView;
 	private RectTransform lobbyRows;
 	private TextMeshProUGUI emptyText;
+
+	// Online play needs Unity Services. If they are not up after OnlineWaitSeconds (or failed), the list says so,
+	// greys out the online buttons and offers what still works: LAN PLAY, PRACTICE, and RETRY.
+	private const float OnlineWaitSeconds = 10f;
+	private float onlineWaitStartedAt;
+	private GameObject offlineActions;
+	private PixelButton[] onlineButtons;
+	private bool offlineShown;
 	private TMP_InputField codeInput;
 
 	private TextMeshProUGUI roomName;
@@ -86,23 +94,25 @@ public class LobbyScreen : MonoBehaviour {
 	private static readonly (string en, string vi)[] LoadingTips = {
 		("Shoot behind you to fly forward. Every shot is also your engine.", "Bắn ra sau để bay tới. Mỗi phát bắn cũng là động cơ của bạn."),
 		("Shoot at a wall just before you hit it to brake.", "Bắn vào tường ngay trước khi đâm để hãm lại."),
-		("The pips over FIRE show your bullets. Wait for them to refill before a big fight.", "Các chấm trên nút BẮN là số đạn. Chờ nạp đầy trước khi lao vào đánh."),
-		("Drag DASH to aim, let go to dash. Ram an enemy to hurt it, then hit Shockwave up close.", "Kéo LƯỚT để ngắm, thả để lướt. Lao trúng địch sẽ gây sát thương, rồi dùng Sóng xung kích ở cự ly gần."),
+		("The pips over FIRE show your bullets. Wait for them to refill before a big fight.", "Các chấm trên nút BẮN là số đạn còn lại. Chờ nạp đầy rồi hẵng lao vào giao chiến."),
+		("Drag DASH to aim, let go to dash. Ram an enemy to hurt it, then hit Shockwave up close.", "Kéo nút LƯỚT để ngắm, thả tay để lướt. Lướt trúng đối thủ sẽ gây sát thương; áp sát rồi tung Sóng xung kích."),
 		("A hit while dashing stops the dash, so dash when the enemy has just fired.", "Bị trúng khi đang lướt sẽ mất cú lướt, nên hãy lướt ngay sau khi địch vừa bắn."),
-		("Missiles turn slowly. Turn hard or get behind them.", "Tên lửa rẽ chậm. Rẽ gắt hoặc vòng ra sau nó."),
+		("Missiles turn slowly. Turn hard or get behind them.", "Tên lửa rẽ chậm. Hãy bẻ lái gắt hoặc vòng ra sau nó."),
 		("A shield blocks one hit of anything, even a laser.", "Khiên chặn được một đòn bất kỳ, kể cả laser."),
 		("The pips under a name show that pilot's health.", "Các chấm dưới tên cho biết máu của phi công đó."),
 		("Red arrows at the screen edge point to the nearest enemy.", "Mũi tên đỏ ở mép màn hình chỉ về kẻ địch gần nhất."),
-		("In Classic, a destroyed ship ejects its pilot. Finish the pilot to score!", "Ở chế độ Cổ điển, tàu bị phá thì phi công bật ra. Hạ phi công mới được điểm!"),
+		("In Classic, a destroyed ship ejects its pilot. Finish the pilot to score!", "Ở chế độ Cổ điển, tàu bị phá thì phi công văng ra. Hạ phi công mới được điểm!"),
 		("Left-handed? Swap the controls in Settings > HAND.", "Thuận tay trái? Đổi bên các nút trong Cài đặt > TAY."),
 	};
 	private float launchStartedAt;
 
 	private GameObject lanDialog;
 	private TMP_InputField lanIp;
-	private TMP_InputField lanPort;
+	private RectTransform lanRoomRows;
+	private TextMeshProUGUI lanRoomsEmpty;
+	private int lanShownVersion = -1;
+	private bool lanScanning;
 	private TextMeshProUGUI lanStatus;
-	private bool lanConnecting;
 
 	private List<Lobby> lastLobbies = new List<Lobby>();
 
@@ -125,6 +135,28 @@ public class LobbyScreen : MonoBehaviour {
 			lanDialog.SetActive(false);
 		});
 		BackButton.Register(this, SortingOrder, () => !MainMenu.IsOpen && !launchOverlay.activeSelf, Back);
+		onlineWaitStartedAt = Time.unscaledTime;
+	}
+
+	private bool OnlineUnavailable => !LobbyManager.ServicesReady
+		&& (NetworkBootstrap.State == NetworkBootstrap.OnlineState.Failed || Time.unscaledTime - onlineWaitStartedAt > OnlineWaitSeconds);
+
+	private void RefreshOnlineState() {
+		bool offline = OnlineUnavailable;
+		if (browseView.activeSelf && lastLobbies.Count == 0) {
+			emptyText.text = Loc.T(offline ? "Online play is not available right now. LAN PLAY and PRACTICE still work."
+				: LobbyManager.ServicesReady ? "No open lobbies yet. Create one!" : "Connecting to online services...");
+		}
+		offlineActions.SetActive(offline && browseView.activeSelf);
+		if (offline == offlineShown) return;
+		offlineShown = offline;
+		foreach (PixelButton button in onlineButtons) button.SetInteractable(!offline);
+	}
+
+	private void RetryOnline() {
+		onlineWaitStartedAt = Time.unscaledTime;
+		NetworkBootstrap.Retry();
+		ShowStatus("Connecting to online services...");
 	}
 
 	private void Start() {
@@ -163,7 +195,6 @@ public class LobbyScreen : MonoBehaviour {
 		}
 		if (PlayerProfile.Instance != null) PlayerProfile.Instance.OnPlayerNameChanged -= HandleNameChanged;
 		ShipSkinMenu.SelectionChanged -= RefreshLoadout;
-		if (NetworkManager.Singleton != null) NetworkManager.Singleton.OnClientDisconnectCallback -= HandleLanDisconnect;
 	}
 
 	private void Update() {
@@ -173,15 +204,12 @@ public class LobbyScreen : MonoBehaviour {
 		}
 
 		if (statusText.gameObject.activeSelf && Time.unscaledTime >= statusHideAt) statusText.gameObject.SetActive(false);
+		UpdateLanFinder();
 
-		if (browseView.activeSelf && lastLobbies.Count == 0) {
-			emptyText.text = Loc.T(LobbyManager.ServicesReady ? "No open lobbies yet. Create one!" : "Connecting to online services...");
-		}
+		RefreshOnlineState();
 
 		if (launchOverlay.activeSelf && Time.unscaledTime - launchStartedAt > LaunchTimeoutSeconds) {
 			launchOverlay.SetActive(false);
-			if (lanConnecting && NetworkManager.Singleton != null) NetworkManager.Singleton.Shutdown();
-			lanConnecting = false;
 			ShowStatus("The game did not start. Check your connection and try again.");
 		}
 	}
@@ -365,7 +393,22 @@ public class LobbyScreen : MonoBehaviour {
 		lan.Rect.pivot = new Vector2(0.5f, 0f);
 
 		emptyText = PixelUI.Label(view, string.Empty, 30f, PixelUI.Muted, TextAlignmentOptions.Center);
-		PixelUI.Place(emptyText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(900f, 60f));
+		PixelUI.Place(emptyText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(1000f, 90f));
+
+		// Offline: what still works, right under the message.
+		RectTransform actions = PixelUI.NewRect(view, "OfflineActions");
+		PixelUI.Place(actions, new Vector2(0.5f, 0.5f), new Vector2(0f, -50f), new Vector2(640f, 84f));
+		actions.pivot = new Vector2(0.5f, 0.5f);
+		PixelButton practice = PixelUI.Button(actions, "PRACTICE", new Vector2(300f, 84f), PixelUI.Orange, () => OpenPracticeSetup(), 5f);
+		PixelUI.Place(practice.Rect, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(300f, 84f));
+		practice.Rect.pivot = new Vector2(0f, 0.5f);
+		PixelButton retry = PixelUI.Button(actions, "RETRY", new Vector2(300f, 84f), PixelUI.Blue, RetryOnline, 5f);
+		PixelUI.Place(retry.Rect, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(300f, 84f));
+		retry.Rect.pivot = new Vector2(1f, 0.5f);
+		offlineActions = actions.gameObject;
+		offlineActions.SetActive(false);
+
+		onlineButtons = new[] { create, refresh, joinCode, quick };
 		return view.gameObject;
 	}
 
@@ -488,40 +531,41 @@ public class LobbyScreen : MonoBehaviour {
 		PixelUI.Fill(dialog, "Dim", PixelUI.Dim);
 		lanDialog = dialog.gameObject;
 
-		RectTransform window = PixelUI.Window(dialog, "LanWindow", "LAN PLAY", new Vector2(980f, 830f), PixelUI.Cyan);
+		RectTransform window = PixelUI.Window(dialog, "LanWindow", "LAN PLAY", new Vector2(1100f, 960f), PixelUI.Cyan);
 
-		Image ipLabel = PixelUI.PixelText(window, "HOST IP", 4f, PixelUI.Text);
-		PixelUI.Place(ipLabel.rectTransform, new Vector2(0f, 1f), new Vector2(60f, -150f), ipLabel.rectTransform.sizeDelta);
-		lanIp = PixelUI.InputField(window, new Vector2(560f, 80f), "192.168.1.10", PlayerPrefs.GetString(GameMenu.LastIpKey, "127.0.0.1"), 64);
-		PixelUI.Place((RectTransform)lanIp.transform, new Vector2(1f, 1f), new Vector2(-60f, -130f), new Vector2(560f, 80f));
-
-		Image portLabel = PixelUI.PixelText(window, "PORT", 4f, PixelUI.Text);
-		PixelUI.Place(portLabel.rectTransform, new Vector2(0f, 1f), new Vector2(60f, -260f), portLabel.rectTransform.sizeDelta);
-		lanPort = PixelUI.InputField(window, new Vector2(560f, 80f), GameMenu.DefaultPort.ToString(),
-			PlayerPrefs.GetInt(GameMenu.LastPortKey, GameMenu.DefaultPort).ToString(), 5);
-		lanPort.contentType = TMP_InputField.ContentType.IntegerNumber;
-		PixelUI.Place((RectTransform)lanPort.transform, new Vector2(1f, 1f), new Vector2(-60f, -240f), new Vector2(560f, 80f));
+		// Rooms hosted on the same Wi-Fi, found automatically (LanDiscovery): tap JOIN, no address to type.
+		Image roomsLabel = PixelUI.PixelText(window, "ROOMS ON THIS WI-FI", 4f, PixelUI.Text);
+		PixelUI.Place(roomsLabel.rectTransform, new Vector2(0f, 1f), new Vector2(60f, -128f), roomsLabel.rectTransform.sizeDelta);
+		Image roomsBox = PixelUI.Frame(window, "LanRooms", PixelUI.Edge, PixelUI.Border);
+		PixelUI.Place(roomsBox.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(980f, 300f));
+		lanRoomRows = roomsBox.rectTransform;
+		lanRoomsEmpty = PixelUI.Label(roomsBox.rectTransform, "Looking for rooms... Ask a friend on the same Wi-Fi to press HOST.", 26f, PixelUI.Muted,
+			TextAlignmentOptions.Center);
+		PixelUI.Stretch(lanRoomsEmpty.rectTransform, 30f);
 
 		// Match options only matter for the host; a player who joins plays in the host's match.
 		Image matchLabel = PixelUI.PixelText(window, "MATCH", 4f, PixelUI.Text);
-		PixelUI.Place(matchLabel.rectTransform, new Vector2(0f, 1f), new Vector2(60f, -370f), matchLabel.rectTransform.sizeDelta);
+		PixelUI.Place(matchLabel.rectTransform, new Vector2(0f, 1f), new Vector2(60f, -505f), matchLabel.rectTransform.sizeDelta);
 		lanSummary = PixelUI.Label(window, string.Empty, 28f, PixelUI.Cyan, TextAlignmentOptions.Left);
-		PixelUI.Place(lanSummary.rectTransform, new Vector2(0f, 1f), new Vector2(220f, -362f), new Vector2(460f, 44f));
-		PixelButton change = PixelUI.Button(window, "CHANGE", new Vector2(220f, 80f), PixelUI.Purple, OpenLanSettings, 4f);
-		PixelUI.Place(change.Rect, new Vector2(1f, 1f), new Vector2(-60f, -350f), new Vector2(220f, 80f));
+		PixelUI.Place(lanSummary.rectTransform, new Vector2(0f, 1f), new Vector2(220f, -497f), new Vector2(560f, 44f));
+		PixelButton change = PixelUI.Button(window, "CHANGE", new Vector2(220f, 76f), PixelUI.Purple, OpenLanSettings, 4f);
+		PixelUI.Place(change.Rect, new Vector2(1f, 1f), new Vector2(-60f, -487f), new Vector2(220f, 76f));
 		RefreshLanSummary();
 
-		TextMeshProUGUI myIp = PixelUI.Label(window, Loc.F("This device: {0}  -  the host plays the map picked on the left", GameMenu.LocalIpAddress()),
-			26f, PixelUI.Muted, TextAlignmentOptions.Center);
-		PixelUI.Place(myIp.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -455f), new Vector2(900f, 40f));
+		PixelButton host = PixelUI.Button(window, "HOST A ROOM", new Vector2(560f, 100f), PixelUI.Green, HostLan, 6f);
+		PixelUI.Place(host.Rect, new Vector2(0.5f, 1f), new Vector2(0f, -585f), new Vector2(560f, 100f));
+		host.Rect.pivot = new Vector2(0.5f, 1f);
 
-		PixelButton host = PixelUI.Button(window, "HOST", new Vector2(380f, 100f), PixelUI.Green, HostLan, 6f);
-		PixelUI.Place(host.Rect, new Vector2(0.5f, 1f), new Vector2(-210f, -520f), new Vector2(380f, 100f));
-		PixelButton join = PixelUI.Button(window, "JOIN", new Vector2(380f, 100f), PixelUI.Blue, JoinLan, 6f);
-		PixelUI.Place(join.Rect, new Vector2(0.5f, 1f), new Vector2(210f, -520f), new Vector2(380f, 100f));
+		// Fallback when a network blocks the finder (some guest or school Wi-Fi): join by address.
+		Image byIp = PixelUI.PixelText(window, "OR BY ADDRESS", 3f, PixelUI.Muted);
+		PixelUI.Place(byIp.rectTransform, new Vector2(0f, 1f), new Vector2(60f, -735f), byIp.rectTransform.sizeDelta);
+		lanIp = PixelUI.InputField(window, new Vector2(420f, 70f), "192.168.1.10", string.Empty, 64);
+		PixelUI.Place((RectTransform)lanIp.transform, new Vector2(1f, 1f), new Vector2(-260f, -715f), new Vector2(420f, 70f));
+		PixelButton join = PixelUI.Button(window, "JOIN", new Vector2(180f, 70f), PixelUI.Blue, JoinLan, 4f);
+		PixelUI.Place(join.Rect, new Vector2(1f, 1f), new Vector2(-60f, -715f), new Vector2(180f, 70f));
 
-		lanStatus = PixelUI.Label(window, string.Empty, 28f, PixelUI.Yellow, TextAlignmentOptions.Center);
-		PixelUI.Place(lanStatus.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -632f), new Vector2(880f, 40f));
+		lanStatus = PixelUI.Label(window, string.Empty, 26f, PixelUI.Yellow, TextAlignmentOptions.Center);
+		PixelUI.Place(lanStatus.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -800f), new Vector2(980f, 40f));
 
 		PixelButton cancel = PixelUI.Button(window, "CANCEL", new Vector2(280f, 84f), PixelUI.PanelLight, () => lanDialog.SetActive(false), 5f);
 		PixelUI.Place(cancel.Rect, new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(280f, 84f));
@@ -815,7 +859,80 @@ public class LobbyScreen : MonoBehaviour {
 
 	private void OpenLanDialog() {
 		lanStatus.text = string.Empty;
+		lanIp.SetTextWithoutNotify(SuggestedHostIp());
 		lanDialog.SetActive(true);
+	}
+
+	// While the LAN window is open, keep looking for rooms and list them.
+	private void UpdateLanFinder() {
+		bool look = lanDialog.activeSelf && !LanRoom.IsOpen;
+		if (look != lanScanning) {
+			lanScanning = look;
+			if (look) LanDiscovery.StartScanning();
+			else LanDiscovery.StopScanning();
+			lanShownVersion = -1;
+		}
+		if (!look || lanShownVersion == LanDiscovery.Version) return;
+		lanShownVersion = LanDiscovery.Version;
+
+		for (int i = lanRoomRows.childCount - 1; i >= 0; i--) {
+			Transform child = lanRoomRows.GetChild(i);
+			if (child != lanRoomsEmpty.transform) Destroy(child.gameObject);
+		}
+		lanRoomsEmpty.gameObject.SetActive(LanDiscovery.Rooms.Count == 0);
+
+		// Only the network part typed so far: fill in the first room found, so JOIN works right away.
+		string typed = lanIp.text.Trim();
+		if (LanDiscovery.Rooms.Count > 0 && !lanIp.isFocused && (typed.Length == 0 || typed.EndsWith("."))) {
+			lanIp.SetTextWithoutNotify(LanDiscovery.Rooms[0].ip);
+		}
+
+		const float rowHeight = 64f;
+		const float gap = 8f;
+		int shown = Mathf.Min(LanDiscovery.Rooms.Count, 4);
+		for (int i = 0; i < shown; i++) {
+			LanDiscovery.Room room = LanDiscovery.Rooms[i];
+			Image row = PixelUI.Frame(lanRoomRows, "LanRoomRow", PixelUI.PanelLight, PixelUI.Border);
+			row.rectTransform.anchorMin = new Vector2(0f, 1f);
+			row.rectTransform.anchorMax = new Vector2(1f, 1f);
+			row.rectTransform.pivot = new Vector2(0.5f, 1f);
+			row.rectTransform.offsetMin = new Vector2(12f, -12f - i * (rowHeight + gap) - rowHeight);
+			row.rectTransform.offsetMax = new Vector2(-12f, -12f - i * (rowHeight + gap));
+
+			// Room name on top, players and match settings underneath, so nothing wraps in the middle of a phrase.
+			string players = room.players == 1 ? Loc.F("{0} player", room.players) : Loc.F("{0} players", room.players);
+			string people = room.bots > 0 ? Loc.F("{0} + {1} bots", players, room.bots) : players;
+			TextMeshProUGUI label = PixelUI.Label(row.rectTransform, Loc.F("{0}'s room", room.host), 26f, PixelUI.Text, TextAlignmentOptions.BottomLeft);
+			PixelUI.Stretch(label.rectTransform);
+			label.rectTransform.offsetMin = new Vector2(20f, rowHeight / 2f);
+			label.rectTransform.offsetMax = new Vector2(-190f, -2f);
+			TextMeshProUGUI details = PixelUI.Label(row.rectTransform, $"{people}   ·   {room.summary}", 22f, PixelUI.Muted, TextAlignmentOptions.TopLeft);
+			PixelUI.Stretch(details.rectTransform);
+			details.rectTransform.offsetMin = new Vector2(20f, 2f);
+			details.rectTransform.offsetMax = new Vector2(-190f, -rowHeight / 2f);
+
+			string ip = room.ip;
+			PixelButton join = PixelUI.Button(row.rectTransform, "JOIN", new Vector2(160f, 50f), PixelUI.Green, () => JoinLanAt(ip), 4f);
+			PixelUI.Place(join.Rect, new Vector2(1f, 0.5f), new Vector2(-10f, 0f), new Vector2(160f, 50f));
+		}
+	}
+
+	private void JoinLanAt(string ip) {
+		lanIp.SetTextWithoutNotify(ip);
+		JoinLan();
+	}
+
+	// The host is on the same Wi-Fi, so its address almost always starts like this device's: keep the last
+	// address typed if it is on this network, otherwise fill in the network part ("192.168.133.") so only
+	// the last number is left to type.
+	private static string SuggestedHostIp() {
+		string mine = GameMenu.LocalIpAddress();
+		int lastDot = mine.LastIndexOf('.');
+		if (lastDot <= 0) return PlayerPrefs.GetString(GameMenu.LastIpKey, string.Empty);
+
+		string network = mine.Substring(0, lastDot + 1);
+		string last = PlayerPrefs.GetString(GameMenu.LastIpKey, string.Empty);
+		return last.StartsWith(network) && last != mine ? last : network;
 	}
 
 	// Points the transport at a plain IP address (instead of Unity Relay) and remembers what was typed.
@@ -829,13 +946,12 @@ public class LobbyScreen : MonoBehaviour {
 		if (nm.IsListening) nm.Shutdown();
 
 		string ip = string.IsNullOrWhiteSpace(lanIp.text) ? "127.0.0.1" : lanIp.text.Trim();
-		ushort port = ushort.TryParse(lanPort.text.Trim(), out ushort parsed) ? parsed : GameMenu.DefaultPort;
+		ushort port = GameMenu.DefaultPort;
 
 		// The host listens on every network interface so phones on the same Wi-Fi can reach it.
 		transport.SetConnectionData(ip, port, "0.0.0.0");
 
 		PlayerPrefs.SetString(GameMenu.LastIpKey, ip);
-		PlayerPrefs.SetInt(GameMenu.LastPortKey, port);
 		PlayerPrefs.Save();
 		return true;
 	}
@@ -881,9 +997,16 @@ public class LobbyScreen : MonoBehaviour {
 			return;
 		}
 
+		// Wait in the room for the others; the host starts the match from there.
 		lanDialog.SetActive(false);
-		ShowLaunch("LAUNCHING...");
-		nm.SceneManager.LoadScene(MapCatalog.Selected.sceneName, LoadSceneMode.Single);
+		LanRoom.OpenAsHost();
+	}
+
+	// The LAN room closed with a reason (the host left, or the host could not be reached): back to the LAN window.
+	public static void ShowLanMessage(string message) {
+		if (instance == null) return;
+		instance.lanDialog.SetActive(true);
+		instance.lanStatus.text = Loc.T(message);
 	}
 
 	// ---- Practice ---------------------------------------------------------------------------------------------
@@ -891,7 +1014,29 @@ public class LobbyScreen : MonoBehaviour {
 	// PRACTICE on the title screen: host a private match on this device only, against 3 bots, using the
 	// mode, time and bot level saved for LAN play. No other player can join (it only listens on this device).
 	private const ushort PracticePort = 7790;
-	private const int PracticeBots = 3;
+	// The Practice setup (MatchSettingsPanel.ShowPractice) remembers its own choices on this device.
+	public static MatchSettingsPanel.Values SavedPracticeValues() {
+		return new MatchSettingsPanel.Values {
+			mode = MatchRules.SavedMode,
+			seconds = MatchRules.SavedQuickMatchSeconds,
+			bots = Bots.SavedPracticeCount,
+			level = Bots.SavedLevel,
+			maxBots = Bots.MaxBots
+		};
+	}
+
+	// PRACTICE on the title screen and in the offline lobby: choose mode, time, bots and level, then START.
+	// `beforeStart` runs first when START is pressed (the title screen fades itself out).
+	public static void OpenPracticeSetup(System.Action beforeStart = null) {
+		MatchSettingsPanel.ShowPractice(SavedPracticeValues(), values => {
+			MatchRules.SavedMode = values.mode;
+			MatchRules.SavedQuickMatchSeconds = values.seconds;
+			Bots.SavedPracticeCount = values.bots;
+			Bots.SavedLevel = values.level;
+			beforeStart?.Invoke();
+			StartPractice();
+		});
+	}
 
 	public static void StartPractice() {
 		if (instance != null) instance.HostPractice();
@@ -908,7 +1053,7 @@ public class LobbyScreen : MonoBehaviour {
 		if (nm.IsListening) nm.Shutdown();
 
 		transport.SetConnectionData("127.0.0.1", PracticePort, "127.0.0.1");
-		Bots.RequestedBots = Mathf.Min(PracticeBots, Bots.MaxBots);
+		Bots.RequestedBots = Bots.SavedPracticeCount;
 		Bots.Level = Bots.SavedLevel;
 		MatchRules.BeginSession(MatchRules.SavedMode);
 		MatchRules.QuickMatchSeconds = MatchRules.SavedQuickMatchSeconds;
@@ -923,32 +1068,22 @@ public class LobbyScreen : MonoBehaviour {
 	}
 
 	private void JoinLan() {
+		// Only the network part filled in (or nothing): the host's last number is still missing.
+		string typed = lanIp.text.Trim();
+		if (!System.Net.IPAddress.TryParse(typed, out System.Net.IPAddress parsed) || typed.Split('.').Length != 4) {
+			lanStatus.text = Loc.T("Type the host's full address, shown in its LAN room.");
+			return;
+		}
 		if (!ApplyLanAddress(out NetworkManager nm)) return;
 
-		nm.OnClientDisconnectCallback -= HandleLanDisconnect;
-		nm.OnClientDisconnectCallback += HandleLanDisconnect;
 		if (!nm.StartClient()) {
 			lanStatus.text = Loc.T("Could not start the connection.");
 			return;
 		}
 
-		// Once connected, the host's scene loads automatically for this client.
-		lanConnecting = true;
+		// Wait in the host's room; the match loads for everyone when the host presses START.
 		lanDialog.SetActive(false);
-		ShowLaunch("CONNECTING...");
-	}
-
-	private void HandleLanDisconnect(ulong clientId) {
-		NetworkManager nm = NetworkManager.Singleton;
-		if (!lanConnecting || nm == null || clientId != nm.LocalClientId) return;
-
-		lanConnecting = false;
-		nm.OnClientDisconnectCallback -= HandleLanDisconnect;
-		if (launchOverlay != null) launchOverlay.SetActive(false);
-		if (lanDialog != null) {
-			lanDialog.SetActive(true);
-			lanStatus.text = Loc.T("Could not reach the host. Check the IP and that both devices are on the same Wi-Fi.");
-		}
+		LanRoom.OpenAsClient();
 	}
 
 	private void ShowLaunch(string text) {

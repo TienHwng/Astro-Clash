@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Title screen shown when the game starts: pixel-art logo over a drifting starfield, the pilot name in the corner,
-// then PLAY / PRACTICE / TUTORIAL / SETTINGS / QUIT.
+// then PLAY / PRACTICE / TUTORIAL / SETTINGS.
 // It sits on top of the lobby scene; PLAY simply reveals the lobby underneath, PRACTICE starts a match with bots.
 public class MainMenu : MonoBehaviour {
 	private const int SortingOrder = 200;
@@ -95,9 +95,9 @@ public class MainMenu : MonoBehaviour {
 		Closed?.Invoke();
 	}
 
+	// PRACTICE opens the Practice setup over the title screen; the title fades out only when START is pressed.
 	private void Practice() {
-		Play();
-		LobbyScreen.StartPractice();
+		LobbyScreen.OpenPracticeSetup(Play);
 	}
 
 	private void OpenWelcome() {
@@ -208,8 +208,8 @@ public class MainMenu : MonoBehaviour {
 		PixelUI.Place(practice.Rect, new Vector2(0.5f, 0.5f), new Vector2(0f, -210f), new Vector2(ColumnWidth, 88f));
 		practice.Rect.pivot = new Vector2(0.5f, 0.5f);
 
-		// TUTORIAL and SETTINGS share a row to leave room for QUIT on desktop. Each half is wide enough for
-		// "HƯỚNG DẪN" at full size; narrower, the button shrank the label to fit.
+		// TUTORIAL and SETTINGS share a row. Each half is wide enough for "HƯỚNG DẪN" at full size; narrower,
+		// the button shrank the label to fit.
 		PixelButton tutorial = PixelUI.Button(screen, "TUTORIAL", new Vector2(HalfWidth, 88f), PixelUI.Purple, TutorialPanel.Show, 5f);
 		PixelUI.Place(tutorial.Rect, new Vector2(0.5f, 0.5f), new Vector2(-(HalfWidth + RowGap) / 2f, -310f), new Vector2(HalfWidth, 88f));
 		tutorial.Rect.pivot = new Vector2(0.5f, 0.5f);
@@ -218,13 +218,6 @@ public class MainMenu : MonoBehaviour {
 		PixelUI.Place(settings.Rect, new Vector2(0.5f, 0.5f), new Vector2((HalfWidth + RowGap) / 2f, -310f), new Vector2(HalfWidth, 88f));
 		settings.Rect.pivot = new Vector2(0.5f, 0.5f);
 
-		// Phones close apps from the system; only desktop builds get a QUIT button.
-		if (!Application.isMobilePlatform) {
-			PixelButton quit = PixelUI.Button(screen, "QUIT", new Vector2(ColumnWidth, 88f), PixelUI.Red, Quit, 6f);
-			PixelUI.Place(quit.Rect, new Vector2(0.5f, 0.5f), new Vector2(0f, -410f), new Vector2(ColumnWidth, 88f));
-			quit.Rect.pivot = new Vector2(0.5f, 0.5f);
-		}
-
 		BuildWelcome(canvas);
 
 		TextMeshProUGUI footer = PixelUI.Label(screen, $"v{Application.version}  -  Mobile Application Development", 24f, PixelUI.Muted,
@@ -232,12 +225,6 @@ public class MainMenu : MonoBehaviour {
 		PixelUI.Place(footer.rectTransform, new Vector2(1f, 0f), new Vector2(-30f, 20f), new Vector2(900f, 40f));
 	}
 
-	private static void Quit() {
-#if UNITY_EDITOR
-		UnityEditor.EditorApplication.isPlaying = false;
-#endif
-		Application.Quit();
-	}
 }
 
 // A ship sprite that floats across the title screen and wraps around the edges.

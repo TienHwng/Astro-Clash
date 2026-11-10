@@ -9,10 +9,7 @@
 | --- | --- | --- |
 | `main` | Stable version | Merged from `dev` only after testing |
 | `dev` | Main working branch | All new branches are split from here. Contains `feature/ios-port` since PR #1 (merged 2026-11-02) |
-| `feature/ios-port` | Former mobile build branch | Fully merged into `dev`; no new work goes here |
-| `feature/android-core` | The first 3 commits of `feature/ios-port` | Merged through ios-port; can be deleted |
-| `feature/sound-effects` | Shooting/hit/bomb sounds | Already merged into `feature/ios-port` |
-| Other `feature/*` | Older features | Most have been merged into `dev` |
+| `feature/powerup` | Unfinished laser work from March (`LaserNetwork`) | Not merged; kept until its owner decides |
 
 Branch naming convention for new work: `feat/<name>`, `fix/<name>`, `chore/<name>` (the old README wrote `feature/*`).
 
@@ -51,8 +48,8 @@ Match statistics are collected in `MatchStats.cs` (could feed the AI Coach, a fu
 
 | Method | State |
 | --- | --- |
-| Offline vs Bot | **PRACTICE** on the title screen hosts a private match on `127.0.0.1` against 3 bots (`LobbyScreen.HostPractice`). Not yet verified with the phone fully offline (`NetworkBootstrap` initializes Unity Services at startup). |
-| LAN | Since `60f1dfa` on `feature/ios-port` (2026-11-04, not yet in `dev`): HOST A ROOM opens a LAN waiting room (`LanRoom`: names, bots, settings, START, LEAVE), and LAN PLAY lists the rooms on the same Wi-Fi (`LanDiscovery`, UDP probe to the local /24 on port 47777, unicast so iOS needs only Local Network). Joining by address stays as a fallback (port fixed at 7777, network part filled in, incomplete address refused); Tailscale still works by address. The host can add bots (`Bots.SavedLanCount`). |
+| Offline vs Bot | **PRACTICE** on the title screen (and in the offline lobby) opens the Practice setup (mode, time, 1–7 bots, level; PR #7), then hosts a private match on `127.0.0.1` (`LobbyScreen.HostPractice`). When Unity Services fail, the lobby greys out online play and offers PRACTICE, LAN and RETRY (PR #6). Not yet verified with the phone fully offline (`NetworkBootstrap` initializes Unity Services at startup). |
+| LAN | Since `60f1dfa` (2026-11-04): HOST A ROOM opens a LAN waiting room (`LanRoom`: names, bots, settings, START, LEAVE), and LAN PLAY lists the rooms on the same Wi-Fi (`LanDiscovery`, UDP probe to the local /24 on port 47777, unicast so iOS needs only Local Network). Joining by address stays as a fallback (port fixed at 7777, network part filled in, incomplete address refused); Tailscale still works by address. The host can add bots (`Bots.SavedLanCount`). |
 | Online | Unity Lobby + Relay in the mobile build (`LobbyManager`, `RelayManager`); the host sets the bot count and bot level in the lobby. |
 
 **Bot AI** (`Ships/Bots/BotBrain.cs`, `Bots.cs`)

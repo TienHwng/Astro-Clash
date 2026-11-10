@@ -38,6 +38,15 @@ public class MatchHud : MonoBehaviour {
 	private TextMeshProUGUI statsLine;
 
 	private GameObject connectionLostPanel;
+
+	// True while the HOST LEFT panel is up, so other screens stay out of its way (GameMenu's LAN window).
+	public static bool ConnectionLostShown { get; private set; }
+
+	// The editor keeps static values between Play sessions in this project (domain reload is off).
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void ResetConnectionLost() {
+		ConnectionLostShown = false;
+	}
 	private TextMeshProUGUI connectionLostMessage;
 	private TextMeshProUGUI connectionLostCountdown;
 	private string connectionLostReason;
@@ -85,6 +94,7 @@ public class MatchHud : MonoBehaviour {
 	}
 
 	private void OnDestroy() {
+		ConnectionLostShown = false;
 		if (subscribedNetworkManager != null) {
 			subscribedNetworkManager.OnClientDisconnectCallback -= OnClientDisconnected;
 		}
@@ -253,7 +263,9 @@ public class MatchHud : MonoBehaviour {
 		resultSubtitle.text = classic
 			? (snapshot.matchOver ? Loc.F("Match won after {0} rounds", snapshot.round)
 				: snapshot.suddenDeath ? Loc.F("Tied at {0} points  -  SUDDEN DEATH next round, only the tied players fly", MatchRules.TargetScore)
-				: Loc.F("Round {0} over  -  first to {1} points wins", snapshot.round, MatchRules.TargetScore))
+				: snapshot.winnerId != MatchSnapshot.NoWinner
+					? Loc.F("Round {0} went to {1}  -  first to {2} points wins", snapshot.round, snapshot.NameOf(snapshot.winnerId), MatchRules.TargetScore)
+					: Loc.F("Round {0} over  -  first to {1} points wins", snapshot.round, MatchRules.TargetScore))
 			: Loc.T("Quick Match  -  most kills wins");
 		scoreboardText.text = BuildScoreboard(localId, classic ? "pts" : "kills");
 		RefreshStats(classic);
@@ -376,6 +388,7 @@ public class MatchHud : MonoBehaviour {
 			connectionLostMessage.text = Loc.T(connectionLostReason);
 			autoLeaveAt = Time.unscaledTime + HostLeftSeconds;
 			connectionLostPanel.SetActive(true);
+			ConnectionLostShown = true;
 			return;
 		}
 

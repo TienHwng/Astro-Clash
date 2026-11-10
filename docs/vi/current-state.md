@@ -9,10 +9,7 @@
 | --- | --- | --- |
 | `main` | Bản ổn định | Chỉ merge từ `dev` sau khi test |
 | `dev` | Nhánh làm việc chính | Mọi nhánh mới tách từ đây. Đã chứa `feature/ios-port` từ PR #1 (merge ngày 2026-11-02) |
-| `feature/ios-port` | Nhánh bản mobile trước đây | Đã merge hết vào `dev`; không làm việc mới ở đây |
-| `feature/android-core` | 3 commit đầu của `feature/ios-port` | Đã vào `dev` qua ios-port; có thể xóa |
-| `feature/sound-effects` | Âm thanh bắn, trúng đạn, bom | Đã merge vào `feature/ios-port` |
-| Các `feature/*` khác | Tính năng cũ | Phần lớn đã merge vào `dev` |
+| `feature/powerup` | Phần laser làm dở từ tháng 3 (`LaserNetwork`) | Chưa merge; giữ đến khi người làm quyết định |
 
 Quy ước tên nhánh cho việc mới: `feat/<tên>`, `fix/<tên>`, `chore/<tên>` (README cũ ghi `feature/*`).
 
@@ -51,8 +48,8 @@ Thống kê trận được thu trong `MatchStats.cs` (có thể làm đầu và
 
 | Cách | Tình trạng |
 | --- | --- |
-| Offline đấu bot | Nút **LUYỆN TẬP** ở màn hình chính mở một trận riêng trên `127.0.0.1` với 3 bot (`LobbyScreen.HostPractice`). Chưa kiểm chứng khi điện thoại tắt hẳn mạng (`NetworkBootstrap` khởi tạo Unity Services lúc mở app). |
-| LAN | Từ commit `60f1dfa` trên `feature/ios-port` (04/11/2026, chưa vào `dev`): HOST A ROOM mở phòng chờ LAN (`LanRoom`: tên người chơi, bot, luật, START, LEAVE), còn LAN PLAY tự liệt kê các phòng cùng Wi-Fi (`LanDiscovery`, gửi gói UDP tới cả mạng /24 qua cổng 47777, unicast nên iOS chỉ cần quyền Local Network). Vào bằng địa chỉ vẫn còn làm đường dự phòng (cổng cố định 7777, tự điền phần mạng, địa chỉ thiếu bị chặn); Tailscale vẫn dùng được qua địa chỉ. Host thêm được bot (`Bots.SavedLanCount`). |
+| Offline đấu bot | Nút **LUYỆN TẬP** ở màn hình chính (và ở sảnh khi offline) mở màn chọn luật Luyện tập (chế độ, thời gian, 1–7 bot, độ khó; PR #7) rồi mở một trận riêng trên `127.0.0.1` (`LobbyScreen.HostPractice`). Khi dịch vụ Unity lỗi, sảnh làm mờ phần online và gợi ý LUYỆN TẬP, LAN, THỬ LẠI (PR #6). Chưa kiểm chứng khi điện thoại tắt hẳn mạng (`NetworkBootstrap` khởi tạo Unity Services lúc mở app). |
+| LAN | Từ commit `60f1dfa` (04/11/2026): HOST A ROOM mở phòng chờ LAN (`LanRoom`: tên người chơi, bot, luật, START, LEAVE), còn LAN PLAY tự liệt kê các phòng cùng Wi-Fi (`LanDiscovery`, gửi gói UDP tới cả mạng /24 qua cổng 47777, unicast nên iOS chỉ cần quyền Local Network). Vào bằng địa chỉ vẫn còn làm đường dự phòng (cổng cố định 7777, tự điền phần mạng, địa chỉ thiếu bị chặn); Tailscale vẫn dùng được qua địa chỉ. Host thêm được bot (`Bots.SavedLanCount`). |
 | Online | Unity Lobby + Relay trong bản mobile (`LobbyManager`, `RelayManager`); host chọn số bot và mức bot trong lobby. |
 
 **Bot AI** (`Ships/Bots/BotBrain.cs`, `Bots.cs`)

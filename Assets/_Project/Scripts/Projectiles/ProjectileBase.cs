@@ -27,6 +27,7 @@ public class ProjectileBase : NetworkBehaviour, IProjectile {
 	public virtual void Init(Vector2 targetPosition, ulong ownerId) {
 		this.direction = (targetPosition - (Vector2)transform.position).normalized;
 		this.ownerId = ownerId;
+		IgnoreShooter();
 		InitClientRpc(this.direction, this.ownerId);
 	}
 
@@ -34,6 +35,7 @@ public class ProjectileBase : NetworkBehaviour, IProjectile {
 	public virtual void InitClientRpc(Vector2 dir, ulong ownerId) {
 		this.direction = dir;
 		this.ownerId = ownerId;
+		IgnoreShooter();
 		ApplyMovement();
 
 		// Bullets take the colour of the ship that fired them, so you can tell whose shots are coming.
@@ -74,7 +76,25 @@ public class ProjectileBase : NetworkBehaviour, IProjectile {
 		if (!IsServer) return;
 		HandleHit(collider);
 	}
+
+	// A shot never touches the ship that fired it. A dash (25 units/s) is faster than a bullet (20), so a ship that
+	// fired and then dashed the same way used to catch its own bullet; with one hull in Classic that showed up
+	// as "SELF-DESTRUCTED", mostly for bots, which shoot at a target and then dash at it.
+	private void IgnoreShooter() {
+		ShipNetwork shooter = ShipNetwork.Find(ownerId);
+		if (shooter == null) return;
+		foreach (Collider2D mine in GetComponentsInChildren<Collider2D>()) {
+			foreach (Collider2D theirs in shooter.GetComponentsInChildren<Collider2D>()) Physics2D.IgnoreCollision(mine, theirs);
+		}
+	}
+
+	private bool IsShooter(Collider2D collider) {
+		ShipNetwork ship = collider.GetComponentInParent<ShipNetwork>();
+		return ship != null && ship.PlayerId == ownerId;
+	}
+
 	protected virtual void HandleHit(Collider2D collider) {
+		if (IsShooter(collider)) return; // in case a collider was added after the shot (the pilot's hitbox resize)
 		// Protected (just spawned) ships let bullets fly straight through.
 		if (collider.TryGetComponent<IDamageable>(out var protectedTarget) && protectedTarget is Health health && health.IsProtected) return;
 

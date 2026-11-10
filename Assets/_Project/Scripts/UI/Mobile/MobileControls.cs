@@ -8,7 +8,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // On-screen aim joystick (bottom-left) plus FIRE, DASH and POWER-UP buttons (bottom-right), shown on every platform.
-// On PC the joystick can be dragged with the mouse or driven with WASD / arrow keys.
+// In the Unity Editor the joystick can also be driven with WASD / arrow keys, for testing.
 // Built in code so no scene changes are needed; MatchManager adds this component to itself.
 // ShipInputHandler reads AimInput and the Consume...() methods while IsActive is true.
 // MENU > CONTROLS LAYOUT lets the player drag every control to a new spot; positions are saved in PlayerPrefs.
@@ -206,8 +206,9 @@ public class MobileControls : MonoBehaviour {
 		}
 	}
 
-	// WASD / arrow keys push the joystick like a finger would. A finger or mouse drag on the pad wins.
+	// Editor only: WASD / arrow keys push the joystick like a finger would. A finger or mouse drag on the pad wins.
 	private void UpdateKeyboardAim() {
+#if UNITY_EDITOR
 		Keyboard keyboard = Keyboard.current;
 		if (keyboard == null || joystickPad == null || joystickPad.IsHeld || IsEditing) return;
 
@@ -227,6 +228,7 @@ public class MobileControls : MonoBehaviour {
 			joystickPad.knob.anchoredPosition = Vector2.zero;
 			keyboardAiming = false;
 		}
+#endif
 	}
 
 	// Keep the controls out of notches and rounded corners.
@@ -292,7 +294,7 @@ public class MobileControls : MonoBehaviour {
 
 		// Action buttons: FIRE, the one pressed all the time, sits right under the thumb in the corner;
 		// DASH above and POWER below sit to its left. The game is made for phones, so no keyboard keys are
-		// printed on them; Enter, Space and Q (or ') still work for testing on a PC.
+		// printed on them (Enter, Space and Q only work in the Unity Editor, for testing).
 		CreateButton(MobileButtonKind.Fire, "FIRE", FireSize, new Vector2(-200f, 210f), new Color32(0x1f, 0x7f, 0x9c, 235), 7f);
 		CreateButton(MobileButtonKind.Dash, "DASH", SmallButtonSize, new Vector2(-440f, 370f), new Color32(0xc0, 0x72, 0x1c, 235), 4f);
 		CreateButton(MobileButtonKind.PowerUp, "POWER", SmallButtonSize, new Vector2(-460f, 145f), new Color32(0x6a, 0x44, 0xb8, 235), 4f);
@@ -317,9 +319,10 @@ public class MobileControls : MonoBehaviour {
 	}
 
 	// Settings: show the control guide right away when a match is on screen. Returns false when there is none.
-	public static bool ShowControlHintsNow() {
+	// `onClosed` runs when the player closes the guide.
+	public static bool ShowControlHintsNow(System.Action onClosed = null) {
 		if (current == null || current.GetComponent<ControlHintOverlay>() != null) return current != null;
-		current.AttachControlHints(current.joystickRect);
+		ControlHintOverlay.Attach(current.gameObject, current.safeAreaRoot, current.HintTargets(current.joystickRect), onClosed);
 		return true;
 	}
 
@@ -328,7 +331,7 @@ public class MobileControls : MonoBehaviour {
 	private const int PreviewSortingOrder = 280; // above the title screen (200), below Settings (300)
 	private static bool buildingPreview;
 
-	public static void ShowControlHintsPreview() {
+	public static void ShowControlHintsPreview(System.Action onClosed = null) {
 		buildingPreview = true;
 		GameObject go = new GameObject("ControlsPreview");
 		MobileControls preview;
@@ -337,7 +340,10 @@ public class MobileControls : MonoBehaviour {
 		} finally {
 			buildingPreview = false;
 		}
-		ControlHintOverlay.AttachPreview(go, preview.safeAreaRoot, preview.HintTargets(preview.joystickRect), () => Destroy(go));
+		ControlHintOverlay.AttachPreview(go, preview.safeAreaRoot, preview.HintTargets(preview.joystickRect), () => {
+			Destroy(go);
+			onClosed?.Invoke();
+		});
 	}
 
 	private void AttachControlHints(RectTransform joystick) {
