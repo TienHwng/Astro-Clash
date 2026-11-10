@@ -1,0 +1,90 @@
+# Build the A01 report and slides on GitHub (same setup as TienHwng/hcmut-latex-report-template).
+#   sync    -> regenerates the LaTeX from the Markdown and warns if the committed .tex is out of date
+#   lint    -> ChkTeX with docs/report/a01/.chktexrc; warnings are reported, they never fail the run
+#   build   -> main.pdf and slides.pdf, downloadable from the run page ("Artifacts")
+#   tag a01-v*  -> both PDFs also attached to a GitHub Release
+#                  e.g.  git tag a01-v1.0 && git push origin a01-v1.0
+# The jobs run in parallel, so a lint warning never blocks the PDF.
+name: A01 report PDF
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["a01-v*"]
+    paths:
+      - "docs/report/a01/**"
+      - "docs/en/a01/**"
+      - "docs/en/ai-usage-log.md"
+      - "docs/en/decisions.md"
+      - ".github/workflows/report-a01.yml"
+  pull_request:
+    paths:
+      - "docs/report/a01/**"
+      - "docs/en/a01/**"
+      - "docs/en/ai-usage-log.md"
+      - "docs/en/decisions.md"
+      - ".github/workflows/report-a01.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed to create the release on tags
+
+concurrency:
+  group: report-a01-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Regenerate LaTeX from Markdown
+        run: node docs/report/a01/tools/build.mjs
+      - name: Check the committed .tex matches the Markdown
+        run: |
+          if ! git diff --quiet -- docs/report/a01; then
+            echo "::warning::The committed LaTeX is older than the Markdown. Run 'node docs/report/a01/tools/build.mjs' and commit the result. (The PDF below is built from the Markdown anyway.)"
+            git diff --stat -- docs/report/a01
+          fi
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: xu-cheng/texlive-action@v3
+        with:
+          run: |
+            cd docs/report/a01
+            chktex -q -l .chktexrc main.tex || true
+            chktex -q -l .chktexrc slides.tex || true
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The PDF always follows the Markdown, even if someone forgot to run build.mjs before committing.
+      - name: Regenerate LaTeX from Markdown
+        run: node docs/report/a01/tools/build.mjs
+
+      # Full TeX Live + latexmk; .latexmkrc puts the PDFs in docs/report/a01.
+      - uses: xu-cheng/latex-action@v4
+        with:
+          working_directory: docs/report/a01
+          root_file: |
+            main.tex
+            slides.tex
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: a01-pdf
+          path: |
+            docs/report/a01/main.pdf
+            docs/report/a01/slides.pdf
+
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            docs/report/a01/main.pdf
+            docs/report/a01/slides.pdf

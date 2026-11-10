@@ -9,6 +9,7 @@ The report (`main.tex`) and the presentation (`slides.tex`) for A01. The report 
    - **TeX Live (the team's setup):** in this folder run `latexmk` (builds `main.pdf`; auxiliary files go to `build/`, settings in `.latexmkrc`) and `latexmk slides.tex`. Needs the `vntex` package for Vietnamese, included in a full install. `latexmk -C` cleans everything when a build gets stuck.
    - **Overleaf (optional):** zip this folder (`docs/report/a01/`), New Project > Upload Project, Menu > Compiler: pdfLaTeX, Main document: `main.tex` (or `slides.tex`).
 3. A good build has no warnings: `grep -c Warning build/main.log` prints `0`, and `build/main.blg` has no `Warning--` line.
+4. **On GitHub (automatic):** every push or pull request that touches `docs/report/a01/` or `docs/en/a01/` runs `.github/workflows/report-a01.yml`. It regenerates the LaTeX from the Markdown, builds `main.pdf` and `slides.pdf`, and offers them as the `a01-pdf` download under Actions > the run > Artifacts. It also warns if the committed `.tex` is older than the Markdown and lists ChkTeX warnings without failing. Push a tag such as `a01-v1.0` to attach both PDFs to a GitHub Release. Run it by hand from Actions > A01 report PDF > Run workflow.
 
 ## Layout of the Report
 
