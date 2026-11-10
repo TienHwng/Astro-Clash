@@ -1,4 +1,5 @@
-// Turns one A01 Markdown file into LaTeX for report.tex.
+// Turns one A01 Markdown file into LaTeX for main.tex (HCMUT report template, article class).
+// Headings: "#" -> \section (chapter or appendix), "##" -> \subsection, "###" -> \subsubsection, "####" -> \paragraph.
 // It understands only the Markdown the A01 chapters use: headings, paragraphs, lists, pipe tables, code blocks,
 // blockquotes, bold, italics, inline code and links. The Markdown stays the source; never edit the .tex it writes.
 //
@@ -68,10 +69,21 @@ export function inline(text) {
 	s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) =>
 		/^https?:/.test(url) ? keep(`\\href{${url.replace(/[%#&_]/g, m => '\\' + m)}}{${escapeText(label)}}`) : label);
 	s = escapeText(s);
+	// Upper-case names such as MATCH_PARTICIPANTS may wrap after an underscore in narrow table columns.
+	s = s.replace(/\\_(?=\w)/g, '\\_\\allowbreak{}');
 	s = s.replace(/"([^"]+)"/g, "``$1''");
 	s = s.replace(/\*\*(.+?)\*\*/g, '\\textbf{$1}');
 	s = s.replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?![*\w])/g, '$1\\emph{$2}');
 	return s.replace(/\u0000(\d+)\u0000/g, (_, i) => kept[Number(i)]);
+}
+
+// Heading text: like inline(), but a math symbol also gets its Unicode form for the PDF bookmarks
+// ("Findings → Requirements"), which cannot hold math.
+function headingText(text) {
+	let s = inline(text);
+	for (const [symbol, tex] of Object.entries(SYMBOLS))
+		if (tex.startsWith('$')) s = s.split(tex).join(`\\texorpdfstring{${tex}}{${symbol}}`);
+	return s;
 }
 
 function plainLength(cell) {
@@ -250,7 +262,8 @@ export function convert(md, options) {
 			let text = heading[2].trim();
 			if (level === 1) {
 				const title = options.title || text.replace(/^Chapter \d+\s*[—-]\s*/, '');
-				out.push(`\\chapter{${inline(title)}}\\label{ch:${chapter}}`, '');
+				// The HCMUT template is an article: a chapter is a \section (each file starts a page through \include).
+				out.push(`\\section{${headingText(title)}}\\label{ch:${chapter}}`, '');
 				continue;
 			}
 			if (skip.has(text.replace(/^\d+(\.\d+)*\s+/, ''))) {
@@ -260,11 +273,11 @@ export function convert(md, options) {
 			if (level === 2) seenSection = true;
 			const number = /^\d+(\.\d+)+\s+/.exec(text);
 			if (number) text = text.slice(number[0].length);
-			const command = ['section', 'subsection', 'subsubsection'][level - 2];
-			if (numbered && number) out.push(`\\${command}{${inline(text)}}`, '');
+			const command = ['subsection', 'subsubsection', 'paragraph'][level - 2];
+			if (numbered && number) out.push(`\\${command}{${headingText(text)}}`, '');
 			else {
-				out.push(`\\${command}*{${inline(text)}}`);
-				if (numbered && level <= 3) out.push(`\\addcontentsline{toc}{${command}}{${inline(text)}}`);
+				out.push(`\\${command}*{${headingText(text)}}`);
+				if (numbered && level <= 3) out.push(`\\addcontentsline{toc}{${command}}{${headingText(text)}}`);
 				out.push('');
 			}
 			continue;

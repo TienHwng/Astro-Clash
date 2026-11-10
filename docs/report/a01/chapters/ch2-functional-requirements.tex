@@ -1,12 +1,12 @@
 % Generated from docs/en/a01/ch2-functional-requirements.md by tools/build.mjs. Edit the Markdown, not this file.
 
-\chapter{Functional Requirements}\label{ch:2}
+\section{Functional Requirements}\label{ch:2}
 
 This chapter answers one question: \emph{what must Astro Clash do, and how will anyone check that it does it?} It starts from the people and systems that use the game (2.1), shows them in one use case diagram (2.2), specifies each use case step by step (2.3), lists every functional requirement (2.4), turns each requirement into a user story with numbered acceptance criteria (2.5), and finally prioritises them with MoSCoW and the lecture's Impact/Effort matrix (2.6, 2.7). Section 2.8 lists the game-rule constants behind the acceptance criteria and where each lives in the code.
 
 \textbf{Status words.} \emph{Built} = works on \texttt{dev}; \emph{Partial} = exists but differs from this specification; \emph{Planned} = not in code yet. Every Must that is Partial or Planned is listed in section 7.4 as work the team commits to before A02.
 
-\section{Actors}
+\subsection{Actors}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.149\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.149\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.428\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.273\linewidth-2\tabcolsep\relax}@{}}
@@ -31,7 +31,7 @@ LLM & Future, external service & Large language model behind the backend for the
 \end{longtable}
 \endgroup
 
-\section{Use Case Diagram}
+\subsection{Use Case Diagram}
 
 \astrofigure{fig-2-1-use-case-diagram}{Use case diagram of Astro Clash}{src/fig-2-1-use-case-diagram.puml}
 
@@ -46,12 +46,12 @@ How to read Figure 2.1:
   \item The LLM (AI-04) is not drawn: it is a future direction with no use case in this version.
 \end{itemize}
 
-\section{Use Case Specifications}
+\subsection{Use Case Specifications}
 
 Every specification uses the same fields. Flow numbers are steps of the main flow; \texttt{3a} is an alternative or error branch that starts at step 3. \textbf{E} marks an error flow. Screens use the SCR IDs specified in chapter 6.
 
-\subsection*{UC-01 Set up the pilot profile}
-\addcontentsline{toc}{subsection}{UC-01 Set up the pilot profile}
+\subsubsection*{UC-01 Set up the pilot profile}
+\addcontentsline{toc}{subsubsection}{UC-01 Set up the pilot profile}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -80,8 +80,8 @@ Postconditions & A valid name and skin are saved on the device and used by every
 \end{longtable}
 \endgroup
 
-\subsection*{UC-02 Play Offline vs Bot}
-\addcontentsline{toc}{subsection}{UC-02 Play Offline vs Bot}
+\subsubsection*{UC-02 Play Offline vs Bot}
+\addcontentsline{toc}{subsubsection}{UC-02 Play Offline vs Bot}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -110,8 +110,8 @@ Postconditions & A complete match was played without any network traffic; the re
 \end{longtable}
 \endgroup
 
-\subsection*{UC-03 Host a LAN match}
-\addcontentsline{toc}{subsection}{UC-03 Host a LAN match}
+\subsubsection*{UC-03 Host a LAN match}
+\addcontentsline{toc}{subsubsection}{UC-03 Host a LAN match}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -140,8 +140,8 @@ Postconditions & A LAN session is running with the host's device as the authorit
 \end{longtable}
 \endgroup
 
-\subsection*{UC-04 Join a LAN match}
-\addcontentsline{toc}{subsection}{UC-04 Join a LAN match}
+\subsubsection*{UC-04 Join a LAN match}
+\addcontentsline{toc}{subsubsection}{UC-04 Join a LAN match}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -170,8 +170,8 @@ Postconditions & The player is in the host's match with the same map and rules. 
 \end{longtable}
 \endgroup
 
-\subsection*{UC-05 Create an online room}
-\addcontentsline{toc}{subsection}{UC-05 Create an online room}
+\subsubsection*{UC-05 Create an online room}
+\addcontentsline{toc}{subsubsection}{UC-05 Create an online room}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -200,8 +200,8 @@ Postconditions & A room exists in Unity Lobby with the host as owner; other play
 \end{longtable}
 \endgroup
 
-\subsection*{UC-06 Find and join an online room}
-\addcontentsline{toc}{subsection}{UC-06 Find and join an online room}
+\subsubsection*{UC-06 Find and join an online room}
+\addcontentsline{toc}{subsubsection}{UC-06 Find and join an online room}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -230,8 +230,8 @@ Postconditions & The player is a member of the room and receives the host's sett
 \end{longtable}
 \endgroup
 
-\subsection*{UC-07 Configure and start the match}
-\addcontentsline{toc}{subsection}{UC-07 Configure and start the match}
+\subsubsection*{UC-07 Configure and start the match}
+\addcontentsline{toc}{subsubsection}{UC-07 Configure and start the match}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -260,8 +260,8 @@ Postconditions & Every device is in the same map with the same mode, length and 
 \end{longtable}
 \endgroup
 
-\subsection*{UC-08 Control the ship}
-\addcontentsline{toc}{subsection}{UC-08 Control the ship}
+\subsubsection*{UC-08 Control the ship}
+\addcontentsline{toc}{subsubsection}{UC-08 Control the ship}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -290,8 +290,8 @@ Postconditions & The host's simulation has applied every accepted input; all dev
 \end{longtable}
 \endgroup
 
-\subsection*{UC-09 Play a Quick Match}
-\addcontentsline{toc}{subsection}{UC-09 Play a Quick Match}
+\subsubsection*{UC-09 Play a Quick Match}
+\addcontentsline{toc}{subsubsection}{UC-09 Play a Quick Match}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -320,8 +320,8 @@ Postconditions & Winner (or draw) and every player's kills are known; UC-11 star
 \end{longtable}
 \endgroup
 
-\subsection*{UC-10 Play a Classic match}
-\addcontentsline{toc}{subsection}{UC-10 Play a Classic match}
+\subsubsection*{UC-10 Play a Classic match}
+\addcontentsline{toc}{subsubsection}{UC-10 Play a Classic match}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -350,8 +350,8 @@ Postconditions & Match winner and every player's points are known; UC-11 starts.
 \end{longtable}
 \endgroup
 
-\subsection*{UC-11 View results and vote for a rematch}
-\addcontentsline{toc}{subsection}{UC-11 View results and vote for a rematch}
+\subsubsection*{UC-11 View results and vote for a rematch}
+\addcontentsline{toc}{subsubsection}{UC-11 View results and vote for a rematch}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -380,8 +380,8 @@ Postconditions & Either a new match has started or the player is back in the lob
 \end{longtable}
 \endgroup
 
-\subsection*{UC-12 Pause or leave a match}
-\addcontentsline{toc}{subsection}{UC-12 Pause or leave a match}
+\subsubsection*{UC-12 Pause or leave a match}
+\addcontentsline{toc}{subsubsection}{UC-12 Pause or leave a match}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -410,8 +410,8 @@ Postconditions & The player is back in the match, or out of it with no running s
 \end{longtable}
 \endgroup
 
-\subsection*{UC-13 Recover from a lost connection}
-\addcontentsline{toc}{subsection}{UC-13 Recover from a lost connection}
+\subsubsection*{UC-13 Recover from a lost connection}
+\addcontentsline{toc}{subsubsection}{UC-13 Recover from a lost connection}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -440,8 +440,8 @@ Postconditions & No dead session remains; the app did not crash; the player can 
 \end{longtable}
 \endgroup
 
-\subsection*{UC-14 Sync and view match history}
-\addcontentsline{toc}{subsection}{UC-14 Sync and view match history}
+\subsubsection*{UC-14 Sync and view match history}
+\addcontentsline{toc}{subsubsection}{UC-14 Sync and view match history}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -470,8 +470,8 @@ Postconditions & Every finished match is on the device and, once online, on the 
 \end{longtable}
 \endgroup
 
-\subsection*{UC-15 View the leaderboard (Should)}
-\addcontentsline{toc}{subsection}{UC-15 View the leaderboard (Should)}
+\subsubsection*{UC-15 View the leaderboard (Should)}
+\addcontentsline{toc}{subsubsection}{UC-15 View the leaderboard (Should)}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -500,8 +500,8 @@ Postconditions & The player has seen the current ranking. \\
 \end{longtable}
 \endgroup
 
-\subsection*{UC-16 Change settings}
-\addcontentsline{toc}{subsection}{UC-16 Change settings}
+\subsubsection*{UC-16 Change settings}
+\addcontentsline{toc}{subsubsection}{UC-16 Change settings}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -530,8 +530,8 @@ Postconditions & The new values are saved and survive an app restart. \\
 \end{longtable}
 \endgroup
 
-\subsection*{UC-17 Learn the controls}
-\addcontentsline{toc}{subsection}{UC-17 Learn the controls}
+\subsubsection*{UC-17 Learn the controls}
+\addcontentsline{toc}{subsubsection}{UC-17 Learn the controls}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -560,8 +560,8 @@ Postconditions & The player has seen how to move, fire, dash and use items. \\
 \end{longtable}
 \endgroup
 
-\subsection*{UC-18 Bot plays a match}
-\addcontentsline{toc}{subsection}{UC-18 Bot plays a match}
+\subsubsection*{UC-18 Bot plays a match}
+\addcontentsline{toc}{subsubsection}{UC-18 Bot plays a match}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -590,7 +590,7 @@ Postconditions & The bot has played by the same rules as a human until the match
 \end{longtable}
 \endgroup
 
-\section{Functional Requirements}
+\subsection{Functional Requirements}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.092\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.536\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.119\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.150\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.102\linewidth-2\tabcolsep\relax}@{}}
@@ -644,10 +644,10 @@ FR-33 & The player shall delete their online data (anonymous account, profile an
 
 FR-31 and FR-32 were added on 2026-11-02, and FR-33 on 2026-11-03 with chapter 5, so that the Data safety declaration of chapter 3 (Table 3.9) can promise deletion; the decisions and their reasons are in the decision log (Appendix B).
 
-\section{User Stories and Acceptance Criteria}
+\subsection{User Stories and Acceptance Criteria}
 
-\subsection*{Test conditions that apply to every criterion}
-\addcontentsline{toc}{subsection}{Test conditions that apply to every criterion}
+\subsubsection*{Test conditions that apply to every criterion}
+\addcontentsline{toc}{subsubsection}{Test conditions that apply to every criterion}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.073\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.927\linewidth-2\tabcolsep\relax}@{}}
@@ -672,7 +672,7 @@ T-6 & Each AC maps to at least one test case \texttt{TC-\allowbreak{}xx} in the 
 \end{longtable}
 \endgroup
 
-\subsection{Profile and appearance}
+\subsubsection{Profile and appearance}
 
 \begin{itemize}
   \item \textbf{US-01} --- As a player, I want to choose my pilot name, so that friends recognise me in the room and on the scoreboard.
@@ -715,7 +715,7 @@ AC-33.4 & AC-33.1 has passed & The player finishes one online match & The match 
 \end{longtable}
 \endgroup
 
-\subsection{Connection methods}
+\subsubsection{Connection methods}
 
 \begin{itemize}
   \item \textbf{US-04} --- As a player with no Internet (on a bus, in class), I want to play against bots, so that I can still enjoy a match.
@@ -768,7 +768,7 @@ AC-09.4 & No open room & The player taps QUICK JOIN & Within 5 s the player is h
 \end{longtable}
 \endgroup
 
-\subsection{Match setup}
+\subsubsection{Match setup}
 
 \begin{itemize}
   \item \textbf{US-10} --- As a host, I want to choose the mode, length, map and bots, so that the match fits our group and the time we have.
@@ -806,7 +806,7 @@ AC-32.1 (Should) & A room with 3 bots & The host sets Bot 1 Easy, Bot 2 Normal, 
 \end{longtable}
 \endgroup
 
-\subsection{Ship control}
+\subsubsection{Ship control}
 
 \begin{itemize}
   \item \textbf{US-12} --- As a player, I want to aim and fire with my thumb, and move by recoil, so that every shot is also a movement decision.
@@ -850,7 +850,7 @@ AC-31.2 (Should) & A bullet fired at 45$^\circ$ into a straight wall & It reache
 \end{longtable}
 \endgroup
 
-\subsection{Match rules}
+\subsubsection{Match rules}
 
 \begin{itemize}
   \item \textbf{US-15} --- As a player with a few minutes free, I want a timed match where kills count, so that I know exactly how long it lasts.
@@ -892,7 +892,7 @@ AC-17.2 & A ship has just spawned or been rebuilt & A bullet hits it within 0.5 
 \end{longtable}
 \endgroup
 
-\subsection{Results, pause and connection loss}
+\subsubsection{Results, pause and connection loss}
 
 \begin{itemize}
   \item \textbf{US-18} --- As a player, I want a clear result with my own stats and a title, so that I see how I did and what to improve.
@@ -930,7 +930,7 @@ AC-24.3 & A match with 3 humans & A non-host player leaves & The others see ``\t
 \end{longtable}
 \endgroup
 
-\subsection{AI bots (AI-01, AI-02)}
+\subsubsection{AI bots (AI-01, AI-02)}
 
 \begin{itemize}
   \item \textbf{US-21} --- As a player, I want bots that move, aim, dodge and collect items like a human, so that playing alone still feels like a real duel.
@@ -993,7 +993,7 @@ AC-22.4 & Bot level set to Hard in the room & The match starts & Every bot in th
 \end{longtable}
 \endgroup
 
-\subsection{History, leaderboard, settings and learning}
+\subsubsection{History, leaderboard, settings and learning}
 
 \begin{itemize}
   \item \textbf{US-25} --- As a player, I want every match saved even when I am offline, so that no result is lost.
@@ -1039,7 +1039,7 @@ AC-29.3 & The power-up guide & It opens & All 7 power-ups appear, each with its 
 \end{longtable}
 \endgroup
 
-\section{MoSCoW Prioritisation}
+\subsection{MoSCoW Prioritisation}
 
 The rule the team used (from the CO3043 grading rubric, where A02 accepts every Must): \textbf{Must} = the game is not acceptable without it \emph{and} the team is certain to pass its acceptance criteria in A02; \textbf{Should} = important and planned, but the game still works without it; \textbf{Could} = nice to have if time remains; \textbf{Won't} = considered and deliberately left out of this version, with the reason.
 
@@ -1087,7 +1087,7 @@ Won't & Nebulae, asteroids, breakable blocks & GDD map objects not built; the tw
 
 \textbf{Count:} 29 Must, 3 Should (FR-27, FR-31, FR-32) and 1 Could (FR-30) among FR-01--FR-33. Rubric 2.1 asks for 100\% of Musts and ``most'' Shoulds, so at least 2 of the 3 Shoulds must pass in A02.
 
-\section{Impact/Effort Matrix and MVP}
+\subsection{Impact/Effort Matrix and MVP}
 
 The lecture's Impact/Effort matrix ranks the work that is \textbf{not built yet}, so the team does Quick Wins first and never starts a Thankless Task. Impact is judged against the problem statement and the rubric; effort is the estimate in section 7.4. Each item is scored from 0 to 1 on both axes (its point in Figure 2.2), and the quadrant follows the score, split at 0.5; the words in the Impact and Effort columns are bands of that score (Low below 0.35, Medium 0.35--0.65, High above 0.65), so two Medium items can fall in different quadrants.
 
@@ -1122,8 +1122,8 @@ ML bot (AI-05) & --- & Won't & Low for players & Very high & Thankless task & --
 
 \astrofigure{fig-2-2-impact-effort-remaining-work}{Impact/Effort of the remaining work}{src/fig-2-2-impact-effort-remaining-work.mmd}
 
-\subsection*{MVP}
-\addcontentsline{toc}{subsection}{MVP}
+\subsubsection*{MVP}
+\addcontentsline{toc}{subsubsection}{MVP}
 
 Following the lecture's lifecycle (Idea $\rightarrow$ Prototype $\rightarrow$ \textbf{MVP} $\rightarrow$ User feedback $\rightarrow$ Improvement $\rightarrow$ Release), the MVP is \textbf{exactly the 29 Must requirements}: a player can open the app, play alone with no network, play with friends on Wi-Fi or online with a code, against fair bots at three levels, in both modes, and find every match in their history. Everything else is left out of the first release.
 
@@ -1148,7 +1148,7 @@ Future directions & AI-04 AI Coach, iOS release, more maps & Not in this version
 \addtocounter{table}{-1}
 \endgroup
 
-\section{Game Rules as Verifiable Values}
+\subsection{Game Rules as Verifiable Values}
 
 The acceptance criteria above use exact numbers so that A02 can be graded objectively. Table 2.33 lists each rule constant with the component that implements it, so a tester can find the number and a developer can change it in one place.
 

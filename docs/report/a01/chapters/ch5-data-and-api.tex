@@ -1,12 +1,12 @@
 % Generated from docs/en/a01/ch5-data-and-api.md by tools/build.mjs. Edit the Markdown, not this file.
 
-\chapter{Data and API Design}\label{ch:5}
+\section{Data and API Design}\label{ch:5}
 
 This chapter answers the question chapter 4 leaves open: \emph{what data does Astro Clash keep, where, in what shape, and through which interfaces does it move?} Section 5.1 maps every kind of data to the place it lives. Section 5.2 draws the entity-relationship diagrams of the backend and of the phone, and section 5.3 defines every field. Section 5.4 is the local storage strategy and section 5.5 the rules for synchronising the phone with the backend, including what happens on conflict. Section 5.6 shows how the database protects each player's rows. Sections 5.7 and 5.8 are the REST API contract: every endpoint with its method, URL, authentication, request and response, then every error code and what the app does about it. Section 5.9 documents the in-game network messages as the app's internal API, section 5.10 the balance data the game reads from ScriptableObjects, and section 5.11 lists where today's code differs from this design.
 
 \textbf{Status words.} \emph{Built} = works on \texttt{dev}; \emph{Partial} = exists but differs from this design; \emph{Planned} = not in code yet; \emph{Future} = outside this version (AI-04).
 
-\section{Where the Data Lives}
+\subsection{Where the Data Lives}
 
 Astro Clash keeps data in five stores: one in the build, two on the phone, one in the running match and one on the backend. Each kind of data has exactly one \emph{source of truth}; every other copy is derived from it and can be rebuilt (chapter 4, section 4.3.5).
 
@@ -34,9 +34,9 @@ Backend & Supabase Postgres behind PostgREST, with Supabase Auth & Anonymous acc
 
 The split follows the three connection methods (chapter 4, Table 4.3): Offline vs Bot and LAN use only the build, PlayerPrefs, the JSON file and the network session, so they work with no Internet (NFR-05); the backend is reached only by the upload queue and the screens that need it (history, leaderboard, settings).
 
-\section{Entity-Relationship Diagrams}
+\subsection{Entity-Relationship Diagrams}
 
-\subsection{Backend database}
+\subsubsection{Backend database}
 
 Figure 5.1 is the logical model of the backend. \texttt{AUTH\_\allowbreak{}USERS} is Supabase's own table of accounts (one per anonymous sign-in); the four tables below it belong to Astro Clash. Keys are marked PK (primary) and FK (foreign); crow's-foot ends give the cardinality.
 
@@ -56,13 +56,13 @@ Figure 5.1 is the logical model of the backend. \texttt{AUTH\_\allowbreak{}USERS
 \endhead
 \bottomrule
 \endlastfoot
-AUTH\_USERS $\rightarrow$ PROFILES & 1 to 1 & One anonymous account has one pilot profile; the profile's key \emph{is} the account ID (decision O-8) & \texttt{profiles.\allowbreak{}id} PK and FK to \texttt{auth.\allowbreak{}users(id)} \texttt{on delete cascade} \\
-SHIP\_SKINS $\rightarrow$ PROFILES & 1 to 0..n & Every profile flies one of the 6 skins of the build & FK \texttt{skin\_\allowbreak{}index} \\
-PROFILES $\rightarrow$ MATCH\_PARTICIPANTS & 1 to 0..n & A player has one result row per match played; a new player has none & FK \texttt{player\_\allowbreak{}id} \texttt{on delete cascade} \\
-MATCHES $\rightarrow$ MATCH\_PARTICIPANTS & 1 to 1..n & A match row is only ever created together with its first result (section 5.7.4), and the delete function removes matches left with no result (API-09), so a match always has at least one participant & Function \texttt{submit\_\allowbreak{}match\_\allowbreak{}result}, function \texttt{delete\_\allowbreak{}my\_\allowbreak{}account} \\
-MATCH\_PARTICIPANTS key & (match\_id, player\_id) unique & The same player cannot store the same match twice; this makes every upload idempotent (NFR-14, AC-25.3) & Composite PK \\
+AUTH\_\allowbreak{}USERS $\rightarrow$ PROFILES & 1 to 1 & One anonymous account has one pilot profile; the profile's key \emph{is} the account ID (decision O-8) & \texttt{profiles.\allowbreak{}id} PK and FK to \texttt{auth.\allowbreak{}users(id)} \texttt{on delete cascade} \\
+SHIP\_\allowbreak{}SKINS $\rightarrow$ PROFILES & 1 to 0..n & Every profile flies one of the 6 skins of the build & FK \texttt{skin\_\allowbreak{}index} \\
+PROFILES $\rightarrow$ MATCH\_\allowbreak{}PARTICIPANTS & 1 to 0..n & A player has one result row per match played; a new player has none & FK \texttt{player\_\allowbreak{}id} \texttt{on delete cascade} \\
+MATCHES $\rightarrow$ MATCH\_\allowbreak{}PARTICIPANTS & 1 to 1..n & A match row is only ever created together with its first result (section 5.7.4), and the delete function removes matches left with no result (API-09), so a match always has at least one participant & Function \texttt{submit\_\allowbreak{}match\_\allowbreak{}result}, function \texttt{delete\_\allowbreak{}my\_\allowbreak{}account} \\
+MATCH\_\allowbreak{}PARTICIPANTS key & (match\_\allowbreak{}id, player\_\allowbreak{}id) unique & The same player cannot store the same match twice; this makes every upload idempotent (NFR-14, AC-25.3) & Composite PK \\
 PROFILES $\rightarrow$ MATCHES (\texttt{created\_\allowbreak{}by}) & 0..1 to 0..n & Records whose upload created the match row, for audit; cleared when that player deletes their data & FK \texttt{on delete set null} \\
-SHIP\_SKINS $\rightarrow$ MATCH\_PARTICIPANTS & 1 to 0..n & The skin flown in that match, kept even if the profile's skin changes later & FK \texttt{skin\_\allowbreak{}index} \\
+SHIP\_\allowbreak{}SKINS $\rightarrow$ MATCH\_\allowbreak{}PARTICIPANTS & 1 to 0..n & The skin flown in that match, kept even if the profile's skin changes later & FK \texttt{skin\_\allowbreak{}index} \\
 \end{longtable}
 \endgroup
 
@@ -70,7 +70,7 @@ Two read models are computed from these tables and are not stored: \textbf{playe
 
 \textbf{Why one row per match \emph{and} one per participant.} A match is played by up to 8 ships, but only the humans who are signed in upload, and each phone knows only its own player's statistics (\texttt{Match\allowbreak{}Stats} counts shots, hits and items on the local phone, chapter 4, Table 4.9). Splitting the shared facts (mode, map, duration, number of ships) from each player's numbers gives every player their own row to write, protected by their own key, while all players of one match still point to the same \texttt{MATCHES} row through the match ID the host generates (decision O-15, section 5.5.3). Bots are counted in \texttt{ship\_\allowbreak{}count} but have no participant row: they have no profile.
 
-\subsection{Data on the phone}
+\subsubsection{Data on the phone}
 
 Figure 5.2 is the data the app keeps on the phone. PlayerPrefs entries are grouped into the entities they describe; the match history is one JSON file in which each record carries its own upload state, so the history and the upload queue can never disagree (section 5.4.2).
 
@@ -78,7 +78,7 @@ Figure 5.2 is the data the app keeps on the phone. PlayerPrefs entries are group
 
 Each \texttt{LOCAL\_\allowbreak{}MATCH\_\allowbreak{}RECORD} maps one to one onto a \texttt{MATCH\_\allowbreak{}PARTICIPANTS} row plus the shared fields of its \texttt{MATCHES} row; the field names are the same on both sides (Tables 5.5 and 5.6), so the upload is a copy, not a translation.
 
-\section{Data Dictionary}
+\subsection{Data Dictionary}
 
 Types are Postgres types. ``Check'' constraints are enforced by the database, so a bad value is rejected even if the app has a bug (MASVS-CODE-4). Enumerations use the same numbers as the C\# enums, which already go over the network and into PlayerPrefs (\texttt{Match\allowbreak{}Mode}: 0 Quick Match, 1 Classic; \texttt{Power\allowbreak{}Up\allowbreak{}Type}: 0 None, 1 Shield, 2 Mine, 3 Laser, 4 Missile, 5 Clone, 6 Repair, 7 Shockwave, 8 Spread Shot, 9 Black Hole), so one value set is used everywhere.
 
@@ -191,7 +191,7 @@ Index: \texttt{(player\_\allowbreak{}id,\allowbreak{} finished\_\allowbreak{}at 
 
 \textbf{Capacity.} A participant row is about 150 bytes and a match row about 120 bytes. At 30 testers $\times$ 20 matches a day, the database grows by about 0.2 MB a day, far inside the 500 MB of Supabase's free plan, so no data is ever deleted for space; only the player deletes their own data (FR-33).
 
-\section{Local Storage Strategy}
+\subsection{Local Storage Strategy}
 
 The phone stores three kinds of data in three ways, each chosen for its size and how it is read (technology comparison in chapter 4, Table 4.15: PlayerPrefs and JSON were chosen over SQLite and Realm).
 
@@ -216,7 +216,7 @@ Balance values, skins, maps & ScriptableObjects in the build & Read-only data th
 \end{longtable}
 \endgroup
 
-\subsection{PlayerPrefs keys}
+\subsubsection{PlayerPrefs keys}
 
 Every key the code reads or writes today, plus the Planned ones. Defaults apply when the key is missing (first launch); every value is clamped to its range when read, so a corrupted or hand-edited value cannot break a screen.
 
@@ -263,7 +263,7 @@ The Unity Authentication SDK also keeps its own session token in PlayerPrefs; it
 
 \textbf{Security of what is stored.} No password, email or personal data exists on the phone. The backend tokens are the only sensitive values: they stay in app-private storage, are sent only in the \texttt{Authorization} header over HTTPS, and are never written to a log (NFR-06, MASVS-STORAGE-2). Before A02 the team checks in the merged Android manifest whether Auto Backup is on; if it is, \texttt{Backend.\allowbreak{}Session} is excluded from the backup so that a restored phone signs in again instead of reusing another device's token.
 
-\subsection{The match history file}
+\subsubsection{The match history file}
 
 \texttt{match-\allowbreak{}history.\allowbreak{}json} holds every match finished on this phone, newest first. Each record carries its own \texttt{sync} object, so ``the history'' and ``the upload queue'' are the same file: the queue is simply the records whose \texttt{sync.\allowbreak{}state} is \texttt{pending}, oldest first. One file written in one step means the two can never disagree after a crash, which two separate files could.
 
@@ -321,15 +321,15 @@ The Unity Authentication SDK also keeps its own session token in PlayerPrefs; it
   \item \textbf{Who writes.} Only the main thread writes the file (Unity's API is not thread-safe); uploads only change \texttt{sync}.
 \end{enumerate}
 
-\section{Synchronisation and Conflict Rules}
+\subsection{Synchronisation and Conflict Rules}
 
-\subsection{Life of a match record}
+\subsubsection{Life of a match record}
 
 \astrofigure{fig-5-3-upload-states-match-record}{Upload states of a match record}{src/fig-5-3-upload-states-match-record.mmd}
 
 A \texttt{Rejected} record stays in the local history with a ``not synced'' mark and is never retried, because sending the same data again would be refused again; its status code is kept in \texttt{sync.\allowbreak{}last\_\allowbreak{}status} for diagnosis. \texttt{Local\allowbreak{}Only} exists for the instant between the server confirming a deletion and the local history being erased (section 5.5.4).
 
-\subsection{Rules per kind of data}
+\subsubsection{Rules per kind of data}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.149\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.170\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.195\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.305\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.181\linewidth-2\tabcolsep\relax}@{}}
@@ -356,7 +356,7 @@ Session tokens & Supabase Auth & Access token refreshed when it has less than 60
 \end{longtable}
 \endgroup
 
-\subsection{The shared match ID (decision O-15)}
+\subsubsection{The shared match ID (decision O-15)}
 
 Every phone in a match must upload its result under the \emph{same} match ID; otherwise one match of 4 players would become 4 unrelated matches on the backend and the one-to-many relationship of Figure 5.1 would mean nothing. The design:
 
@@ -369,7 +369,7 @@ Every phone in a match must upload its result under the \emph{same} match ID; ot
 
 Why not let the host upload everyone's results: the host does not know the other players' backend accounts, cannot write their rows under Row Level Security without a privileged function, and in LAN or Practice may have no Internet when the match ends; and only each phone knows its own shots, hits and items (\texttt{Match\allowbreak{}Stats}). Why not let each phone choose its own ID (the first draft of SD-4): the backend could never group the results of one match, so \texttt{matches} would hold one row per player and \texttt{ship\_\allowbreak{}count}, \texttt{human\_\allowbreak{}count} and the overlap check of section 5.7.4 would not be checkable.
 
-\subsection{Flush, retry and deletion}
+\subsubsection{Flush, retry and deletion}
 
 \textbf{Flush.} \texttt{Api\allowbreak{}Client.\allowbreak{}Flush()} runs after each match, at launch, and when the network returns. Unity has no network-change event, so while the queue is not empty the app checks \texttt{Application.\allowbreak{}internet\allowbreak{}Reachability} every 5 s. Records go one at a time, oldest first; the flush stops at the first transient failure, so the order of the history is kept. NFR-14 (uploaded within 30 s of the network returning) is met by the 5 s check plus one request of at most 10 s.
 
@@ -377,7 +377,7 @@ Why not let the host upload everyone's results: the host does not know the other
 
 \textbf{Deletion (FR-33, decision O-14).} The player taps DELETE ONLINE DATA in Settings and confirms. The app calls API-09 \emph{first}; only when the server confirms does it erase \texttt{match-\allowbreak{}history.\allowbreak{}json}, clear \texttt{Backend.\allowbreak{}Session} and \texttt{Backend.\allowbreak{}Profile\allowbreak{}Dirty}, and show ``Your online data was deleted.'' Settings, pilot name and skin stay on the phone: they never left it. If the call fails, nothing is erased on either side, because the server deletes everything in one transaction. The next sync after a deletion signs in again and creates a new, empty profile; no old record can reappear, because the local records were erased with the server data.
 
-\section{Row Level Security}
+\subsection{Row Level Security}
 
 The app reaches the database directly through PostgREST with Supabase's publishable \emph{anon} key, so the database itself must decide what each player may read and write. Row Level Security (RLS) is enabled on every table; \texttt{auth.\allowbreak{}uid()} is the account ID inside the caller's access token.
 
@@ -407,9 +407,9 @@ The app reaches the database directly through PostgREST with Supabase's publisha
 
 The \emph{service role} key, which bypasses RLS, is used only by the team in the Supabase dashboard and never enters the app or the repository (chapter 3, section 3.6). A modified app can still submit invented statistics for itself; that is accepted for a casual game (MAS-L1, chapter 3), and the database bounds the damage: check constraints reject impossible numbers, a player can only write their own rows, at most 30 results per player per minute are accepted, and a result whose play time overlaps another result of the same player is refused (section 5.7.4).
 
-\section{REST API Contract}
+\subsection{REST API Contract}
 
-\subsection{Conventions}
+\subsubsection{Conventions}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
@@ -468,7 +468,7 @@ API-08 & \texttt{POST /\allowbreak{}coach/\allowbreak{}analyze} & \texttt{POST /
 
 All endpoints are Planned: they are built with the backend before A02 (section 5.11), except API-07 (Could) and API-08 (future direction). Each endpoint below lists its request and its success response; its errors are in section 5.8, Table 5.13.
 
-\subsection{API-01 Anonymous sign-in and API-10 refresh}
+\subsubsection{API-01 Anonymous sign-in and API-10 refresh}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.112\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.536\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.352\linewidth-2\tabcolsep\relax}@{}}
@@ -511,7 +511,7 @@ Success & 200 with a session (below); the app saves it to \texttt{Backend.\allow
 
 Supabase limits anonymous sign-ins to 30 per hour per IP address by default. Students on one campus Wi-Fi share an IP, so the app signs in \textbf{once per install} and afterwards only refreshes; a 429 here never blocks play (Table 5.13). The team can raise the limit in the Supabase dashboard for the usability test day.
 
-\subsection{API-02 Read profile and API-03 Save profile}
+\subsubsection{API-02 Read profile and API-03 Save profile}
 
 \textbf{API-02.} The request below, with \texttt{Accept: application/\allowbreak{}vnd.\allowbreak{}pgrst.\allowbreak{}object+json}, which asks for one object instead of an array:
 
@@ -563,7 +563,7 @@ Sent after sign-in, after a name or skin change, and at the next flush while \te
 
 Response 201 (also when an existing row was updated), the stored row as a one-element array, with \texttt{created\_\allowbreak{}at} and the server's \texttt{updated\_\allowbreak{}at}. The app then clears \texttt{Backend.\allowbreak{}Profile\allowbreak{}Dirty} (AC-03.1, AC-03.2).
 
-\subsection{API-04 Upload one match result}
+\subsubsection{API-04 Upload one match result}
 
 \texttt{POST /\allowbreak{}rest/\allowbreak{}v1/\allowbreak{}rpc/\allowbreak{}submit\_\allowbreak{}match\_\allowbreak{}result}. One call per record of the queue. The function runs in one transaction: it inserts the shared match row if it is not there yet, then inserts the caller's result; \texttt{player\_\allowbreak{}id} is taken from the token, never from the body.
 
@@ -661,7 +661,7 @@ PostgREST turns the database errors into HTTP statuses: a check-constraint viola
 
 \textbf{Plausibility check.} One player cannot fly two matches at once, so the function refuses a result whose play time, from \texttt{finished\_\allowbreak{}at} minus \texttt{duration\_\allowbreak{}s} seconds up to \texttt{finished\_\allowbreak{}at}, overlaps another result of the same player; the answer is 400 with the message \texttt{overlapping\_\allowbreak{}match}. Both ends of each span come from the uploading phone's own clock, so clock differences between phones do not matter; a retry of the same match is excluded and still answers 409. The check is what makes counting bot matches in the leaderboard acceptable (section 5.7.7): every counted win costs a real match of its full length. A plain rate limit of one result per 30 s was rejected because three results queued offline are uploaded within seconds of each other (AC-25.2).
 
-\subsection{API-05 History and API-11 totals}
+\subsubsection{API-05 History and API-11 totals}
 
 \textbf{API-05.} The first page is the request below (shown on several lines for reading; it is one URL). The next page adds \texttt{\&finished\_\allowbreak{}at=lt.\allowbreak{}} followed by the \texttt{finished\_\allowbreak{}at} of the last row received (keyset paging: stable while new matches arrive, unlike an offset).
 
@@ -704,7 +704,7 @@ Response 200, an array of up to 20 rows; an empty array means no (more) matches:
 \end{verbatim}
 \endgroup
 
-\subsection{API-09 Delete online data (FR-33)}
+\subsubsection{API-09 Delete online data (FR-33)}
 
 \texttt{POST /\allowbreak{}rest/\allowbreak{}v1/\allowbreak{}rpc/\allowbreak{}delete\_\allowbreak{}my\_\allowbreak{}account} with body \texttt{\{\}}. The function deletes the caller's row in \texttt{auth.\allowbreak{}users}; the foreign keys cascade to \texttt{profiles} and \texttt{match\_\allowbreak{}participants}, and the function then deletes every match left with no participant. It is one transaction. Response 200:
 
@@ -716,7 +716,7 @@ Response 200, an array of up to 20 rows; an empty array means no (more) matches:
 
 Calling it again after a success (for example when the first response was lost) finds nothing and still answers 200, or 401 because the account no longer exists; the app treats both as ``deleted'' (Table 5.13). An access token of the deleted account stays formally valid until it expires, but it can no longer read or write anything, because every row it could reach is gone; the app discards it immediately.
 
-\subsection{API-06 Leaderboard (Should)}
+\subsubsection{API-06 Leaderboard (Should)}
 
 \texttt{GET /\allowbreak{}rest/\allowbreak{}v1/\allowbreak{}rpc/\allowbreak{}get\_\allowbreak{}leaderboard} with the query \texttt{p\_\allowbreak{}mode=0\&p\_\allowbreak{}limit=50}. A read-only function, so PostgREST allows GET. It ranks profiles by wins, then kills, over every match of the mode, against players or bots, including Practice; ties share a rank. The caller's own row is added at the end when it is outside the top \texttt{p\_\allowbreak{}limit}, and \texttt{is\_\allowbreak{}me} marks it (AC-27.1). \texttt{p\_\allowbreak{}limit} is 1--100. Response 200:
 
@@ -735,13 +735,13 @@ An empty array means nobody has played the mode: ``No scores yet for this mode.'
 
 \textbf{Why bot matches count, and the risk (decision of 2026-11-04).} Most testers play Practice or LAN with bots, and with about 30 testers a ranking of player-versus-player matches only would stay nearly empty. The trade-off: the server cannot verify a match played offline against bots, so a player can farm wins against Easy bots. The team accepts this for a casual game and limits it in three ways: (1) the overlap check of section 5.7.4 makes each farmed win cost a real match of its full length, and the 30-results-per-minute limit stops floods; (2) every match stores \texttt{human\_\allowbreak{}count} and \texttt{bot\_\allowbreak{}level}, so each win shows whether it came against players or against Easy, Normal or Hard bots; (3) because of (2), the ranking can later be limited to matches with 2 or more humans, or to Hard bots, by changing only this function, with no data migration and no app update. API-11 totals count bot matches as well, since they are the player's own record.
 
-\subsection{API-07 Email link (Could) and API-08 AI Coach (Future)}
+\subsubsection{API-07 Email link (Could) and API-08 AI Coach (Future)}
 
 \textbf{API-07.} \texttt{PUT /\allowbreak{}auth/\allowbreak{}v1/\allowbreak{}user} with \texttt{\{"email": "minh@example.\allowbreak{}com"\}}. Supabase sends a confirmation email; once the player confirms, the same account is no longer anonymous and keeps its ID, profile and history. Response 200 with the user object, \texttt{"new\_\allowbreak{}email"} set until confirmation. On a second phone the player signs in with that email and the app pulls the profile once (API-02, Table 5.9). Built only if time allows (FR-30, Could).
 
 \textbf{API-08.} \texttt{POST /\allowbreak{}functions/\allowbreak{}v1/\allowbreak{}coach} with the statistics of one result (match ID, mode, kills, deaths, shots, hits, favourite item); the Edge Function adds the LLM key, which lives only there, and answers \texttt{\{"tips": [".\allowbreak{}.\allowbreak{}.\allowbreak{}",\allowbreak{} ".\allowbreak{}.\allowbreak{}.\allowbreak{}",\allowbreak{} ".\allowbreak{}.\allowbreak{}.\allowbreak{}"]\}}. A future direction (AI-04, Won't in this version); it is listed so that the backend design keeps the place for it (chapter 4, Figure 4.2).
 
-\section{Error Codes and How the App Handles Them}
+\subsection{Error Codes and How the App Handles Them}
 
 Two rules hold for every error: \textbf{no backend error ever blocks a menu or a match} (NFR-13; the game is fully playable without the backend, FR-03), and \textbf{no queued result is ever lost} because of an error (NFR-14). Table 5.12 is the general policy; Table 5.13 applies it to each endpoint.
 
@@ -798,11 +798,11 @@ API-09 delete & Bug: ``Could not delete your online data. Nothing was deleted.''
 
 Every message above is localised in English and Vietnamese (\texttt{Loc}, NFR-15) and shown inside the screen that made the call, never as a blocking pop-up; the screens' loading, empty and error states are specified in chapter 6.
 
-\section{Internal Network API}
+\subsection{Internal Network API}
 
 During a match the phones talk through Netcode for GameObjects (NGO). These messages are the app's \emph{internal API}: their names, parameters, direction and rate are a contract between the host and its clients, just as the REST endpoints are a contract with the backend. Every message is reliable (NGO's default for RPCs and named messages; NetworkVariables are delivered reliably at the network tick, 80 per second). The direction column uses the host-authoritative model of chapter 4, section 4.2: clients send intentions, the host sends decisions.
 
-\subsection{Remote procedure calls}
+\subsubsection{Remote procedure calls}
 
 A \texttt{Server\allowbreak{}Rpc} runs on the host and, by NGO's default, is accepted only from the client that owns the ship; a \texttt{Client\allowbreak{}Rpc} runs on every peer.
 
@@ -838,7 +838,7 @@ API-29 & \texttt{Ship\allowbreak{}Network.\allowbreak{}Play\allowbreak{}Death\al
 
 \texttt{Player\allowbreak{}Snapshot} is \texttt{\{ Vector2 position; Vector2 velocity \}} (16 bytes), the authoritative state sent with every velocity-changing event (chapter 4, section 4.2).
 
-\subsection{NetworkVariables}
+\subsubsection{NetworkVariables}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.166\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.191\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.133\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.131\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.207\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.171\linewidth-2\tabcolsep\relax}@{}}
@@ -867,7 +867,7 @@ API-29 & \texttt{Ship\allowbreak{}Network.\allowbreak{}Play\allowbreak{}Death\al
 
 Name and skin are written by the owning client, not the host: they are the player's own choice and change nothing in the rules. A modified client could therefore show another name or skin; that is cosmetic, and the host still decides every rule-relevant value. Everything that affects a match result is server-written.
 
-\subsection{Named messages}
+\subsubsection{Named messages}
 
 Named messages carry state that does not belong to one ship. They are written with \texttt{Fast\allowbreak{}Buffer\allowbreak{}Writer} field by field, so their layout below is exact; the host never receives its own messages and applies the state directly.
 
@@ -900,7 +900,7 @@ The mine and decoy lists of \texttt{Item\allowbreak{}State} are always empty sin
 
 \textbf{LAN room finder (API-31).} Before a LAN session exists, phones find each other outside NGO, with plain UDP text messages on port 47777 (\texttt{Lan\allowbreak{}Discovery}). A phone with LAN PLAY open sends \texttt{ASTRO\_\allowbreak{}CLASH\_\allowbreak{}FIND\_\allowbreak{}1} (UTF-8, 18 bytes) every 2.5 s to every address of each of its local /24 networks (at most 3), to \texttt{127.\allowbreak{}0.\allowbreak{}0.\allowbreak{}1} and to the broadcast address where the platform allows it. A phone whose LAN room is open answers the sender with \texttt{ASTRO\_\allowbreak{}CLASH\_\allowbreak{}ROOM\_\allowbreak{}1\textbar{}\textless{}host name\textgreater{}\textbar{}\textless{}players\textgreater{}\textbar{}\textless{}bots\textgreater{}\textbar{}\textless{}match summary\textgreater{}\textbar{}\textless{}port\textgreater{}}; a \texttt{\textbar{}} inside the name or the summary is replaced by \texttt{/\allowbreak{}}. The finder keeps one entry per address, drops a room that has not answered for 7 s, and ignores any reply with another prefix or fewer than five fields. The version number in both prefixes lets a later build change the format without confusing older ones.
 
-\subsection{Room data in Unity Lobby (API-28)}
+\subsubsection{Room data in Unity Lobby (API-28)}
 
 Before the match, room settings travel through Unity Lobby, not through NGO. Each value is a string; \emph{Public} values are visible to anyone browsing rooms, \emph{Member} values only to players in the room.
 
@@ -930,7 +930,7 @@ Before the match, room settings travel through Unity Lobby, not through NGO. Eac
 
 Rates: the host sends a heartbeat every 15 s so Unity keeps the room; members poll the room every 1.1 s, just under the Lobby service's limit of about one read per second per player; the room list refreshes every 5 s and, after an error, waits 15 s. A Lobby or Relay failure is reported on the room screen through \texttt{Lobby\allowbreak{}Manager.\allowbreak{}Report} and the player stays in the room or the list (chapter 2, UC-05 and UC-06 error flows).
 
-\subsection{Bandwidth budget}
+\subsubsection{Bandwidth budget}
 
 The message sizes above allow an estimate of NFR-12 ($\le$ 3 MB per client for a 2-minute Quick Match with 8 ships) before it is measured. NGO adds about 12 bytes of header to each message (object, behaviour and method identifiers); the transport groups the messages of one tick into one UDP packet with 28 bytes of IP and UDP header.
 
@@ -960,7 +960,7 @@ UDP and IP headers & 80 packets per second each way & 28 & 4.5 KB & 540 KB \\
 
 The estimate is inside 3 MB but close to it, and about three quarters of it is ship rotation and packet headers. If the measurement of NFR-12 fails, the first two levers are therefore the network tick rate (chapter 3, section 3.8) and sending the look direction only when it changes by more than a degree, which removes most of the upstream stream when a player is not aiming.
 
-\section{Balance Data Model}
+\subsection{Balance Data Model}
 
 The game's tuning values are data, not code: ScriptableObject assets that designers change in the Unity Editor and that the code reads at spawn (decision O-6, NFR-20). Table 5.19 is their schema; the values themselves are in chapter 2 (Tables 2.28 and 2.33), and every acceptance criterion that uses one names it.
 
@@ -990,7 +990,7 @@ The game's tuning values are data, not code: ScriptableObject assets that design
 
 Seen as data, a balance change becomes a reviewable asset diff instead of a code change, and a unit test can load the assets and compare them with chapter 2 (AC-22.1). Network-relevant values (bullet speed, dash distance) are read identically on the host and on every client only if every phone runs the same build. NGO compares a hash of its network configuration, which includes \texttt{Network\allowbreak{}Config.\allowbreak{}Protocol\allowbreak{}Version}, when a client connects and refuses a mismatch; the team therefore raises the protocol version whenever a balance value changes, so two different builds can never play together.
 
-\section{Gaps Between Today's Code and This Design}
+\subsection{Gaps Between Today's Code and This Design}
 
 Each row is work committed before A02 and is listed in section 7.4.
 

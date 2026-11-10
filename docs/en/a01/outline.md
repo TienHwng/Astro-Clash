@@ -9,7 +9,7 @@
 | Setting | Value |
 | --- | --- |
 | Language | **English** (decided 2026-11-02). Survey forms for respondents are in Vietnamese, with an English copy in the appendix. |
-| Format | `TODO(team)`: ask the lecturer for file type, page limit, template and where to submit (see "Gaps to Verify" in the rubric file). Until then: one Markdown file per chapter in `docs/en/a01/`, converted by `docs/report/a01/tools/build.mjs` and assembled into one PDF by `docs/report/a01/report.tex` (the PDF is the assembled A01; no separate `A01-full.md`). |
+| Format | `TODO(team)`: ask the lecturer for file type, page limit, template and where to submit (see "Gaps to Verify" in the rubric file). Until then: one Markdown file per chapter in `docs/en/a01/`, converted by `docs/report/a01/tools/build.mjs` and assembled into one PDF by `docs/report/a01/main.tex` (the PDF is the assembled A01; no separate `A01-full.md`). |
 | Mode names | **Quick Match** and **Classic** (decided 2026-11-02). In code they are `MatchMode.QuickMatch` and `MatchMode.Classic` (renamed from `Deathmatch` / `Rounds` on 2026-11-02). |
 | Diagrams | PlantUML for the use case diagram; Mermaid for sequence, state, flow, ER and architecture diagrams. Source kept in the chapter file. |
 | Numbering | Figures `Figure <chapter>.<n>`, tables `Table <chapter>.<n>`. |

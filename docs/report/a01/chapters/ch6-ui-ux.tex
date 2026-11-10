@@ -1,12 +1,12 @@
 % Generated from docs/en/a01/ch6-ui-ux.md by tools/build.mjs. Edit the Markdown, not this file.
 
-\chapter{UI/UX and Mockups}\label{ch:6}
+\section{UI/UX and Mockups}\label{ch:6}
 
 This chapter specifies what the player sees and touches. Section 6.1 lays out the information architecture: every screen, how it is reached and how it is left. Section 6.2 draws the user flows from launch to the end of a match, including every error branch. Section 6.3 records the low-fidelity stage. Section 6.4 is the design system: units, colour, type, spacing and motion tokens and the states of every component. Section 6.5 specifies each of the 19 screens with its loading, empty and error states. Sections 6.6 and 6.7 hold the high-fidelity mockups and the clickable prototype. Section 6.8 maps the design to Material Design 3 and Apple's Human Interface Guidelines, and says where pixel art deviates and why. Section 6.9 is the accessibility checklist, section 6.10 the micro-interactions that give the game its feel, section 6.11 the usability evaluation, and section 6.12 lists where today's UI differs from this design.
 
 \textbf{Status words.} \emph{Built} = works on \texttt{dev}; \emph{Partial} = exists but differs from this design; \emph{Planned} = not in code yet; \emph{Proposal} = depends on O-16 or O-17, which the team has not decided yet.
 
-\section{Information Architecture}
+\subsection{Information Architecture}
 
 Astro Clash is a landscape, full-screen game, so it does not use the bottom navigation bar of content apps. It keeps the rule behind that pattern, \emph{3--5 primary destinations, always one tap away}, in a \textbf{hub-and-spoke} structure: the title screen (SCR-01) is the hub with five primary actions (PLAY, PRACTICE, TUTORIAL, SETTINGS and, Planned, HISTORY / LEADERBOARD); every secondary task opens as a \textbf{window} over the current screen (the lecture's ``modal sheet for a temporary sub-task''); and a match is a separate full-screen \textbf{mode} whose only persistent control is the MENU button. Three rules hold everywhere:
 
@@ -56,11 +56,11 @@ Figure 6.1 draws the same structure as a navigation map. Solid arrows are built;
 
 \astrofigure{fig-6-1-navigation-map-screens}{Navigation map of the screens}{src/fig-6-1-navigation-map-screens.mmd}
 
-\section{User Flows}
+\subsection{User Flows}
 
 A user flow is the path a player takes to finish one task; every arrow is a place where the player may hesitate or give up, so each one below has a screen, a feedback and an error branch. Figure 6.2 is the whole journey from launch to the end of a match; Figures 6.3--6.6 open each part with its error branches. Diamonds are decisions, rounded boxes are states the system shows, and the red-labelled branches are errors.
 
-\subsection{Main flow: launch to the end of a match}
+\subsubsection{Main flow: launch to the end of a match}
 
 \astrofigure{fig-6-2-main-user-flow-from}{Main user flow from launch to the end of a match}{src/fig-6-2-main-user-flow-from.mmd}
 
@@ -90,21 +90,21 @@ Online alternative & SCR-01 $\rightarrow$ SCR-02 $\rightarrow$ SCR-04 & PLAY, QU
 
 From a fresh install to a running practice match is \textbf{two taps}, and from the title screen to an online room is also two, which serves the problem statement of chapter 1 (``a PvP game that starts in under a minute, needs no account''). The usability test of section 6.11 times these paths (tasks U-1 and U-2).
 
-\subsection{Online room flow and its errors}
+\subsubsection{Online room flow and its errors}
 
 \astrofigure{fig-6-3-online-room-flow-error}{Online room flow with error branches}{src/fig-6-3-online-room-flow-error.mmd}
 
-\subsection{Practice and LAN flows and their errors}
+\subsubsection{Practice and LAN flows and their errors}
 
 Practice (Offline vs Bot) never touches the network (NFR-05); LAN needs only the shared Wi-Fi. Figure 6.4 shows both, with the Practice setup of decision O-5 (Planned: today PRACTICE starts at once with 3 bots).
 
 \astrofigure{fig-6-4-practice-lan-flow-error}{Practice and LAN flow with error branches}{src/fig-6-4-practice-lan-flow-error.mmd}
 
-\subsection{In-match flow}
+\subsubsection{In-match flow}
 
 \astrofigure{fig-6-5-match-flow-from-countdown}{In-match flow from countdown to result}{src/fig-6-5-match-flow-from-countdown.mmd}
 
-\subsection{Profile, settings, history and leaderboard flows}
+\subsubsection{Profile, settings, history and leaderboard flows}
 
 \astrofigure{fig-6-6-profile-settings-history-leaderboard}{Profile, settings, history and leaderboard flows}{src/fig-6-6-profile-settings-history-leaderboard.mmd}
 
@@ -139,7 +139,7 @@ UC-18 Bot plays a match & No screen of its own: bots appear in SCR-10 under thei
 \end{longtable}
 \endgroup
 
-\section{Low-Fidelity Stage}
+\subsection{Low-Fidelity Stage}
 
 Most screens already exist in the build, so the low-fidelity stage is used where layout is still open: the Planned screens (SCR-17 history, SCR-18 leaderboard, the Practice setup in SCR-05, the DELETE ONLINE DATA confirmation) and the menus that must grow to meet the touch-target rule of section 6.9 (proposal O-16). Following the lecture, each is sketched on paper in two or three layouts in a few minutes, the team picks one, and only that one is drawn in Figma. For the match HUD the equivalent of a paper sketch is the greybox: the HUD is already playable, so its layout is judged in a real match on a phone rather than on paper.
 
@@ -151,11 +151,11 @@ Most screens already exist in the build, so the low-fidelity stage is used where
 
 \texttt{TODO(team)}: Khôi photographs the sketches (DRW-17) and writes one line per screen on why the chosen variant won.
 
-\section{Design System}
+\subsection{Design System}
 
 The UI is drawn in code by one kit, \texttt{Pixel\allowbreak{}UI} (CMP-01), so every screen already shares one palette, one frame and two fonts. This section turns that kit into named tokens, so the Figma mockups (section 6.6) and any new screen use exactly the same values, and so A02 can check ``matches the mockups'' value by value.
 
-\subsection{Canvas, units and dp}
+\subsubsection{Canvas, units and dp}
 
 Every screen is laid out on a \textbf{1920 $\times$ 1080 reference canvas} in landscape. \texttt{Adaptive\allowbreak{}Scaler} scales it to the screen by height on phones (wider than 16:9: the 1080 height fills the screen and the extra width is shared out by the anchors) and by width on 4:3 tablets. \texttt{Safe\allowbreak{}Area\allowbreak{}Fitter} keeps every control inside \texttt{Screen.\allowbreak{}safe\allowbreak{}Area}, away from notches, rounded corners and the home indicator (NFR-11). One art pixel is \textbf{4 reference units} (\texttt{Pixel\allowbreak{}UI.\allowbreak{}Pixel\allowbreak{}Scale}), so frames and fonts stay crisp.
 
@@ -184,7 +184,7 @@ DEV-01 iPhone 17: 1206 px at @3x & 402 pt & 2.69 & 118 (44 pt) \\
 
 Rule: a size in this chapter is in reference units unless it says dp, pt or sp; ``$\ge$ 48 dp'' always means $\ge$ 144 units, so it holds on every phone at or above the floor.
 
-\subsection{Colour tokens}
+\subsubsection{Colour tokens}
 
 The palette is 14 colours, all from \texttt{Pixel\allowbreak{}UI} (the 16--32 colour limit of the art direction leaves room for the ship and map art). Each token has one role, in the spirit of Material's colour roles: surfaces, content on them, and accents that mean the same thing on every screen.
 
@@ -222,7 +222,7 @@ The palette is 14 colours, all from \texttt{Pixel\allowbreak{}UI} (the 16--32 co
 
 Player identity colours are separate tokens: own name \texttt{color.\allowbreak{}accent-\allowbreak{}cyan}, other players white \texttt{\#FFFFFF} on the ship, \texttt{\#FF8080} in the kill feed, bots grey; and the six ship tints of \texttt{Ship\allowbreak{}Skins} (section 6.9.4, proposal O-17).
 
-\subsection{Type tokens}
+\subsubsection{Type tokens}
 
 Two fonts carry the pixel identity. \textbf{PixelFont} is the game's own 5 $\times$ 7 bitmap font, drawn in code with a vertical gradient, a 1-art-pixel \texttt{color.\allowbreak{}edge} outline and a drop shadow; it is used for titles, headings and every button label, and draws Vietnamese marks above or below the base letter. \textbf{VT323} (SIL Open Font License, \texttt{Resources/\allowbreak{}Fonts}) is used for body text that may hold any character: names, descriptions, scoreboards, messages; it is drawn 1.2 $\times$ the size asked for because its letters are small for their size, and auto-sizes down to 60\% to fit its box.
 
@@ -254,7 +254,7 @@ A PixelFont size is given as the \emph{pixel size} p (units per font pixel); its
 
 The floor of 12 sp for any text is Material 3's Body Small size. Today's captions at 24--28 (about 10--11 sp at the floor) and the two PixelFont lines at p = 3 (``TAP ANYWHERE TO CLOSE'', ``SHOW'') are below it; they grow under proposal O-16 (section 6.12).
 
-\subsection{Spacing, shape, elevation and motion}
+\subsubsection{Spacing, shape, elevation and motion}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.160\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.312\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.202\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.327\linewidth-2\tabcolsep\relax}@{}}
@@ -286,7 +286,7 @@ The floor of 12 sp for any text is Material 3's Body Small size. Today's caption
 \end{longtable}
 \endgroup
 
-\subsection{Components and their states}
+\subsubsection{Components and their states}
 
 The lecture's hand-off list asks for every component in its Default, Pressed, Disabled, Error and Empty states. Table 6.8 defines them once; the screens in section 6.5 only say which components they use.
 
@@ -326,9 +326,9 @@ Launch overlay & Full-screen starfield, PixelFont headline, TIP + random tip & -
 
 \texttt{TODO(team)}: Khôi builds the sheet as Figma components and variables named exactly as the tokens above, so that a token change updates every mockup.
 
-\section{Screen Specifications}
+\subsection{Screen Specifications}
 
-\subsection{Rules shared by every state}
+\subsubsection{Rules shared by every state}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.166\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.649\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.185\linewidth-2\tabcolsep\relax}@{}}
@@ -355,7 +355,7 @@ R8 Not applicable is explained & A screen with no loading, empty or error state 
 \end{longtable}
 \endgroup
 
-\subsection{Screens}
+\subsubsection{Screens}
 
 Each table lists the screen's elements with the FR they serve, then its three states. Messages in quotes are the exact strings in the code (Built) or in chapters 2 and 5 (Planned); all exist in English and Vietnamese (\texttt{Loc}, NFR-15).
 
@@ -797,7 +797,7 @@ Error & Guest not connected after 15 s, or refused: back to SCR-06 with ``Could 
 \end{longtable}
 \endgroup
 
-\section{High-Fidelity Mockups}
+\subsection{High-Fidelity Mockups}
 
 The hi-fi mockups are Figma frames built from the components of Figure 6.8, one frame per screen and state. They follow three rules so that A02 can compare the build with them screen by screen (criterion 2.3):
 
@@ -959,7 +959,7 @@ SCR-19 & Host alone (START disabled); Host with players and bots; Guest connecti
 
 \texttt{TODO(team)}: Khôi exports each board (all frames of one screen side by side) as \texttt{docs/\allowbreak{}report/\allowbreak{}a01/\allowbreak{}figures/\allowbreak{}fig-\allowbreak{}6-\allowbreak{}\textless{}n\textgreater{}-\allowbreak{}mockup-\allowbreak{}scr-\allowbreak{}\textless{}nn\textgreater{}-\allowbreak{}\textless{}word\textgreater{}.\allowbreak{}png} under the names above (task DRW-19), then runs the checks of section 6.9 on the frames (DRW-21).
 
-\section{Clickable Prototype}
+\subsection{Clickable Prototype}
 
 The prototype links the frames of section 6.6 along the flows of section 6.2, so that a tester taps through the app before the Planned screens are coded. The build already works for the Built screens, but it cannot show every state on demand (an empty lobby, a failed join, an offline history), so the prototype is where those states are tested (section 6.11).
 
@@ -990,7 +990,7 @@ Hotspots cover the whole button (the 144-unit hit area of \texttt{size.\allowbre
 
 \textbf{Prototype link:} \texttt{TODO(team)}: Khôi pastes the Figma prototype link here (task DRW-20), shared as ``Anyone with the link can view'', and opens it in a signed-out browser to check that the lecturer can see it; the link also goes into the slides.
 
-\section{Following Material Design and Apple's HIG}
+\subsection{Following Material Design and Apple's HIG}
 
 A pixel-art game cannot look like a stock Android or iOS app, and players would not want it to. It follows the \emph{principles} of both guidelines and deviates from their \emph{appearance} only where the art style requires it, each time with a reason and a substitute that keeps the principle. Table 6.31 maps them.
 
@@ -1028,9 +1028,9 @@ Localisation (Material and HIG writing guidance) & English and Vietnamese for ev
 \end{longtable}
 \endgroup
 
-\section{Accessibility}
+\subsection{Accessibility}
 
-\subsection{Checklist}
+\subsubsection{Checklist}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.073\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.207\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.216\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.203\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.149\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.151\linewidth-2\tabcolsep\relax}@{}}
@@ -1065,7 +1065,7 @@ A16 & Screen reader labels (TalkBack, VoiceOver) & Lecture: labels that describe
 \end{longtable}
 \endgroup
 
-\subsection{Contrast}
+\subsubsection{Contrast}
 
 Ratios below were computed from the hex tokens with the WCAG 2.2 relative-luminance formula. Pixel-font labels have a 1-art-pixel \texttt{color.\allowbreak{}edge} outline round every letter, so the colour right next to a letter is the outline, not the button fill; the table gives both.
 
@@ -1121,7 +1121,7 @@ Window frame border & background & 2.2 & Not required: a window frame is decorat
 \end{longtable}
 \endgroup
 
-\subsection{Touch targets}
+\subsubsection{Touch targets}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.462\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.119\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.108\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.119\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.192\linewidth-2\tabcolsep\relax}@{}}
@@ -1150,7 +1150,7 @@ LAN room-list JOIN, address JOIN (SCR-06) & 50 / 70 & 17 / 23 & 19 / 26 & Fail \
 
 The match controls, where speed matters most, pass at the default size; nearly every menu button is too short, although all are wide. \textbf{Proposal O-16} (open until the team decides): keep NFR-09 at 48 dp and change the menus. Every target gets a hit area of at least 144 $\times$ 144 units through transparent padding (\texttt{Graphic.\allowbreak{}raycast\allowbreak{}Padding}) on a visible frame at least 112 units tall; stacked buttons are spaced so that hit areas do not overlap (centre pitch $\ge$ 144); list rows grow to 144 units; DASH and POWER keep a 144-unit hit area at any button size, so 80\% shrinks only how they look. Lowering the bar instead (for example to WCAG 2.2's 24 px minimum) was not suggested, because the lecture teaches 48 dp and NFR-09 already promises it.
 
-\subsection{Colour-blind-safe player colours}
+\subsubsection{Colour-blind-safe player colours}
 
 Each ship has one of six tints (\texttt{Ship\allowbreak{}Skins.\allowbreak{}Tints}, used for the ship, its bullets and its trail). With up to 8 ships and 6 skins, two players can share a tint, so the game never relies on tint alone: every ship carries its pilot name, the own name is cyan and bots are grey (\texttt{Ship\allowbreak{}Name\allowbreak{}Tag}). Table 6.36 checks the tints anyway, because in a fast fight a player reads the colour of a bullet before the name.
 
@@ -1175,11 +1175,11 @@ Proposal O-17 & red \texttt{\#FF5A5A}, yellow \texttt{\#F0E442}, green \texttt{\
 
 Today blue and purple look the same to about 1 in 12 men (red-green colour blindness), and green and teal are close for tritanopes. \textbf{Proposal O-17} (open until the team decides) keeps red and grey and recolours the other four ship sprites to the set above, built from the Okabe--Ito colour-blind-safe palette and lightened for the dark floor; every pair then stays at least 12 apart under all three simulations and above 5:1 against the floor. NFR-09 in chapter 3 speaks of ``8 player colours''; with 6 skins, its wording would become ``the 6 ship tints, with names on every ship'' (decided with O-17).
 
-\subsection{One-handed and left-handed play}
+\subsubsection{One-handed and left-handed play}
 
 The game needs two thumbs, so ``one-handed'' here means the menus: every menu action can be done with one thumb with a single tap (no swipe-only or long-press-only action; sliders also move by tapping on their track). In the match, DASH and POWER also work with a plain tap, so their drag-to-aim is never required; only the aim joystick needs a drag, which WCAG 2.2 SC 2.5.7 Dragging Movements allows because aiming by drag is essential to the game. For left-handed players HAND = LEFT mirrors the whole control layout, and CONTROLS LAYOUT lets any player drag each control where their thumb rests; positions are saved per device.
 
-\subsection{Known limits and what the game does instead}
+\subsubsection{Known limits and what the game does instead}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.154\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.446\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.400\linewidth-2\tabcolsep\relax}@{}}
@@ -1201,7 +1201,7 @@ The game needs two thumbs, so ``one-handed'' here means the menus: every menu ac
 \addtocounter{table}{-1}
 \endgroup
 
-\section{Micro-Interactions and Game Feel}
+\subsection{Micro-Interactions and Game Feel}
 
 The lecture's model of a micro-interaction (trigger $\rightarrow$ rules $\rightarrow$ feedback $\rightarrow$ loops and modes) is how the game's feel is designed: each event the player causes or suffers has visual, sound and touch feedback, all well under 400 ms so it feels instant.
 
@@ -1233,7 +1233,7 @@ Match ends & Result & YOU WIN! with the winner's ship and pixel fireworks, or YO
 \end{longtable}
 \endgroup
 
-\section{Usability Evaluation}
+\subsection{Usability Evaluation}
 
 The lecture asks for usability testing on the prototype before production code, by observation (moderated) and by numbers. The test is task REP-02, moderated by a member who did not design the screens; it reuses the consent and think-aloud rules of the interview script (Appendix D).
 
@@ -1310,7 +1310,7 @@ U-1 to U-7 & TODO(team) & TODO(team) & TODO(team) & TODO(team) & TODO(team) \\
 
 \texttt{TODO(team)}: results of REP-02 (moderator to be chosen when REP is split; not Khôi), filled by 2026-11-09 morning so chapter 7 can use them. If the prototype is late, U-1, U-2, U-4 and U-5 run on the build and the COL-03 playtests (Appendix F) are cited as well.
 
-\section{Gaps Between Today's UI and This Design}
+\subsection{Gaps Between Today's UI and This Design}
 
 Each row is work committed before A02 and is listed in section 7.4; rows marked O-16 or O-17 depend on the team's decision on that proposal.
 

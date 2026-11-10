@@ -1,9 +1,9 @@
 % Generated from docs/en/decisions.md by tools/build.mjs. Edit the Markdown, not this file.
 
-\chapter{Decision and Change Log}\label{ch:B}
+\section{Decision and Change Log}\label{ch:B}
 
 \begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.140\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.380\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.321\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.159\linewidth-2\tabcolsep\relax}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.140\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.398\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.303\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.159\linewidth-2\tabcolsep\relax}@{}}
 \toprule
 \textbf{Date} & \textbf{Decision} & \textbf{Reason} & \textbf{Decided by} \\
 \midrule
@@ -15,6 +15,7 @@
 \endhead
 \bottomrule
 \endlastfoot
+2026-11-06 & \textbf{The A01 report uses the HCMUT LaTeX report template (github.com/TienHwng/hcmut-latex-report-template):} \texttt{docs/\allowbreak{}report/\allowbreak{}a01/\allowbreak{}main.\allowbreak{}tex} (was \texttt{report.\allowbreak{}tex}), \texttt{config/\allowbreak{}metadata.\allowbreak{}tex} for cover and members, \texttt{config/\allowbreak{}abbreviations.\allowbreak{}tex}, \texttt{bib/\allowbreak{}references.\allowbreak{}bib}, \texttt{latexmk} with auxiliary files in \texttt{build/\allowbreak{}}. Each chapter is a \texttt{\textbackslash{}section} of the \texttt{article} class; the chapter Markdown and its numbering (Table 2.1, Figure 6.27) do not change & One consistent HCMUT look (cover, header with the logo, member and assessment tables generated from one list) with documented commands for the whole team & Hwng \\
 2026-11-04 & \textbf{Survey hypotheses H-1--H-8 accepted as written (A01 chapter 1, Table 1.3):} each hypothesis keeps its survey item, pass mark and ``if refuted'' action; they are fixed before the survey results (COL-02) are read. A refuted hypothesis applies its action, and that change gets its own row here & Fixing the pass mark and the consequence before the data arrives keeps the survey honest: a result cannot be read afterwards to fit the design, and the lecturer can see that the elicitation could have changed the requirements & Hwng \\
 2026-11-04 & \textbf{The A01 LAN flow follows the new code (commit \texttt{60f1dfa} on \texttt{feature/\allowbreak{}ios-\allowbreak{}port}):} LAN PLAY lists the rooms on the same Wi-Fi and joins one with a tap; HOST A ROOM opens a LAN waiting room where the host starts the match for everyone; the port field is gone (always 7777) and joining by address stays as a fallback. UC-03, UC-04, FR-05, FR-06, FR-11, US-06 and AC-05.x/AC-06.x rewritten; new SCR-19 (LAN room), API-30 (\texttt{Lan\allowbreak{}Hello}, \texttt{Lan\allowbreak{}Roster}), API-31 (room finder on UDP 47777) & Typing an IP and a port was the slowest and most error-prone step of LAN play; the code now removes it, and A02 is graded against this specification, so the specification must describe the shipped flow. The commit reached \texttt{dev} the same day (PR \#5, merge commit \texttt{e92f092}) & Hwng \\
 2026-11-04 & \textbf{Bot matches count toward the leaderboard (FR-27, API-06):} the leaderboard and the totals (API-11) count every uploaded match of the mode, including Practice and rooms with bots; each match also stores \texttt{bot\_\allowbreak{}level} (null when no bots), and \texttt{submit\_\allowbreak{}match\_\allowbreak{}result} refuses a result whose play time overlaps another result of the same player (chapter 5, sections 5.7.4 and 5.7.7; AC-27.3). Replaces the chapter 5 draft that counted only matches with 2 or more humans & Most testers play against bots, and with about 30 testers a player-versus-player ranking would stay nearly empty. Trade-off: the server cannot verify an offline bot match, so a player can farm wins against Easy bots; accepted for a casual game because the overlap check makes every farmed win cost a real match, the 30-per-minute limit stops floods, and \texttt{human\_\allowbreak{}count} with \texttt{bot\_\allowbreak{}level} let the team limit the ranking to PvP or Hard bots later by changing one function, with no data migration & Hwng \\
@@ -56,7 +57,7 @@ Before 2026-10 & Host-authoritative network model with Netcode for GameObjects &
 \addtocounter{table}{-1}
 \endgroup
 
-\section*{Proposals Awaiting Confirmation}
+\subsection*{Proposals Awaiting Confirmation}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.879\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.121\linewidth-2\tabcolsep\relax}@{}}

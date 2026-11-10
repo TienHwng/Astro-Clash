@@ -1,16 +1,16 @@
 % Generated from docs/en/a01/ch4-architecture.md by tools/build.mjs. Edit the Markdown, not this file.
 
-\chapter{System Architecture}\label{ch:4}
+\section{System Architecture}\label{ch:4}
 
 This chapter answers the question chapters 2 and 3 leave open: \emph{how is Astro Clash built so that it does what chapter 2 asks, as well as chapter 3 asks?} It works from the outside in, following the C4 model: the system in its context and the containers it is made of (4.1), the host-authoritative network model that ties the phones together (4.2), the three layers inside the app and how state moves through them (4.3), and every component with its classes (4.4). Sections 4.5 and 4.6 show the main flows as sequence diagrams and the bot, the match and the ship as state machines. Section 4.7 justifies each technology against the options the team rejected, section 4.8 describes the security architecture, and section 4.9 lists where today's code differs from this design; each difference is work committed before A02 (section 7.4).
 
 \textbf{Status words.} \emph{Built} = works on \texttt{dev}; \emph{Partial} = exists but differs from this design; \emph{Planned} = not in code yet; \emph{Future} = a future direction outside this version (AI-04). Diagrams draw Planned parts with a short dashed border and future parts with a long dashed border.
 
-\section{Overall Architecture}
+\subsection{Overall Architecture}
 
 The overall architecture is drawn as the first two levels of the C4 model (Simon Brown): a \textbf{system context} diagram that shows Astro Clash as one box among the people and systems around it, and a \textbf{container} diagram that opens that box into the separately running pieces. Level 3, the components inside the app, is section 4.3.
 
-\subsection{Level 1: system context}
+\subsubsection{Level 1: system context}
 
 \astrofigure{fig-4-1-c4-system-context-diagram}{C4 system context diagram}{src/fig-4-1-c4-system-context-diagram.mmd}
 
@@ -37,7 +37,7 @@ LLM provider (CMP-26) & AI Coach tips after a match (AI-04) & Match statistics, 
 
 Two things are deliberately \textbf{not} in the context: there is no dedicated game server (the host's phone is the server, section 4.2), and a LAN match needs no outside system at all; neither does Offline vs Bot.
 
-\subsection{Level 2: containers}
+\subsubsection{Level 2: containers}
 
 A C4 \emph{container} is something that runs on its own and holds code or data. Figure 4.2 shows them for all three connection methods at once; Table 4.3 then shows which ones each method uses.
 
@@ -91,7 +91,7 @@ Online & The room owner's phone & $\checkmark$ & $\checkmark$ & $\checkmark$ & R
 
 This split is what makes NFR-05 possible: the offline path touches no external container, and the only network call it could make, the backend upload, waits in the local queue.
 
-\section{Network Model: Host-Authoritative Listen Server}
+\subsection{Network Model: Host-Authoritative Listen Server}
 
 All three connection methods use \textbf{one} network model: a \emph{listen server} in which the host's phone runs the authoritative game and also plays it. Netcode for GameObjects provides the session, Unity Transport carries the packets (directly on LAN and in Practice, through Relay online), and the code decides what the host owns.
 
@@ -132,9 +132,9 @@ Room settings before the match & Host, through Unity Lobby data & Members poll t
 
 \textbf{Timing values.} Physics runs at a fixed 120 Hz step; NGO's tick is 80 per second in the game scenes; Unity Transport sends a heartbeat after 500 ms of silence and declares the link dead after the disconnect timeout, 30 s today and 5 s after decision O-12 (FR-24, NFR-04).
 
-\section{In-App Architecture}
+\subsection{In-App Architecture}
 
-\subsection{Three layers applied to Unity}
+\subsubsection{Three layers applied to Unity}
 
 The lecture's three-layer architecture (CO3043 Chapter 1) separates \emph{Presentation}, \emph{Business logic (Domain)} and \emph{Data}. Astro Clash applies it to a Unity game as follows; Figure 4.4 is also level 3 of the C4 model, the components of the app container.
 
@@ -164,7 +164,7 @@ Data & Local storage and remote sources & PlayerPrefs settings and profile, Scri
 
 \textbf{Relation to MVVM and Clean Architecture.} The rubric names MVVM and Clean as examples. A game engine has no data-binding framework, so Astro Clash uses the idea of MVVM without its classes: Domain components expose state that others can observe: NetworkVariables with their \texttt{On\allowbreak{}Value\allowbreak{}Changed} callbacks, the \texttt{Match\allowbreak{}Snapshot} with the \texttt{Match\allowbreak{}Manager.\allowbreak{}State\allowbreak{}Changed} event, and the \texttt{Game\allowbreak{}Settings.\allowbreak{}Changed} event. Presentation components only render that state and send commands back (a ServerRpc, a settings setter). \texttt{Match\allowbreak{}Snapshot} plays the role of a view model for the HUD: one immutable object with everything the match screen shows. From Clean Architecture it takes the dependency direction: rules do not depend on screens (section 4.3.3).
 
-\subsection{Every folder in its layer}
+\subsubsection{Every folder in its layer}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.181\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.203\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.616\linewidth-2\tabcolsep\relax}@{}}
@@ -204,7 +204,7 @@ planned \texttt{Backend/\allowbreak{}} & Data: CMP-22, CMP-23 & planned \texttt{
 \end{longtable}
 \endgroup
 
-\subsection{Dependency rule}
+\subsubsection{Dependency rule}
 
 \textbf{Rule.} Presentation may call Domain and may read or write plain data in the Data layer (settings, room list). Domain may call Data. Data may use Domain \emph{value types} only (\texttt{Match\allowbreak{}Mode}, \texttt{Bot\allowbreak{}Level}, \texttt{Player\allowbreak{}Snapshot}), never Domain behaviour. Domain never reads anything from Presentation; it tells Presentation what happened through \textbf{C\# events and NetworkVariable callbacks}, and it may make \emph{fire-and-forget feedback calls} (an effect, a sound, a vibration, a hit indicator, a screen fade) that carry no game state and return nothing.
 
@@ -232,7 +232,7 @@ Domain $\rightarrow$ Data & Read balance data, replicate state, spawn & \texttt{
 
 One place breaks the rule today: \texttt{Bots.\allowbreak{}Level\allowbreak{}Color} and \texttt{Bots.\allowbreak{}Level\allowbreak{}Label} (Domain) return UI colours and labels from \texttt{Pixel\allowbreak{}UI}. They move to the match settings screen with the FSM rewrite of \texttt{Bots.\allowbreak{}cs} (section 4.9).
 
-\subsection{The game loop in the layers}
+\subsubsection{The game loop in the layers}
 
 The game loop Input $\rightarrow$ Update $\rightarrow$ Render runs inside Unity's player loop. Table 4.8 places each step in a layer, names the classes and gives its rate, which is what NFR-01 (16.6 ms frame budget at 60 FPS) and NFR-18 (touch to shot) are measured against.
 
@@ -260,7 +260,7 @@ The game loop Input $\rightarrow$ Update $\rightarrow$ Render runs inside Unity'
 \end{longtable}
 \endgroup
 
-\subsection{State management}
+\subsubsection{State management}
 
 Each piece of state has \textbf{one source of truth}; everything else is a copy that is told when it changes. Table 4.9 lists them.
 
@@ -293,7 +293,7 @@ Match history and upload queue (Planned) & The local phone until uploaded, then 
 
 \textbf{Why two pieces of state are static.} \texttt{Match\allowbreak{}Stats} and the Classic scores in \texttt{Match\allowbreak{}Rules.\allowbreak{}Scores} are static fields, which a layered design normally avoids. Both have exactly one writer and exist on purpose across a scene change: Classic loads the next map each round, which destroys every scene object, so the scores must outlive the scene; \texttt{Match\allowbreak{}Stats} must still exist when the result screen reads it after the match scene ends. The single source of truth still holds: on the host only \texttt{Match\allowbreak{}Manager} writes the scores and every phone receives them in \texttt{Match\allowbreak{}State}; on each phone only CMP-10 writes \texttt{Match\allowbreak{}Stats}. Both are cleared when a match starts (\texttt{Match\allowbreak{}Rules.\allowbreak{}Begin\allowbreak{}Session} clears the scores; \texttt{Match\allowbreak{}Stats.\allowbreak{}Reset} runs at the first countdown), so no value leaks into the next match.
 
-\section{Components}
+\subsection{Components}
 
 Table 4.10 gives each component of Figure 4.4 its responsibility, its real classes and the requirements it serves; its layer is the one shown in Figure 4.4 and Table 4.6. Chapter 7 uses this table for the traceability matrix.
 
@@ -342,56 +342,56 @@ CMP-26 & LLM provider & AI Coach tips, called only by the backend & --- & AI-04 
 
 Three requirements belong to the build as a whole rather than to one component: NFR-03 (APK size) and NFR-08 (Android API levels, ARM64) are set in the Player Settings and the IL2CPP build, and NFR-17 (no crash in 10 matches) is a property of every component together, with CMP-07 (effect pool) and CMP-19 (clean session shutdown) as the two that matter most. Chapter 7 (Table 7.3) traces every NFR to its components and test method.
 
-\section{Sequence Diagrams}
+\subsection{Sequence Diagrams}
 
 Six sequence diagrams cover the main flows: getting into an online match (SD-1), the core action of the game (SD-2), the AI (SD-3), the backend (SD-4), the most likely failure (SD-5) and getting into a LAN match with no Internet (SD-6). Participants are named after the real classes; Planned classes are marked.
 
-\subsection*{SD-1 Create and join an online room through Relay (UC-05, UC-06, UC-07)}
-\addcontentsline{toc}{subsection}{SD-1 Create and join an online room through Relay (UC-05, UC-06, UC-07)}
+\subsubsection*{SD-1 Create and join an online room through Relay (UC-05, UC-06, UC-07)}
+\addcontentsline{toc}{subsubsection}{SD-1 Create and join an online room through Relay (UC-05, UC-06, UC-07)}
 
 \astrofigure{fig-4-5-sd-1-create-join}{SD-1 Create and join an online room}{src/fig-4-5-sd-1-create-join.mmd}
 
 How to read it: the Lobby carries only the \emph{setup} (room data, then the join code); the game itself goes through Relay. The join code is visible only to members, so a stranger browsing public rooms cannot connect to a match in progress. Error paths: a failed \texttt{Create\allowbreak{}Allocation\allowbreak{}Async} makes \texttt{Create\allowbreak{}Relay} return \texttt{"0"} and the host stays in the room; a lobby that disappears (\texttt{Lobby\allowbreak{}Not\allowbreak{}Found}) raises \texttt{On\allowbreak{}Kicked\allowbreak{}From\allowbreak{}Lobby} and the client returns to the room list (UC-06 error flows in chapter 2).
 
-\subsection*{SD-2 One shot synchronised through the host (UC-08, FR-12)}
-\addcontentsline{toc}{subsection}{SD-2 One shot synchronised through the host (UC-08, FR-12)}
+\subsubsection*{SD-2 One shot synchronised through the host (UC-08, FR-12)}
+\addcontentsline{toc}{subsubsection}{SD-2 One shot synchronised through the host (UC-08, FR-12)}
 
 \astrofigure{fig-4-6-sd-2-one-shot}{SD-2 One shot synchronised through the host}{src/fig-4-6-sd-2-one-shot.mmd}
 
 How to read it: the client sends an \emph{intention} (step 2); everything after it is decided by the host. A client cannot fire without ammo, during the countdown or as a pilot, because those checks run only on the host. When the host itself fires, step 2 is a local call and the shot is visible in the same frame (NFR-18 $\le$ 100 ms on the host); a client sees it about one round trip later. The recoil is applied by every peer from the same snapshot, so every screen moves the ship the same way.
 
-\subsection*{SD-3 Bot decision cycle (UC-18, FR-21, FR-22)}
-\addcontentsline{toc}{subsection}{SD-3 Bot decision cycle (UC-18, FR-21, FR-22)}
+\subsubsection*{SD-3 Bot decision cycle (UC-18, FR-21, FR-22)}
+\addcontentsline{toc}{subsubsection}{SD-3 Bot decision cycle (UC-18, FR-21, FR-22)}
 
 \astrofigure{fig-4-7-sd-3-bot-decision}{SD-3 Bot decision cycle}{src/fig-4-7-sd-3-bot-decision.mmd}
 
 How to read it: the bot \emph{thinks} on a decision cycle and \emph{acts} every frame, which keeps its cost on the host small (NFR-01) while its aim stays smooth. It senses only what a player could see: a \texttt{Linecast} against walls decides line of sight (AC-21.9). Today \texttt{Think()} is a priority list rather than named states, without Evade, its cycles are 0.25/0.12/0.07 s and its lead uses distance ÷ bullet speed instead of the quadratic of AC-21.4; the FSM rewrite with \texttt{Bot\allowbreak{}Profile\allowbreak{}SO} changes exactly the ``choose the state'' and ``aim'' steps (section 4.9).
 
-\subsection*{SD-4 Match result saved offline and synced (UC-14, FR-25) --- Planned}
-\addcontentsline{toc}{subsection}{SD-4 Match result saved offline and synced (UC-14, FR-25) --- Planned}
+\subsubsection*{SD-4 Match result saved offline and synced (UC-14, FR-25) --- Planned}
+\addcontentsline{toc}{subsubsection}{SD-4 Match result saved offline and synced (UC-14, FR-25) --- Planned}
 
 \astrofigure{fig-4-8-sd-4-match-result}{SD-4 Match result saved offline and synced}{src/fig-4-8-sd-4-match-result.mmd}
 
 How to read it: the result is written to the phone \emph{before} any network call, so a crash, airplane mode or a dead backend loses nothing (offline-first, NFR-14). Every phone of the match uploads its own player's result, because only it knows its \texttt{Match\allowbreak{}Stats}, but all of them use the \textbf{same match ID}, created by the host when the match starts and sent in \texttt{Match\allowbreak{}State} (decision O-15); the backend therefore stores one match with one result row per signed-in player. The pair (match ID, player) is the key of the result row, so a retry after a lost response returns 409 and never stores a duplicate (AC-25.3). On 401 the app \emph{refreshes} the session instead of signing in again, because a new anonymous sign-in would create a new, empty profile. Chapter 5 gives the payload, the tables it lands in and the full error handling (sections 5.5, 5.7.4, 5.8).
 
-\subsection*{SD-5 Connection lost during a match (UC-13, FR-24)}
-\addcontentsline{toc}{subsection}{SD-5 Connection lost during a match (UC-13, FR-24)}
+\subsubsection*{SD-5 Connection lost during a match (UC-13, FR-24)}
+\addcontentsline{toc}{subsubsection}{SD-5 Connection lost during a match (UC-13, FR-24)}
 
 \astrofigure{fig-4-9-sd-5-connection-lost}{SD-5 Connection lost during a match}{src/fig-4-9-sd-5-connection-lost.mmd}
 
 How to read it: the client cannot tell a host that quit from a host behind a dead Wi-Fi; both look like silence, which is why the disconnect timeout alone decides how fast the panel appears. The panel runs on unscaled time so it also works from a paused Practice menu, and \texttt{Session\allowbreak{}Exit.\allowbreak{}Is\allowbreak{}Leaving} stops a player's own \emph{leave} from being shown as ``host left''.
 
-\subsection*{SD-6 Host and join a LAN room on the same Wi-Fi (UC-03, UC-04, FR-05, FR-06)}
-\addcontentsline{toc}{subsection}{SD-6 Host and join a LAN room on the same Wi-Fi (UC-03, UC-04, FR-05, FR-06)}
+\subsubsection*{SD-6 Host and join a LAN room on the same Wi-Fi (UC-03, UC-04, FR-05, FR-06)}
+\addcontentsline{toc}{subsubsection}{SD-6 Host and join a LAN room on the same Wi-Fi (UC-03, UC-04, FR-05, FR-06)}
 
 \astrofigure{fig-4-10-sd-6-host-join}{SD-6 Host and join a LAN room}{src/fig-4-10-sd-6-host-join.mmd}
 
 How to read it: finding a room (API-31) happens outside Netcode, with plain UDP text on port 47777, so a phone can list rooms before any session exists; nothing in it needs the Internet (NFR-05). Once a client has connected on port 7777, the waiting room is kept by two named messages over the same Netcode connection the match will use (API-30): the client sends its name once, and the host, which owns the room, sends the whole roster to everybody. The host stays the only authority, exactly as in the match (section 4.2), and START loads the map through Netcode's scene manager, so every phone arrives in the same scene.
 
-\section{State Diagrams}
+\subsection{State Diagrams}
 
-\subsection*{ST-1 Bot finite state machine (AI-01, FR-21) --- Partial}
-\addcontentsline{toc}{subsection}{ST-1 Bot finite state machine (AI-01, FR-21) --- Partial}
+\subsubsection*{ST-1 Bot finite state machine (AI-01, FR-21) --- Partial}
+\addcontentsline{toc}{subsubsection}{ST-1 Bot finite state machine (AI-01, FR-21) --- Partial}
 
 The bot is a finite state machine with six states (decision 4 in Appendix B). Every decision cycle it checks the conditions in a fixed \textbf{priority order}, highest first: \textbf{Evade $\rightarrow$ Reload $\rightarrow$ Attack $\rightarrow$ Collect $\rightarrow$ Chase $\rightarrow$ Roam}. Evade can interrupt any state, so Figure 4.11 draws the other five inside one composite state. Wall avoidance (shooting at a wall the ship is about to hit, so the recoil brakes it) is a steering rule used in every state, not a state of its own.
 
@@ -448,8 +448,8 @@ Numbers in \texttt{Bots.\allowbreak{}Profile()} & \texttt{Bot\allowbreak{}Profil
 \end{longtable}
 \endgroup
 
-\subsection*{ST-2 Match phases (FR-15, FR-16, FR-17, FR-19)}
-\addcontentsline{toc}{subsection}{ST-2 Match phases (FR-15, FR-16, FR-17, FR-19)}
+\subsubsection*{ST-2 Match phases (FR-15, FR-16, FR-17, FR-19)}
+\addcontentsline{toc}{subsubsection}{ST-2 Match phases (FR-15, FR-16, FR-17, FR-19)}
 
 The phase is kept by \texttt{Match\allowbreak{}Manager} in \texttt{Match\allowbreak{}Phase} (\texttt{Waiting}, \texttt{Playing}, \texttt{Ended}). Figure 4.12 opens \texttt{Playing} into its countdown and fight, and \texttt{Ended} into its outcomes, because the HUD and the rules behave differently in each.
 
@@ -457,8 +457,8 @@ The phase is kept by \texttt{Match\allowbreak{}Manager} in \texttt{Match\allowbr
 
 During Countdown players can aim but not shoot (\texttt{Shoot\allowbreak{}Server\allowbreak{}Rpc} returns while \texttt{Is\allowbreak{}Counting\allowbreak{}Down}) and bots wait (\texttt{Is\allowbreak{}Playing} is false). The host broadcasts \texttt{Match\allowbreak{}State} at every phase change, every second of the Quick Match timer and, in Classic, as a periodic keep-alive, so a client that missed a message catches up within a second.
 
-\subsection*{ST-3 Ship, pilot and respawn (FR-15, FR-16, FR-17)}
-\addcontentsline{toc}{subsection}{ST-3 Ship, pilot and respawn (FR-15, FR-16, FR-17)}
+\subsubsection*{ST-3 Ship, pilot and respawn (FR-15, FR-16, FR-17)}
+\addcontentsline{toc}{subsubsection}{ST-3 Ship, pilot and respawn (FR-15, FR-16, FR-17)}
 
 \astrofigure{fig-4-13-st-3-ship-pilot}{ST-3 Ship, pilot and respawn states}{src/fig-4-13-st-3-ship-pilot.mmd}
 
@@ -484,9 +484,9 @@ Eliminated & Ship despawned until the next round (Classic) & --- & --- & --- & L
 \end{longtable}
 \endgroup
 
-\section{Technology Choices}
+\subsection{Technology Choices}
 
-\subsection{Why a game engine, and why Unity}
+\subsubsection{Why a game engine, and why Unity}
 
 The lecture compares mobile frameworks by language, performance, UI, community, supported platforms and code reuse (CO3043 Chapter 1). Table 4.14 applies the same criteria to Astro Clash, adding the two that decide a real-time multiplayer game: physics and networking.
 
@@ -518,7 +518,7 @@ Fit with the team & About 15,600 lines of working C\# already on \texttt{dev} & 
 
 \textbf{Conclusion.} The lecture's frameworks are made for form-based apps; Astro Clash is a real-time game whose core is physics and networking. Unity is the only option in the table that provides both first-party, works on Android and iOS from one codebase, and keeps the code the team already has.
 
-\subsection{Every technology and the options rejected}
+\subsubsection{Every technology and the options rejected}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.159\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.216\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.159\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.307\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.159\linewidth-2\tabcolsep\relax}@{}}
@@ -550,7 +550,7 @@ LLM for the AI Coach (Future) & Called from a backend Edge Function only & Calli
 \end{longtable}
 \endgroup
 
-\section{Security Architecture}
+\subsection{Security Architecture}
 
 Chapter 3 states the security requirements (NFR-06, NFR-16, NFR-19, OWASP MASVS in Table 3.8). This section shows where in the architecture each one is enforced. The rule behind all of them: \textbf{a secret never lives on the phone, and a client never decides an outcome}.
 
@@ -579,7 +579,7 @@ LAN & Packets read on the local network & Plain UDP by decision: no token or per
 \end{longtable}
 \endgroup
 
-\section{Gaps Between Today's Code and This Architecture}
+\subsection{Gaps Between Today's Code and This Architecture}
 
 Each row is a place where the code does not yet match this chapter. All are listed in section 7.4 as work committed before A02.
 

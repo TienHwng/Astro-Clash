@@ -3,7 +3,7 @@
 > A01 specification, criterion 1.7 (10 points). Written with `/a01-chapter 7` on 2026-11-04 after chapters 1–6, on branch `feat/a01-outline`.
 > Table 7.1 is generated from the master FR table of `outline.md` (Table 4.1 there) and the acceptance-criteria tables of chapter 2, after that master table was checked in both directions against Tables 2.20, 4.10, 5.11, 6.1 and the use case specifications; every defect found was fixed in its source chapter first (section 7.2, Table 7.6). Table 7.3 comes from chapter 3 Tables 3.2 and 3.4 and chapter 4 Table 4.10.
 > The LAN commit `60f1dfa` was found already merged into `dev` (PR #5, merge commit `e92f092`, 2026-11-04), so section 7.4 lists it as done; the decision log row was updated.
-> The PDF built from `docs/report/a01/report.tex` is the assembled A01; no separate `A01-full.md` is kept, so that the report has one source.
+> The PDF built from `docs/report/a01/main.tex` is the assembled A01; no separate `A01-full.md` is kept, so that the report has one source.
 
 This chapter shows that the specification holds together. Section 7.1 traces every functional requirement forward to the use case, user story, acceptance criteria, screen, architecture component and interface that realise it, and back to the finding of chapter 1 that produced it; it then traces every non-functional requirement to the components that carry it and the test that checks it. Section 7.2 reports the consistency check run across all chapters and the defects it fixed. Section 7.3 is the glossary. Section 7.4 lists the work the team commits to before A02, which every earlier chapter refers to.
 

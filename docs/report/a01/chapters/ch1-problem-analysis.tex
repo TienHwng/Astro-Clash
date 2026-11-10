@@ -1,10 +1,10 @@
 % Generated from docs/en/a01/ch1-problem-analysis.md by tools/build.mjs. Edit the Markdown, not this file.
 
-\chapter{Problem Analysis and Requirements Elicitation}\label{ch:1}
+\section{Problem Analysis and Requirements Elicitation}\label{ch:1}
 
 This chapter answers the first question a specification must answer: \emph{what problem does Astro Clash solve, for whom, and how do we know?} Section 1.1 gives the market context, 1.2 states the problem in a form that can be checked and lists the hypotheses behind it, and 1.3 names everyone with a stake in the product. Section 1.4 explains how the requirements were elicited; 1.5 and 1.6 hold the survey and interview evidence, and 1.7 turns it into personas. Sections 1.8--1.10 analyse the competitors, the SWOT and the unique selling proposition, 1.11 traces every finding to the requirement it produced in chapters 2 and 3, and 1.12 closes with the product vision and the MVP.
 
-\section{Context}
+\subsection{Context}
 
 Phones are the main computer of the players this game is for. Table 1.1 gives the figures that matter for a multiplayer game on Android in Vietnam, with what each means for the design. They come from the reports the lecture lists as sources for market figures (DataReportal's \emph{Digital} reports and the GSMA \emph{Mobile Economy}) and from Newzoo's games market report; all are in the References.
 
@@ -36,7 +36,7 @@ Mobile in the Asia Pacific economy & Mobile technologies and services contribute
 
 \textbf{Course frame.} Astro Clash is option 2 of the CO3043 brief, a mobile game, which must integrate AI; bots are enough (rubric, Assignment). The team of three builds on an existing Unity prototype (recoil movement, LAN and online rooms, bots), so this chapter also had a working artefact to observe and test with players, not only an idea (section 1.4).
 
-\section{Problem Statement}
+\subsection{Problem Statement}
 
 The lecture asks for a problem statement that is concrete and testable, ``not 'we want to help people''', followed by the target users and the USP (CO3043 Chapter 2, idea initiation). Following that template:
 
@@ -98,7 +98,7 @@ H-8 & Android is the main platform of the target players & Q3: $\ge$ 60\% Androi
 
 \texttt{TODO(team)}: once Appendix E exists, Hưng fills the ``Result'' column with the figure and ``confirmed'' or ``refuted'' (for example ``62\% --- confirmed''), applies the ``If refuted'' column where needed, and logs every change in Appendix B. If fewer than 30 responses arrive, write the real n and mark each result ``indicative''.
 
-\section{Stakeholders}
+\subsection{Stakeholders}
 
 A stakeholder is anyone who uses, builds, pays for, grades or constrains the product. Table 1.4 lists them with their interest, their influence on the project, what they need from it, and where that need became a requirement. The last column places each one on the power/interest grid (Mendelow), which the lecture does not cover but which tells the team how closely to involve each stakeholder: \emph{manage closely} (high power, high interest), \emph{keep satisfied} (high power, low interest), \emph{keep informed} (low power, high interest), \emph{monitor}.
 
@@ -133,7 +133,7 @@ Google Play (and Apple App Store, Could) & Platform and regulator & Policy compl
 
 The player rows were split by situation, not by age or gender, because the problem is about \emph{where and with whom} people play; the personas in section 1.7 combine these situations into three people.
 
-\section{Elicitation Method}
+\subsection{Elicitation Method}
 
 No single method can show both \emph{what} players do and \emph{why}, so the team combined five, each covering the others' blind spots (triangulation). Table 1.5 gives each method, why it was chosen, its sample and its output.
 
@@ -187,7 +187,7 @@ Small n (30 surveys, 5 interviews) & Percentages have wide margins & Hypotheses 
 \addtocounter{table}{-1}
 \endgroup
 
-\section{Survey Results}
+\subsection{Survey Results}
 
 \texttt{TODO(team)}: \textbf{this whole section waits for task COL-02 (Huy, due 2026-11-05).} Huy closes the form, exports the CSV (kept outside the repository), and writes the survey results, which become Appendix E: collection dates, channels and n; one table per question with count and percentage; for Q12 and Q13 the mean and the distribution 1--5; open answers grouped by theme with up to 10 short anonymous quotes. Hưng then copies the figures below (count and \%, one decimal) and fills H-1--H-8 in Table 1.3. Khôi makes one chart per key question from the same CSV (task DRW-01, Figure 1.2). Nothing may be filled from memory or estimates.
 
@@ -353,7 +353,7 @@ Games played most with friends (Q9) & \texttt{TODO(team)} & --- & Adds a substit
 
 \textbf{Findings from the survey.} \texttt{TODO(team)}: Hưng writes three to five findings S-01--S-0n here, each one sentence with its figure and the table it comes from, then adds them to Table 1.29.
 
-\section{Interviews and Playtest}
+\subsection{Interviews and Playtest}
 
 \texttt{TODO(team)}: \textbf{this section waits for task COL-03 (Huy, due 2026-11-06).} Huy runs five sessions with the script of Appendix D and writes the interview notes (Appendix F): one section per participant P1--P5 with the profile, consent, answers, exact quotes, and the time and result of each playtest task. Quotes used here are translated into English and keep the participant code. Hưng copies the summary below and adds the findings to Table 1.29.
 
@@ -431,7 +431,7 @@ I-05 & \texttt{TODO(team)} & \texttt{TODO(team)} & \texttt{TODO(team)} \\
 
 Score for interview question 11 (``how likely are you to play this again with friends'', 1--5): median \texttt{TODO(team)}.
 
-\section{Personas}
+\subsection{Personas}
 
 The lecture defines a persona as ``a semi-fictional user based on real research'' with four parts: demographics, goals and motivations, pain points, and mobile usage behaviour. The three personas below were drafted \textbf{as hypotheses} from the stakeholder situations (Table 1.4), the competitor reviews (section 1.8) and the lecture's mobile characteristics, so that the survey and interviews had something concrete to confirm or overturn. Each line names the evidence that will confirm it. \textbf{Until that column is filled they are not research results}, and the report says so.
 
@@ -517,7 +517,7 @@ Requirements & FR-07--FR-11, FR-23, FR-28 (left-handed layout), FR-32, NFR-04, N
 
 \textbf{Who the game is not for.} Players who want long ranked seasons, deep character collections or a story campaign are not target users; the game does not compete for them (section 1.10, ``losing zone'').
 
-\section{Competitor Analysis}
+\subsection{Competitor Analysis}
 
 The lecture distinguishes direct competitors (same need, same kind of product) from indirect ones (the same need met another way). Table 1.19 gives the three chosen and why. Each was picked because it covers a different part of the problem statement: same-room play, local network play, and short online matches.
 
@@ -542,7 +542,7 @@ Substitute named in the survey (Q9) & --- & Indirect & \texttt{TODO(team)}: adde
 \end{longtable}
 \endgroup
 
-\subsection{Feature comparison}
+\subsubsection{Feature comparison}
 
 Table 1.20 compares the four products on the points of the problem statement, then on download size, monetisation and data collection. Store facts come from the App Store listings read on 2026-11-04 (see References); cells marked \textsuperscript{\dag} are re-checked on Google Play and in play during COL-04, because the Android version may differ.
 
@@ -578,7 +578,7 @@ Store rating (US App Store) & --- & 4.6 (about 15 thousand ratings) & 4.5 (about
 
 No competitor has a ``Yes'' on all of the first four rows; Astro Clash is designed to. That gap is the opening the USP takes (section 1.10). The comparison also shows where Astro Clash is weaker: it has far less content than Brawl Stars and no player base yet (SWOT, section 1.9).
 
-\subsection{Why each competitor works}
+\subsubsection{Why each competitor works}
 
 The CO3045 view of game design adds one question to the comparison: \emph{why are these games fun, and what does Astro Clash learn from each?} Table 1.21 answers it at the level of design principles, without copying any content.
 
@@ -602,7 +602,7 @@ Brawl Stars & Matches under three minutes fit a break; constant feedback (kills,
 \end{longtable}
 \endgroup
 
-\subsection{What players complain about}
+\subsubsection{What players complain about}
 
 Store reviews show the problems real players meet. The reviews shown on each competitor's US App Store page were read on 2026-11-04; this is a small first sample and is not counted. Huy extends this to the 30 newest 1--3-star Google Play reviews of each competitor during COL-04 and counts the themes. Themes are summarised, never quoted at length.
 
@@ -629,7 +629,7 @@ Several people crowded on one phone & Astro Party & \texttt{TODO(team)} & Each p
 \end{longtable}
 \endgroup
 
-\subsection{Timed play sessions}
+\subsubsection{Timed play sessions}
 
 \texttt{TODO(team)}: Huy plays each competitor and today's Astro Clash build for 30 minutes on the same Android test phone (task COL-04), starting from a fresh install, and fills Table 1.23. Time is measured with a stopwatch from the tap on the app icon to the first moment the player controls a character in a match. Screenshots of the first menu, the lobby or room screen and the in-match HUD go to \texttt{docs/\allowbreak{}report/\allowbreak{}a01/\allowbreak{}figures/\allowbreak{}competitors/\allowbreak{}} and into Figure 1.4. If a competitor is not on Google Play in Vietnam (Astro Party had no current listing found on 2026-11-04), play the iOS version and say so.
 
@@ -664,7 +664,7 @@ Match against bots in airplane mode (yes/no) & \texttt{TODO(team)} & \texttt{TOD
   \caption{Competitor screens from the play sessions}\label{fig:fig-1-4-competitor-screens-from-play}
 \end{figure}
 
-\section{SWOT}
+\subsection{SWOT}
 
 The lecture's SWOT separates what the team controls (strengths, weaknesses) from what it does not (opportunities, threats), and ends with a strategic move. Table 1.24 is the SWOT of Astro Clash; Table 1.25 crosses its quadrants into moves (the TOWS form of SWOT), each tied to a requirement.
 
@@ -713,7 +713,7 @@ M7 & T3, T4 & Track the target API rule and service limits as NFRs with sources,
 
 DRW-04 draws Table 1.24 as a 2 $\times$ 2 graphic for the slides.
 
-\section{Unique Selling Proposition}
+\subsection{Unique Selling Proposition}
 
 The lecture derives the USP from three overlapping circles: what our product does well, what players want, and what competitors do well. Table 1.26 places each candidate feature in its zone, using the competitor comparison (Table 1.20) for the third circle and the survey (Table 1.10) for the second.
 
@@ -770,7 +770,7 @@ No ads, no pay-to-win & Product vision (1.12) & Code review: no advertising or p
 \end{longtable}
 \endgroup
 
-\subsection{The core loop as the value proposition}
+\subsubsection{The core loop as the value proposition}
 
 The CO3045 view of a game adds the \emph{core loop}: the short cycle of actions a player repeats every few seconds. In Astro Clash the loop is one decision repeated: \textbf{a shot is an attack, it costs ammunition and it moves the ship} (design pillar ``every shot is a commitment''). Figure 1.5 shows the loop; because one cycle takes about a second and a match 30--120 seconds, the loop fits the short sessions that define the problem, and because the movement comes from shooting, two players with the same few buttons still play very differently, which keeps short matches varied.
 
@@ -782,7 +782,7 @@ The CO3045 view of a game adds the \emph{core loop}: the short cycle of actions 
   \caption{USP zones of Astro Clash}\label{fig:fig-1-6-usp-zones}
 \end{figure}
 
-\section{Findings $\rightarrow$ Requirements}
+\subsection{Findings \texorpdfstring{$\rightarrow$}{→} Requirements}
 
 Every requirement in chapters 2 and 3 must come from somewhere. Table 1.28 traces the findings that do not depend on the survey, from desk research, competitor analysis and the lecture, to the requirements they produced or shaped. Table 1.29 holds the survey and interview findings once they exist. Chapter 7 adds the FR $\rightarrow$ UC $\rightarrow$ SCR $\rightarrow$ CMP chain after these sources.
 
@@ -843,7 +843,7 @@ I-02 & \texttt{TODO(team)} &  &  \\
 
 \texttt{TODO(team)}: Hưng fills Table 1.29 from sections 1.5 and 1.6 (at least three survey and three interview findings). A finding that changes a requirement updates chapter 2 or 3 in the same change and gets a row in Appendix B; a finding that confirms one says so (``confirms NFR-03: 81\% accept 150 MB'').
 
-\section{Product Vision and MVP}
+\subsection{Product Vision and MVP}
 
 \textbf{Vision statement} (Moore's template: for \ldots{} who \ldots{}, the product is \ldots{} that \ldots{}; unlike \ldots{}, it \ldots{}):
 

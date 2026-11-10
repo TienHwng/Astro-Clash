@@ -1,12 +1,12 @@
 % Generated from docs/en/a01/ch7-traceability.md by tools/build.mjs. Edit the Markdown, not this file.
 
-\chapter{Traceability and Document Quality}\label{ch:7}
+\section{Traceability and Document Quality}\label{ch:7}
 
 This chapter shows that the specification holds together. Section 7.1 traces every functional requirement forward to the use case, user story, acceptance criteria, screen, architecture component and interface that realise it, and back to the finding of chapter 1 that produced it; it then traces every non-functional requirement to the components that carry it and the test that checks it. Section 7.2 reports the consistency check run across all chapters and the defects it fixed. Section 7.3 is the glossary. Section 7.4 lists the work the team commits to before A02, which every earlier chapter refers to.
 
-\section{Traceability Matrix}
+\subsection{Traceability Matrix}
 
-\subsection{The chain}
+\subsubsection{The chain}
 
 Each requirement is traced along one chain, from where it came from to how A02 will check it:
 
@@ -14,7 +14,7 @@ Each requirement is traced along one chain, from where it came from to how A02 w
 
 Two rules make the matrix trustworthy. First, it is built from the master tables, and every cell was checked against the table that owns that link in both directions: an FR that names a component must appear in that component's row of Table 4.10, and a component that names an FR must appear in that FR's row. Second, \textbf{an empty cell is a defect}, fixed in its source chapter, never in the matrix; a dash (---) means \emph{not applicable} and is explained under the table.
 
-\subsection{Functional requirements}
+\subsubsection{Functional requirements}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.203\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.156\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.162\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.073\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.131\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.085\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.106\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.082\linewidth-2\tabcolsep\relax}@{}}
@@ -72,7 +72,7 @@ FR-33 Delete online data & Must, Planned & F-09, M4, O-14, PS-6 & 01 & 33.1--33.
 
 \textbf{Status.} Of the 29 Musts, 21 are Built and 8 are Partial or Planned (FR-03, FR-04, FR-21, FR-22, FR-24, FR-25, FR-26, FR-33); each of the 8 is a row of Table 7.10. ``Built'' means the behaviour works on \texttt{dev}, including the LAN room finder and waiting room of FR-05, FR-06 and FR-11, which reached \texttt{dev} on 2026-11-04 (PR \#5).
 
-\subsection{Coverage in the other direction}
+\subsubsection{Coverage in the other direction}
 
 A matrix read only from the requirements can hide an orphan: a screen, component or interface that no requirement needs. Table 7.2 reads it from the other side.
 
@@ -102,7 +102,7 @@ Non-functional requirements & NFR-01--NFR-22 (Table 3.2) & 22 of 22 (Table 7.3) 
 \end{longtable}
 \endgroup
 
-\subsection{Non-functional requirements}
+\subsubsection{Non-functional requirements}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.095\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.174\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.165\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.157\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.168\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.111\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.130\linewidth-2\tabcolsep\relax}@{}}
@@ -143,7 +143,7 @@ NFR-22 & Interruptions & FR-04, FR-20, FR-24 & CMP-08, CMP-19 & Stopwatch and re
 \end{longtable}
 \endgroup
 
-\subsection{Use cases, screens and diagrams}
+\subsubsection{Use cases, screens and diagrams}
 
 The rubric's chain ends at the architecture component; Table 7.4 adds the diagrams, so a reader can go from a use case to the flow that draws it (chapter 6) and the sequence or state diagram that implements it (chapter 4).
 
@@ -184,7 +184,7 @@ UC-18 Bot plays a match & SCR-10 & Figure 6.5 & SD-3, ST-1 \\
 
 UC-16 and UC-17 have no sequence diagram because they involve no second party: a setting is written to PlayerPrefs and the screen redraws (chapter 4, Table 4.7).
 
-\subsection{How the acceptance criteria are verified}
+\subsubsection{How the acceptance criteria are verified}
 
 Every acceptance criterion is a pass/fail check that A02 maps to at least one test case (chapter 2, T-6). Table 7.5 shows how the 132 criteria split by kind of test, so that criterion 2.5 of A02 (unit tests for core logic plus manual test cases mapped to the acceptance criteria) can be planned from this document.
 
@@ -211,9 +211,9 @@ Manual test on the reference phones (T-1--T-3); AC-03.1, AC-03.2, AC-25.2, AC-25
 \end{longtable}
 \endgroup
 
-\section{Consistency Check}
+\subsection{Consistency Check}
 
-\subsection{What was checked}
+\subsubsection{What was checked}
 
 The check combined a script over the Markdown of chapters 1--6 with a reading of every table that holds an ID. Table 7.6 lists each check and its result after the fixes of Table 7.7.
 
@@ -246,7 +246,7 @@ K-12 & No placeholder is left except team data & \texttt{TODO(team)} in chapters
 \end{longtable}
 \endgroup
 
-\subsection{Defects found and fixed}
+\subsubsection{Defects found and fixed}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.083\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.561\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.356\linewidth-2\tabcolsep\relax}@{}}
@@ -297,7 +297,7 @@ D-32 & The executive summary described the survey, interviews and timed sessions
 \end{longtable}
 \endgroup
 
-\subsection{Names and values used everywhere}
+\subsubsection{Names and values used everywhere}
 
 \begingroup\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.140\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.642\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.218\linewidth-2\tabcolsep\relax}@{}}
@@ -332,7 +332,7 @@ Counts & 33 FR (29 Must, 3 Should, 1 Could), 22 NFR, 18 UC, 33 US, 132 AC, 19 SC
 \end{longtable}
 \endgroup
 
-\subsection{Items left open on purpose}
+\subsubsection{Items left open on purpose}
 
 Four things in the document are deliberately unfinished, and a reader should not take them for contradictions:
 
@@ -343,11 +343,11 @@ Four things in the document are deliberately unfinished, and a reader should not
   \item \textbf{Thresholds to tune} (marked \textsuperscript{\dag} in chapter 2) can change after playtesting through a dated row in the decision log (chapter 2, T-5).
 \end{itemize}
 
-\subsection{Presentation rules}
+\subsubsection{Presentation rules}
 
 The document follows one set of rules so that it reads as one piece of work: one chapter per rubric criterion, in the rubric's order; IDs from the master tables only, never renumbered; every table and figure numbered by chapter with its caption above it, listed in the front matter; status words defined once and used the same way; references to sections and appendices, never to files of the repository; terms as in the glossary (section 7.3) and abbreviations as in the list in the front matter; every design change after submission logged with its reason in the decision log (Appendix B); every use of an AI tool declared in Appendix A.
 
-\section{Glossary}
+\subsection{Glossary}
 
 Abbreviations (FR, NGO, RTT\ldots{}) are spelled out in the list of abbreviations in the front matter; this glossary explains terms whose meaning in Astro Clash is specific.
 
@@ -419,7 +419,7 @@ Upload queue & The match records on the phone still waiting for upload, kept in 
 \end{longtable}
 \endgroup
 
-\section{Work Committed Before A02}
+\subsection{Work Committed Before A02}
 
 Every earlier chapter ends with the gaps between today's code and its design (Tables 3.11, 4.17, 5.20 and 6.41) and points here. Table 7.10 merges them into one list. A02 accepts the product against this document (criterion 2.1 needs 100\% of the Musts), so every Must row is a promise; the order follows the Impact/Effort ranking of chapter 2 (Table 2.32), quick wins first. Each row is done on its own \texttt{feat/\allowbreak{}*} branch with a pull request into \texttt{dev}, and is finished when the checks in its last column pass.
 

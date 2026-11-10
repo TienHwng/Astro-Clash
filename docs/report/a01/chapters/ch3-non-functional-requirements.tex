@@ -1,12 +1,12 @@
 % Generated from docs/en/a01/ch3-non-functional-requirements.md by tools/build.mjs. Edit the Markdown, not this file.
 
-\chapter{Non-Functional Requirements and Mobile Constraints}\label{ch:3}
+\section{Non-Functional Requirements and Mobile Constraints}\label{ch:3}
 
 This chapter answers the question chapter 2 leaves open: \emph{how well must Astro Clash do what it does, on a phone, and how will that be measured?} It starts from the constraints that make a phone different from a PC (3.1), states every non-functional requirement with a number and its source (3.2), says on which devices and with which tools each number is measured (3.3), checks that the set covers every quality characteristic of ISO/IEC 25010:2023 (3.4), and then details the four areas the rubric names: permissions (3.5), security and privacy (3.6), offline and network behaviour (3.7), and performance and battery (3.8). Section 3.9 lists where today's build does not yet meet a requirement; each gap is work committed before A02 (section 7.4).
 
 \textbf{How to read a requirement.} Every NFR has five parts: a \emph{metric} (what is counted), a \emph{threshold} (the pass value), a \emph{source} (the outside standard or the reason behind the number), a \emph{method} (tool and procedure, section 3.3), and the \emph{FRs} it constrains. A threshold that comes from an outside standard cites it; one that the team set says why.
 
-\section{Mobile Constraints}
+\subsection{Mobile Constraints}
 
 The lecture lists the characteristics that make a mobile app different from a desktop or web app (CO3043 Chapter 1, ``Characteristics of mobile apps''). Table 3.1 takes each one, says what it means for a real-time multiplayer game, and names the NFRs it produced. A requirement in this chapter that cannot be traced back to a row of this table, or to a standard in section 3.2, would be generic; there is none.
 
@@ -36,7 +36,7 @@ Diverse users & Players read English or Vietnamese, some are colour-blind, some 
 \end{longtable}
 \endgroup
 
-\section{Non-Functional Requirements}
+\subsection{Non-Functional Requirements}
 
 Table 3.2 is the full list, grouped by category. ``Source'' names the outside standard where one sets the bar; otherwise it gives the team's reason. Section 3.3 gives the method and device for each, section 3.9 the status of today's build.
 
@@ -79,9 +79,9 @@ NFR-22 & Interruptions & When the app goes to the background (call, notification
 \end{longtable}
 \endgroup
 
-\section{Test Devices and Measurement Methods}
+\subsection{Test Devices and Measurement Methods}
 
-\subsection{Reference devices}
+\subsubsection{Reference devices}
 
 Measurements use the reference devices of Table 3.3; chapter 2 (test condition T-1) refers to this section. A threshold ``on a mid-range Android phone'' is measured on DEV-03; the others show the range above and below it.
 
@@ -103,13 +103,13 @@ DEV-01 & Apple iPhone 17 (2025) & iOS 26 & Apple A19, 8 GB & 6.3", 2622 $\times$
 DEV-02 & Samsung Galaxy S23+ (2023) & Android 13 at launch, updated to Android 16 (One UI 8) & Snapdragon 8 Gen 2 for Galaxy, 8 GB & 6.6", 2340 $\times$ 1080, 48--120 Hz & High-end Android; LAN and Online host \\
 DEV-03 & \texttt{TODO(team)}: an Android phone with about 4 GB of RAM (task COL-06) & TODO(team) & TODO(team) & TODO(team) & \textbf{Mid-range reference} for NFR-01, NFR-02, NFR-10, NFR-17 \\
 DEV-04 & \texttt{TODO(team)}: a second iPhone (task COL-06) & TODO(team) & TODO(team) & TODO(team) & Second iOS device for iOS LAN/Online tests \\
-DEV-05 & Android Emulator (Android Studio), x86\_64 image & Android 8.0 (API 26) & 2 GB (emulator setting) & 1920 $\times$ 1080 & Oldest supported Android: install and launch only (NFR-08); never used for FPS or battery \\
+DEV-05 & Android Emulator (Android Studio), x86\_\allowbreak{}64 image & Android 8.0 (API 26) & 2 GB (emulator setting) & 1920 $\times$ 1080 & Oldest supported Android: install and launch only (NFR-08); never used for FPS or battery \\
 \end{longtable}
 \endgroup
 
 If DEV-03 turns out to have more than 6 GB of RAM, the team borrows a 4 GB phone or states in this section that NFR-01 was measured on a stronger device.
 
-\subsection{How each requirement is measured}
+\subsubsection{How each requirement is measured}
 
 All measurements use the release build (ARM64, IL2CPP) unless the row says ``development build''. Each measured number is the median of the runs stated; a requirement passes when the median meets the threshold.
 
@@ -152,7 +152,7 @@ NFR-22 & Stopwatch; screen recording & In an Online match, pull down the notific
 \end{longtable}
 \endgroup
 
-\subsection{Baseline of today's build}
+\subsubsection{Baseline of today's build}
 
 The thresholds above are targets for A02. To show how far the build is from them, the team measures today's build once with the same methods (task COL-09) and records the result here; A02 repeats the measurements on the final build.
 
@@ -180,7 +180,7 @@ NFR-18 & $\le$ 100 ms on the host & TODO(team) & DEV-02 &  \\
 \end{longtable}
 \endgroup
 
-\section{Coverage of ISO/IEC 25010:2023}
+\subsection{Coverage of ISO/IEC 25010:2023}
 
 ISO/IEC 25010:2023 describes product quality with nine characteristics. Table 3.6 shows that each is covered by at least one requirement, or says why it is covered elsewhere.
 
@@ -210,7 +210,7 @@ Safety & Risk identification, fail safe, hazard warning & NFR-21 (photosensitive
 \end{longtable}
 \endgroup
 
-\section{Permissions}
+\subsection{Permissions}
 
 Astro Clash needs no permission that Android shows to the player: every permission it declares is a \emph{normal} permission, granted at install. Table 3.7 lists each one, why it is needed and when it takes effect. The game asks for no camera, microphone, location, contacts, storage or notification permission.
 
@@ -237,9 +237,9 @@ iOS & Local Network (\texttt{NSLocal\allowbreak{}Network\allowbreak{}Usage\allow
 
 \textbf{Why so few.} The lecture asks for \emph{transparent} permissions: each one explained and requested only when needed. A game that asks for nothing at install and explains its one iOS prompt at the moment of use meets that bar, and also keeps the Data safety table of section 3.6 short.
 
-\section{Security and Privacy}
+\subsection{Security and Privacy}
 
-\subsection{Threats and controls}
+\subsubsection{Threats and controls}
 
 Astro Clash holds no payment data and no real identity, so the risks are small but real: a leaked backend key would let anyone rewrite the leaderboard, a token in a log could be read by another app with log access on old Android versions, and a modified client could try to cheat. Table 3.8 maps the controls to the categories of OWASP MASVS v2.1. The game targets the baseline profile (MAS-L1); resilience against reverse engineering (MASVS-RESILIENCE) is out of scope because the game has nothing a cheater gains outside a friendly match.
 
@@ -275,7 +275,7 @@ MASVS-PRIVACY-4 (user control over their data) & The player can delete what the 
 
 \textbf{LAN traffic.} LAN matches run over plain UDP on the local network. They carry only game inputs, positions and pilot names, never a token, and the players are in the same room; encrypting them would add latency for no real gain. This is a stated decision, not an oversight. The same holds for the LAN room finder (API-31): a phone with LAN PLAY open sends an 18-byte probe to each of the 254 addresses of its /24 network every 2.5 s on UDP port 47777, and a hosting phone answers anyone who asks with the host's pilot name, player and bot counts and the match settings. Anyone on that Wi-Fi can therefore see that a room exists and who hosts it, which is the purpose of the finder; nothing else is exposed, and replies are parsed defensively (wrong prefix or too few fields are ignored). Unicast is used instead of broadcast because iOS allows broadcast only with a special Apple entitlement. The probes stop when the dialog closes or the phone enters a room, so they cost about 12 KB every 2.5 s only while the player is choosing a room, which does not affect NFR-10.
 
-\subsection{Google Play Data safety}
+\subsubsection{Google Play Data safety}
 
 Google Play requires every app to declare what data it collects and shares. Table 3.9 is the draft declaration (NFR-19). The rows for the app's own data come from the code and chapter 5; the rows for the data Unity's SDKs collect by themselves must be copied from Unity's own Data safety pages (task COL-11) before submission.
 
@@ -303,7 +303,7 @@ Device or other IDs; approximate location from IP & \texttt{TODO(team)}: whateve
 
 Declared for every row: data is \textbf{encrypted in transit} (once NFR-06 is met) and the player can \textbf{delete it}: DELETE ONLINE DATA in Settings removes the anonymous backend account, the profile and every uploaded result (FR-33, endpoint API-09 in chapter 5, decision O-14). The data Unity's services keep is deleted through Unity's own process, which the declaration links to (task COL-11). If the email link (FR-30, Could) is built, a row ``Personal info: Email address'' (optional, account management, deleted with the account) is added before release.
 
-\section{Offline and Network Behaviour}
+\subsection{Offline and Network Behaviour}
 
 The three connection methods behave differently when the network is missing, poor or lost. Table 3.10 states the required behaviour for each case; the error panels are specified as screen states in chapter 6.
 
@@ -334,7 +334,7 @@ App sent to the background & Match pauses; resumes where it was & Client back wi
 
 \textbf{Why 150 ms.} The model is host-authoritative: a client's input travels to the host, the host simulates, and the result comes back, so a client sees its own shot about one round trip late (NFR-18 allows RTT + 100 ms). At 150 ms the delay is noticeable but fair for a casual party game; above it, players start to feel that their shots do not land where they aimed.
 
-\section{Meeting the Performance and Battery Targets}
+\subsection{Meeting the Performance and Battery Targets}
 
 This section explains, in game-programming terms, how the design is meant to reach NFR-01, NFR-10 and NFR-18; the measurements of section 3.3 check whether it does.
 
@@ -346,7 +346,7 @@ This section explains, in game-programming terms, how the design is meant to rea
   \item \textbf{Sprites and draw calls.} Pixel-art sprites are small; packing them into a Sprite Atlas lets the renderer batch them into few draw calls. No Sprite Atlas exists yet; section 3.9 lists it as the optimisation to try first if NFR-01 fails on DEV-03.
 \end{itemize}
 
-\section{Gaps Between Today's Build and These Requirements}
+\subsection{Gaps Between Today's Build and These Requirements}
 
 Each row below is a place where the code or the project settings do not yet meet a requirement of this chapter. Each one is work the team commits to before A02 and is listed in section 7.4; Must requirements of chapter 2 that depend on it stay Partial until it is done.
 
