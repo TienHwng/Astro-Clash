@@ -15,6 +15,8 @@ The deck for the A01 defence. It tells one story in 16 main slides: about 12:25 
 
 The backups hold the chapter detail: B0 is the demo fallback; B1–B13 cover hypotheses, use cases, FR/AC/MoSCoW, NFR, mobile constraints, C4, network sequence, ERD, API, navigation, mockups, traceability, and the bot values of today's build.
 
+`short.html` is a 13-minute version centred on the game: 13 slides, 10:00 of talk plus a 3:00 demo, no backups (open `index.html` and press End for them). Problem in two slides (Huy), then the game: what it is, the demo, what is in a match, bots, a three-box architecture (Khôi); then the use case diagram and the FR sorted with MoSCoW with one acceptance criterion (Hưng), six NFRs (Huy), a one-slide summary (Hưng). One click on slide 9 zooms into the "Get into a match" use cases. Same engine, theme and keys; open it like `index.html`. The Pages workflow publishes the screenshots both decks use.
+
 `rehearsal-guide.md` (in Vietnamese, for the team) has the timing, each speaker's opening and link lines, the demo script and the pre-demo checklist.
 
 `../report/slides.tex` is the older 19-slide Beamer version. It does not follow this story order yet.
