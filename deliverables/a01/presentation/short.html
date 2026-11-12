@@ -8,7 +8,7 @@
 <!--
   10-minute version of the A01 deck (index.html is the full 15-minute version with backups B0–B13; it is unchanged).
   Same engine and theme: css/fonts.css, css/deck.css, js/deck.js. Same story order, shorter:
-  14 slides, 8:00 of talk plus a 2:00 live demo = 10:00. Diagrams are kept to the use case diagram (slide 10);
+  13 slides, 7:15 of talk plus a 2:45 live demo = 10:00. The screens and prototype slide is left out: the demo shows the real screens. Diagrams are kept to the use case diagram (slide 10);
   the architecture is a simple box drawing (slide 8) instead of the C4 and network figures.
   Every number is copied from index.html, which gives the source of each one in a comment.
   Keys: as in index.html (S presenter view with the 10:00 plan, N notes, O overview, End thank-you slide).
@@ -161,7 +161,7 @@
 </section>
 
 <!-- ============ 7 · Demo · Khôi (+ Huy on phone B) · Demo ============ -->
-<section class="slide" data-who="Khôi" data-sec="3" data-time="120">
+<section class="slide" data-who="Khôi" data-sec="3" data-time="165">
   <div class="kicker">Does it actually run?</div>
   <h1>Live: <em>two phones, one room</em></h1>
   <div class="body row" style="top:240px;gap:70px">
@@ -178,10 +178,10 @@
   </div>
   <aside class="notes">
     <p class="en">Two Android phones on the same Wi-Fi; I drive phone A on the screen, Huy holds phone B. Watch three things: a shot pushes the ship back, how few steps Huy needs to join, and bots taking the empty seats. <i>[switch the projector to phone A]</i><br>
-    <b>Demo script, 2:00.</b> 0:00–0:15 A: LAN → Host. "No account. Two taps and I have a room." · 0:15–0:35 B (Huy): LAN → the room appears → Join. · 0:35–0:50 A: add 2 bots, short Quick Match → Start. · 0:50–1:40 Play: fire right, the ship flies left; dash; pick up an item; respawn after 3 seconds. · 1:40–2:00 Result screen → Rematch. Switch back and press → for slide 8.<br>
+    <b>Demo script, 2:45.</b> 0:00–0:15 A: LAN → Host. "No account. Two taps and I have a room." · 0:15–0:35 B (Huy): LAN → the room appears → Join. · 0:35–0:50 A: add 2 bots, short Quick Match → Start. · 0:50–1:40 Play: fire right, the ship flies left; dash; pick up an item; respawn after 3 seconds. · 1:40–2:00 Result screen → Rematch. · 2:00–2:45 Only with Internet: Online → create a room, show the code. "Friends elsewhere join with this code." Without Internet, play one more round instead. Switch back and press → for slide 8.<br>
     <b>If it fails:</b> B cannot see the room within 20 s: continue on phone A with bots. The app or projection fails: open index.html, press End then → for the recorded fallback B0.</p>
     <p class="vi">Hai máy Android cùng Wi-Fi; Khôi điều khiển máy A đang chiếu, Huy cầm máy B. Mọi người để ý 3 điều: bắn là tàu lùi, Huy cần bao nhiêu bước để vào phòng, và bot lấp chỗ trống. <i>[chuyển máy chiếu sang máy A]</i><br>
-    <b>Kịch bản demo, 2:00.</b> 0:00–0:15 Máy A: LAN → Host. "Không tài khoản. Hai lần chạm là có phòng." · 0:15–0:35 Máy B (Huy): LAN → phòng hiện ra → Join. · 0:35–0:50 Máy A: thêm 2 bot, Quick Match ngắn → Start. · 0:50–1:40 Chơi: bắn sang phải, tàu bay sang trái; dash; nhặt vật phẩm; hồi sinh sau 3 giây. · 1:40–2:00 Màn hình kết quả → Rematch. Chuyển về slide, bấm → sang slide 8.<br>
+    <b>Kịch bản demo, 2:45.</b> 0:00–0:15 Máy A: LAN → Host. "Không tài khoản. Hai lần chạm là có phòng." · 0:15–0:35 Máy B (Huy): LAN → phòng hiện ra → Join. · 0:35–0:50 Máy A: thêm 2 bot, Quick Match ngắn → Start. · 0:50–1:40 Chơi: bắn sang phải, tàu bay sang trái; dash; nhặt vật phẩm; hồi sinh sau 3 giây. · 1:40–2:00 Màn hình kết quả → Rematch. · 2:00–2:45 Chỉ khi có Internet: Online → tạo phòng, cho xem mã. "Bạn ở xa vào bằng mã này." Không có Internet thì chơi thêm một ván. Chuyển về slide, bấm → sang slide 8.<br>
     <b>Nếu lỗi:</b> máy B không thấy phòng sau 20 giây: chơi tiếp trên máy A với bot. App hoặc máy chiếu lỗi: mở index.html, bấm End rồi → để chiếu video dự phòng B0.</p>
   </aside>
 </section>
@@ -257,27 +257,7 @@
   </aside>
 </section>
 
-<!-- ============ 11 · Screens · Huy · Proof ============ -->
-<section class="slide" data-who="Huy" data-sec="5" data-time="45">
-  <div class="kicker">How do the screens hold up?</div>
-  <h1>Built for two thumbs; <em>19 screens, a clickable prototype</em></h1>
-  <div class="body row" style="top:240px;gap:50px">
-    <div class="in" style="width:960px"><img class="shot" src="../figures/screens/scr-10-left-handed-130.png" alt="Match HUD, left-handed layout, buttons at 130%, real build"><div class="cap">Real build: left-handed layout, buttons at 130%</div></div>
-    <div class="col" style="flex:1;gap:22px">
-      <div class="t30 in" style="--d:1"><i class="c-green">✓</i> Text contrast ≥&nbsp;4.5:1</div>
-      <div class="t30 in" style="--d:2"><i class="c-green">✓</i> Left-handed layout, draggable controls</div>
-      <div class="t30 in" style="--d:3"><i class="c-green">✓</i> Match buttons 80% to 130%</div>
-      <div class="t30 f"><i class="c-orange">!</i> Menu buttons under 48&nbsp;dp: fixed in A02</div>
-    </div>
-  </div>
-  <div class="fn">Clickable prototype: visionary-froyo-b11846.netlify.app</div>
-  <aside class="notes">
-    <p class="en">Thanks, Hưng. A game is held in two thumbs, in landscape. This is the real build with the left-handed layout and bigger buttons. Every text colour passes the contrast rule, and nineteen screens have hi-fi mockups and a clickable prototype at this link. <i>[click]</i> One gap we state openly: menu buttons are under the forty-eight dp guideline, fixed in A02.</p>
-    <p class="vi">Cảm ơn Hưng. Game được cầm bằng hai ngón cái, xoay ngang. Đây là bản build thật với bố cục tay trái và nút phóng to. Mọi màu chữ đạt tỉ lệ tương phản, và 19 màn hình có mockup hi-fi cùng prototype bấm được ở link này. <i>[bấm]</i> Một điểm chưa đạt nhóm nói thẳng: nút menu nhỏ hơn 48 dp, sẽ sửa ở A02.</p>
-  </aside>
-</section>
-
-<!-- ============ 12 · Status · Hưng · Status ============ -->
+<!-- ============ 11 · Status · Hưng · Status ============ -->
 <section class="slide" data-who="Hưng" data-sec="6" data-time="45">
   <div class="kicker">How much of this is real today?</div>
   <h1><em>21 of 29</em> must-haves already run</h1>
@@ -294,12 +274,12 @@
   </div>
   <div class="fn">Source: chapter 7, section 7.1.2 and Table 7.4.</div>
   <aside class="notes">
-    <p class="en">Thanks, Huy. Twenty-one of our twenty-nine must-haves already run on the dev branch. The other eight are here in plain words. <i>[click]</i> Each gap is a sized work item, twenty-eight in total, before A02; and speed, size and battery still have to be measured. So, back to Minh.</p>
-    <p class="vi">Cảm ơn Huy. 21 trên 29 tính năng bắt buộc đã chạy trên nhánh dev. 8 cái còn lại ghi ở đây bằng lời thường. <i>[bấm]</i> Mỗi khoảng trống là một work item có ước lượng, tổng 28 việc, làm trước A02; còn tốc độ, dung lượng và pin vẫn phải đo. Giờ quay lại với Minh.</p>
+    <p class="en">Twenty-one of our twenty-nine must-haves already run on the dev branch. The other eight are here in plain words. <i>[click]</i> Each gap is a sized work item, twenty-eight in total, before A02; and speed, size and battery still have to be measured. So, back to Minh.</p>
+    <p class="vi">21 trên 29 tính năng bắt buộc đã chạy trên nhánh dev. 8 cái còn lại ghi ở đây bằng lời thường. <i>[bấm]</i> Mỗi khoảng trống là một work item có ước lượng, tổng 28 việc, làm trước A02; còn tốc độ, dung lượng và pin vẫn phải đo. Giờ quay lại với Minh.</p>
   </aside>
 </section>
 
-<!-- ============ 13 · Back to Minh · Hưng · Status ============ -->
+<!-- ============ 12 · Back to Minh · Hưng · Status ============ -->
 <section class="slide" data-who="Hưng" data-sec="6" data-time="20">
   <div class="kicker">Back to Minh's break</div>
   <h1>Send a code. Everyone's in. <em>Every shot is a move.</em></h1>
@@ -316,7 +296,7 @@
   </aside>
 </section>
 
-<!-- ============ 14 · Thanks · Hưng ============ -->
+<!-- ============ 13 · Thanks · Hưng ============ -->
 <section class="slide" data-who="Hưng" data-sec="6" data-time="5" data-end>
   <svg class="flyby" viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true"><use href="#ship"/></svg>
   <div class="end">

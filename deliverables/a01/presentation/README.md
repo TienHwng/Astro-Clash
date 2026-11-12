@@ -15,7 +15,7 @@ The deck for the A01 defence. It tells one story in 16 main slides: about 12:25 
 
 The backups hold the chapter detail: B0 is the demo fallback; B1–B13 cover hypotheses, use cases, FR/AC/MoSCoW, NFR, mobile constraints, C4, network sequence, ERD, API, navigation, mockups, traceability, and the bot values of today's build.
 
-`short.html` is a 10-minute version of the same story for a short slot: 14 slides, 8:00 of talk plus a 2:00 demo, no backups (open `index.html` and press End for them). It keeps the use case diagram (slide 10, one click zooms into "Get into a match") and draws the architecture as three boxes instead of the C4 and network figures. Same engine, theme and keys; open it like `index.html`.
+`short.html` is a 10-minute version of the same story for a short slot: 13 slides, 7:15 of talk plus a 2:45 demo, no backups and no screens slide (the demo shows the real screens) (open `index.html` and press End for them). It keeps the use case diagram (slide 10, one click zooms into "Get into a match") and draws the architecture as three boxes instead of the C4 and network figures. Same engine, theme and keys; open it like `index.html`.
 
 `rehearsal-guide.md` (in Vietnamese, for the team) has the timing, each speaker's opening and link lines, the demo script and the pre-demo checklist.
 
