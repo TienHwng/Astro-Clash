@@ -13,7 +13,9 @@ The deck for the A01 defence. It tells one story in 16 main slides: about 12:25 
 | Proof | 12–13: screens and checks, numbers and traceability | Hưng |
 | Status | 14–16: done and to do, back to Minh, thank you | Hưng |
 
-The backups hold the chapter detail: B0 is the demo fallback; B1–B13 cover hypotheses, use cases, FR/AC/MoSCoW, NFR, mobile constraints, C4, network sequence, ERD, API, navigation, mockups, traceability, and the designed bot values.
+The backups hold the chapter detail: B0 is the demo fallback; B1–B13 cover hypotheses, use cases, FR/AC/MoSCoW, NFR, mobile constraints, C4, network sequence, ERD, API, navigation, mockups, traceability, and the bot values of today's build.
+
+`rehearsal-guide.md` (in Vietnamese, for the team) has the timing, each speaker's opening and link lines, the demo script and the pre-demo checklist.
 
 `../report/slides.tex` is the older 19-slide Beamer version. It does not follow this story order yet.
 

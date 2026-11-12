@@ -13,12 +13,16 @@
 - `deliverables/a01/report/slides.tex` is marked OUTDATED (still the old 19 slides). Use `index.html?print` for a PDF.
 
 ## Decisions
-- Slide 10 shows only "3 levels run today"; the designed aim-error values (±15/7/2°) sit in backup B13 labelled "designed values", because the code uses 3° for Hard.
+- Bot parameters now follow the code (option C, decision 2026-11-12): chapter 2 Table 2.28, `ai-features.md` and backup B13 give the values of `Bots.Profile()` (Hard aim error ±3°, decision cycle 0.25/0.12/0.07 s). Slide 10 names the 3 levels without numbers.
+- Persona Minh now has a 15-minute break (ch1 Table 1.16; length checked in the interviews); slide 2 uses it.
+- FR-04 stays Partial: the Practice setup is built (2026-11-07), but Unity Services still start at launch (AC-04.4); W-02 now names only that part.
 - Only targets are shown as targets (FR-25, NFR-05, NFR-22, "two taps", Supabase planned).
 
 ## Next
 - Hwng: record `presentation/assets/demo-fallback.mp4` (about 60 s, under 15 MB); until then B0 shows a TODO.
-- Team: rehearse with the presenter view (S); resolve the listed chapter mismatches (Hard aim error 3° vs 2°, current-state vs ch7 on Practice setup).
+- Team: rehearse with the presenter view (S), following `presentation/rehearsal-guide.md`.
+- Khôi: run playtest tasks T2 (start a practice match) and T7 (join on the same Wi-Fi) with the 5 participants of Appendix D and fill ch1 Table 1.14, so "two taps" and "within a minute" (target ≤ 30 s) become measured.
+- The Evade state of ST-1 (ch4) still says "the level's dodge roll"; Table 2.28 no longer has a dodge chance, so W-04 must define it.
 - Rewrite `slides.tex` if a Beamer PDF is still wanted.
 
 ## AI Use

@@ -166,7 +166,7 @@ Every chapter was checked against the others for conflicting names, numbers and 
 Table 7.4 lists every gap between today's code and the design of chapters 3--6. A02 accepts the product against this document, so every Must row is a promise.
 
 \begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.083\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.646\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.169\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.102\linewidth-2\tabcolsep\relax}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.083\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.648\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.167\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.102\linewidth-2\tabcolsep\relax}@{}}
 \caption[Work committed before A02]{Work committed before A02 (size: Small $\le$ 1 day, Medium 2--4 days, Large $\ge$ 5 days of one member)}\label{tab:7.4} \\
 \toprule
 \textbf{\#} & \textbf{Work} & \textbf{FR / NFR} & \textbf{Size} \\
@@ -180,7 +180,7 @@ Table 7.4 lists every gap between today's code and the design of chapters 3--6. 
 \bottomrule
 \endlastfoot
 W-01 & Unity Transport disconnect timeout 30 s $\rightarrow$ 5 s & FR-24, NFR-04 & Small \\
-W-02 & Practice setup in the Match Settings panel (bot count 1--7, level, mode) with START; Unity Services started only when the online lobby opens (decision O-5) & FR-04, NFR-05, NFR-02 & Medium \\
+W-02 & Unity Services started only when the online lobby opens (decision O-5), so Practice makes no network request (AC-04.4); the Practice setup (bot count 1--7, level, mode, START) was built on 2026-11-07 & FR-04, NFR-05, NFR-02 & Medium \\
 W-03 & Bot, match-rule, dash, respawn and aim-assist values moved into \texttt{Bot\allowbreak{}Profile\allowbreak{}SO}, \texttt{Match\allowbreak{}Rules\allowbreak{}SO}, \texttt{Dash\allowbreak{}Stats\allowbreak{}SO} and \texttt{Ship\allowbreak{}Stats\allowbreak{}SO} (decision O-6) & FR-22, NFR-20 & Medium \\
 W-04 & \texttt{Bot\allowbreak{}Brain} rewritten as the six-state FSM of ST-1 with Evade and the state overlay; \texttt{Bots.\allowbreak{}Level\allowbreak{}Color} and \texttt{Level\allowbreak{}Label} moved to the settings screen & FR-21, FR-22 & Large \\
 W-05 & Supabase project: tables, Row Level Security, functions \texttt{submit\_\allowbreak{}match\_\allowbreak{}result}, \texttt{get\_\allowbreak{}leaderboard}, \texttt{delete\_\allowbreak{}my\_\allowbreak{}account}, view \texttt{player\_\allowbreak{}totals}, seeded \texttt{ship\_\allowbreak{}skins} (decision O-4) & FR-03, FR-25--FR-27, FR-33 & Large \\

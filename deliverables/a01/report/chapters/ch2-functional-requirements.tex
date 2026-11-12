@@ -561,7 +561,7 @@ Postconditions & The bot has played by the same rules as a human until the match
 \subsection{Functional Requirements}
 
 \begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.092\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.536\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.119\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.150\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.102\linewidth-2\tabcolsep\relax}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.092\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.498\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.119\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.188\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.102\linewidth-2\tabcolsep\relax}@{}}
 \caption[Functional requirements]{Functional requirements (the master list; the same IDs are used in chapters 3--7)}\label{tab:2.20} \\
 \toprule
 \textbf{ID} & \textbf{Requirement} & \textbf{MoSCoW} & \textbf{Code status} & \textbf{UC} \\
@@ -577,7 +577,7 @@ Postconditions & The bot has played by the same rules as a human until the match
 FR-01 & The app shall let the player set a pilot name of 1--20 characters (letters of any language, digits, space, \texttt{.\allowbreak{}}, \texttt{-\allowbreak{}}, \texttt{\_\allowbreak{}}), remove any other character, save it on the device, and give a random name \texttt{Player\#\#\#\#} on first launch. & Must & Built & UC-01 \\
 FR-02 & The app shall let the player choose a ship skin before a match, save the choice, and show that skin to every player in the match. & Must & Built & UC-01 \\
 FR-03 & The app shall sign in anonymously to the Backend, keyed by the Unity player ID, and sync name and skin; the game shall stay fully playable when sign-in fails. & Must & Planned & UC-01 \\
-FR-04 & The app shall start an Offline vs Bot match with no network, letting the player choose bot count (1--7), bot level and mode. & Must & Partial (fixed 3 bots; Unity Services start at launch) & UC-02 \\
+FR-04 & The app shall start an Offline vs Bot match with no network, letting the player choose bot count (1--7), bot level and mode. & Must & Partial (Practice setup built 2026-11-07; Unity Services still start at launch, AC-04.4) & UC-02 \\
 FR-05 & The app shall host a LAN room on the device's Wi-Fi (port 7777) that other phones on the network can find, list the players who joined, and start the match for the whole room when the host taps START. & Must & Built & UC-03 \\
 FR-06 & The app shall list the LAN rooms found on the same Wi-Fi and join one with a tap; joining by the host's address stays as a fallback, with the network part filled in. & Must & Built & UC-04 \\
 FR-07 & The app shall create an online room with a name, a maximum of 2--8 players and public/private visibility, and show its room code. & Must & Built & UC-05 \\
@@ -909,31 +909,32 @@ AC-24.3 & A match with 3 humans & A non-host player leaves & The others see ``\t
 The bot is a \textbf{finite state machine} decided every \emph{decision cycle} (not every frame, to save CPU on phones). Table 2.28 gives its parameters, Table 2.29 its acceptance criteria.
 
 \begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.503\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.156\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.157\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.184\linewidth-2\tabcolsep\relax}@{}}
-\caption[Bot parameters per level]{Bot parameters per level (stored in \texttt{Bot\allowbreak{}Profile\allowbreak{}SO}, decision O-6; \textsuperscript{\dag} tunable under T-5)}\label{tab:2.28} \\
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.648\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.112\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.119\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.121\linewidth-2\tabcolsep\relax}@{}}
+\caption[Bot parameters per level]{Bot parameters per level (the values the bot runs with today, \texttt{Bots.\allowbreak{}Profile()} in \texttt{Bots.\allowbreak{}cs}; W-03 moves them unchanged into \texttt{Bot\allowbreak{}Profile\allowbreak{}SO}, decision O-6; tunable under T-5)}\label{tab:2.28} \\
 \toprule
-\textbf{Parameter} & \textbf{Easy} & \textbf{Normal} & \textbf{Hard} \\
+\textbf{Parameter (\texttt{Bot\allowbreak{}Profile} field)} & \textbf{Easy} & \textbf{Normal} & \textbf{Hard} \\
 \midrule
 \endfirsthead
 \multicolumn{4}{@{}l}{\textit{Table \thetable{} (continued)}} \\
 \toprule
-\textbf{Parameter} & \textbf{Easy} & \textbf{Normal} & \textbf{Hard} \\
+\textbf{Parameter (\texttt{Bot\allowbreak{}Profile} field)} & \textbf{Easy} & \textbf{Normal} & \textbf{Hard} \\
 \midrule
 \endhead
 \bottomrule
 \endlastfoot
-Decision cycle & 0.3 s & 0.2 s & 0.1 s \\
-Reaction time before the first shot at a new target & 0.6 s & 0.35 s & 0.15 s \\
-Aim error (uniform random, each side) & $\pm$15$^\circ$ & $\pm$7$^\circ$ & $\pm$2$^\circ$ \\
-Lead factor (share of the target's predicted movement used) & 0 (no prediction) & 0.7 & 0.95 \\
-Chance to dodge a bullet predicted to hit within 0.5 s & 20\% & 50\% & 85\% \\
-Dash use & Rarely (only to dodge) & To dodge and to close in & To dodge, close in and escape \\
-One-bounce shots (FR-31, Should) & No & No & Yes \\
+Decision cycle (\texttt{think\allowbreak{}Interval}) & 0.25 s & 0.12 s & 0.07 s \\
+Aim error, uniform random each side, drawn again every decision (\texttt{aim\allowbreak{}Error}) & $\pm$15$^\circ$ & $\pm$7$^\circ$ & $\pm$3$^\circ$ \\
+Lead factor, share of the target's predicted movement used (\texttt{lead\allowbreak{}Factor}) & 0.2 & 0.7 & 0.95 \\
+Delay between shots, random in the range (\texttt{shot\allowbreak{}Delay\allowbreak{}Min}--\texttt{shot\allowbreak{}Delay\allowbreak{}Max}) & 0.8--1.3 s & 0.4--0.8 s & 0.28--0.5 s \\
+Engage range: fires only at a visible enemy closer than this (\texttt{engage\allowbreak{}Range}) & 16 units & 22 units & 26 units \\
+Chance per decision to dash at a visible enemy within 7 units (\texttt{dash\allowbreak{}Chance}) & 8\% & 25\% & 40\% \\
+Wait after using an item before using the next (\texttt{item\allowbreak{}Delay}) & 3 s & 1.2 s & 0.6 s \\
+One-bounce shots (FR-31, Should, not built) & No & No & Yes \\
 \end{longtable}
 \endgroup
 
 \begingroup\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.112\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.280\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.152\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.457\linewidth-2\tabcolsep\relax}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.112\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.278\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.154\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.456\linewidth-2\tabcolsep\relax}@{}}
 \caption[Acceptance criteria: bots]{Acceptance criteria: bots}\label{tab:2.29} \\
 \toprule
 \textbf{AC} & \textbf{Given} & \textbf{When} & \textbf{Then} \\
@@ -949,8 +950,8 @@ One-bounce shots (FR-31, Should) & No & No & Yes \\
 AC-21.1 & \textbf{Code review} & \texttt{Bot\allowbreak{}Brain} is read & Every action goes through \texttt{Set\allowbreak{}Look\allowbreak{}Direction\allowbreak{}Server\allowbreak{}Rpc}, \texttt{Shoot\allowbreak{}Server\allowbreak{}Rpc}, \texttt{Server\allowbreak{}Try\allowbreak{}Activate\allowbreak{}Server\allowbreak{}Rpc} or \texttt{Try\allowbreak{}Consume\allowbreak{}Power\allowbreak{}Up\allowbreak{}Server\allowbreak{}Rpc}; no code moves the bot's Rigidbody or changes its ammo, health or stamina directly \\
 AC-21.2 & Roam: no enemy within the engage range & 5 s pass & The bot moves at least 5 units (it never stays still for more than 3 s) \\
 AC-21.3 & Chase: the target is visible but beyond the engage range & One decision cycle passes & The bot fires away from the target so that recoil moves it closer; the distance shrinks within 3 s \\
-AC-21.4 & Attack: the target is within range with a clear line of sight & The reaction time passes & The bot fires at the target's predicted position \textbf{P + V$\cdot$t$\cdot$leadFactor}, where \emph{t} is the smallest positive root of \textbf{$\|$P + V$\cdot$t $-$ B$\|$ = s$\cdot$t} (B = muzzle, s = bullet speed 20 units/s) \\
-AC-21.5 & Evade: 40 bullets fired from 8 units straight at a bot in a test scene & The bot reacts & Bullets avoided: Hard $\ge$ 60\%, Normal 35--59\%, Easy 5--34\% (Table 2.28 sets the dodge chance at 85\%, 50\% and 20\%) \\
+AC-21.4 & Attack: the target is within range with a clear line of sight & The level's delay between shots has passed & The bot fires at the target's predicted position \textbf{P + V$\cdot$t$\cdot$leadFactor}, where \emph{t} is the smallest positive root of \textbf{$\|$P + V$\cdot$t $-$ B$\|$ = s$\cdot$t} (B = muzzle, s = bullet speed 20 units/s) \\
+AC-21.5 & Evade: 40 bullets fired from 8 units straight at a bot in a test scene & The bot reacts & Bullets avoided: Hard $\ge$ 60\%, Normal 35--59\%, Easy 5--34\% (dodging is added with the Evade state, W-04; today's bot does not dodge) \\
 AC-21.6 & Collect: a power-up closer than any enemy and the bot holds none & The bot reacts & It picks the power-up up within 8 s in at least 4 of 5 trials \\
 AC-21.7 & Reload: ammo 0 & One decision cycle passes & The bot stops trying to shoot, keeps more than its engage range from the nearest enemy where possible, and leaves Reload when ammo is back to 2 \\
 AC-21.8 & A development build with the bot overlay on & A match with bots runs & Each bot shows its current state name (ROAM, CHASE, ATTACK, EVADE, COLLECT, RELOAD) above its ship, and every state appears at least once in a 2-minute match with 3 bots \\

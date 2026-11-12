@@ -386,7 +386,7 @@ sequenceDiagram
     participant S as Ship server calls: ShipMovement, ShipCombat, ShipArcDash, ShipPowerUpInventory
     loop every frame while MatchManager.IsPlaying
         U->>B: Update()
-        opt decision cycle due: Easy 0.3 s, Normal 0.2 s, Hard 0.1 s (Table 2.28)
+        opt decision cycle due: Easy 0.25 s, Normal 0.12 s, Hard 0.07 s (Table 2.28)
             B->>W: FindNearestEnemy, HasLineOfSight (Linecast), WallAhead (Raycast), TryGetNearestPickup
             W-->>B: enemy, distance, visible or not, nearest power-up, own ammo and health
             B->>B: choose the state of ST-1 by priority: Evade, Reload, Attack, Collect, Chase, Roam

@@ -56,7 +56,7 @@ Match statistics are collected in `MatchStats.cs` (could feed the AI Coach, a fu
 - Runs on the host and drives the ship through the same server calls as a player, so it obeys recoil, ammo, ArcDash and items.
 - Decides every `thinkInterval` seconds by priority: avoid walls by shooting at them → if an enemy is visible and in range, aim with prediction and fire → otherwise travel toward an item or the nearest enemy by shooting away from the goal. As a pilot it flees. Also uses items and ArcDash.
 - Dash: bots dash straight at their target.
-- 3 levels Easy / Normal / Hard (`BotProfile`: reaction time, aim error, prediction, firing delay, range, dash chance). Up to 7 bots; bots use player ids from `Bots.BotIdBase` for scoring.
+- 3 levels Easy / Normal / Hard (`BotProfile`: decision cycle, aim error, prediction, firing delay, range, dash chance, item delay; the same values as chapter 2, Table 2.28). Up to 7 bots; bots use player ids from `Bots.BotIdBase` for scoring.
 
 **Other**
 - **Dash is a straight burst of 6 units, no longer an ArcDash orbit** (`ShipArcDash`; the class and RPC names were kept so prefabs and network messages did not change). Stamina holds three dashes (HUD bar in three parts) and refills over `arcDashCooldown`. A dash stops at walls.

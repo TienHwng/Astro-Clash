@@ -72,7 +72,7 @@ Luật chi tiết của Classic: `docs/game-design.md` (GDD 1.0). Luật chi ti�
 | Mã | Tính năng | Loại AI | MoSCoW đề xuất |
 | --- | --- | --- | --- |
 | AI-01 | Bot đối thủ cho chế độ Offline | Game AI: máy trạng thái hữu hạn (Roam, Chase, Attack, Evade, Collect, Reload), ngắm có dự đoán, dùng recoil và ArcDash để di chuyển | Must |
-| AI-02 | 3 mức độ khó (Easy, Normal, Hard) | Tham số: thời gian phản xạ, sai số ngắm, tần suất né | Must |
+| AI-02 | 3 mức độ khó (Easy, Normal, Hard) | Tham số: chu kỳ quyết định, sai số ngắm, hệ số ngắm đón, khoảng nghỉ giữa hai phát bắn, tầm giao chiến, xác suất dash (chương 2, Bảng 2.28) | Must |
 | AI-03 | Thêm bot vào phòng LAN/Online | Bot chạy trên host, đồng bộ như người chơi thường | Must (chốt ngày 2026-11-02; đã chạy trong code) |
 | AI-04 | AI Coach sau trận | App gửi thống kê trận lên backend; backend gọi LLM; trả về 3 lời khuyên. Không có mạng thì hiện lời khuyên dựng sẵn | Won't (bản này; hướng phát triển) |
 | AI-05 | Bot học máy (ML-Agents) | Reinforcement learning | Won't (bản này) |
