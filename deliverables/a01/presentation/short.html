@@ -211,25 +211,21 @@
 <section class="slide" data-who="Khôi" data-sec="4" data-time="60">
   <div class="kicker">So who runs the match?</div>
   <h1>The host's phone <em>runs the match</em></h1>
-  <div class="body col" style="top:250px;gap:40px">
-    <!-- ch4 Table 4.1 and Figure 4.2, simplified -->
+  <!-- ch4 host-authoritative model, simplified: LAN connects straight to the host; online through Unity Lobby + Relay is planned -->
+  <div class="body col" style="top:260px;gap:50px">
     <div class="arch in">
-      <div class="box"><b>Phones</b>The host's phone runs the match and the bots; the others send their input. Same Wi-Fi: friends connect straight to the host.</div>
-      <div class="wires"><div class="wire dash"></div></div>
+      <div class="box"><b>Host phone</b>Runs the match and the bots.</div>
+      <div class="wires"><div class="wire"></div><div class="wire dash"></div></div>
       <div class="stack2">
-        <div class="box plan"><b>Unity Lobby + Relay</b>Online, coming next: room codes and a link between phones on different networks.</div>
+        <div class="box"><b>Friends' phones</b>Send their taps over the same Wi-Fi.</div>
+        <div class="box plan"><b>Online · Soon</b>Through Unity Lobby + Relay.</div>
       </div>
     </div>
-    <!-- ch4 section 4.2, why host-authoritative -->
-    <div class="tech3 f">
-      <div class="card"><b>Same hit on every phone</b>One phone decides every rule.</div>
-      <div class="card"><b>No server to run</b>A phone hosts each match, on Wi-Fi now and online later.</div>
-      <div class="card"><b>One match code</b>Online will reuse it; only the connection changes.</div>
-    </div>
+    <div class="t34 f">One phone decides every hit, so <b>every phone sees the same match</b>.</div>
   </div>
   <aside class="notes">
-    <p class="en">In the demo, my phone ran the match: every phone sends its input, the host runs the match and the bots, and tells everyone what happened. On the same Wi-Fi, friends connect straight to the host. Online play comes next: Unity Lobby will keep rooms and codes, and Unity Relay will link phones on different networks. <i>[click]</i> So every phone sees the same hit, there is no game server to run, and online play will reuse the same match code; only the connection changes. Hưng will show how all of this is specified.</p>
-    <p class="vi">Trong demo, điện thoại của Khôi chạy trận đấu: mỗi máy gửi thao tác, máy host chạy trận và các bot rồi báo kết quả cho mọi người. Cùng Wi-Fi thì bạn bè nối thẳng tới máy host. Chơi online sẽ làm tiếp: Unity Lobby giữ phòng và mã phòng, Unity Relay nối các máy ở mạng khác nhau. <i>[bấm]</i> Nhờ vậy mọi máy thấy cùng một phát trúng, không cần chạy server game nào, và chơi online sau này dùng lại đúng code trận đấu; chỉ đổi cách kết nối. Hưng sẽ trình bày tất cả được đặc tả thế nào.</p>
+    <p class="en">In the demo, my phone was the host: it runs the match and the bots. Huy's phone only sends its taps over the same Wi-Fi. Online play will work the same way, through Unity Lobby and Relay; that comes next. <i>[click]</i> Because one phone decides every hit, every phone sees the same match. Hưng will show how all of this is specified.</p>
+    <p class="vi">Trong demo, máy của Khôi là host: nó chạy trận đấu và các bot. Máy của Huy chỉ gửi thao tác qua cùng Wi-Fi. Chơi online sau này cũng vậy, đi qua Unity Lobby và Relay; phần này làm tiếp. <i>[bấm]</i> Vì một máy quyết định mọi phát trúng, mọi máy đều thấy cùng một trận đấu. Hưng sẽ trình bày tất cả được đặc tả thế nào.</p>
   </aside>
 </section>
 
