@@ -110,7 +110,6 @@
   <div class="body row" style="top:230px;gap:50px">
     <div class="col" style="width:1000px;gap:14px">
       <div class="paper in kb" style="padding:0;background:#000"><img src="../figures/slide-gameplay.png" alt="Four gameplay screenshots"></div>
-      <div class="cap in" style="--d:1">Real build. <b>No move button:</b> recoil from your own shots, plus a dash.</div>
     </div>
     <div class="col" style="flex:1;gap:30px">
       <div class="loop in" style="--d:2"><span>Host</span><i>→</i><span>Code or Wi-Fi</span><i>→</i><span>Join</span><i>→</i><span>Fight</span><i>→</i><span>Result</span><i>→</i><span>Rematch</span></div>
@@ -140,7 +139,6 @@
     <div class="col" style="width:760px;gap:16px">
       <div class="in" style="--d:4"><span class="live">● LIVE</span></div>
       <img class="shot in" style="--d:4" src="../figures/screens/scr-19-lan-room-host-two-players.png" alt="LAN room with two players, real build">
-      <div class="cap in" style="--d:5">Build from our <b>dev</b> branch · two phones · same Wi-Fi</div>
     </div>
   </div>
   <aside class="notes">
@@ -177,7 +175,6 @@
       <div class="t30"><b class="c-cyan">Quick Match:</b> 3 health, respawn in 3 s, most kills in 30–120 s.<br><b class="c-cyan">Classic:</b> 1 hull, then your pilot; first to 5.</div>
     </div>
   </div>
-  <div class="fn">Real build · 6 ship skins to choose from</div>
   <aside class="notes">
     <p class="en">A little more of what you saw. The dash: drag to aim it, let go, and the ship bursts forward; a full bar holds three dashes, so you choose when to spend them. Seven power-ups appear on the map, from missiles and a laser to a shield, a shockwave that pushes enemies away, and a black hole that pulls them in. And two rule sets: Quick Match gives you three health and a respawn after three seconds, and the most kills in thirty seconds to two minutes wins. Classic is harder: one hull, then your pilot ejects and has four seconds to rebuild; only pilot kills score, and the first to five wins. Players pick from six ship skins. Who are the other ships when friends are missing?</p>
     <p class="vi">Nói thêm về những gì vừa thấy. Dash: kéo để ngắm, thả tay là tàu lao tới; thanh đầy chứa 3 lần dash nên người chơi phải chọn lúc dùng. 7 power-up xuất hiện trên bản đồ, từ tên lửa, laser đến khiên, sóng xung kích đẩy địch ra xa và hố đen hút địch vào. Có 2 bộ luật: Quick Match có 3 máu, hồi sinh sau 3 giây, ai hạ nhiều nhất trong 30 giây đến 2 phút thì thắng. Classic khó hơn: 1 lớp giáp, tàu vỡ thì phi công bật ra và có 4 giây để dựng lại tàu; chỉ hạ phi công mới tính điểm, ai đủ 5 điểm trước thì thắng. Người chơi chọn từ 6 skin tàu. Còn khi thiếu bạn thì các tàu kia là ai?</p>
@@ -211,7 +208,7 @@
 <!-- ============ 8 · How it works · Khôi · How ============ -->
 <section class="slide" data-who="Khôi" data-sec="4" data-time="60">
   <div class="kicker">So who runs the match?</div>
-  <h1>The host's phone is the server, <em>and we run no server</em></h1>
+  <h1>The host's phone runs the match, <em>Unity Relay connects friends online</em></h1>
   <div class="body col" style="top:250px;gap:40px">
     <!-- ch4 Table 4.1 and Figure 4.2, simplified -->
     <div class="arch in">
@@ -224,13 +221,13 @@
     <!-- ch4 section 4.2, why host-authoritative -->
     <div class="tech3 f">
       <div class="card"><b>Same hit on every phone</b>One phone decides every rule.</div>
-      <div class="card"><b>No server bill</b>Nothing to rent or keep running.</div>
+      <div class="card"><b>Online without our own server</b>Unity Relay forwards the packets; we rent no game server.</div>
       <div class="card"><b>One code path</b>Same Wi-Fi or online: only the address changes.</div>
     </div>
   </div>
   <aside class="notes">
-    <p class="en">The demo had no game server: my phone was the server. Every phone sends its input, the host runs the match and the bots, and tells everyone what happened. Unity Lobby and Relay connect phones on different networks, with no server of our own. <i>[click]</i> So every phone sees the same hit, there is no server bill, and the same code plays on Wi-Fi and online. Hưng will show how all of this is specified.</p>
-    <p class="vi">Trong demo không có server game nào: điện thoại của Khôi chính là server. Mỗi máy gửi thao tác, máy host chạy trận và các bot rồi báo kết quả cho mọi người. Unity Lobby và Relay nối các máy ở mạng khác nhau, nhóm không phải tự chạy server nào. <i>[bấm]</i> Nhờ vậy mọi máy thấy cùng một phát trúng, không tốn tiền server, và cùng một code chạy cả Wi-Fi lẫn online. Hưng sẽ trình bày tất cả được đặc tả thế nào.</p>
+    <p class="en">In the demo, my phone ran the match: every phone sends its input, the host runs the match and the bots, and tells everyone what happened. For friends on other networks, Unity Lobby keeps the rooms and codes and Unity Relay forwards the packets, so online play works without a game server of our own. <i>[click]</i> So every phone sees the same hit, we rent no game server, and the same code plays on Wi-Fi and online. Hưng will show how all of this is specified.</p>
+    <p class="vi">Trong demo, điện thoại của Khôi chạy trận đấu: mỗi máy gửi thao tác, máy host chạy trận và các bot rồi báo kết quả cho mọi người. Với bạn ở mạng khác, Unity Lobby giữ phòng và mã phòng, Unity Relay chuyển gói tin, nên chơi online được mà nhóm không cần server game riêng. <i>[bấm]</i> Nhờ vậy mọi máy thấy cùng một phát trúng, nhóm không phải thuê server game, và cùng một code chạy cả Wi-Fi lẫn online. Hưng sẽ trình bày tất cả được đặc tả thế nào.</p>
   </aside>
 </section>
 
