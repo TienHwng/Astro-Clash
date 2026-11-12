@@ -49,7 +49,7 @@
 </section>
 
 <!-- ============ 2 · Problem and survey · Huy · Problem ============ -->
-<section class="slide" data-who="Huy" data-sec="1" data-time="70">
+<section class="slide" data-who="Huy" data-sec="1" data-time="60">
   <div class="kicker">Why another game?</div>
   <h1>Friends want to play together. <em>Friction stops them.</em></h1>
   <div class="body row" style="top:250px;gap:70px">
@@ -208,24 +208,29 @@
 </section>
 
 <!-- ============ 8 · How it works · Khôi · How ============ -->
-<section class="slide" data-who="Khôi" data-sec="4" data-time="60">
+<section class="slide" data-who="Khôi" data-sec="4" data-time="75">
   <div class="kicker">So who runs the match?</div>
   <h1>The host's phone <em>runs the match</em></h1>
   <!-- ch4 host-authoritative model, simplified: LAN connects straight to the host; online through Unity Lobby + Relay is planned -->
-  <div class="body col" style="top:260px;gap:50px">
+  <div class="body col" style="top:225px;gap:30px">
     <div class="arch in">
-      <div class="box"><b>Host phone</b>Runs the match and the bots.</div>
+      <div class="box"><b>Host phone</b>Runs the match: movement, bullets, hits, health, score, power-ups and the bots.</div>
       <div class="wires"><div class="wire"></div><div class="wire dash"></div></div>
       <div class="stack2">
-        <div class="box"><b>Friends' phones</b>Send their taps over the same Wi-Fi.</div>
-        <div class="box plan"><b>Online · Soon</b>Through Unity Lobby + Relay.</div>
+        <div class="box"><b>Friends' phones</b>Send only their input (aim, FIRE, DASH, POWER) over the same Wi-Fi, and draw what the host sends back.</div>
+        <div class="box plan"><b>Online · Soon</b>Same match, through Unity Lobby (room codes) + Relay (links different networks).</div>
       </div>
     </div>
-    <div class="t34 f">One phone decides every hit, so <b>every phone sees the same match</b>.</div>
+    <!-- ch4 SD-2 "one shot", simplified -->
+    <div class="f">
+      <div class="lbl" style="margin-bottom:10px"><b>One shot, step by step</b></div>
+      <div class="loop" style="font-size:30px"><span>Friend taps FIRE</span><i>→</i><span>Host checks ammo, fires, applies recoil</span><i>→</i><span>Host decides the hit</span><i>→</i><span>Every phone shows it</span></div>
+    </div>
+    <div class="t30 f">One phone decides every hit, so <b>every phone sees the same match</b> and no one can argue who shot first.</div>
   </div>
   <aside class="notes">
-    <p class="en">In the demo, my phone was the host: it runs the match and the bots. Huy's phone only sends its taps over the same Wi-Fi. Online play will work the same way, through Unity Lobby and Relay; that comes next. <i>[click]</i> Because one phone decides every hit, every phone sees the same match. Hưng will show how all of this is specified.</p>
-    <p class="vi">Trong demo, máy của Khôi là host: nó chạy trận đấu và các bot. Máy của Huy chỉ gửi thao tác qua cùng Wi-Fi. Chơi online sau này cũng vậy, đi qua Unity Lobby và Relay; phần này làm tiếp. <i>[bấm]</i> Vì một máy quyết định mọi phát trúng, mọi máy đều thấy cùng một trận đấu. Hưng sẽ trình bày tất cả được đặc tả thế nào.</p>
+    <p class="en">In the demo, my phone was the host. It runs the whole match: movement, bullets, hits, health, score, power-ups and the bots. Huy's phone sends only its input, where it aims and when it taps FIRE, DASH or POWER, and draws what my phone sends back. Online play will be the same match, only connected through Unity Lobby for room codes and Unity Relay to link different networks; that comes next. <i>[click]</i> Take one shot: Huy taps FIRE, my phone checks his ammo, fires the bullet and applies the recoil, decides whether it hits, and every phone shows the result. <i>[click]</i> Because one phone decides every hit, every phone sees the same match, and nobody can argue who shot first. Hưng will show how all of this is specified.</p>
+    <p class="vi">Trong demo, máy của Khôi là host. Nó chạy toàn bộ trận đấu: di chuyển, đạn, phát trúng, máu, điểm, power-up và các bot. Máy của Huy chỉ gửi thao tác, tức hướng ngắm và lúc bấm FIRE, DASH hay POWER, rồi vẽ lại những gì máy host gửi về. Chơi online sau này vẫn là trận đấu đó, chỉ kết nối qua Unity Lobby để có mã phòng và Unity Relay để nối các mạng khác nhau; phần này làm tiếp. <i>[bấm]</i> Ví dụ một phát bắn: Huy bấm FIRE, máy host kiểm tra còn đạn, bắn ra và áp lực giật lùi, quyết định có trúng không, rồi mọi máy cùng hiện kết quả. <i>[bấm]</i> Vì một máy quyết định mọi phát trúng, mọi máy thấy cùng một trận, không ai cãi được ai bắn trước. Hưng sẽ trình bày tất cả được đặc tả thế nào.</p>
   </aside>
 </section>
 
@@ -301,7 +306,7 @@
 </section>
 
 <!-- ============ 12 · Summary · Hưng · Status ============ -->
-<section class="slide" data-who="Hưng" data-sec="6" data-time="20">
+<section class="slide" data-who="Hưng" data-sec="6" data-time="15">
   <div class="kicker">In one slide</div>
   <h1>Astro Clash: <em>every shot is also your move</em></h1>
   <div class="body col" style="top:280px">
