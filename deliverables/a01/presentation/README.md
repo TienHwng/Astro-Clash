@@ -33,7 +33,7 @@ Images come from `../figures/` by relative path, so this folder must stay next t
 
 - Open `index.html` in Chrome or Edge, from disk or through VS Code Live Server. No network is needed.
 - Keys: Right, PageDown or Space next; Left or PageUp back; Home first slide; End the thank-you slide (backups follow it); F fullscreen; O overview (backups are labelled B0–B13); B black screen; S presenter view (notes, next slide, timer against the 15:25 plan); N notes on the slide; T reset the timer.
-- Themes: every slide is light unless it has `data-theme="dark"`. Moving between a dark and a light slide grows a circle of the new background (from the ship on the title slide) while the starfield streaks into a warp; the starfield runs on both themes (pale stars on dark, ink-blue pixel stars and a few coloured sparkles on light).
+- Themes: every slide is light unless it has `data-theme="dark"`. Moving between a dark and a light slide grows a circle of the new background (from the ship on the title slide) while the starfield streaks into a warp; the starfield runs on both themes (pale stars on dark, pixel-art four-point stars with a soft glow in three sizes on light, which fade out where they would cross text).
 - `#/7` opens slide 7. `?print` shows every slide in its final state: print to PDF, landscape, no margins, background graphics on.
 - A number on a slide is written as `<span class="num" data-value="132">` with a source comment beside it: the deck counts up to `data-value`. Change the value and the text together, and only to a number the chapters give.
 

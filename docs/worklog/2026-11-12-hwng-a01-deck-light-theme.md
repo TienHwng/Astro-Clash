@@ -15,7 +15,7 @@
 
 ## Next
 - All: open slides 3, 5 and 12 on the real projector from the back row before the talk.
-- If the light starfield looks like dust on the projector, lower the sparkle count in `js/deck.js` (`sp:` in the starfield).
+- If the light starfield looks like dust on the projector, lower the star counts in `js/deck.js` (the `k` sizes in the starfield).
 
 ## AI Use
 - Claude Code wrote the themes, the starfield and the transition. Logged in `ai-usage-log.md`; checked by: pending.
