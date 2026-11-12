@@ -394,7 +394,7 @@ Every specification uses the same fields. Flow numbers are steps of the main flo
 | FR-01 | The app shall let the player set a pilot name of 1–20 characters (letters of any language, digits, space, `.`, `-`, `_`), remove any other character, save it on the device, and give a random name `Player####` on first launch. | Must | Built | UC-01 |
 | FR-02 | The app shall let the player choose a ship skin before a match, save the choice, and show that skin to every player in the match. | Must | Built | UC-01 |
 | FR-03 | The app shall sign in anonymously to the Backend, keyed by the Unity player ID, and sync name and skin; the game shall stay fully playable when sign-in fails. | Must | Planned | UC-01 |
-| FR-04 | The app shall start an Offline vs Bot match with no network, letting the player choose bot count (1–7), bot level and mode. | Must | Partial (fixed 3 bots; Unity Services start at launch) | UC-02 |
+| FR-04 | The app shall start an Offline vs Bot match with no network, letting the player choose bot count (1–7), bot level and mode. | Must | Partial (Practice setup built 2026-11-07; Unity Services still start at launch, AC-04.4) | UC-02 |
 | FR-05 | The app shall host a LAN room on the device's Wi-Fi (port 7777) that other phones on the network can find, list the players who joined, and start the match for the whole room when the host taps START. | Must | Built | UC-03 |
 | FR-06 | The app shall list the LAN rooms found on the same Wi-Fi and join one with a tap; joining by the host's address stays as a fallback, with the network part filled in. | Must | Built | UC-04 |
 | FR-07 | The app shall create an online room with a name, a maximum of 2–8 players and public/private visibility, and show its room code. | Must | Built | UC-05 |
@@ -625,17 +625,19 @@ FR-31 and FR-32 were added on 2026-11-02, and FR-33 on 2026-11-03 with chapter 5
 
 The bot is a **finite state machine** decided every *decision cycle* (not every frame, to save CPU on phones). Table 2.28 gives its parameters, Table 2.29 its acceptance criteria.
 
-**Table 2.28 — Bot parameters per level** (stored in `BotProfileSO`, decision O-6; † tunable under T-5)
+**Table 2.28 — Bot parameters per level** (the values the bot runs with today, `Bots.Profile()` in `Bots.cs`; W-03 moves them unchanged into `BotProfileSO`, decision O-6; tunable under T-5)
 
-| Parameter | Easy | Normal | Hard |
+| Parameter (`BotProfile` field) | Easy | Normal | Hard |
 | --- | --- | --- | --- |
-| Decision cycle | 0.3 s | 0.2 s | 0.1 s |
-| Reaction time before the first shot at a new target | 0.6 s | 0.35 s | 0.15 s |
-| Aim error (uniform random, each side) | ±15° | ±7° | ±2° |
-| Lead factor (share of the target's predicted movement used) | 0 (no prediction) | 0.7 | 0.95 |
-| Chance to dodge a bullet predicted to hit within 0.5 s | 20% | 50% | 85% |
-| Dash use | Rarely (only to dodge) | To dodge and to close in | To dodge, close in and escape |
-| One-bounce shots (FR-31, Should) | No | No | Yes |
+| Decision cycle (`thinkInterval`) | 0.25 s | 0.12 s | 0.07 s |
+| Aim error, uniform random each side, drawn again every decision (`aimError`) | ±15° | ±7° | ±3° |
+| Lead factor, share of the target's predicted movement used (`leadFactor`) | 0.2 | 0.7 | 0.95 |
+| Delay between shots, random in the range (`shotDelayMin`–`shotDelayMax`) | 0.8–1.3 s | 0.4–0.8 s | 0.28–0.5 s |
+| Engage range: fires only at a visible enemy closer than this (`engageRange`) | 16 units | 22 units | 26 units |
+| Chance per decision to dash at a visible enemy within 7 units (`dashChance`) | 8% | 25% | 40% |
+| Wait after using an item before using the next (`itemDelay`) | 3 s | 1.2 s | 0.6 s |
+| Chance to dodge a bullet predicted to hit within 0.5 s (Evade state; **Planned**, W-04, new field `dodgeChance`) | 20% | 50% | 85% |
+| One-bounce shots (FR-31, Should, not built) | No | No | Yes |
 
 **Table 2.29 — Acceptance criteria: bots**
 
@@ -644,8 +646,8 @@ The bot is a **finite state machine** decided every *decision cycle* (not every 
 | AC-21.1 | **Code review** | `BotBrain` is read | Every action goes through `SetLookDirectionServerRpc`, `ShootServerRpc`, `ServerTryActivateServerRpc` or `TryConsumePowerUpServerRpc`; no code moves the bot's Rigidbody or changes its ammo, health or stamina directly |
 | AC-21.2 | Roam: no enemy within the engage range | 5 s pass | The bot moves at least 5 units (it never stays still for more than 3 s) |
 | AC-21.3 | Chase: the target is visible but beyond the engage range | One decision cycle passes | The bot fires away from the target so that recoil moves it closer; the distance shrinks within 3 s |
-| AC-21.4 | Attack: the target is within range with a clear line of sight | The reaction time passes | The bot fires at the target's predicted position **P + V·t·leadFactor**, where *t* is the smallest positive root of **‖P + V·t − B‖ = s·t** (B = muzzle, s = bullet speed 20 units/s) |
-| AC-21.5 | Evade: 40 bullets fired from 8 units straight at a bot in a test scene | The bot reacts | Bullets avoided: Hard ≥ 60%, Normal 35–59%, Easy 5–34% (Table 2.28 sets the dodge chance at 85%, 50% and 20%) |
+| AC-21.4 | Attack: the target is within range with a clear line of sight | The level's delay between shots has passed | The bot fires at the target's predicted position **P + V·t·leadFactor**, where *t* is the smallest positive root of **‖P + V·t − B‖ = s·t** (B = muzzle, s = bullet speed 20 units/s) |
+| AC-21.5 | Evade: 40 bullets fired from 8 units straight at a bot in a test scene | The bot reacts | Bullets avoided: Hard ≥ 60%, Normal 35–59%, Easy 5–34% (Table 2.28 sets the dodge chance at 85%, 50% and 20%; the Evade state is Planned, W-04, so today's bot does not dodge yet) |
 | AC-21.6 | Collect: a power-up closer than any enemy and the bot holds none | The bot reacts | It picks the power-up up within 8 s in at least 4 of 5 trials |
 | AC-21.7 | Reload: ammo 0 | One decision cycle passes | The bot stops trying to shoot, keeps more than its engage range from the nearest enemy where possible, and leaves Reload when ammo is back to 2 |
 | AC-21.8 | A development build with the bot overlay on | A match with bots runs | Each bot shows its current state name (ROAM, CHASE, ATTACK, EVADE, COLLECT, RELOAD) above its ship, and every state appears at least once in a 2-minute match with 3 bots |

@@ -36,17 +36,21 @@ Bot ra quyết định theo chu kỳ (ví dụ mỗi 0,1–0,3 giây tùy độ 
 
 ## AI-02 — Mức độ khó
 
+Giá trị của bản build đang chạy (`Bots.Profile()` trong `Bots.cs`), giống chương 2, Bảng 2.28 (quyết định 2026-11-12).
+
 | Tham số | Easy | Normal | Hard |
 | --- | --- | --- | --- |
-| Chu kỳ ra quyết định | 0,3 s | 0,2 s | 0,1 s |
-| Thời gian phản xạ trước khi bắn | 0,6 s | 0,35 s | 0,15 s |
-| Sai số ngắm | ±15° | ±7° | ±2° |
-| Dùng ngắm dự đoán | Không | Có | Có |
-| Bắn qua ricochet (Should, FR-31) | Không | Không | Có |
-| Xác suất né khi thấy đạn | 20% | 50% | 85% |
-| Dùng ArcDash | Hiếm | Thỉnh thoảng | Chủ động |
+| Chu kỳ ra quyết định | 0,25 s | 0,12 s | 0,07 s |
+| Sai số ngắm | ±15° | ±7° | ±3° |
+| Hệ số ngắm đón (ngắm dự đoán) | 0,2 | 0,7 | 0,95 |
+| Khoảng nghỉ giữa hai phát bắn | 0,8–1,3 s | 0,4–0,8 s | 0,28–0,5 s |
+| Tầm giao chiến | 16 đơn vị | 22 đơn vị | 26 đơn vị |
+| Xác suất mỗi lần quyết định lao (dash) vào địch trong 7 đơn vị | 8% | 25% | 40% |
+| Thời gian chờ giữa hai vật phẩm | 3 s | 1,2 s | 0,6 s |
+| Xác suất né viên đạn sắp trúng trong 0,5 s (trạng thái Evade, **sắp làm**, W-04) | 20% | 50% | 85% |
+| Bắn qua ricochet (Should, FR-31, chưa làm) | Không | Không | Có |
 
-Các tham số này để trong ScriptableObject để chỉnh không cần sửa code. Acceptance criteria đo được, ví dụ: trong 20 trận thử Easy, người chơi mới thắng ít nhất 70%.
+Hiện các giá trị này viết trong `Bots.cs`; W-03 chuyển nguyên sang ScriptableObject (`BotProfileSO`) để chỉnh không cần sửa code. Acceptance criteria đo được, ví dụ: trong 20 trận thử Easy, người chơi mới thắng ít nhất 70%.
 
 ## AI-03 — Bot trong phòng LAN/Online
 

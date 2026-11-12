@@ -324,7 +324,7 @@ Each persona must match at least 15% of respondents: PA 22.9% (14.3% if limited 
 | Demographics | 20, second-year engineering student in Ho Chi Minh City; Android phone of 5–10 million VND; lives in a dormitory | Q1 18–22 54.3%; Q2 student 54.3%; Q3 Android 68.6%; Q4 5–10 million VND 31.4%, the most common price; dormitory: interviews pending |
 | Goals and motivations | A quick, fun duel with the classmates around the same table; bragging rights until the next break | Q7 breaks 48.6%; Q10 same place or both 45.7% |
 | Pain points | Big games take a whole break to load and update; matchmaking takes longer than the match; one friend always has to make an account first | Q11 heavy game 37.1%, slow matchmaking 37.1%, account 37.1% |
-| Mobile usage | Daily, sessions of 5–15 minutes; landscape with two thumbs; on campus Wi-Fi that is busy at noon; battery often below 50% by the afternoon | Q5 daily 40.0%; Q6 5–15 minutes 40.0%, the most common length; Q16 quit over heat or battery 60.0%; Wi-Fi and battery level: interviews pending |
+| Mobile usage | Daily, sessions of 5–15 minutes, often in a 15-minute break between classes; landscape with two thumbs; on campus Wi-Fi that is busy at noon; battery often below 50% by the afternoon | Q5 daily 40.0%; Q6 5–15 minutes 40.0%, the most common length; Q7 breaks 48.6%; break length of 15 minutes: interviews pending; Q16 quit over heat or battery 60.0%; Wi-Fi and battery level: interviews pending |
 | Design test | *Can Minh and three classmates be fighting each other within one minute, on the canteen Wi-Fi, without anyone signing up?* | Tasks T2, T7 |
 | Requirements | FR-05, FR-06, FR-10, FR-15, FR-19, NFR-02, NFR-03 | |
 

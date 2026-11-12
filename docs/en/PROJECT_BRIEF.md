@@ -72,7 +72,7 @@ Detailed Classic rules: `docs/game-design.md` (GDD 1.0). Detailed Quick Match ru
 | Code | Feature | AI type | Proposed MoSCoW |
 | --- | --- | --- | --- |
 | AI-01 | Opponent bot for Offline mode | Game AI: finite state machine (Roam, Chase, Attack, Evade, Collect, Reload), predictive aiming, uses recoil and ArcDash to move | Must |
-| AI-02 | 3 difficulty levels (Easy, Normal, Hard) | Parameters: reaction time, aim error, dodge frequency | Must |
+| AI-02 | 3 difficulty levels (Easy, Normal, Hard) | Parameters: decision cycle, aim error, lead factor, delay between shots, engage range, dash chance (chapter 2, Table 2.28) | Must |
 | AI-03 | Add bots to LAN/Online rooms | Bot runs on the host, syncs like a normal player | Must (decided 2026-11-02; already runs in code) |
 | AI-04 | AI Coach after a match | The app sends match statistics to the backend; the backend calls an LLM; returns 3 pieces of advice. Without a network, pre-written advice is shown | Won't (this version; future direction) |
 | AI-05 | Machine-learning bot (ML-Agents) | Reinforcement learning | Won't (this version) |

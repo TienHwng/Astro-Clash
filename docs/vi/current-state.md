@@ -56,7 +56,7 @@ Thống kê trận được thu trong `MatchStats.cs` (có thể làm đầu và
 - Chạy trên host, điều khiển tàu qua đúng các lệnh server mà người chơi dùng, nên tuân theo recoil, đạn, ArcDash và item.
 - Ra quyết định mỗi `thinkInterval` giây theo thứ tự ưu tiên: sắp đâm tường thì bắn vào tường để bật ra → thấy địch trong tầm thì ngắm đón đầu và bắn → không thì di chuyển tới item hoặc địch gần nhất bằng cách bắn ngược hướng đích. Khi là pilot thì bỏ chạy. Có dùng item và ArcDash.
 - Dash: bot dash thẳng vào mục tiêu.
-- 3 mức Easy / Normal / Hard (`BotProfile`: thời gian phản ứng, sai số ngắm, mức đón đầu, độ trễ bắn, tầm giao chiến, xác suất dash). Tối đa 7 bot; bot dùng id từ `Bots.BotIdBase` để tính điểm.
+- 3 mức Easy / Normal / Hard (`BotProfile`: chu kỳ quyết định, sai số ngắm, mức đón đầu, độ trễ bắn, tầm giao chiến, xác suất dash, thời gian chờ vật phẩm; giống chương 2, Bảng 2.28). Tối đa 7 bot; bot dùng id từ `Bots.BotIdBase` để tính điểm.
 
 **Khác**
 - **Dash giờ là cú lao thẳng 6 đơn vị, không còn bay vòng cung ArcDash** (`ShipArcDash`; giữ nguyên tên class và RPC để prefab và tin nhắn mạng không phải đổi). Thanh năng lượng đủ cho 3 lần dash (thanh trên HUD chia 3 phần), hồi đầy sau `arcDashCooldown`. Dash dừng lại ở tường.

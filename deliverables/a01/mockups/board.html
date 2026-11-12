@@ -24,7 +24,8 @@ if (!screen) {
 } else {
 	document.title = screen.title;
 	const wide = screen.frames.some(f => (f.w || 1920) > 1920);
-	board.style.gridTemplateColumns = wide ? 'repeat(2, max-content)' : '1920px 1920px';
+	// A screen with one state gets one column, so its figure has no empty white half.
+	board.style.gridTemplateColumns = screen.frames.length === 1 ? 'max-content' : wide ? 'repeat(2, max-content)' : '1920px 1920px';
 	screen.frames.forEach(f => f.build(screenFrame(board, f.name, f.w, f.h)));
 	document.fonts.load('40px VT323').then(() => { fitLabels(board); window.__fitted = true; });
 }

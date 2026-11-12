@@ -36,17 +36,21 @@ The bot makes decisions on a cycle (e.g., every 0.1–0.3 seconds depending on d
 
 ## AI-02 — Difficulty Levels
 
+Values of the running build (`Bots.Profile()` in `Bots.cs`), the same as chapter 2, Table 2.28 (decision 2026-11-12).
+
 | Parameter | Easy | Normal | Hard |
 | --- | --- | --- | --- |
-| Decision cycle | 0.3 s | 0.2 s | 0.1 s |
-| Reaction time before firing | 0.6 s | 0.35 s | 0.15 s |
-| Aim error | ±15° | ±7° | ±2° |
-| Uses predictive aiming | No | Yes | Yes |
-| Fires via ricochet (Should, FR-31) | No | No | Yes |
-| Chance to dodge when a bullet is seen | 20% | 50% | 85% |
-| Uses ArcDash | Rarely | Sometimes | Actively |
+| Decision cycle | 0.25 s | 0.12 s | 0.07 s |
+| Aim error | ±15° | ±7° | ±3° |
+| Lead factor (predictive aiming) | 0.2 | 0.7 | 0.95 |
+| Delay between shots | 0.8–1.3 s | 0.4–0.8 s | 0.28–0.5 s |
+| Engage range | 16 units | 22 units | 26 units |
+| Chance per decision to dash at an enemy within 7 units | 8% | 25% | 40% |
+| Wait between items | 3 s | 1.2 s | 0.6 s |
+| Chance to dodge a bullet predicted to hit within 0.5 s (Evade state, **Planned**, W-04) | 20% | 50% | 85% |
+| Fires via ricochet (Should, FR-31, not built) | No | No | Yes |
 
-These parameters are stored in ScriptableObjects so they can be tuned without changing code. Measurable acceptance criterion example: in 20 test matches on Easy, a new player wins at least 70%.
+Today these values are written in `Bots.cs`; W-03 moves them unchanged into a ScriptableObject (`BotProfileSO`) so they can be tuned without changing code. Measurable acceptance criterion example: in 20 test matches on Easy, a new player wins at least 70%.
 
 ## AI-03 — Bots in LAN/Online Rooms
 
