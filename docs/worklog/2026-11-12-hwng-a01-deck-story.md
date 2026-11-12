@@ -22,7 +22,7 @@
 - Hwng: record `presentation/assets/demo-fallback.mp4` (about 60 s, under 15 MB); until then B0 shows a TODO.
 - Team: rehearse with the presenter view (S), following `presentation/rehearsal-guide.md`.
 - Khôi: run playtest tasks T2 (start a practice match) and T7 (join on the same Wi-Fi) with the 5 participants of Appendix D and fill ch1 Table 1.14, so "two taps" and "within a minute" (target ≤ 30 s) become measured.
-- The Evade state of ST-1 (ch4) still says "the level's dodge roll"; Table 2.28 no longer has a dodge chance, so W-04 must define it.
+- Khôi (W-04): the six-state bot with Evade; the dodge chance per level (20/50/85%) is the Planned row of Table 2.28.
 - Rewrite `slides.tex` if a Beamer PDF is still wanted.
 
 ## AI Use

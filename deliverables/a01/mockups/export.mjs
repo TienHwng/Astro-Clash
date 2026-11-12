@@ -21,7 +21,7 @@ const page = await browser.newPage();
 await page.setViewport({ width: 1200, height: 800 });
 await page.goto(pathToFileURL(path.join(here, 'board.html')).href);
 const boards = await page.evaluate(() => SCREENS.filter(s => !s.proto).map(s => ({ id: s.id, figure: s.figure })));
-boards.push({ id: 'ds', figure: 'fig-6-8-design-system-sheet', file: 'design-system.html' });
+boards.push({ id: 'ds', figure: 'fig-6-7-design-system-sheet', file: 'design-system.html' });
 const wanted = process.argv.slice(2);
 
 for (const b of boards.filter(b => !wanted.length || wanted.includes(b.id))) {

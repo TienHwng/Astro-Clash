@@ -137,7 +137,7 @@ Table 7.4 lists every gap between today's code and the design of chapters 3–6.
 | W-01 | Unity Transport disconnect timeout 30 s → 5 s | FR-24, NFR-04 | Small |
 | W-02 | Unity Services started only when the online lobby opens (decision O-5), so Practice makes no network request (AC-04.4); the Practice setup (bot count 1–7, level, mode, START) was built on 2026-11-07 | FR-04, NFR-05, NFR-02 | Medium |
 | W-03 | Bot, match-rule, dash, respawn and aim-assist values moved into `BotProfileSO`, `MatchRulesSO`, `DashStatsSO` and `ShipStatsSO` (decision O-6) | FR-22, NFR-20 | Medium |
-| W-04 | `BotBrain` rewritten as the six-state FSM of ST-1 with Evade and the state overlay; `Bots.LevelColor` and `LevelLabel` moved to the settings screen | FR-21, FR-22 | Large |
+| W-04 | `BotBrain` rewritten as the six-state FSM of ST-1 with Evade (dodge chance per level, Table 2.28) and the state overlay; `Bots.LevelColor` and `LevelLabel` moved to the settings screen | FR-21, FR-22 | Large |
 | W-05 | Supabase project: tables, Row Level Security, functions `submit_match_result`, `get_leaderboard`, `delete_my_account`, view `player_totals`, seeded `ship_skins` (decision O-4) | FR-03, FR-25–FR-27, FR-33 | Large |
 | W-06 | `Backend/ApiClient`: conventions, error policy, refresh and backoff; `BackendConfig` kept out of the repository | FR-03, FR-25–FR-27, FR-33; NFR-06, NFR-13 | Large (with W-05) |
 | W-07 | `Backend/MatchHistoryStore`: the history file that is also the upload queue | FR-25, FR-26; NFR-14 | Medium |

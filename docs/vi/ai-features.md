@@ -47,6 +47,7 @@ Giá trị của bản build đang chạy (`Bots.Profile()` trong `Bots.cs`), gi
 | Tầm giao chiến | 16 đơn vị | 22 đơn vị | 26 đơn vị |
 | Xác suất mỗi lần quyết định lao (dash) vào địch trong 7 đơn vị | 8% | 25% | 40% |
 | Thời gian chờ giữa hai vật phẩm | 3 s | 1,2 s | 0,6 s |
+| Xác suất né viên đạn sắp trúng trong 0,5 s (trạng thái Evade, **sắp làm**, W-04) | 20% | 50% | 85% |
 | Bắn qua ricochet (Should, FR-31, chưa làm) | Không | Không | Có |
 
 Hiện các giá trị này viết trong `Bots.cs`; W-03 chuyển nguyên sang ScriptableObject (`BotProfileSO`) để chỉnh không cần sửa code. Acceptance criteria đo được, ví dụ: trong 20 trận thử Easy, người chơi mới thắng ít nhất 70%.

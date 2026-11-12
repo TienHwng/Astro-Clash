@@ -47,6 +47,7 @@ Values of the running build (`Bots.Profile()` in `Bots.cs`), the same as chapter
 | Engage range | 16 units | 22 units | 26 units |
 | Chance per decision to dash at an enemy within 7 units | 8% | 25% | 40% |
 | Wait between items | 3 s | 1.2 s | 0.6 s |
+| Chance to dodge a bullet predicted to hit within 0.5 s (Evade state, **Planned**, W-04) | 20% | 50% | 85% |
 | Fires via ricochet (Should, FR-31, not built) | No | No | Yes |
 
 Today these values are written in `Bots.cs`; W-03 moves them unchanged into a ScriptableObject (`BotProfileSO`) so they can be tuned without changing code. Measurable acceptance criterion example: in 20 test matches on Easy, a new player wins at least 70%.

@@ -575,7 +575,7 @@ function controlHints(s) {
 // ---- The screens and their states (Table 6.29) --------------------------------------------------------------------
 
 const SCREENS = [
-	{ id: '01', figure: 'fig-6-9-mockup-scr-01-title', title: 'SCR-01 Title screen', frames: [
+	{ id: '01', figure: 'fig-6-8-mockup-scr-01-title', title: 'SCR-01 Title screen', frames: [
 		{ name: 'SCR-01 / Default', build: s => titleScreen(s) },
 		{ name: 'SCR-01 / First launch (welcome)', build: s => {
 			titleScreen(s, { name: 'Player4821' });
@@ -589,7 +589,7 @@ const SCREENS = [
 		} },
 		{ name: 'SCR-01 / With HISTORY and LEADERBOARD (Planned)', build: s => titleScreen(s, { historyRow: true }) },
 	] },
-	{ id: '02', figure: 'fig-6-10-mockup-scr-02-lobby', title: 'SCR-02 Lobby: room list', frames: [
+	{ id: '02', figure: 'fig-6-9-mockup-scr-02-lobby', title: 'SCR-02 Lobby: room list', frames: [
 		{ name: 'SCR-02 / Connecting', build: s => browseView(lobbyBase(s), { disabled: true, empty: 'Connecting to online services...' }) },
 		{ name: 'SCR-02 / List', build: s => browseView(lobbyBase(s), { lobbies: LOBBIES }) },
 		{ name: 'SCR-02 / Empty', build: s => browseView(lobbyBase(s), { empty: 'No open lobbies yet. Create one!' }) },
@@ -597,7 +597,7 @@ const SCREENS = [
 		{ name: 'SCR-02 / Offline', build: s => browseView(lobbyBase(s), { disabled: true, offline: true, empty: 'Online play is not available right now. LAN PLAY and PRACTICE still work.' }) },
 		{ name: 'SCR-02 / Error status', build: s => browseView(lobbyBase(s, { status: 'Could not join with that code.' }), { lobbies: LOBBIES.slice(0, 2), code: 'ABC12' }) },
 	] },
-	{ id: '03', figure: 'fig-6-11-mockup-scr-03-create', title: 'SCR-03 Create room dialog', frames: [false, true, 'creating'].map(v => ({
+	{ id: '03', figure: 'fig-6-10-mockup-scr-03-create', title: 'SCR-03 Create room dialog', frames: [false, true, 'creating'].map(v => ({
 		name: `SCR-03 / ${v === 'creating' ? 'Creating' : v ? 'Private' : 'Default'}`,
 		build: s => {
 			browseView(lobbyBase(s, { status: v === 'creating' ? 'Creating the lobby...' : null }), { lobbies: v === 'creating' ? [] : LOBBIES.slice(0, 1) });
@@ -616,7 +616,7 @@ const SCREENS = [
 				create: place(button(w, 'CREATE', 280, 90, T.green, 5), [0.5, 0], [170, 40]) };
 		},
 	})) },
-	{ id: '04', figure: 'fig-6-12-mockup-scr-04-room', title: 'SCR-04 Room', frames: [
+	{ id: '04', figure: 'fig-6-11-mockup-scr-04-room', title: 'SCR-04 Room', frames: [
 		{ name: 'SCR-04 / Host with players and bots', build: s => roomView(lobbyBase(s, { title: 'ROOM' }), {
 			players: [{ name: 'khoi', you: true, host: true }, { name: 'Linh' }, { name: 'Bot 1', bot: true }] }) },
 		{ name: 'SCR-04 / Host alone', build: s => roomView(lobbyBase(s, { title: 'ROOM' }), {
@@ -626,20 +626,20 @@ const SCREENS = [
 		{ name: 'SCR-04 / Error status', build: s => roomView(lobbyBase(s, { title: 'ROOM', status: 'Could not change the bots.' }), {
 			players: [{ name: 'khoi', you: true, host: true }, { name: 'Linh' }] }) },
 	] },
-	{ id: '05', figure: 'fig-6-13-mockup-scr-05-match', title: 'SCR-05 Match settings', frames: [
+	{ id: '05', figure: 'fig-6-12-mockup-scr-05-match', title: 'SCR-05 Match settings', frames: [
 		{ name: 'SCR-05 / Room (host)', build: s => { roomView(lobbyBase(s, { title: 'ROOM' }), { players: [{ name: 'khoi', you: true, host: true }] }); return matchSettings(s, { bots: 1 }); } },
 		{ name: 'SCR-05 / Room (guest, read-only)', build: s => { roomView(lobbyBase(s, { title: 'ROOM' }), { host: false, players: [{ name: 'khoi', host: true }, { name: 'Linh', you: true }] }); return matchSettings(s, { bots: 1, editable: false }); } },
 		{ name: 'SCR-05 / Classic', build: s => { roomView(lobbyBase(s, { title: 'ROOM' }), { players: [{ name: 'khoi', you: true, host: true }] }); return matchSettings(s, { mode: 1, bots: 2, level: 2 }); } },
 		{ name: 'SCR-05 / Practice with START (Planned)', build: s => { titleScreen(s); return matchSettings(s, { practice: true, bots: 3 }); } },
 	] },
-	{ id: '06', figure: 'fig-6-14-mockup-scr-06-lan', title: 'SCR-06 LAN play dialog', frames: [
+	{ id: '06', figure: 'fig-6-13-mockup-scr-06-lan', title: 'SCR-06 LAN play dialog', frames: [
 		{ name: 'SCR-06 / Rooms found', build: s => { browseView(lobbyBase(s), {}); return lanDialog(s, { address: '192.168.1.14',
 			rooms: [{ host: 'khoi', details: '1 player   ·   Quick Match 90s  -  no bots' }, { host: 'Linh', details: '2 players + 1 bots   ·   Classic  -  1 normal bot' }] }); } },
 		{ name: 'SCR-06 / Looking for rooms (address with the network part)', build: s => { browseView(lobbyBase(s), {}); return lanDialog(s, {}); } },
 		{ name: 'SCR-06 / Error message', build: s => { browseView(lobbyBase(s), {}); return lanDialog(s, { address: '192.168.1.20', rooms: [{ host: 'khoi', details: '1 player   ·   Quick Match 90s  -  no bots' }],
 			status: 'Could not reach the host. Check the IP and that both devices are on the same Wi-Fi.' }); } },
 	] },
-	{ id: '07', figure: 'fig-6-15-mockup-scr-07-ship', title: 'SCR-07 Ship skin picker', frames: [
+	{ id: '07', figure: 'fig-6-14-mockup-scr-07-ship', title: 'SCR-07 Ship skin picker', frames: [
 		{ name: 'SCR-07 / Default with selection', build: s => {
 			browseView(lobbyBase(s, { skin: 1 }), { lobbies: LOBBIES.slice(0, 2) });
 			dim(s);
@@ -654,7 +654,7 @@ const SCREENS = [
 			return { done: place(button(w, 'DONE', 300, 90, T.blue, 5), [0.5, 0], [0, 30]) };
 		} },
 	] },
-	{ id: '08', figure: 'fig-6-16-mockup-scr-08-map', title: 'SCR-08 Map picker', frames: [
+	{ id: '08', figure: 'fig-6-15-mockup-scr-08-map', title: 'SCR-08 Map picker', frames: [
 		{ name: 'SCR-08 / Host', build: s => {
 			browseView(lobbyBase(s), { lobbies: LOBBIES.slice(0, 2) });
 			dim(s);
@@ -671,14 +671,14 @@ const SCREENS = [
 		{ name: 'SCR-08 / Guest (the host picks the map)', build: s => roomView(lobbyBase(s, { title: 'ROOM', name: 'Linh', guestMap: true }), {
 			host: false, players: [{ name: 'khoi', host: true }, { name: 'Linh', you: true }] }) },
 	] },
-	{ id: '09', figure: 'fig-6-17-mockup-scr-09-launch', title: 'SCR-09 Launch screen', frames: [
+	{ id: '09', figure: 'fig-6-16-mockup-scr-09-launch', title: 'SCR-09 Launch screen', frames: [
 		{ name: 'SCR-09 / LAUNCHING', build: s => { roomView(lobbyBase(s, { title: 'ROOM' }), { players: [{ name: 'khoi', you: true, host: true }, { name: 'Bot 1', bot: true }] });
 			launchOverlay(s, 'LAUNCHING...', 'Red arrows at the screen edge point to the nearest enemy.'); } },
 		{ name: 'SCR-09 / CONNECTING (online)', build: s => { roomView(lobbyBase(s, { title: 'ROOM', name: 'Linh' }), { host: false, players: [{ name: 'khoi', host: true }, { name: 'Linh', you: true }] });
 			launchOverlay(s, 'CONNECTING...', 'Shoot at a wall just before you hit it to brake.'); } },
 		{ name: 'SCR-09 / PRACTICE', build: s => { titleScreen(s); launchOverlay(s, 'PRACTICE', 'Shoot behind you to fly forward. Every shot is also your engine.'); } },
 	] },
-	{ id: '10', figure: 'fig-6-18-mockup-scr-10-match', title: 'SCR-10 Match HUD and touch controls', frames: [
+	{ id: '10', figure: 'fig-6-17-mockup-scr-10-match', title: 'SCR-10 Match HUD and touch controls', frames: [
 		{ name: 'SCR-10 / Countdown', build: s => matchBase(s, { timer: '2:00', countdown: '3' }) },
 		{ name: 'SCR-10 / Playing (right-handed, 100%)', build: s => matchBase(s, { feed: [['KHOI > BOT 2', T.cyan]] }) },
 		{ name: 'SCR-10 / Left-handed at 130%', build: s => matchBase(s, { leftHanded: true, scale: 1.3 }) },
@@ -690,7 +690,7 @@ const SCREENS = [
 		{ name: 'SCR-10 / 19.5:9 (2340 x 1080)', w: 2340, h: 1080, build: s => matchBase(s, {}) },
 		{ name: 'SCR-10 / 4:3 (1920 x 1440)', w: 1920, h: 1440, build: s => matchBase(s, {}) },
 	] },
-	{ id: '11', figure: 'fig-6-19-mockup-scr-11-pause', title: 'SCR-11 Pause menu', frames: ['online', 'practice', 'layout'].map(v => ({
+	{ id: '11', figure: 'fig-6-18-mockup-scr-11-pause', title: 'SCR-11 Pause menu', frames: ['online', 'practice', 'layout'].map(v => ({
 		name: `SCR-11 / ${v === 'online' ? 'Online (running)' : v === 'practice' ? 'Practice (paused)' : 'Controls layout editing'}`,
 		build: s => {
 			const m = matchBase(s, { ping: v === 'online' });
@@ -708,7 +708,7 @@ const SCREENS = [
 			return b;
 		},
 	})) },
-	{ id: '12', figure: 'fig-6-20-mockup-scr-12-result', title: 'SCR-12 Result screen', frames: [
+	{ id: '12', figure: 'fig-6-19-mockup-scr-12-result', title: 'SCR-12 Result screen', frames: [
 		{ name: 'SCR-12 / Win (host), sync line', build: s => { matchBase(s, { timer: '0:00' }); return resultWindow(s, {
 			title: 'YOU WIN!', colors: [T.yellow, T.green], winner: 5, subtitle: 'Quick Match  -  most kills wins',
 			scores: [[1, 'khoi', 4, true], [2, 'Bot 1', 3]], unit: 'kills', statsTitle: 'HUNTER', reason: '4 or more kills',
@@ -729,7 +729,7 @@ const SCREENS = [
 			line: 'This match:  1 kills   0 deaths   0% accuracy   Shield x1',
 			buttons: [['PLAY AGAIN', T.green], ['NEXT ROUND', T.orange], ['LEAVE', T.red]] }); } },
 	] },
-	{ id: '13', figure: 'fig-6-21-mockup-scr-13-connection', title: 'SCR-13 Connection-lost panel', frames: [
+	{ id: '13', figure: 'fig-6-20-mockup-scr-13-connection', title: 'SCR-13 Connection-lost panel', frames: [
 		{ name: 'SCR-13 / Default with countdown', build: s => {
 			matchBase(s, { me: 'LINH' });
 			dim(s, 0.85);
@@ -739,7 +739,7 @@ const SCREENS = [
 			return { back: place(button(w, 'BACK TO LOBBY', 520, 100, T.blue, 5), [0.5, 0], [0, 40]) };
 		} },
 	] },
-	{ id: '14', figure: 'fig-6-22-mockup-scr-14-settings', title: 'SCR-14 Settings', frames: [
+	{ id: '14', figure: 'fig-6-21-mockup-scr-14-settings', title: 'SCR-14 Settings', frames: [
 		{ name: 'SCR-14 / Default', build: s => { titleScreen(s); return settingsWindow(s).b; } },
 		{ name: 'SCR-14 / DELETE disabled (Planned)', build: s => { titleScreen(s); return settingsWindow(s, { deleteDisabled: true }).b; } },
 		{ name: 'SCR-14 / Confirmation (Planned)', build: s => { titleScreen(s); settingsWindow(s); return deleteConfirm(s); } },
@@ -748,21 +748,21 @@ const SCREENS = [
 		{ name: 'SCR-14 / Error (Planned)', build: s => { titleScreen(s); settingsWindow(s); return deleteConfirm(s, {
 			message: ['Could not delete your online data. Check your connection and try again. Nothing was deleted.', T.yellow] }); } },
 	] },
-	{ id: '15', figure: 'fig-6-23-mockup-scr-15-tutorial', title: 'SCR-15 Tutorial and control hints', frames: [
+	{ id: '15', figure: 'fig-6-22-mockup-scr-15-tutorial', title: 'SCR-15 Tutorial and control hints', frames: [
 		...TUTORIAL.map(p => ({ name: `SCR-15 / Tutorial page ${p.n}`, build: s => { titleScreen(s); return tutorialWindow(s, p); } })),
 		{ name: 'SCR-15 / Control-hint overlay (first match)', build: s => controlHints(s) },
 	] },
-	{ id: '16', figure: 'fig-6-24-mockup-scr-16-power', title: 'SCR-16 Power-up guide', frames: [
+	{ id: '16', figure: 'fig-6-23-mockup-scr-16-power', title: 'SCR-16 Power-up guide', frames: [
 		{ name: 'SCR-16 / Default', build: s => { browseView(lobbyBase(s), { lobbies: LOBBIES.slice(0, 2) }); return powerUpGuide(s); } },
 	] },
-	{ id: '17', figure: 'fig-6-25-mockup-scr-17-match', title: 'SCR-17 Match history (Planned)', frames: [
+	{ id: '17', figure: 'fig-6-24-mockup-scr-17-match', title: 'SCR-17 Match history (Planned)', frames: [
 		{ name: 'SCR-17 / Loading', build: s => historyWindow(s, { updating: true }) },
 		{ name: 'SCR-17 / List with totals', build: s => historyWindow(s) },
 		{ name: 'SCR-17 / Empty', build: s => historyWindow(s, { empty: true }) },
 		{ name: 'SCR-17 / Offline banner', build: s => historyWindow(s, { banner: true }) },
 		{ name: 'SCR-17 / Not-synced row', build: s => historyWindow(s, { notSynced: true }) },
 	] },
-	{ id: '18', figure: 'fig-6-26-mockup-scr-18-leaderboard', title: 'SCR-18 Leaderboard (Planned)', frames: [
+	{ id: '18', figure: 'fig-6-25-mockup-scr-18-leaderboard', title: 'SCR-18 Leaderboard (Planned)', frames: [
 		{ name: 'SCR-18 / Loading', build: s => leaderboardWindow(s, { loading: true }) },
 		{ name: 'SCR-18 / List with own row', build: s => leaderboardWindow(s) },
 		{ name: 'SCR-18 / Own row pinned below', build: s => leaderboardWindow(s, { pinned: true }) },
@@ -777,7 +777,7 @@ const SCREENS = [
 		{ name: 'SCR-16 / Over the pause menu', build: s => { matchBase(s, { ping: true }); dim(s); return powerUpGuide(s); } },
 		{ name: 'SCR-15 / Control hints from the menus', build: s => controlHints(s) },
 	] },
-	{ id: '19', figure: 'fig-6-27-mockup-scr-19-lan', title: 'SCR-19 LAN room', frames: [
+	{ id: '19', figure: 'fig-6-26-mockup-scr-19-lan', title: 'SCR-19 LAN room', frames: [
 		{ name: 'SCR-19 / Host alone (START disabled)', build: s => { browseView(lobbyBase(s), {}); return lanRoom(s, { host: true, players: ['khoi'], waiting: 'Waiting for players to join...', startDisabled: true, summary: 'Quick Match 90s  -  no bots' }); } },
 		{ name: 'SCR-19 / Host with players and bots', build: s => { browseView(lobbyBase(s), {}); return lanRoom(s, { host: true, players: ['khoi', 'Linh'], bots: 1, waiting: 'Press START when everyone is in.' }); } },
 		{ name: 'SCR-19 / Guest connecting', build: s => { browseView(lobbyBase(s, { name: 'Linh' }), {}); return lanRoom(s, { players: [], connecting: true, waiting: 'Connecting to the host...' }); } },
