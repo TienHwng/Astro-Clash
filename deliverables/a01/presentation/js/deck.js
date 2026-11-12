@@ -14,6 +14,8 @@ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').mat
 var mainCount=slides.filter(function(s){return !s.hasAttribute('data-backup')}).length;
 var endIdx=Math.max(0,slides.findIndex(function(s){return s.hasAttribute('data-end')}));
 var planTotal=slides.reduce(function(a,s){return a+(+s.dataset.time||0)},0);
+slides.forEach(function(s){s.classList.add(s.dataset.theme==='dark'?'dark':'light')});
+var prevShown=0, warp=function(){}, starTheme=0, stars=document.getElementById('stars');
 var cur=0, step=0, timers=[], pw=null, t0=null, slideT0=Date.now();
 
 /* per-slide chrome: speaker tag, progress over the story stages, page number (x / main slides).
@@ -88,6 +90,19 @@ function show(n,final){
     if(i!==n){s.classList.remove('cur','run');}
   });
   var s=slides[n]; cur=n;
+  /* theme change between a dark and a light slide: a circle of the new background grows (from the ship on the
+     title slide), the stars streak into a warp, and the new slide enters a beat later */
+  var dk=s.classList.contains('dark');
+  if(dk!==stage.classList.contains('dark')&&!document.getElementById('tw')){
+    if(!final&&!reduce&&!STILL&&!PRINT){
+      var tw=document.createElement('div'); tw.id='tw'; tw.className=dk?'dark':'light';
+      var fromShip=!dk&&slides[prevShown]&&slides[prevShown].querySelector('.recoil');
+      tw.style.setProperty('--x',fromShip?'1580px':'960px'); tw.style.setProperty('--y',fromShip?'320px':'540px');
+      stars.insertAdjacentElement('afterend',tw); starTheme=dk?1:0; warp(n>=prevShown?1:-1);
+      stage.classList.add('warping'); void tw.offsetWidth; tw.classList.add('go');
+      setTimeout(function(){stage.classList.toggle('dark',dk);tw.remove();stage.classList.remove('warping')},850);
+    }else{stage.classList.toggle('dark',dk);starTheme=dk?1:0}
+  }
   var fs=frags(s);
   if(final){
     s.classList.add('instant');
@@ -110,6 +125,7 @@ function show(n,final){
     typeTitle(s,false);
   }
   stage.classList.toggle('dim',s.hasAttribute('data-dim'));
+  prevShown=n;
   slideT0=Date.now();
   if(!PRINT) history.replaceState(null,'','#/'+(n+1));
   renderNotes(); updatePresenter();
@@ -138,18 +154,33 @@ function fit(){
 }
 addEventListener('resize',fit);
 
-/* starfield: slow drift, low opacity, three depths */
+/* starfield in both themes: pale stars on the dark slides, ink-blue pixel stars and a few coloured sparkles on the
+   light ones. A theme change fades the colours over ~0.9 s while the stars stretch into a short warp. */
 (function stars(){
   var cv=document.getElementById('stars'), cx=cv.getContext('2d'), S=[];
-  for(var i=0;i<170;i++)S.push({x:Math.random()*1920,y:Math.random()*1080,z:[1,2,3][i%3],p:Math.random()*6.28});
+  for(var i=0;i<170;i++)S.push({x:Math.random()*1920,y:Math.random()*1080,z:[1,2,3][i%3],p:Math.random()*6.28,sp:i%11===0?(i%22===0?1:2):0});
+  var mix=-1, W=0, dir=1, last=0;
+  warp=function(d){W=1;dir=d};
+  var DARK=[232,236,255], LIGHT=[26,33,64], SPK=[[0,0,0],[10,106,147],[184,74,0]];
   function draw(t){
+    var dt=last?Math.min(50,t-last):16; last=t;
+    var target=starTheme; if(mix<0)mix=target;
+    mix+=(target-mix)*Math.min(1,dt/260); if(Math.abs(target-mix)<.002)mix=target;
+    W=Math.max(0,W-dt/850);
+    var e=W*W*(3-2*W);
+    var c=[0,1,2].map(function(k){return Math.round(LIGHT[k]+(DARK[k]-LIGHT[k])*mix)});
     cx.clearRect(0,0,1920,1080);
     for(var i=0;i<S.length;i++){
-      var s=S[i];
-      if(!reduce&&!STILL){s.x-=0.05*s.z; if(s.x<0)s.x+=1920;}
-      var a=(0.18+0.12*s.z)*(0.75+0.25*Math.sin(t/900+s.p));
-      cx.fillStyle='rgba(232,236,255,'+a.toFixed(3)+')';
-      cx.fillRect(Math.round(s.x),Math.round(s.y),s.z===3?3:2,s.z===3?3:2);
+      var s=S[i], v=0.05*s.z*(1+e*90)*dir;
+      if(!reduce&&!STILL){s.x-=v; if(s.x<0)s.x+=1920; if(s.x>1920)s.x-=1920;}
+      var a=(0.18+0.12*s.z)*(0.75+0.25*Math.sin(t/900+s.p))*(0.8+0.2*mix);
+      var col=c;
+      if(s.sp&&mix<1){col=SPK[s.sp].map(function(k,j){return Math.round(k+(c[j]-k)*mix)});a=Math.min(.75,a*1.7)}
+      cx.fillStyle='rgba('+col[0]+','+col[1]+','+col[2]+','+a.toFixed(3)+')';
+      var sz=s.z===3?3:2, len=e>0.02?e*s.z*70:0;
+      if(len){cx.fillRect(Math.round(dir>0?s.x:s.x-len),Math.round(s.y),Math.round(len+sz),sz)}
+      else if(s.sp&&mix<0.5){var X=Math.round(s.x),Y=Math.round(s.y);cx.fillRect(X-6,Y,15,3);cx.fillRect(X,Y-6,3,15)}
+      else cx.fillRect(Math.round(s.x),Math.round(s.y),sz,sz);
     }
     if(!reduce&&!STILL&&!PRINT) requestAnimationFrame(draw);
   }
@@ -212,7 +243,7 @@ function openPresenter(){
   'html,body{overflow:auto;background:#05080f}body{padding:18px;font-family:var(--body)}#g{display:grid;grid-template-columns:auto 1fr;gap:18px}'+
   '.lab{font-family:var(--pixel);font-size:26px;color:var(--muted);margin:0 0 6px}#clock{display:flex;gap:28px;font-family:var(--pixel);font-size:44px;margin-bottom:12px}#clock span small{font-size:22px;color:var(--muted);display:block}'+
   '#pn{font-size:19px;line-height:1.5;background:var(--panel);padding:16px 20px;border-radius:8px;max-height:52vh;overflow:auto}#pn .vi{color:#b9c3e0;border-top:1px solid var(--border);margin-top:12px;padding-top:10px}'+
-  '.ahead{color:var(--green)}.behind{color:var(--red)}</style><\/head><body><div id="clock"></div><div id="g"><div><div class="lab" id="lc">Now</div><div id="cur"></div><div class="lab" id="ln" style="margin-top:14px">Next</div><div id="nxt"></div></div><div><div class="lab" id="who"></div><div id="pn"></div><div class="lab" style="margin-top:10px">Keys: → next · ← back · T reset timer · B black · F (main window) fullscreen</div></div></div><\/body><\/html>');
+  '.ahead{color:var(--green)}.behind{color:var(--red)}</style><\/head><body class="dark"><div id="clock"></div><div id="g"><div><div class="lab" id="lc">Now</div><div id="cur"></div><div class="lab" id="ln" style="margin-top:14px">Next</div><div id="nxt"></div></div><div><div class="lab" id="who"></div><div id="pn"></div><div class="lab" style="margin-top:10px">Keys: → next · ← back · T reset timer · B black · F (main window) fullscreen</div></div></div><\/body><\/html>');
   pw.document.close();
   pw.addEventListener('keydown',onKey);
   if(!t0)t0=Date.now();
@@ -287,6 +318,7 @@ if(PRINT){
   stage.classList.remove('dim');
 }else{
   fit();
-  show(hashSlide(),STILL);
+  prevShown=hashSlide(); stage.classList.toggle('dark',slides[prevShown].classList.contains('dark')); starTheme=stage.classList.contains('dark')?1:0;
+  show(prevShown,STILL);
 }
 })();

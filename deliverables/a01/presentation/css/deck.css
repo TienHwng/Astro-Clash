@@ -358,3 +358,39 @@ body.print .slide *{transition:none!important;animation:none!important}
 body.print .slide:last-of-type{page-break-after:auto;break-after:auto}
 html:has(body.print){overflow:visible}
 @media print{html,body{overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* ===== themes (2026-11-12): light by default for the projector, dark for the title and thank-you slides =====
+   deck.js puts .light or .dark on every slide (data-theme="dark" opts in) and .dark on #stage while a dark slide shows. */
+:root,.light{--bg:#F5F7FC;--panel:#FFFFFF;--panel2:#E6EAF4;--border:#9AA6C4;--text:#0B1020;--muted:#4A5578;
+  --cyan:#0A6A93;--yellow:#1A2140;--orange:#B84A00;--green:#1E7A3E;--red:#B42318;--purple:#5B3AA8;--blue:#1F56B0}
+.dark{--bg:#0B1020;--panel:#161E34;--panel2:#222D4C;--border:#6A7AA6;--text:#F4F6FF;--muted:#C3CCE6;
+  --cyan:#6FD3F2;--yellow:#FFD166;--orange:#FFA24D;--green:#4CD07D;--red:#FF6B6B;--purple:#9B7BE0;--blue:#5C93F0}
+#tw{position:absolute;inset:0;pointer-events:none;background:var(--bg);clip-path:circle(0px at var(--x) var(--y))}
+#tw.go{transition:clip-path .8s cubic-bezier(.65,0,.35,1);clip-path:circle(2300px at var(--x) var(--y))}
+.light .card{box-shadow:0 2px 10px rgba(20,30,60,.08)}
+.light .chip.bad{background:#FDEDE3}
+.light .cmp .us{background:#E3F1F8}
+.light .cmp .cell{background:#FFFFFF;box-shadow:inset 0 0 0 2px #D3DAE8}
+.light .cmp .p{color:#8A5A00}
+.light .bar .track{background:#DDE3EF}
+.light .lv .e i{background:#BFE3CB}.light .lv .m i{background:#F2DFB0}.light .lv .h i{background:#F2C4C4}
+.light .pbar .fill{background:var(--green)}
+.light .crop,.light .paper{box-shadow:0 0 0 2px var(--border),0 10px 30px rgba(20,30,60,.18)}
+/* dark slides: bigger, brighter text so a washed-out projector still reads it */
+.dark .title-wrap .kicker{font-size:34px;color:var(--muted)}
+.dark .logo{text-shadow:8px 8px 0 #4a2200,0 0 2px #000}
+.dark .subt{font-size:76px;color:var(--cyan)}
+.dark .title-wrap .lead{font-size:38px;color:var(--text)}
+.dark .members{font-size:38px;font-weight:600;color:var(--text)}
+.dark .members div span{font-size:30px;font-weight:400;color:var(--muted)}
+.dark .end .subt{font-size:92px}
+.dark .end .lead{font-size:40px;color:var(--text)}
+/* the slide after a theme change enters a beat later, so the warp is seen first */
+#stage.warping .slide.cur{transition-delay:.45s}
+#stage.warping .slide.past,#stage.warping .slide:not(.cur){transition-duration:.25s}
+/* thumbnails and print keep each slide's own background */
+.thumb .slide,body.print .slide{background:var(--bg)}
+#inotes{color:#E8ECFF}#inotes .vi{color:#B4BEDA}
+.dark .members{flex-wrap:wrap;gap:34px 64px}
+.dark .members div{white-space:nowrap}
+.dark .members div.c-muted{flex-basis:100%;font-weight:400;color:var(--muted)}
