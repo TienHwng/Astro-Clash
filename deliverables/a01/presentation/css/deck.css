@@ -402,3 +402,59 @@ html:has(body.print){overflow:visible}
 .num{display:inline-block}
 .num.land{animation:land .42s cubic-bezier(.34,1.56,.64,1)}
 @keyframes land{0%{transform:scale(1.2);filter:brightness(1.25)}100%{transform:scale(1);filter:none}}
+/* ===== short.html polish (2026-11-13): classes start with sd- so index.html is untouched ===== */
+/* 1 title: the lecturer's name reads like a member's name */
+.dark .members .sd-lect{color:var(--text);font-weight:600}
+/* 7 bots: big 7 with its label, three level cards, the real settings screen with the BOTS row framed */
+.sd-seven{display:flex;align-items:center;gap:28px}
+.sd-seven .big{font-size:170px}
+.sd-seven .lbl{font-size:32px;line-height:1.25;color:var(--text)}
+.sd-lv3 .card{padding:18px 8px}
+.sd-lv3 .card b{font-size:56px}
+.sd-frame{position:relative}
+.sd-hit{position:absolute;border:4px solid var(--orange);border-radius:6px;box-shadow:0 0 0 4px rgba(255,255,255,.65)}
+/* 8 who runs the match: big screenshot left, two equal boxes joined by a vertical wire right */
+.sd-run{display:grid;grid-template-columns:55fr 45fr;gap:48px;align-items:stretch}
+.sd-run .cap{text-align:center}
+.sd-vstack{display:flex;flex-direction:column}
+.sd-vstack .box{flex:1;background:var(--panel);border:2px solid var(--cyan);border-radius:10px;padding:22px 28px;font-size:30px;line-height:1.3;display:flex;flex-direction:column;justify-content:center}
+.sd-vstack .box b{display:block;font-family:var(--pixel);font-weight:400;font-size:48px;color:var(--cyan);line-height:1;margin-bottom:8px}
+.sd-vwire{width:6px;height:44px;margin:0 auto;background:var(--cyan)}
+.sd-tech3 .card{font-size:28px;line-height:1.25;padding:16px 22px}
+.sd-tech3 .card b{font-size:36px}
+/* 10 MoSCoW: one big letter joined to the rest of the word, same colour and baseline */
+.sd-mosc{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.sd-mosc .card{padding:16px 22px;font-size:28px;line-height:1.25}
+.sd-word{font-family:var(--pixel);white-space:nowrap;line-height:1}
+.sd-word .L{font-size:84px}
+.sd-word .r{font-size:44px}
+.sd-mosc .mean{font-size:28px;color:var(--muted);margin-top:8px}
+.sd-mosc .ex{font-size:28px;margin-top:8px}
+.sd-frs{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;font-size:28px;line-height:1.3}
+.sd-frs b{font-weight:700}
+/* 11 traceability: one chain, nodes appear click by click and the link grows into each */
+.sd-tr{display:flex;align-items:stretch}
+.sd-tr .seg{display:flex;align-items:stretch;flex:1}
+.sd-tr .seg.w2{flex:2}
+.sd-tr .node{padding:22px 14px;display:flex;flex-direction:column;align-items:center}
+.sd-tr .node b{font-size:32px}
+.sd-tr .node span{font-size:44px}
+.sd-tr .node small{font-size:30px;color:var(--text);line-height:1.3}
+.sd-tr .node .shot{margin-top:12px}
+.slide.run .sd-tr .seg .link-ln{transform:scaleX(0)}
+.slide.run .sd-tr .seg.on .link-ln{transform:scaleX(1);transition-delay:0ms}
+/* 12 NFR: survey cards */
+.sd-svy b{font-family:var(--pixel);font-size:48px;font-weight:400}
+/* 13 in one slide: picture on top of each card, then the status line and the progress bar */
+.sd-one .card{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.sd-one .crop{border-radius:0;box-shadow:none}
+.sd-one .crop.paper{padding:0;display:block}
+.sd-one .crop.paper img{max-width:none;max-height:none}
+.sd-one .txt{padding:16px 22px 20px}
+.sd-stat{display:flex;justify-content:space-between;align-items:baseline;gap:30px}
+.sd-stat .r{font-size:30px;color:var(--muted);text-align:right}
+.sd-one .pbar{height:46px}
+/* 14 thank you: names bigger and further from "Questions?" */
+.dark .end .lead.sd-names{font-size:44px;font-weight:600;color:var(--text);margin-top:60px}
+.sd-nfr .tile .d{font-size:28px}
+.sd-tr .seg.w15{flex:1.35}
