@@ -43,9 +43,9 @@ jobs:
             --include '*/' --include '*.png' --include '*.jpg' --include '*.jpeg' --include '*.svg' --exclude '*' \
             deliverables/a01/figures/ _site/a01/figures/
           cp deliverables/site/index.html _site/index.html
-          # screens/ holds about 20 MB of game screenshots: copy only the ones the deck uses.
+          # screens/ holds about 20 MB of game screenshots: copy only the ones the decks (index.html, short.html) use.
           # Then fail early if an image the deck uses is missing from the site.
-          grep -o 'src="\.\./figures/[^"]*"' _site/a01/presentation/index.html | sed 's/src="\.\.\///;s/"$//' | sort -u |
+          grep -oh 'src="\.\./figures/[^"]*"' _site/a01/presentation/*.html | sed 's/src="\.\.\///;s/"$//' | sort -u |
             while read -r f; do
               case "$f" in figures/screens/*) mkdir -p "_site/a01/$(dirname "$f")"; cp "deliverables/a01/$f" "_site/a01/$f" 2>/dev/null || true ;; esac
               test -f "_site/a01/$f" || { echo "::error::missing $f"; exit 1; }
