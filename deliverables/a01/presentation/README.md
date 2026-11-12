@@ -20,4 +20,4 @@ Images come from `../figures/` by relative path, so this folder must stay next t
 
 ## Online
 
-`.github/workflows/presentation-pages.yml` publishes this folder and the images to GitHub Pages on every push to `main` that touches them (or by hand from Actions). The deck is at `https://<owner>.github.io/<repo>/a01/presentation/`. Once per repository: Settings > Pages > Source: GitHub Actions. Pages on a private repository needs GitHub Pro (free with the GitHub Student Developer Pack).
+`.github/workflows/presentation-pages.yml` publishes this folder and the images to GitHub Pages on every push to `dev` or `main` that touches them (or by hand from Actions). The deck is at `https://<owner>.github.io/<repo>/a01/presentation/`. Once per repository: Settings > Pages > Source: GitHub Actions, and Settings > Environments > `github-pages` > Deployment branches: add `dev`. Pages on a private repository needs GitHub Pro (free with the GitHub Student Developer Pack).

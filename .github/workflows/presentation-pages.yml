@@ -4,12 +4,13 @@
 # The site keeps the repository layout of deliverables/a01 (presentation/ next to figures/), so the deck's
 # relative image paths (../figures/...) work the same online and on disk. Only the files the deck needs are
 # published: the presentation folder (minus generated PDFs) and the figure images (minus diagram sources).
-# One-time setup: repository Settings > Pages > Build and deployment > Source: GitHub Actions.
+# One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions, and
+# Settings > Environments > github-pages > Deployment branches: allow dev (main is allowed by default).
 name: Presentation (GitHub Pages)
 
 on:
   push:
-    branches: [main]
+    branches: [dev, main]   # dev for the team preview; both deploy to the same site, the newest push wins
     paths:
       - "deliverables/a01/presentation/**"
       - "deliverables/a01/figures/**"
