@@ -23,7 +23,7 @@ The backups hold the chapter detail: B0 is the demo fallback; B1–B13 cover hyp
 | --- | --- |
 | `index.html` | Every slide (`<section class="slide">`) and its speaker notes in English and Vietnamese (`<aside class="notes">`). `data-sec` is the stage, `data-time` the planned seconds, `data-backup` marks a backup slide, `data-end` the thank-you slide |
 | `css/fonts.css` | The game's VT323 font, embedded so it also loads from disk (licence in `assets/fonts/OFL.txt`) |
-| `css/deck.css` | Colours, layout and animations; text on the main slides is 28px or larger |
+| `css/deck.css` | Colours, layout and animations; text on the main slides is 28px or larger. Light theme by default (dark text on a pale background reads better on a projector in a lit room); the title and thank-you slides carry `data-theme="dark"` and use the dark theme with larger, brighter text |
 | `js/deck.js` | Navigation, count-up numbers, presenter view, overview, print mode, starfield |
 | `assets/demo-fallback.mp4` | TODO(team): a 60-second recording of the real build (join, fight, result, rematch), under 15 MB. Until it exists, B0 shows a TODO box and three screenshots |
 
@@ -33,8 +33,9 @@ Images come from `../figures/` by relative path, so this folder must stay next t
 
 - Open `index.html` in Chrome or Edge, from disk or through VS Code Live Server. No network is needed.
 - Keys: Right, PageDown or Space next; Left or PageUp back; Home first slide; End the thank-you slide (backups follow it); F fullscreen; O overview (backups are labelled B0–B13); B black screen; S presenter view (notes, next slide, timer against the 15:25 plan); N notes on the slide; T reset the timer.
+- Themes: every slide is light unless it has `data-theme="dark"`. Moving between a dark and a light slide grows a circle of the new background (from the ship on the title slide) while the starfield streaks into a warp; the starfield runs on both themes (pale stars on dark, pixel-art four-point stars with a soft glow in three sizes on light, which fade out where they would cross text).
 - `#/7` opens slide 7. `?print` shows every slide in its final state: print to PDF, landscape, no margins, background graphics on.
-- A number on a slide is written as `<span class="num" data-value="132">` with a source comment beside it: the deck counts up to `data-value`. Change the value and the text together, and only to a number the chapters give.
+- A number on a slide is written as `<span class="num" data-value="132">` with a source comment beside it: the deck counts up to `data-value`, ramping the number's colour from grey to its own colour as it nears the value and popping it on landing. Change the value and the text together, and only to a number the chapters give.
 
 ## Online
 

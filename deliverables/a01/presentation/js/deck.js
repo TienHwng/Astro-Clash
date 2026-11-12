@@ -14,6 +14,8 @@ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').mat
 var mainCount=slides.filter(function(s){return !s.hasAttribute('data-backup')}).length;
 var endIdx=Math.max(0,slides.findIndex(function(s){return s.hasAttribute('data-end')}));
 var planTotal=slides.reduce(function(a,s){return a+(+s.dataset.time||0)},0);
+slides.forEach(function(s){s.classList.add(s.dataset.theme==='dark'?'dark':'light')});
+var prevShown=0, warp=function(){}, textAreas=function(){}, starTheme=0, stars=document.getElementById('stars');
 var cur=0, step=0, timers=[], pw=null, t0=null, slideT0=Date.now();
 
 /* per-slide chrome: speaker tag, progress over the story stages, page number (x / main slides).
@@ -42,24 +44,32 @@ function frags(s){return [].slice.call(s.querySelectorAll('.f'))}
 function nums(root){return [].slice.call(root.querySelectorAll('.num'))}
 function inFrag(el,s){var f=el.closest('.f');return f&&s.contains(f)?f:null}
 function fmt(el,v){var d=+(el.dataset.dec||0);return v.toFixed(d)}
-function finalNum(el){el.textContent=fmt(el,+el.dataset.value)}
+function finalNum(el){el.textContent=fmt(el,+el.dataset.value);el.style.color='';el.style.textShadow=''}
+function rgb(c){var m=c.match(/[\d.]+/g)||[0,0,0];return [+m[0],+m[1],+m[2]]}
 function zeroNum(el){el.textContent=fmt(el,+(el.dataset.from||0))}
 function count(el,extra){
-  var to=+el.dataset.value, from=+(el.dataset.from||0), dur=1200;
+  var to=+el.dataset.value, from=+(el.dataset.from||0), dur=1500;
   var delay=(el.dataset.delay!=null?+el.dataset.delay:250)+(extra||0);
   if(reduce){finalNum(el);return}
   zeroNum(el);
+  /* the colour ramps with the count: from the muted grey to the number's own colour, then a short pop on landing */
+  el.style.color=''; el.classList.remove('land');
+  var endC=rgb(getComputedStyle(el).color); el.style.color='#AEB6CC';
+  var startC=rgb(getComputedStyle(el).color); el.style.textShadow='none';
   var id=setTimeout(function(){
     var st=performance.now();
     (function tick(now){
       var p=Math.min(1,(now-st)/dur), e=1-Math.pow(1-p,3);
       el.textContent=fmt(el,from+(to-from)*e);
+      var ce=e*e; /* the colour follows the count: grey while it is far from the value, almost full when close */
+      el.style.color='rgb('+[0,1,2].map(function(k){return Math.round(startC[k]+(endC[k]-startC[k])*ce)}).join(',')+')';
       if(p<1) el._raf=requestAnimationFrame(tick);
+      else{el.style.color='';el.style.textShadow='';void el.offsetWidth;el.classList.add('land')}
     })(st);
   },delay);
   timers.push(id);
   /* backstop: the final value always lands, even if the browser throttles animation frames */
-  timers.push(setTimeout(function(){if(el._raf)cancelAnimationFrame(el._raf);finalNum(el)},delay+dur+150));
+  timers.push(setTimeout(function(){if(el._raf)cancelAnimationFrame(el._raf);finalNum(el);el.style.color=''},delay+dur+150));
 }
 function clearTimers(){timers.forEach(clearTimeout);timers=[];nums(stage).forEach(function(n){if(n._raf)cancelAnimationFrame(n._raf)})}
 
@@ -88,6 +98,19 @@ function show(n,final){
     if(i!==n){s.classList.remove('cur','run');}
   });
   var s=slides[n]; cur=n;
+  /* theme change between a dark and a light slide: a circle of the new background grows (from the ship on the
+     title slide), the stars streak into a warp, and the new slide enters a beat later */
+  var dk=s.classList.contains('dark');
+  if(dk!==stage.classList.contains('dark')&&!document.getElementById('tw')){
+    if(!final&&!reduce&&!STILL&&!PRINT){
+      var tw=document.createElement('div'); tw.id='tw'; tw.className=dk?'dark':'light';
+      var fromShip=!dk&&slides[prevShown]&&slides[prevShown].querySelector('.recoil');
+      tw.style.setProperty('--x',fromShip?'1580px':'960px'); tw.style.setProperty('--y',fromShip?'320px':'540px');
+      stars.insertAdjacentElement('afterend',tw); starTheme=dk?1:0; warp(n>=prevShown?1:-1);
+      stage.classList.add('warping'); void tw.offsetWidth; tw.classList.add('go');
+      setTimeout(function(){stage.classList.toggle('dark',dk);tw.remove();stage.classList.remove('warping')},850);
+    }else{stage.classList.toggle('dark',dk);starTheme=dk?1:0}
+  }
   var fs=frags(s);
   if(final){
     s.classList.add('instant');
@@ -110,6 +133,8 @@ function show(n,final){
     typeTitle(s,false);
   }
   stage.classList.toggle('dim',s.hasAttribute('data-dim'));
+  prevShown=n;
+  textAreas(s); timers.push(setTimeout(function(){textAreas(slides[cur])},900));
   slideT0=Date.now();
   if(!PRINT) history.replaceState(null,'','#/'+(n+1));
   renderNotes(); updatePresenter();
@@ -120,6 +145,7 @@ function next(){
     var f=fs[step++]; f.classList.add('on');
     nums(f).forEach(function(el){count(el,100)});
     layers(s); renderNotes(); updatePresenter();
+    timers.push(setTimeout(function(){textAreas(slides[cur])},700));
   }else if(cur<slides.length-1) show(cur+1,false);
 }
 function prev(){
@@ -136,20 +162,73 @@ function fit(){
   var k=Math.min(innerWidth/1920,innerHeight/1080);
   stage.style.transform='scale('+k+')';
 }
-addEventListener('resize',fit);
+addEventListener('resize',function(){fit();textAreas(slides[cur])});
 
-/* starfield: slow drift, low opacity, three depths */
+/* starfield in both themes. Dark slides: pale pixel dots plus a few pale sparkles. Light slides: the dots are hidden
+   (on a pale background they read as dust) and only pixel-art four-point stars show, in three sizes and four ink
+   colours, each twinkling on its own beat. A theme change fades the colours while the stars streak into a warp. */
 (function stars(){
-  var cv=document.getElementById('stars'), cx=cv.getContext('2d'), S=[];
-  for(var i=0;i<170;i++)S.push({x:Math.random()*1920,y:Math.random()*1080,z:[1,2,3][i%3],p:Math.random()*6.28});
+  var cv=document.getElementById('stars'), cx=cv.getContext('2d'), S=[], U=3;
+  for(var i=0;i<170;i++){
+    var k=i%17===0?3:i%8===0?2:i%7===0?1:0;
+    S.push({x:Math.random()*1920,y:Math.random()*1080,z:[1,2,3][i%3],p:Math.random()*6.28,k:k,c:i%4,tw:0.6+Math.random()*0.9,f:1});
+  }
+  var mix=-1, W=0, dir=1, last=0, R=[];
+  warp=function(d){W=1;dir=d};
+  /* stars fade out where they would sit on text, so they never cross a word */
+  textAreas=function(sl){
+    R=[]; if(!sl)return;
+    var st=stage.getBoundingClientRect(), k=st.width/1920||1;
+    var w=document.createTreeWalker(sl,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+      return n.nodeValue.trim()&&!n.parentNode.closest('.notes')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+    var n, rg=document.createRange();
+    while((n=w.nextNode())){rg.selectNodeContents(n);[].forEach.call(rg.getClientRects(),function(r){
+      if(r.width>0)R.push([(r.left-st.left)/k-18,(r.top-st.top)/k-14,(r.right-st.left)/k+18,(r.bottom-st.top)/k+14])})}
+  };
+  function onText(x,y){for(var i=0;i<R.length;i++){var r=R[i];if(x>r[0]&&x<r[2]&&y>r[1]&&y<r[3])return true}return false}
+  var PALE=[232,236,255], INK=[[26,33,64],[10,106,147],[184,74,0],[176,122,0]];
+  function px(x,y,w,h){cx.fillRect(Math.round(x),Math.round(y),w,h)}
+  function sprite(x,y,k,arm,a){
+    /* pixel star: a centre block, four arms that fade toward the tips, faint diagonals on the largest */
+    var c=k===3?2:1, o=x-(c*U)/2, q=y-(c*U)/2;
+    if(k>=2){var g=cx.createRadialGradient(x,y,0,x,y,k===3?26:16), st=cx.fillStyle;
+      g.addColorStop(0,st); g.addColorStop(1,'rgba(0,0,0,0)');
+      cx.globalAlpha=a*0.22; cx.fillStyle=g; cx.fillRect(x-30,y-30,60,60); cx.fillStyle=st}
+    cx.globalAlpha=a; px(o,q,c*U,c*U);
+    if(k>=2){cx.globalAlpha=a*0.55; px(o-U,q-U,U,U);px(o+c*U,q-U,U,U);px(o-U,q+c*U,U,U);px(o+c*U,q+c*U,U,U)}
+    for(var j=1;j<=arm;j++){
+      cx.globalAlpha=a*(1-(j-1)/(arm+0.5));
+      px(o-j*U,q+(c-1)*U/2,U,U); px(o+(c-1+j)*U,q+(c-1)*U/2,U,U);
+      px(o+(c-1)*U/2,q-j*U,U,U); px(o+(c-1)*U/2,q+(c-1+j)*U,U,U);
+    }
+    cx.globalAlpha=1;
+  }
   function draw(t){
+    var dt=last?Math.min(50,t-last):16; last=t;
+    var target=starTheme; if(mix<0)mix=target;
+    mix+=(target-mix)*Math.min(1,dt/260); if(Math.abs(target-mix)<.002)mix=target;
+    W=Math.max(0,W-dt/850);
+    var e=W*W*(3-2*W);
     cx.clearRect(0,0,1920,1080);
     for(var i=0;i<S.length;i++){
-      var s=S[i];
-      if(!reduce&&!STILL){s.x-=0.05*s.z; if(s.x<0)s.x+=1920;}
-      var a=(0.18+0.12*s.z)*(0.75+0.25*Math.sin(t/900+s.p));
-      cx.fillStyle='rgba(232,236,255,'+a.toFixed(3)+')';
-      cx.fillRect(Math.round(s.x),Math.round(s.y),s.z===3?3:2,s.z===3?3:2);
+      var s=S[i], v=0.05*s.z*(1+e*90)*dir;
+      if(!reduce&&!STILL){s.x-=v; if(s.x<-40)s.x+=1960; if(s.x>1960)s.x-=1960;}
+      var tw=0.5+0.5*Math.sin(t/(700*s.tw)+s.p);
+      s.f+=((onText(s.x,s.y)?0:1)-s.f)*Math.min(1,dt/180); if(STILL||reduce)s.f=onText(s.x,s.y)?0:1;
+      if(s.f<0.02&&!e)continue;
+      var ink=INK[s.c], col=[0,1,2].map(function(j){return Math.round(ink[j]+(PALE[j]-ink[j])*mix)});
+      cx.fillStyle='rgb('+col[0]+','+col[1]+','+col[2]+')';
+      var len=e>0.02?e*s.z*70:0;
+      if(s.k===0){
+        var a0=(0.18+0.12*s.z)*(0.75+0.25*tw)*mix*(e?1:s.f); if(a0<0.01)continue;
+        var sz=s.z===3?3:2; cx.globalAlpha=a0;
+        if(len)px(dir>0?s.x:s.x-len,s.y,len+sz,sz); else px(s.x,s.y,sz,sz);
+        cx.globalAlpha=1; continue;
+      }
+      var a=(s.k===3?0.62:s.k===2?0.52:0.42)*(0.55+0.45*tw)*(1-0.35*mix)*(e?1:s.f);
+      if(len){cx.globalAlpha=a;px(dir>0?s.x:s.x-len,s.y,len+U,U);cx.globalAlpha=1;continue}
+      var arm=s.k===3?4+(tw>0.7?1:0):s.k===2?3:2;
+      sprite(s.x,s.y,s.k,arm,a);
     }
     if(!reduce&&!STILL&&!PRINT) requestAnimationFrame(draw);
   }
@@ -212,7 +291,7 @@ function openPresenter(){
   'html,body{overflow:auto;background:#05080f}body{padding:18px;font-family:var(--body)}#g{display:grid;grid-template-columns:auto 1fr;gap:18px}'+
   '.lab{font-family:var(--pixel);font-size:26px;color:var(--muted);margin:0 0 6px}#clock{display:flex;gap:28px;font-family:var(--pixel);font-size:44px;margin-bottom:12px}#clock span small{font-size:22px;color:var(--muted);display:block}'+
   '#pn{font-size:19px;line-height:1.5;background:var(--panel);padding:16px 20px;border-radius:8px;max-height:52vh;overflow:auto}#pn .vi{color:#b9c3e0;border-top:1px solid var(--border);margin-top:12px;padding-top:10px}'+
-  '.ahead{color:var(--green)}.behind{color:var(--red)}</style><\/head><body><div id="clock"></div><div id="g"><div><div class="lab" id="lc">Now</div><div id="cur"></div><div class="lab" id="ln" style="margin-top:14px">Next</div><div id="nxt"></div></div><div><div class="lab" id="who"></div><div id="pn"></div><div class="lab" style="margin-top:10px">Keys: → next · ← back · T reset timer · B black · F (main window) fullscreen</div></div></div><\/body><\/html>');
+  '.ahead{color:var(--green)}.behind{color:var(--red)}</style><\/head><body class="dark"><div id="clock"></div><div id="g"><div><div class="lab" id="lc">Now</div><div id="cur"></div><div class="lab" id="ln" style="margin-top:14px">Next</div><div id="nxt"></div></div><div><div class="lab" id="who"></div><div id="pn"></div><div class="lab" style="margin-top:10px">Keys: → next · ← back · T reset timer · B black · F (main window) fullscreen</div></div></div><\/body><\/html>');
   pw.document.close();
   pw.addEventListener('keydown',onKey);
   if(!t0)t0=Date.now();
@@ -287,6 +366,7 @@ if(PRINT){
   stage.classList.remove('dim');
 }else{
   fit();
-  show(hashSlide(),STILL);
+  prevShown=hashSlide(); stage.classList.toggle('dark',slides[prevShown].classList.contains('dark')); starTheme=stage.classList.contains('dark')?1:0;
+  show(prevShown,STILL);
 }
 })();
