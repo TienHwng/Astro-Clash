@@ -1,0 +1,460 @@
+% Generated from docs/en/a01/ch5-data-and-api.md by tools/build.mjs. Edit the Markdown, not this file.
+
+\section{Data and API Design}\label{ch:5}
+
+This chapter answers the question chapter 4 leaves open: \emph{what data does Astro Clash keep, where, in what shape, and through which interfaces does it move?}
+
+\textbf{Status words.} \emph{Built} = works on \texttt{dev}; \emph{Partial} = exists but differs from this design; \emph{Planned} = not in code yet; \emph{Future} = outside this version (AI-04).
+
+\FloatBarrier
+\subsection{Where the Data Lives}
+
+Astro Clash keeps data in five stores: one in the build, two on the phone, one in the running match and one on the backend. Each kind of data has exactly one \emph{source of truth}; every other copy is derived from it and can be rebuilt (chapter 4).
+
+\begingroup\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.149\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.197\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.210\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.149\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.164\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.131\linewidth-2\tabcolsep\relax}@{}}
+\caption[The five data stores]{The five data stores}\label{tab:5.1} \\
+\toprule
+\textbf{Store} & \textbf{Technology} & \textbf{What it holds} & \textbf{Lifetime} & \textbf{Source of truth for} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\multicolumn{6}{@{}l}{\textit{Table \thetable{} (continued)}} \\
+\toprule
+\textbf{Store} & \textbf{Technology} & \textbf{What it holds} & \textbf{Lifetime} & \textbf{Source of truth for} & \textbf{Status} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Build & ScriptableObject assets inside the APK & Balance values (ship, power-ups, projectiles, bots, match rules, dash), ship skins, map list & One app version & Game rules and tuning & Partial (decision O-6) \\
+Device: PlayerPrefs & Unity \texttt{Player\allowbreak{}Prefs} (Android: an app-private preferences file) & Settings, pilot name, skin, last room choices, last LAN address, control layout, onboarding flags, the backend session & Until the app is uninstalled or its data cleared & Everything the player sets on this phone (section 5.3) & Built (session Planned) \\
+Device: JSON file & \texttt{match-\allowbreak{}history.\allowbreak{}json} in \texttt{Application.\allowbreak{}persistent\allowbreak{}Data\allowbreak{}Path} & Every match finished on this phone and its upload state & Until uninstall, or until the player deletes it (FR-33) & Match results before upload (section 5.3) & Planned \\
+Network session & Host memory, replicated by Netcode for GameObjects & Match phase, scores, ship state, power-ups on the map & One match & The running match (section 5.7) & Built \\
+Backend & Supabase Postgres behind PostgREST, with Supabase Auth & Anonymous accounts, profiles, uploaded match results; totals and leaderboard computed from them & Until the player deletes it (FR-33) & Shared data: profiles, everyone's results, the leaderboard (section 5.2) & Planned \\
+\end{longtable}
+\endgroup
+
+The split follows the three connection methods (chapter 4): Offline vs Bot and LAN use only the build, PlayerPrefs, the JSON file and the network session, so they work with no Internet (NFR-05); the backend is reached only by the upload queue and the screens that need it (history, leaderboard, settings).
+
+\FloatBarrier
+\subsection{Entity-Relationship Diagrams}
+
+\subsubsection{Backend database}
+
+Figure 5.1 is the logical model of the backend. \texttt{AUTH\_\allowbreak{}USERS} is Supabase's own table of accounts (one per anonymous sign-in); the four tables below it belong to Astro Clash. Keys are marked PK (primary) and FK (foreign); crow's-foot ends give the cardinality.
+
+\astrofigurefull{fig-5-1-erd-backend-database}{ERD of the backend database}{src/fig-5-1-erd-backend-database.mmd}
+
+Two read models are computed from these tables and are not stored: \textbf{player totals} (a view, one row per player and mode: matches, wins, draws, kills, deaths) and the \textbf{leaderboard} (a function that ranks players per mode). Storing them would create a second copy that could disagree with the results; computing them in the database keeps one source of truth.
+
+\textbf{Why one row per match \emph{and} one per participant.} A match is played by up to 8 ships, but only the humans who are signed in upload, and each phone knows only its own player's statistics (\texttt{Match\allowbreak{}Stats} counts shots, hits and items on the local phone). Splitting the shared facts (mode, map, duration, number of ships) from each player's numbers gives every player their own row to write, protected by their own key, while all players of one match still point to the same \texttt{MATCHES} row through the match ID the host generates (decision O-15). Bots are counted in \texttt{ship\_\allowbreak{}count} but have no participant row: they have no profile.
+
+\subsubsection{Data on the phone}
+
+Figure 5.2 is the data the app keeps on the phone. PlayerPrefs entries are grouped into the entities they describe; the match history is one JSON file in which each record carries its own upload state, so the history and the upload queue can never disagree (section 5.3).
+
+\astrofigure{fig-5-2-data-model-phone}{Data model on the phone}{src/fig-5-2-data-model-phone.mmd}
+
+Each \texttt{LOCAL\_\allowbreak{}MATCH\_\allowbreak{}RECORD} maps one to one onto a \texttt{MATCH\_\allowbreak{}PARTICIPANTS} row plus the shared fields of its \texttt{MATCHES} row; the field names are the same on both sides, so the upload is a copy, not a translation.
+
+\FloatBarrier
+\subsection{Local Storage Strategy}
+
+The phone stores three kinds of data in three ways, each chosen for its size and how it is read (technology comparison in chapter 4, Table 4.5: PlayerPrefs and JSON were chosen over SQLite and Realm).
+
+\begingroup\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.224\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.207\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.441\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.129\linewidth-2\tabcolsep\relax}@{}}
+\caption[What is stored where on the phone, and why]{What is stored where on the phone, and why}\label{tab:5.2} \\
+\toprule
+\textbf{Data} & \textbf{Where} & \textbf{Why this storage} & \textbf{Size} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\textit{Table \thetable{} (continued)}} \\
+\toprule
+\textbf{Data} & \textbf{Where} & \textbf{Why this storage} & \textbf{Size} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Settings, pilot name, skin, room choices, LAN address, control layout, onboarding flags & PlayerPrefs & Small key-value pairs, read one at a time when a screen opens; written immediately (\texttt{Player\allowbreak{}Prefs.\allowbreak{}Save} after the name and skin), so a force-close loses nothing (AC-01.5, AC-02.2) & \textless{} 2 KB \\
+Backend session (Planned) & PlayerPrefs key \texttt{Backend.\allowbreak{}Session} & One small JSON string read at launch; PlayerPrefs live in the app's private storage, which other apps cannot read (MASVS-STORAGE-1, NFR-06) & \textless{} 2 KB \\
+Match history and upload state (Planned) & One JSON file, \texttt{match-\allowbreak{}history.\allowbreak{}json} & A list read whole when the history screen opens and appended once per match; JSON is readable in a text editor for debugging and needs no native plugin & About 400 bytes per record; at most 200 records $\approx$ 80 KB \\
+Balance values, skins, maps & ScriptableObjects in the build & Read-only data that belongs to an app version; tuned in the Editor without code changes & --- \\
+\end{longtable}
+\endgroup
+
+\FloatBarrier
+\subsection{Synchronisation and Conflict Rules}
+
+\subsubsection{Life of a match record}
+
+\astrofigure{fig-5-3-upload-states-match-record}{Upload states of a match record}{src/fig-5-3-upload-states-match-record.mmd}
+
+A \texttt{Rejected} record stays in the local history with a ``not synced'' mark and is never retried, because sending the same data again would be refused again; its status code is kept in \texttt{sync.\allowbreak{}last\_\allowbreak{}status} for diagnosis. \texttt{Local\allowbreak{}Only} exists for the instant between the server confirming a deletion and the local history being erased (section 5.4.3).
+
+\subsubsection{Rules per kind of data}
+
+\begingroup\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.149\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.170\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.195\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.305\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.181\linewidth-2\tabcolsep\relax}@{}}
+\caption[Source of truth, sync trigger and conflict rule for each kind of data]{Source of truth, sync trigger and conflict rule for each kind of data}\label{tab:5.3} \\
+\toprule
+\textbf{Data} & \textbf{Source of truth} & \textbf{When it is sent} & \textbf{Conflict rule} & \textbf{Requirement} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\textit{Table \thetable{} (continued)}} \\
+\toprule
+\textbf{Data} & \textbf{Source of truth} & \textbf{When it is sent} & \textbf{Conflict rule} & \textbf{Requirement} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Settings, room choices, control layout & The phone & Never; device-only & None possible & FR-28 \\
+Pilot name and skin & The phone & At sign-in, and after each change (API-03); while offline \texttt{Backend.\allowbreak{}Profile\allowbreak{}Dirty} remembers to send it & \textbf{Last write wins, the phone wins}: one phone owns one profile (decision O-8), so the phone's value always overwrites the backend. After an email link on a second phone (FR-30, Could) the backend's value is pulled once (API-02) and the phone continues from it & FR-01--FR-03 \\
+Match results & The phone until uploaded, then the backend & After every match, at launch, and when the network returns (flush) & \textbf{No conflict possible}: a result is written once and never edited (insert-only). A retry of the same result hits the key (\texttt{match\_\allowbreak{}id}, \texttt{player\_\allowbreak{}id}) and returns 409, which the app counts as success & FR-25, NFR-14 \\
+Shared match row & The first upload of the match & With the first result of that match & \textbf{First writer wins}: later uploads of the same match ID leave the row as it is (\texttt{on conflict do nothing}); a later upload whose mode differs from the stored row is refused with 400, because a real participant of the same match cannot disagree on the mode & FR-25 \\
+History list & Local file first, then the backend & When the history screen opens & Union by \texttt{match\_\allowbreak{}id}: local records show at once, server records missing locally are added, and a local record whose ID is on the server is marked synced & FR-26 \\
+Totals per mode & Backend (API-11) when online & When the history screen opens & Server totals replace the locally computed ones when they arrive; offline the screen computes them from the local file and shows the ``saved on this phone'' banner (AC-26.4) & FR-26 \\
+Leaderboard & Backend, computed by \texttt{get\_\allowbreak{}leaderboard} & When the leaderboard opens or the mode tab changes; never cached & None: read-only & FR-27 \\
+Session tokens & Supabase Auth & Access token refreshed when it has less than 60 s left, or after a 401 (API-10) & A refresh token can be used once; if refreshing fails with 400, the session is discarded and the app signs in again (API-01), which creates a new empty profile & FR-03 \\
+\end{longtable}
+\endgroup
+
+\subsubsection{Flush, retry and deletion}
+
+\textbf{Flush.} \texttt{Api\allowbreak{}Client.\allowbreak{}Flush()} runs after each match, at launch and when the network returns (checked every 5 s while the queue is not empty). Records go oldest first, and the flush stops at the first transient failure (NFR-14).
+
+\textbf{Retry.} The next attempt waits \texttt{min(30 s,\allowbreak{} 2\textasciicircum{}attempts s)} plus a random 0--1 s, or the server's \texttt{Retry-\allowbreak{}After}; after 5 failed attempts in one session the flush stops until the next trigger (NFR-10).
+
+\textbf{Deletion (FR-33, decision O-14).} The app calls API-09 first; only when the server confirms does it erase the local history and session. If the call fails, nothing is erased on either side.
+
+\FloatBarrier
+\subsection{REST API Contract}
+
+\subsubsection{Conventions}
+
+\begingroup\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.178\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.822\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Item} & \textbf{Rule} \\
+\midrule
+\endfirsthead
+\multicolumn{2}{@{}l}{\textit{(continued)}} \\
+\toprule
+\textbf{Item} & \textbf{Rule} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Base URL & \texttt{https:/\allowbreak{}/\allowbreak{}\textless{}project-\allowbreak{}ref\textgreater{}.\allowbreak{}supabase.\allowbreak{}co}; \texttt{\textless{}project-\allowbreak{}ref\textgreater{}} and the anon key come from a \texttt{Backend\allowbreak{}Config} asset that is filled at build time and not committed (project rule: no keys in the repository; the repository holds an example with empty values) \\
+Transport & HTTPS only, TLS 1.2 or later (NFR-06, MASVS-NETWORK-1) \\
+Headers on every call & \texttt{apikey: \textless{}anon key\textgreater{}}; \texttt{Content-\allowbreak{}Type: application/\allowbreak{}json}; \texttt{Accept: application/\allowbreak{}json}; \texttt{X-\allowbreak{}Client-\allowbreak{}Info: astro-\allowbreak{}clash/\allowbreak{}\textless{}app version\textgreater{}} \\
+Authentication & \texttt{Authorization: Bearer \textless{}access\_\allowbreak{}token\textgreater{}} on every call except API-01 and API-10. Access tokens are JWTs that expire after 1 hour; API-10 renews them \\
+Data format & JSON, UTF-8. Times in ISO 8601 UTC (\texttt{2026-\allowbreak{}11-\allowbreak{}03T08:17:05Z}). IDs are UUID strings. Enumerations are the C\# enum numbers \\
+Timeout & 10 s per request (\texttt{Unity\allowbreak{}Web\allowbreak{}Request.\allowbreak{}timeout}, NFR-13); a timeout is handled like 503 \\
+Idempotency & Every write can be repeated safely: API-03 is an upsert, API-04 is keyed by (\texttt{match\_\allowbreak{}id}, player), API-09 deletes nothing the second time \\
+Errors & PostgREST answers \texttt{\{"code",\allowbreak{} "message",\allowbreak{} "details",\allowbreak{} "hint"\}}; Supabase Auth answers \texttt{\{"code",\allowbreak{} "error\_\allowbreak{}code",\allowbreak{} "msg"\}}. The app decides by HTTP status (section 5.6) and keeps the code for logs \\
+Versioning & The contract is the database schema. A breaking change gets a new function name (for example \texttt{submit\_\allowbreak{}match\_\allowbreak{}result\_\allowbreak{}v2}) while the old one keeps working for installed apps \\
+Neutral path & Chapters 2--4 use the provider-neutral paths of the first column of Table 5.4; this chapter maps each one to Supabase (decision O-4) \\
+\end{longtable}
+\addtocounter{table}{-1}
+\endgroup
+
+\begingroup\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.102\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.173\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.303\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.263\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.159\linewidth-2\tabcolsep\relax}@{}}
+\caption[Endpoints]{Endpoints (API-01 and API-10 send only the \texttt{apikey} header; every other call also sends the bearer token)}\label{tab:5.4} \\
+\toprule
+\textbf{ID} & \textbf{Neutral path} & \textbf{Supabase request} & \textbf{Purpose} & \textbf{FR, priority} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\textit{Table \thetable{} (continued)}} \\
+\toprule
+\textbf{ID} & \textbf{Neutral path} & \textbf{Supabase request} & \textbf{Purpose} & \textbf{FR, priority} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+API-01 & \texttt{POST /\allowbreak{}auth/\allowbreak{}anonymous} & \texttt{POST /\allowbreak{}auth/\allowbreak{}v1/\allowbreak{}signup} & Anonymous sign-in, returns a session & FR-03, Must \\
+API-10 & \texttt{POST /\allowbreak{}auth/\allowbreak{}refresh} & \texttt{POST /\allowbreak{}auth/\allowbreak{}v1/\allowbreak{}token} with \texttt{grant\_\allowbreak{}type=refresh\_\allowbreak{}token} & Renew an expired access token & FR-03, Must \\
+API-02 & \texttt{GET /\allowbreak{}profiles/\allowbreak{}me} & \texttt{GET /\allowbreak{}rest/\allowbreak{}v1/\allowbreak{}profiles} filtered to the caller & Read the own profile & FR-03, Must \\
+API-03 & \texttt{PUT /\allowbreak{}profiles/\allowbreak{}me} & \texttt{POST /\allowbreak{}rest/\allowbreak{}v1/\allowbreak{}profiles} as an upsert on \texttt{id} & Create or update name, skin, Unity player ID & FR-01--FR-03, Must \\
+API-04 & \texttt{POST /\allowbreak{}matches} & \texttt{POST /\allowbreak{}rest/\allowbreak{}v1/\allowbreak{}rpc/\allowbreak{}submit\_\allowbreak{}match\_\allowbreak{}result} & Upload one result of one match & FR-25, Must \\
+API-05 & \texttt{GET /\allowbreak{}matches} & \texttt{GET /\allowbreak{}rest/\allowbreak{}v1/\allowbreak{}match\_\allowbreak{}participants} & Own history, 20 per page & FR-26, Must \\
+API-11 & \texttt{GET /\allowbreak{}profiles/\allowbreak{}me/\allowbreak{}totals} & \texttt{GET /\allowbreak{}rest/\allowbreak{}v1/\allowbreak{}player\_\allowbreak{}totals} & Own totals per mode & FR-26, Must \\
+API-06 & \texttt{GET /\allowbreak{}leaderboard} & \texttt{GET /\allowbreak{}rest/\allowbreak{}v1/\allowbreak{}rpc/\allowbreak{}get\_\allowbreak{}leaderboard} & Top players of a mode & FR-27, Should \\
+API-09 & \texttt{DELETE /\allowbreak{}profiles/\allowbreak{}me} & \texttt{POST /\allowbreak{}rest/\allowbreak{}v1/\allowbreak{}rpc/\allowbreak{}delete\_\allowbreak{}my\_\allowbreak{}account} & Delete the account, profile and results & FR-33, Must \\
+API-07 & \texttt{POST /\allowbreak{}auth/\allowbreak{}link-\allowbreak{}email} & \texttt{PUT /\allowbreak{}auth/\allowbreak{}v1/\allowbreak{}user} & Attach an email to the anonymous account & FR-30, Could \\
+API-08 & \texttt{POST /\allowbreak{}coach/\allowbreak{}analyze} & \texttt{POST /\allowbreak{}functions/\allowbreak{}v1/\allowbreak{}coach} & AI Coach tips after a match & AI-04, Future \\
+\end{longtable}
+\endgroup
+
+All endpoints are Planned: they are built with the backend before A02 (section 7.3), except API-07 (Could) and API-08 (future direction). Each endpoint below lists its request and its success response; its errors are in section 5.6, Table 5.5.
+
+\subsubsection{API-01 Anonymous sign-in and API-10 refresh}
+
+\begingroup\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.112\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.536\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.352\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Item} & \textbf{API-01} & \textbf{API-10} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\textit{(continued)}} \\
+\toprule
+\textbf{Item} & \textbf{API-01} & \textbf{API-10} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Request & \texttt{POST /\allowbreak{}auth/\allowbreak{}v1/\allowbreak{}signup} & \texttt{POST /\allowbreak{}auth/\allowbreak{}v1/\allowbreak{}token?grant\_\allowbreak{}type=refresh\_\allowbreak{}token} \\
+When & First sync trigger with no \texttt{Backend.\allowbreak{}Session} (UC-01 step 6) & Access token has \textless{} 60 s left, or a call returned 401 \\
+Body & \texttt{\{"data": \{\}\}} (no email, no password: anonymous) & \texttt{\{"refresh\_\allowbreak{}token": "\textless{}refresh token\textgreater{}"\}} \\
+Success & 200 with a session (below); the app saves it to \texttt{Backend.\allowbreak{}Session}, then calls API-03 with the local name and skin & 200 with a new session; the old refresh token is now spent \\
+\end{longtable}
+\addtocounter{table}{-1}
+\endgroup
+
+\begingroup\small
+\begin{verbatim}
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token_type": "bearer",
+  "expires_in": 3600,
+  "expires_at": 1793697425,
+  "refresh_token": "v1r8kq2m7xyz",
+  "user": {
+    "id": "0b6f4a52-91d3-4c8e-8f3a-2d7c9e1b5a44",
+    "role": "authenticated",
+    "is_anonymous": true,
+    "created_at": "2026-11-03T08:10:25Z"
+  }
+}
+\end{verbatim}
+\endgroup
+
+Supabase limits anonymous sign-ins to 30 per hour per IP address by default. Students on one campus Wi-Fi share an IP, so the app signs in \textbf{once per install} and afterwards only refreshes; a 429 here never blocks play (Table 5.5). The team can raise the limit in the Supabase dashboard for the usability test day.
+
+\subsubsection{API-02 Read profile and API-03 Save profile}
+
+\textbf{API-02.} The request below, with \texttt{Accept: application/\allowbreak{}vnd.\allowbreak{}pgrst.\allowbreak{}object+json}, which asks for one object instead of an array:
+
+\begingroup\small
+\begin{verbatim}
+GET /rest/v1/profiles
+    ?id=eq.<uid>
+    &select=id,pilot_name,skin_index,unity_player_id,updated_at
+\end{verbatim}
+\endgroup
+
+Called after each sign-in or session restore: if the stored name or skin differs from the phone's, the app sends API-03 (the phone wins, Table 5.3). Response 200:
+
+\begingroup\small
+\begin{verbatim}
+{
+  "id": "0b6f4a52-91d3-4c8e-8f3a-2d7c9e1b5a44",
+  "pilot_name": "Minh",
+  "skin_index": 2,
+  "unity_player_id": "Xq3vN8bR2kLm9TzP4wYc7HdA1sEf",
+  "updated_at": "2026-11-03T08:10:26Z"
+}
+\end{verbatim}
+\endgroup
+
+No row yet: 406 with code \texttt{PGRST116}; the app treats it as ``profile missing'' and sends API-03.
+
+\textbf{API-03.} The request below inserts the profile, or updates it if it exists, in one idempotent call:
+
+\begingroup\small
+\begin{verbatim}
+POST /rest/v1/profiles?on_conflict=id
+Prefer: resolution=merge-duplicates,return=representation
+\end{verbatim}
+\endgroup
+
+Sent after sign-in, after a name or skin change, and at the next flush while \texttt{Backend.\allowbreak{}Profile\allowbreak{}Dirty} is set. \texttt{unity\_\allowbreak{}player\_\allowbreak{}id} is included once Unity Services have signed in (O-5), otherwise left out.
+
+\begingroup\small
+\begin{verbatim}
+{
+  "id": "0b6f4a52-91d3-4c8e-8f3a-2d7c9e1b5a44",
+  "pilot_name": "Minh",
+  "skin_index": 2,
+  "unity_player_id": "Xq3vN8bR2kLm9TzP4wYc7HdA1sEf"
+}
+\end{verbatim}
+\endgroup
+
+Response 201 (also when an existing row was updated), the stored row as a one-element array, with \texttt{created\_\allowbreak{}at} and the server's \texttt{updated\_\allowbreak{}at}. The app then clears \texttt{Backend.\allowbreak{}Profile\allowbreak{}Dirty} (AC-03.1, AC-03.2).
+
+\subsubsection{API-04 Upload one match result}
+
+\texttt{POST /\allowbreak{}rest/\allowbreak{}v1/\allowbreak{}rpc/\allowbreak{}submit\_\allowbreak{}match\_\allowbreak{}result}. One call per record of the queue. The function runs in one transaction: it inserts the shared match row if it is not there yet, then inserts the caller's result; \texttt{player\_\allowbreak{}id} is taken from the token, never from the body.
+
+\begingroup\small
+\begin{verbatim}
+{
+  "p_match": {
+    "id": "8d3f6c1e-2b7a-4f0e-9a51-6e2c4b8d7f10",
+    "mode": 1,
+    "connection": 1,
+    "map_scene": "GameScene_AstroStation",
+    "started_at": "2026-11-03T08:15:02Z",
+    "duration_s": 214,
+    "rounds": 6,
+    "ship_count": 4,
+    "human_count": 2,
+    "bot_level": 1
+  },
+  "p_result": {
+    "pilot_name": "Minh",
+    "skin_index": 2,
+    "result": "win",
+    "place": 1,
+    "score": 5,
+    "kills": 5,
+    "deaths": 2,
+    "shots": 41,
+    "hits": 14,
+    "items_used": 3,
+    "favourite_item": 4,
+    "title": "HUNTER",
+    "finished_at": "2026-11-03T08:18:36Z"
+  }
+}
+\end{verbatim}
+\endgroup
+
+Response 200:
+
+\begingroup\small
+\begin{verbatim}
+{
+  "match_id": "8d3f6c1e-2b7a-4f0e-9a51-6e2c4b8d7f10",
+  "player_id": "0b6f4a52-91d3-4c8e-8f3a-2d7c9e1b5a44",
+  "uploaded_at": "2026-11-03T08:18:37Z"
+}
+\end{verbatim}
+\endgroup
+
+The function runs with the owner's rights and players have no \texttt{insert} right on the tables, so a modified app cannot skip its rate limit (30 results per minute, then 429) or its plausibility check (a result whose play time overlaps another result of the same player answers 400). A duplicate upload answers 409, so a retry stores one row (AC-25.3).
+
+\subsubsection{API-05 History and API-11 totals}
+
+\textbf{API-05.} The first page is the request below (shown on several lines for reading; it is one URL). The next page adds \texttt{\&finished\_\allowbreak{}at=lt.\allowbreak{}} followed by the \texttt{finished\_\allowbreak{}at} of the last row received (keyset paging: stable while new matches arrive, unlike an offset).
+
+\begingroup\small
+\begin{verbatim}
+GET /rest/v1/match_participants
+    ?player_id=eq.<uid>
+    &select=match_id,result,place,score,kills,deaths,shots,hits,title,finished_at,
+            matches(mode,connection,map_scene,duration_s,ship_count)
+    &order=finished_at.desc
+    &limit=20
+\end{verbatim}
+\endgroup
+
+Response 200, an array of up to 20 rows; an empty array means no (more) matches:
+
+\begingroup\small
+\begin{verbatim}
+[
+  {
+    "match_id": "8d3f6c1e-2b7a-4f0e-9a51-6e2c4b8d7f10",
+    "result": "win", "place": 1, "score": 5, "kills": 5, "deaths": 2,
+    "shots": 41, "hits": 14, "title": "HUNTER",
+    "finished_at": "2026-11-03T08:18:36Z",
+    "matches": { "mode": 1, "connection": 1, "map_scene": "GameScene_AstroStation",
+                 "duration_s": 214, "ship_count": 4 }
+  }
+]
+\end{verbatim}
+\endgroup
+
+\textbf{API-11.} \texttt{GET /\allowbreak{}rest/\allowbreak{}v1/\allowbreak{}player\_\allowbreak{}totals}, selecting mode, matches, wins, draws, kills and deaths. Response 200, one row per mode played (a mode never played has no row and shows zeros):
+
+\begingroup\small
+\begin{verbatim}
+[
+  { "mode": 0, "matches": 4, "wins": 2, "draws": 0, "kills": 9, "deaths": 5 },
+  { "mode": 1, "matches": 1, "wins": 1, "draws": 0, "kills": 5, "deaths": 2 }
+]
+\end{verbatim}
+\endgroup
+
+\subsubsection{API-09 Delete online data (FR-33)}
+
+\texttt{POST /\allowbreak{}rest/\allowbreak{}v1/\allowbreak{}rpc/\allowbreak{}delete\_\allowbreak{}my\_\allowbreak{}account} with body \texttt{\{\}}. The function deletes the caller's row in \texttt{auth.\allowbreak{}users}; the foreign keys cascade to \texttt{profiles} and \texttt{match\_\allowbreak{}participants}, and the function then deletes every match left with no participant. It is one transaction. Response 200:
+
+\begingroup\small
+\begin{verbatim}
+{ "deleted": true }
+\end{verbatim}
+\endgroup
+
+Calling it again after a success (for example when the first response was lost) finds nothing and still answers 200, or 401 because the account no longer exists; the app treats both as ``deleted'' (Table 5.5). An access token of the deleted account stays formally valid until it expires, but it can no longer read or write anything, because every row it could reach is gone; the app discards it immediately.
+
+\FloatBarrier
+\subsection{Error Codes and How the App Handles Them}
+
+Two rules hold for every error: \textbf{no backend error ever blocks a menu or a match} (NFR-13; the game is fully playable without the backend, FR-03), and \textbf{no queued result is ever lost} because of an error (NFR-14). Table 5.5 gives the policy for each status.
+
+\begingroup\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.159\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.315\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.131\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.396\linewidth-2\tabcolsep\relax}@{}}
+\caption[Error policy by status]{Error policy by status}\label{tab:5.5} \\
+\toprule
+\textbf{Status} & \textbf{Meaning here} & \textbf{Class} & \textbf{App behaviour} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\textit{Table \thetable{} (continued)}} \\
+\toprule
+\textbf{Status} & \textbf{Meaning here} & \textbf{Class} & \textbf{App behaviour} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+No network, DNS failure, timeout after 10 s & The request did not complete & Transient & Same as 503. No dialog; the waiting screen shows its offline or error state \\
+400 Bad Request (also 422 from Supabase Auth) & The data or the request is invalid: check constraint, wrong field, mode mismatch, play time overlapping another result & Permanent & Never retried with the same data. Upload $\rightarrow$ record \texttt{Rejected}, kept locally with a ``not synced'' mark. Profile $\rightarrow$ the local value stays, the dirty flag is cleared until the next change. Logged with its code in development builds \\
+401 Unauthorized & Access token expired or invalid & Session & Refresh once (API-10) and repeat the request once. If the refresh fails with 400 or 401, discard the session and sign in again (API-01) at the next trigger \\
+403 Forbidden & Row Level Security refused the write (would only happen through a bug) & Permanent & As 400 \\
+404 / 406 & Row or function not found (API-02: profile missing) & Expected & API-02: create the profile with API-03; elsewhere as 400 \\
+409 Conflict & The same result is already stored & Success & API-04: mark the record \texttt{Synced}, remove it from the queue \\
+429 Too Many Requests & Rate limit: anonymous sign-ins per IP, results per player per minute, or the gateway & Transient & Wait for \texttt{Retry-\allowbreak{}After} if present, otherwise the backoff of section 5.4.3; the queue stays \\
+500 Internal Server Error & A bug or failure inside the backend & Transient & Retry with backoff, at most 5 attempts per session; the data stays queued \\
+503 Service Unavailable (and any other 5xx) & The database is unreachable, the project is paused or under maintenance & Transient & As 500, honouring \texttt{Retry-\allowbreak{}After}. A Supabase free project pauses after a week without traffic: the team checks the dashboard before every test and the A02 demo \\
+\end{longtable}
+\endgroup
+
+Every message above is localised in English and Vietnamese (\texttt{Loc}, NFR-15) and shown inside the screen that made the call, never as a blocking pop-up; the screens' loading, empty and error states are specified in chapter 6.
+
+\FloatBarrier
+\subsection{Internal Network API}
+
+During a match the phones talk through Netcode for GameObjects (NGO). These messages are the app's \emph{internal API}: their names, parameters, direction and rate are a contract between the host and its clients, just as the REST endpoints are a contract with the backend. Every message is reliable (NGO's default for RPCs and named messages; NetworkVariables are delivered reliably at the network tick, 80 per second). The direction column uses the host-authoritative model of chapter 4, section 4.2: clients send intentions, the host sends decisions.
+
+\begingroup\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.102\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.311\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.156\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.431\linewidth-2\tabcolsep\relax}@{}}
+\caption[Internal network API]{Internal network API (names checked in the code on 2026-11-03)}\label{tab:5.6} \\
+\toprule
+\textbf{ID} & \textbf{Mechanism and name} & \textbf{Direction} & \textbf{What it carries} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\textit{Table \thetable{} (continued)}} \\
+\toprule
+\textbf{ID} & \textbf{Mechanism and name} & \textbf{Direction} & \textbf{What it carries} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+API-20 & Named message \texttt{Match\allowbreak{}State} & Host $\rightarrow$ all & Phase, mode, time left, winner, round, arena scale, countdown, sudden death, and each ship's ID, score and name; Planned: the match ID (decision O-15) \\
+API-21 & Named message \texttt{Kill\allowbreak{}Feed} & Host $\rightarrow$ all & Killer, victim, kind (Kill, ShipDown, Self, Crash), streak \\
+API-22 & Named messages \texttt{Item\allowbreak{}State}, \texttt{Item\allowbreak{}Sound} & Host $\rightarrow$ all & Pickups, missiles, beams and black holes on the map; a sound and its position \\
+API-23 & Named messages \texttt{Astro\allowbreak{}Clash.\allowbreak{}Rematch\allowbreak{}Ready}, \texttt{Astro\allowbreak{}Clash.\allowbreak{}Rematch\allowbreak{}Count} & Client $\rightarrow$ host; host $\rightarrow$ all & The READY vote; ready and total players \\
+API-24 & RPCs \texttt{Set\allowbreak{}Look\allowbreak{}Direction\allowbreak{}Server\allowbreak{}Rpc}, \texttt{Shoot\allowbreak{}Server\allowbreak{}Rpc}, \texttt{Shoot\allowbreak{}Client\allowbreak{}Rpc}, \texttt{Pilot\allowbreak{}Thrust\allowbreak{}Client\allowbreak{}Rpc}, \texttt{Init\allowbreak{}Client\allowbreak{}Rpc} & Owner $\rightarrow$ host; host $\rightarrow$ all & Aim direction or target point; the host checks countdown, pilot state and ammo, then every peer applies the recoil from a \texttt{Player\allowbreak{}Snapshot} \\
+API-25 & RPCs of \texttt{Ship\allowbreak{}Arc\allowbreak{}Dash} & Owner $\rightarrow$ host; host $\rightarrow$ all & Dash request, dash start and end, knockback; the host checks stamina, countdown and pilot state \\
+API-26 & RPC \texttt{Try\allowbreak{}Consume\allowbreak{}Power\allowbreak{}Up\allowbreak{}Server\allowbreak{}Rpc} & Owner $\rightarrow$ host & Use the held power-up \\
+API-27 & NetworkVariables & Server $\rightarrow$ all (name and skin: owner) & \texttt{Current\allowbreak{}Health}, \texttt{Has\allowbreak{}Shield}, \texttt{Is\allowbreak{}Pilot}, \texttt{Ammo}, \texttt{held\allowbreak{}Power\allowbreak{}Up}, \texttt{bot\allowbreak{}Id}, \texttt{player\allowbreak{}Name}, \texttt{skin\allowbreak{}Index} \\
+API-28 & Unity Lobby data keys & Members $\leftrightarrow$ Lobby service & \texttt{Player\allowbreak{}Name}, \texttt{Map}, \texttt{Mode}, \texttt{Time}, \texttt{Bots}, \texttt{Bot\allowbreak{}Level} (public); \texttt{Started\allowbreak{}Game}, holding the Relay join code (members only) \\
+API-29 & RPCs \texttt{Sync\allowbreak{}Player\allowbreak{}Snapshot\allowbreak{}Client\allowbreak{}Rpc}, \texttt{Play\allowbreak{}Death\allowbreak{}Effects\allowbreak{}Client\allowbreak{}Rpc} & Host $\rightarrow$ all & The authoritative position and velocity after an outside hit; death effects \\
+API-30 & Named messages \texttt{Astro\allowbreak{}Clash.\allowbreak{}Lan\allowbreak{}Hello}, \texttt{Astro\allowbreak{}Clash.\allowbreak{}Lan\allowbreak{}Roster} & Client $\rightarrow$ host; host $\rightarrow$ all & Pilot name; LAN room roster, bots and match summary \\
+API-31 & UDP text messages on port 47777 (\texttt{Lan\allowbreak{}Discovery}) & Phone $\leftrightarrow$ local network & Finding LAN rooms before a session exists, outside NGO \\
+\end{longtable}
+\endgroup
+
+\texttt{Player\allowbreak{}Snapshot} is \texttt{\{ Vector2 position; Vector2 velocity \}}, the authoritative state sent with every velocity-changing event (chapter 4, section 4.2). A \texttt{Server\allowbreak{}Rpc} is accepted only from the client that owns the ship, and everything that affects a match result is written by the server; only the cosmetic name and skin are written by the owner.

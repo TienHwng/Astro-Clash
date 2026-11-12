@@ -1,0 +1,66 @@
+# Publishes the A01 presentation (deliverables/a01/presentation) to GitHub Pages.
+#   https://<owner>.github.io/<repo>/            -> redirects to the deck
+#   https://<owner>.github.io/<repo>/a01/presentation/
+# The site keeps the repository layout of deliverables/a01 (presentation/ next to figures/), so the deck's
+# relative image paths (../figures/...) work the same online and on disk. Only the files the deck needs are
+# published: the presentation folder (minus generated PDFs) and the figure images (minus diagram sources).
+# One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions, and
+# Settings > Environments > github-pages > Deployment branches: allow dev (main is allowed by default).
+name: Presentation (GitHub Pages)
+
+on:
+  push:
+    branches: [dev, main]   # dev for the team preview; both deploy to the same site, the newest push wins
+    paths:
+      - "deliverables/a01/presentation/**"
+      - "deliverables/a01/figures/**"
+      - "deliverables/site/**"
+      - ".github/workflows/presentation-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer push replaces a queued one but never cancels a running deploy.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble the site
+        run: |
+          set -euo pipefail
+          mkdir -p _site/a01
+          rsync -a --exclude '*.pdf' deliverables/a01/presentation/ _site/a01/presentation/
+          rsync -a --exclude 'src/' --exclude 'screens/' \
+            --include '*/' --include '*.png' --include '*.jpg' --include '*.jpeg' --include '*.svg' --exclude '*' \
+            deliverables/a01/figures/ _site/a01/figures/
+          cp deliverables/site/index.html _site/index.html
+          touch _site/.nojekyll   # serve files as they are, no Jekyll processing
+          # Fail early if an image the deck uses is missing from the site.
+          grep -o 'src="\.\./figures/[^"]*"' _site/a01/presentation/index.html | sed 's/src="\.\.\///;s/"$//' | sort -u |
+            while read -r f; do test -f "_site/a01/$f" || { echo "::error::missing $f"; exit 1; }; done
+          du -sh _site
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}a01/presentation/
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

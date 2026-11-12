@@ -1,0 +1,10 @@
+# Diagram export tools: installed or downloaded locally, see README.md
+
+# Dependencies (npm install) and the PlantUML jar
+node_modules/
+plantuml.jar
+
+# Temporary files of render.sh and the handmade figure
+*.log
+tmp-*
+fig-2-1-use-case-diagram.html

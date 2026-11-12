@@ -1,5 +1,7 @@
 # A01 Outline and Master ID Table
 
+> **Numbering note (2026-11-10):** the report was cut from 205 to 107 pages to focus on the CO3043 A01 criteria. Section, table and figure numbers in this file are those of the longer draft (commit `4ea1f41`), where the cut parts can still be read; the current numbers are in the chapters themselves.
+
 > Chapter 0 of the A01 specification (CO3043). Built with `/a01-chapter 0` on 2026-11-02, checked against the code on `feature/ios-port` at commit `13f3ede`.
 > Every later chapter (`/a01-chapter 1`–`7`) reads this file first and uses **only** the IDs defined here. A new item gets a new ID in this file in the same change; existing IDs are never renumbered.
 > Goal: Excellent (90–100%) on each of 1.1–1.7 in `docs/en/course/CO3043-rubric.md`.
@@ -9,7 +11,7 @@
 | Setting | Value |
 | --- | --- |
 | Language | **English** (decided 2026-11-02). Survey forms for respondents are in Vietnamese, with an English copy in the appendix. |
-| Format | `TODO(team)`: ask the lecturer for file type, page limit, template and where to submit (see "Gaps to Verify" in the rubric file). Until then: one Markdown file per chapter in `docs/en/a01/`, converted by `docs/report/a01/tools/build.mjs` and assembled into one PDF by `docs/report/a01/main.tex` (the PDF is the assembled A01; no separate `A01-full.md`). |
+| Format | `TODO(team)`: ask the lecturer for file type, page limit, template and where to submit (see "Gaps to Verify" in the rubric file). Until then: one Markdown file per chapter in `docs/en/a01/`, converted by `deliverables/a01/report/tools/build.mjs` and assembled into one PDF by `deliverables/a01/report/main.tex` (the PDF is the assembled A01; no separate `A01-full.md`). |
 | Mode names | **Quick Match** and **Classic** (decided 2026-11-02). In code they are `MatchMode.QuickMatch` and `MatchMode.Classic` (renamed from `Deathmatch` / `Rounds` on 2026-11-02). |
 | Diagrams | PlantUML for the use case diagram; Mermaid for sequence, state, flow, ER and architecture diagrams. Source kept in the chapter file. |
 | Numbering | Figures `Figure <chapter>.<n>`, tables `Table <chapter>.<n>`. |
@@ -262,10 +264,10 @@ Each row names the Excellent phrase of the rubric it serves. `TODO(team)` marks 
 | Section | Content | Excellent phrase | Needs from the team |
 | --- | --- | --- | --- |
 | 1.1 Context | Mobile gaming in Vietnam and worldwide; why a phone PvP game with short sessions | Clear problem statement | `TODO(team)`: figures from GSMA Mobile Economy and Digital 2025 (Huy), with sources |
-| 1.2 Problem statement | Concrete and verifiable: friends who meet in person or online lack a PvP game that starts in under a minute, needs no account, works on the same Wi-Fi or with no network, and fits a 2–5-minute break. Final wording after the survey | Clear problem statement | Survey numbers that confirm or change it |
+| 1.2 Problem statement | Concrete and verifiable: friends who meet in person or online lack a PvP game that starts in under a minute, needs no account, works on the same Wi-Fi or with no network, and offers matches of at most two minutes. Reworded after the survey (H-1 refuted) | Clear problem statement | Survey numbers that confirm or change it |
 | 1.3 Stakeholders | Casual players, players with friends, room hosts, development team, lecturer, Unity Gaming Services, backend provider | Stakeholders | — |
 | 1.4 Elicitation method | Survey (n ≥ 30), 5 interviews with a moderated playtest, competitor play sessions; why each method | Evidence of real elicitation | — |
-| 1.5 Survey results | Charts and tables per question (Table 1.x) | Evidence of real elicitation (surveys) | `TODO(team)`: ≥ 30 responses to `survey/google-form.md` (Huy) |
+| 1.5 Survey results | Charts and tables per question (Table 1.x) | Evidence of real elicitation (surveys) | Done 2026-11-10: 35 responses (Appendix E); channels `TODO(team)` (Huy) |
 | 1.6 Interviews and playtest | Key quotes, task completion and time per task, observed problems | Evidence of real elicitation (interviews) | `TODO(team)`: 5 sessions with `survey/interview-script.md` (Huy) |
 | 1.7 Personas | 2–3 personas: demographics, goals, pain points, mobile usage behaviour, built from 1.5–1.6 | Personas | Survey and interview data |
 | 1.8 Competitor analysis | Astro Party (direct, same-device party game), Mini Militia (direct, Wi-Fi/online PvP shooter on phones), Brawl Stars (indirect, online PvP with long sessions and accounts); feature comparison table; why each works | Competitor app analysis | `TODO(team)`: play each for 30 min, screenshots (Huy) |
@@ -370,7 +372,7 @@ Game depth: frame budget 16.6 ms, fixed timestep for physics, object pooling and
 | 7.2 Consistency check | Names, numbers and IDs checked across chapters | Consistent, professional presentation |
 | 7.3 Glossary | Game and technical terms (recoil, host, Relay, FSM, NGO...) | Professional presentation |
 | 7.4 Work committed before A02 | Every Must that is Partial or Planned, with its FR, size and owner (from section 7 of this outline); chapter 2 refers to it as "section 7.4" | A02 acceptance scope |
-| Report rule | The report is LaTeX in `docs/report/a01/`, generated from the chapter Markdown by `tools/build.mjs`; chapters refer to appendices and sections, never to repo files such as `decisions.md` | Professional presentation |
+| Report rule | The report is LaTeX in `deliverables/a01/report/`, generated from the chapter Markdown by `tools/build.mjs`; chapters refer to appendices and sections, never to repo files such as `decisions.md` | Professional presentation |
 | Front matter | Title page, team and roles, revision history, table of contents, list of figures and tables | Professional presentation |
 | Appendix A | AI usage declaration from `docs/en/ai-usage-log.md` | (course rule) |
 | Appendix B | Change log from `docs/en/decisions.md` | (course rule) |
@@ -380,7 +382,7 @@ Game depth: frame budget 16.6 ms, fixed timestep for physics, object pooling and
 | Appendix F | Interview and playtest notes from `survey/interview-notes.md` (task COL-03) | Evidence of real elicitation (interviews) |
 | References | Bibliography after the appendices (market reports, Material/HIG, Unity docs) | Professional presentation |
 
-**Written** in `ch7-traceability.md` (2026-11-04): matrices (Tables 7.1–7.5), consistency check with 32 defects fixed in their source chapters (Tables 7.6–7.8), glossary (Table 7.9), work before A02 W-01–W-27 (Table 7.10).
+**Written** in `ch7-traceability.md` (2026-11-04): matrices (Tables 7.1–7.5), consistency check with 32 defects fixed in their source chapters (Tables 7.6–7.8), glossary (Table 7.9), work before A02 W-01–W-28 (Table 7.10).
 
 ## 6. Data the Team Must Collect
 
@@ -427,15 +429,15 @@ Every Must below is Partial or Planned, so A02 criterion 2.1 fails if it is not 
 | Fix the README build instructions (the A02 build gate) | NFR-08 | Small |
 | ~~Merge the LAN room finder and waiting room (`60f1dfa`) into `dev`~~ **Done 2026-11-04** (PR #5, merge commit `e92f092`) | FR-05, FR-06, FR-11 | Small |
 
-Chapter 7 (section 7.4, Table 7.10) is the version of this list that the report prints, numbered W-01–W-27 and merged with the gap tables of chapters 3–6.
+Chapter 7 (section 7.4, Table 7.10) is the version of this list that the report prints, numbered W-01–W-28 and merged with the gap tables of chapters 3–6.
 
 ## Rubric Check (coverage of every Excellent phrase)
 
 | Criterion | Excellent phrase | Where the outline meets it | Status |
 | --- | --- | --- | --- |
-| 1.1 | Clear problem statement | 1.1, 1.2, 1.10, 1.12 | Drafted (`ch1-problem-analysis.md`, 2026-11-04); hypothesis results need survey data |
-| 1.1 | Stakeholders and personas | 1.3, 1.7 | Stakeholders written; personas drafted as hypotheses, confirmed by survey data |
-| 1.1 | Evidence of real elicitation (interviews, surveys, competitor analysis) | 1.4–1.6, 1.8–1.11, Appendix C–F; tools in `survey/` | Method and competitor analysis written; survey, interview and session data `TODO(team)` |
+| 1.1 | Clear problem statement | 1.1, 1.2, 1.10, 1.12 | Drafted (`ch1-problem-analysis.md`, 2026-11-04); hypothesis results filled from the survey (H-1 and H-4 refuted) |
+| 1.1 | Stakeholders and personas | 1.3, 1.7 | Stakeholders written; personas checked against the survey; interviews pending |
+| 1.1 | Evidence of real elicitation (interviews, surveys, competitor analysis) | 1.4–1.6, 1.8–1.11, Appendix C–F; tools in `survey/` | Method and competitor analysis written; interview and session data `TODO(team)` |
 | 1.2 | Use case diagram | 2.2, Table 4.3 | Written (`ch2-functional-requirements.md`, 2026-11-02) |
 | 1.2 | Use case specs / user stories with testable acceptance criteria | 2.3, 2.5 | Written |
 | 1.2 | MoSCoW prioritization | 2.6, 2.7, Table 4.1 | Written |

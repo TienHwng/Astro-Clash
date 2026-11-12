@@ -83,7 +83,8 @@ Nghiệm thu theo acceptance criteria và kiến trúc nhóm đã viết trong A
 > Agent: không tự điền các mục này bằng kiến thức chung. Hỏi người dùng tài liệu chính thức, rồi cập nhật file này và xoá mục đó.
 
 - Định dạng A01: loại file, giới hạn số trang hoặc số chữ, ngôn ngữ (Anh hay Việt), mẫu hoặc thứ tự chương bắt buộc, nơi nộp.
-- Ngày chính xác: hạn A01 (nhóm đang giả định khoảng 2026-11-10, chưa xác nhận), buổi review giữa kỳ A02, hạn A02, demo và vấn đáp.
+- Hạn A01: **thứ Sáu 2026-11-13** (Hưng báo ngày 2026-11-11).
+- Ngày chính xác: buổi review giữa kỳ A02, hạn A02, demo và vấn đáp.
 - Nội dung nộp A02: APK, link source, video demo, định dạng báo cáo test.
 - Cách đánh giá chéo (peer review) để tính hệ số cá nhân.
 - Mức trừ nộp trễ (10% mỗi ngày) đã chốt hay vẫn là đề xuất.

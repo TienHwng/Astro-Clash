@@ -1,0 +1,277 @@
+/*
+  Astro Clash A01 deck engine: slide and fragment navigation, count-up numbers, starfield,
+  overview, presenter window, inline notes and print mode. No dependencies.
+*/
+(function(){
+'use strict';
+var SECS=['Intro','1.1','1.2','1.3','1.4','1.5','1.6','1.7','End'];
+var stage=document.getElementById('stage');
+var slides=[].slice.call(document.querySelectorAll('#stage > .slide'));
+var params=new URLSearchParams(location.search);
+var PRINT=params.has('print'), STILL=params.has('still');
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var cur=0, step=0, timers=[], pw=null, t0=null, slideT0=Date.now();
+
+/* per-slide chrome: speaker tag, progress over criteria 1.1–1.7, page number */
+slides.forEach(function(s,i){
+  var sec=+s.dataset.sec, who=s.dataset.who;
+  var c=document.createElement('div'); c.className='chrome';
+  var label=(sec>=1&&sec<=7?SECS[sec]+' · ':'')+who;
+  var p='<div class="prog">';
+  for(var k=1;k<=7;k++) p+='<span class="'+(k<sec?'done':k===sec?'now':'')+'"><i>'+SECS[k]+'</i></span>';
+  p+='</div>';
+  c.innerHTML='<div class="tag who-'+who+'">'+label+'</div>'+(i>0&&i<slides.length-1?p:'')+'<div class="pgno">'+(i+1)+' / '+slides.length+'</div>';
+  s.appendChild(c);
+});
+
+function frags(s){return [].slice.call(s.querySelectorAll('.f'))}
+function nums(root){return [].slice.call(root.querySelectorAll('.num'))}
+function inFrag(el,s){var f=el.closest('.f');return f&&s.contains(f)?f:null}
+function fmt(el,v){var d=+(el.dataset.dec||0);return v.toFixed(d)}
+function finalNum(el){el.textContent=fmt(el,+el.dataset.value)}
+function zeroNum(el){el.textContent=fmt(el,+(el.dataset.from||0))}
+function count(el,extra){
+  var to=+el.dataset.value, from=+(el.dataset.from||0), dur=1200;
+  var delay=(el.dataset.delay!=null?+el.dataset.delay:250)+(extra||0);
+  if(reduce){finalNum(el);return}
+  zeroNum(el);
+  var id=setTimeout(function(){
+    var st=performance.now();
+    (function tick(now){
+      var p=Math.min(1,(now-st)/dur), e=1-Math.pow(1-p,3);
+      el.textContent=fmt(el,from+(to-from)*e);
+      if(p<1) el._raf=requestAnimationFrame(tick);
+    })(st);
+  },delay);
+  timers.push(id);
+  /* backstop: the final value always lands, even if the browser throttles animation frames */
+  timers.push(setTimeout(function(){if(el._raf)cancelAnimationFrame(el._raf);finalNum(el)},delay+dur+150));
+}
+function clearTimers(){timers.forEach(clearTimeout);timers=[];nums(stage).forEach(function(n){if(n._raf)cancelAnimationFrame(n._raf)})}
+
+function layers(s){
+  s.querySelectorAll('.layers').forEach(function(L){
+    var ls=[].slice.call(L.children).filter(function(x){return x.classList.contains('layer')});
+    var top=0; ls.forEach(function(l,i){if(!l.classList.contains('f')||l.classList.contains('on'))top=i});
+    ls.forEach(function(l,i){l.classList.toggle('under',i<top)});
+    s.querySelectorAll('.crumbs [data-layer]').forEach(function(c){c.classList.toggle('on',+c.dataset.layer<=top)});
+  });
+}
+function typeTitle(s,instant){
+  var t=s.querySelector('#typed'); if(!t)return;
+  var txt=t.dataset.text;
+  if(instant||reduce){t.textContent=txt;return}
+  t.textContent='';
+  for(var i=1;i<=txt.length;i++)(function(i){timers.push(setTimeout(function(){t.textContent=txt.slice(0,i)},200+i*70))})(i);
+}
+
+function show(n,final){
+  n=Math.max(0,Math.min(slides.length-1,n));
+  clearTimers();
+  slides.forEach(function(s,i){
+    s.classList.toggle('past',i<n);
+    if(i!==n){s.classList.remove('cur','run');}
+  });
+  var s=slides[n]; cur=n;
+  var fs=frags(s);
+  if(final){
+    s.classList.add('instant');
+    fs.forEach(function(f){f.classList.add('on')});
+    step=fs.length;
+    s.classList.add('cur','run');
+    nums(s).forEach(finalNum); typeTitle(s,true); layers(s);
+    void s.offsetWidth;
+    timers.push(setTimeout(function(){s.classList.remove('instant')},60));
+  }else{
+    s.classList.add('instant'); s.classList.remove('run');
+    fs.forEach(function(f){f.classList.remove('on')});
+    step=0; layers(s);
+    nums(s).forEach(zeroNum);
+    void s.offsetWidth; s.classList.remove('instant');
+    s.classList.add('cur');
+    void s.offsetWidth; /* commit the hidden state so the entrance transitions run */
+    s.classList.add('run');
+    nums(s).forEach(function(el){if(!inFrag(el,s))count(el,0)});
+    typeTitle(s,false);
+  }
+  stage.classList.toggle('dim',s.hasAttribute('data-dim'));
+  slideT0=Date.now();
+  if(!PRINT) history.replaceState(null,'','#/'+(n+1));
+  renderNotes(); updatePresenter();
+}
+function next(){
+  var s=slides[cur], fs=frags(s);
+  if(step<fs.length){
+    var f=fs[step++]; f.classList.add('on');
+    nums(f).forEach(function(el){count(el,100)});
+    layers(s); renderNotes(); updatePresenter();
+  }else if(cur<slides.length-1) show(cur+1,false);
+}
+function prev(){
+  var s=slides[cur], fs=frags(s);
+  if(step>0){
+    var f=fs[--step]; s.classList.add('instant'); f.classList.remove('on'); layers(s);
+    void s.offsetWidth; s.classList.remove('instant'); updatePresenter();
+  }else if(cur>0) show(cur-1,true);
+}
+
+/* scaling to the window, letterboxed */
+function fit(){
+  if(PRINT)return;
+  var k=Math.min(innerWidth/1920,innerHeight/1080);
+  stage.style.transform='scale('+k+')';
+}
+addEventListener('resize',fit);
+
+/* starfield: slow drift, low opacity, three depths */
+(function stars(){
+  var cv=document.getElementById('stars'), cx=cv.getContext('2d'), S=[];
+  for(var i=0;i<170;i++)S.push({x:Math.random()*1920,y:Math.random()*1080,z:[1,2,3][i%3],p:Math.random()*6.28});
+  function draw(t){
+    cx.clearRect(0,0,1920,1080);
+    for(var i=0;i<S.length;i++){
+      var s=S[i];
+      if(!reduce&&!STILL){s.x-=0.05*s.z; if(s.x<0)s.x+=1920;}
+      var a=(0.18+0.12*s.z)*(0.75+0.25*Math.sin(t/900+s.p));
+      cx.fillStyle='rgba(232,236,255,'+a.toFixed(3)+')';
+      cx.fillRect(Math.round(s.x),Math.round(s.y),s.z===3?3:2,s.z===3?3:2);
+    }
+    if(!reduce&&!STILL&&!PRINT) requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* notes (inline fallback) */
+var inotes=document.getElementById('inotes');
+function notesHTML(i){var a=slides[i].querySelector('.notes');return a?a.innerHTML:''}
+function renderNotes(){
+  if(!inotes.classList.contains('on'))return;
+  var s=slides[cur];
+  inotes.innerHTML='<b>'+(cur+1)+' · '+s.dataset.who+' · planned '+mmss(+s.dataset.time)+'</b> (step '+step+'/'+frags(s).length+')'+notesHTML(cur);
+}
+function mmss(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+
+/* clone a slide for thumbnails: final state, no transitions */
+function cloneFinal(i){
+  var c=slides[i].cloneNode(true);
+  c.classList.add('cur','run','instant'); c.classList.remove('past');
+  c.querySelectorAll('.f').forEach(function(f){f.classList.add('on')});
+  nums(c).forEach(finalNum);
+  var t=c.querySelector('#typed'); if(t){t.textContent=t.dataset.text;t.removeAttribute('id')}
+  c.querySelectorAll('.layers').forEach(function(L){var ls=L.querySelectorAll('.layer');ls.forEach(function(l,k){l.classList.toggle('under',k<ls.length-1)})});
+  return c;
+}
+function cloneNow(){
+  var c=slides[cur].cloneNode(true); c.classList.add('instant');
+  var t=c.querySelector('#typed'); if(t){t.textContent=t.dataset.text;t.removeAttribute('id')}
+  return c;
+}
+function thumb(c,w,doc){
+  var box=(doc||document).createElement('div'); box.className='thumb';
+  c.style.transform='scale('+(w/1920)+')'; box.style.width=w+'px'; box.style.height=(w*9/16)+'px';
+  box.appendChild(c); return box;
+}
+
+/* overview */
+var ov=document.getElementById('overview');
+function toggleOverview(){
+  if(ov.classList.toggle('on')){
+    ov.innerHTML='';
+    var w=Math.floor((innerWidth-80-24*3)/4);
+    slides.forEach(function(_,i){
+      var b=thumb(cloneFinal(i),w); if(i===cur)b.classList.add('now');
+      var lab=document.createElement('b'); lab.textContent=(i+1)+' · '+slides[i].dataset.who; b.appendChild(lab);
+      b.onclick=function(){ov.classList.remove('on');show(i,false)};
+      ov.appendChild(b);
+    });
+  }
+}
+
+/* presenter view in a separate window */
+function openPresenter(){
+  pw=window.open('','astroPresenter','width=1400,height=860');
+  if(!pw){toast('Popup blocked. Press N for notes on this screen.');return}
+  var base=location.href.replace(/[?#].*$/,'');
+  pw.document.open();
+  pw.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Presenter · Astro Clash</title><base href="'+base+'"><link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/deck.css"><style>'+
+  'html,body{overflow:auto;background:#05080f}body{padding:18px;font-family:var(--body)}#g{display:grid;grid-template-columns:auto 1fr;gap:18px}'+
+  '.lab{font-family:var(--pixel);font-size:26px;color:var(--muted);margin:0 0 6px}#clock{display:flex;gap:28px;font-family:var(--pixel);font-size:44px;margin-bottom:12px}#clock span small{font-size:22px;color:var(--muted);display:block}'+
+  '#pn{font-size:19px;line-height:1.5;background:var(--panel);padding:16px 20px;border-radius:8px;max-height:52vh;overflow:auto}#pn .vi{color:#b9c3e0;border-top:1px solid var(--border);margin-top:12px;padding-top:10px}'+
+  '.ahead{color:var(--green)}.behind{color:var(--red)}</style><\/head><body><div id="clock"></div><div id="g"><div><div class="lab" id="lc">Now</div><div id="cur"></div><div class="lab" id="ln" style="margin-top:14px">Next</div><div id="nxt"></div></div><div><div class="lab" id="who"></div><div id="pn"></div><div class="lab" style="margin-top:10px">Keys: → next · ← back · T reset timer · B black · F (main window) fullscreen</div></div></div><\/body><\/html>');
+  pw.document.close();
+  pw.addEventListener('keydown',onKey);
+  if(!t0)t0=Date.now();
+  updatePresenter();
+}
+function plannedBefore(i){var s=0;for(var k=0;k<i;k++)s+=+slides[k].dataset.time;return s}
+function updatePresenter(){
+  if(!pw||pw.closed)return;
+  var d=pw.document, s=slides[cur], fs=frags(s);
+  var curBox=d.getElementById('cur'), nx=d.getElementById('nxt'); if(!curBox)return;
+  curBox.innerHTML=''; curBox.appendChild(thumb(cloneNow(),620,d));
+  nx.innerHTML='';
+  var nextLabel;
+  if(step<fs.length){nextLabel='Next: click '+(step+1)+' of '+fs.length+' on this slide';nx.appendChild(thumb(cloneFinal(cur),380,d))}
+  else if(cur<slides.length-1){nextLabel='Next: slide '+(cur+2)+' · '+slides[cur+1].dataset.who;nx.appendChild(thumb(cloneFinal(cur+1),380,d))}
+  else nextLabel='End of deck';
+  d.getElementById('ln').textContent=nextLabel;
+  d.getElementById('lc').textContent='Now: slide '+(cur+1)+' / '+slides.length+' · step '+step+'/'+fs.length;
+  d.getElementById('who').textContent='Speaker: '+s.dataset.who+' · planned '+mmss(+s.dataset.time)+' for this slide';
+  d.getElementById('pn').innerHTML=notesHTML(cur);
+  tickClock();
+}
+function tickClock(){
+  if(!pw||pw.closed)return;
+  var c=pw.document.getElementById('clock'); if(!c)return;
+  var el=t0?(Date.now()-t0)/1000:0, se=(Date.now()-slideT0)/1000, plan=+slides[cur].dataset.time;
+  var pace=el-plannedBefore(cur)-Math.min(se,plan);
+  c.innerHTML='<span>'+mmss(el)+'<small>elapsed (plan 13:05)</small></span><span class="'+(se>plan?'behind':'')+'">'+mmss(se)+' / '+mmss(plan)+'<small>this slide</small></span><span class="'+(pace>5?'behind':'ahead')+'">'+(pace>=0?'+':'−')+mmss(Math.abs(pace))+'<small>'+(pace>5?'behind plan':'on or ahead of plan')+'</small></span><span>'+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'<small>clock</small></span>';
+}
+setInterval(tickClock,500);
+
+var toastEl=document.getElementById('toast');
+function toast(m){toastEl.textContent=m;toastEl.classList.add('on');setTimeout(function(){toastEl.classList.remove('on')},2500)}
+
+function onKey(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var k=e.key;
+  if(ov.classList.contains('on')&&k!=='o'&&k!=='O'&&k!=='Escape')return;
+  switch(k){
+    case 'ArrowRight':case 'PageDown':case ' ':case 'ArrowDown':case 'Enter': next();break;
+    case 'ArrowLeft':case 'PageUp':case 'ArrowUp':case 'Backspace': prev();break;
+    case 'Home': show(0,false);break;
+    case 'End': show(slides.length-1,true);break;
+    case 'f':case 'F': if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();break;
+    case 'o':case 'O': toggleOverview();break;
+    case 'Escape': ov.classList.remove('on');break;
+    case 'b':case 'B':case '.': document.getElementById('black').classList.toggle('on');break;
+    case 's':case 'S': openPresenter();break;
+    case 'n':case 'N': inotes.classList.toggle('on');renderNotes();break;
+    case 't':case 'T': t0=Date.now();slideT0=Date.now();tickClock();break;
+    default:return;
+  }
+  e.preventDefault();
+}
+document.addEventListener('keydown',onKey);
+stage.addEventListener('click',function(e){if(e.target.closest('a'))return;next()});
+var tx=null;
+addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',function(e){if(tx==null)return;var dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)(dx<0?next:prev)();tx=null});
+addEventListener('hashchange',function(){var n=hashSlide();if(n!==cur)show(n,false)});
+function hashSlide(){var m=location.hash.match(/^#\/(\d+)/);return m?Math.max(0,Math.min(slides.length-1,+m[1]-1)):0}
+
+if(PRINT){
+  document.body.classList.add('print');
+  slides.forEach(function(s){
+    s.classList.add('cur','run');
+    frags(s).forEach(function(f){f.classList.add('on')});
+    nums(s).forEach(finalNum); typeTitle(s,true); layers(s);
+    s.querySelectorAll('.layers').forEach(function(L){var ls=L.querySelectorAll('.layer');ls.forEach(function(l,k){l.classList.toggle('under',k<ls.length-1)})});
+    s.querySelectorAll('.crumbs [data-layer]').forEach(function(c){c.classList.add('on')});
+  });
+  stage.classList.remove('dim');
+}else{
+  fit();
+  show(hashSlide(),STILL);
+}
+})();

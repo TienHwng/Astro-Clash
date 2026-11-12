@@ -1,0 +1,77 @@
+% Generated from docs/en/a01/survey/interview-script.md by tools/build.mjs. Edit the Markdown, not this file.
+
+\section{Interview and Playtest Script}\label{ch:D}
+
+\FloatBarrier
+\subsection*{1. Introduction and Consent (2 minutes)}
+
+Say, in your own words:
+
+\begin{quote}
+``Thanks for helping. We are designing a mobile game for a course assignment. We are testing the game, not you, so there are no wrong answers. Please think out loud while you play. The session takes about 20 minutes. Your answers are anonymous and only used for the assignment. May I take notes [and record the screen]?''
+\end{quote}
+
+Record the answer to the consent question on the note sheet. Stop if the answer is no.
+
+\FloatBarrier
+\subsection*{2. Warm-up: Habits (4 minutes)}
+
+\begin{enumerate}
+  \item Which games do you play on your phone now? How long is a usual session, and where are you when you play?
+  \item Tell me about the last time you played a game together with friends. How did you start it, and what went wrong?
+  \item What makes you stop playing a mobile game after a few days?
+\end{enumerate}
+
+\FloatBarrier
+\subsection*{3. Pain Points with Multiplayer (4 minutes)}
+
+\begin{enumerate}[start=4]
+  \item When you want to play with friends sitting next to you, what do you do today? What is annoying about it?
+  \item How do you feel about creating an account or logging in before you can play?
+  \item Have you ever wanted to play without internet (bus, weak Wi-Fi)? What did you do?
+  \item When there are not enough friends to play, would you play against bots? What would make bots fun or boring?
+\end{enumerate}
+
+\FloatBarrier
+\subsection*{4. Playtest Tasks (8 minutes)}
+
+Give one task at a time and do not help unless the participant is stuck for 60 seconds. Record time, success (yes / with help / no) and what they said or did wrong.
+
+\begingroup\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.140\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.342\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.131\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.206\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.181\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Task} & \textbf{Instruction to read} & \textbf{Screens} & \textbf{Success means} & \textbf{Requirement} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\textit{(continued)}} \\
+\toprule
+\textbf{Task} & \textbf{Instruction to read} & \textbf{Screens} & \textbf{Success means} & \textbf{Requirement} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+T1 & ``Choose a name for your pilot.'' & SCR-01 & Name saved & FR-01 \\
+T2 & ``Start a practice match against bots.'' & SCR-01, SCR-09 & Match starts & FR-04 \\
+T3 & ``Play for one minute. Try to move to the other side of the arena.'' & SCR-10 & Reaches the other side using recoil or dash & FR-12, FR-13 \\
+T4 & ``Pick up a power-up and use it.'' & SCR-10 & Power-up used & FR-14 \\
+T5 & ``Finish the match and tell me who won.'' & SCR-12 & Reads the result correctly & FR-18 \\
+T6 & ``Make the buttons bigger and switch the language.'' & SCR-14 & Both settings changed & FR-28 \\
+T7 (optional, two phones) & ``Your friend is on the same Wi-Fi. Join their game.'' & SCR-06 & Joins the LAN match & FR-05, FR-06 \\
+\end{longtable}
+\addtocounter{table}{-1}
+\endgroup
+
+\FloatBarrier
+\subsection*{5. Follow-up Questions (2 minutes)}
+
+\begin{enumerate}[start=8]
+  \item What was the hardest part of controlling the ship? What did you expect to happen when you pressed DASH?
+  \item Was there a moment when you did not know what was happening on screen?
+  \item If you could change one thing before inviting your friends, what would it be?
+  \item On a scale of 1--5, how likely are you to play this again with friends? Why?
+\end{enumerate}
+
+\FloatBarrier
+\subsection*{6. Close (1 minute)}
+
+Thank them. Do not promise features.

@@ -1,6 +1,6 @@
 # Máy test và API level Android
 
-> Kết quả việc COL-06 (máy test) và COL-10 (Minimum và Target API Level) trong `task-split.md`, dùng cho mục 3.4 của A01 và NFR-08. Người làm: Huy, Hưng phụ. Bắt đầu ngày 2026-11-03.
+> Kết quả việc COL-06 (máy test) và COL-10 (Minimum và Target API Level) trong `task-split.md`, dùng cho mục 3.3 của A01 và NFR-08. Người làm: Huy, Hưng phụ. Bắt đầu ngày 2026-11-03.
 > Bạn cho mượn máy chỉ ghi bằng chữ cái (A, B, C); không đưa tên thật vào A01.
 
 ## Máy test (COL-06)
@@ -17,7 +17,7 @@ Nguồn cho DEV-01: [AppleInsider, 2025-09-09](https://appleinsider.com/articles
 
 Cần kiểm tra khi đã biết model của DEV-02–DEV-04:
 
-- NFR-01 đo "trên một máy Android tầm trung (RAM 4 GB)". DEV-02 là máy cao cấp (8 GB), nên DEV-03 nên thuộc nhóm này; nếu nó cũng cao cấp thì thêm emulator hoặc mượn một máy 4 GB, và ghi rõ trong mục 3.4.
+- NFR-01 đo "trên một máy Android tầm trung (RAM 4 GB)". DEV-02 là máy cao cấp (8 GB), nên DEV-03 nên thuộc nhóm này; nếu nó cũng cao cấp thì thêm emulator hoặc mượn một máy 4 GB, và ghi rõ trong mục 3.3.
 - DEV-05 chỉ chứng minh game cài và mở được trên API 26. Emulator không nói được gì về FPS hay pin, nên COL-09 chỉ đo trên DEV-01–DEV-04.
 - iOS trên máy thật đang là Could trong outline (mục 2). Giờ có hai iPhone nên nhóm test được; có nâng mức ưu tiên hay không là một quyết định cần ghi vào `decisions.md`.
 
