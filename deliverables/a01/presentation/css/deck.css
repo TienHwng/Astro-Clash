@@ -402,3 +402,114 @@ html:has(body.print){overflow:visible}
 .num{display:inline-block}
 .num.land{animation:land .42s cubic-bezier(.34,1.56,.64,1)}
 @keyframes land{0%{transform:scale(1.2);filter:brightness(1.25)}100%{transform:scale(1);filter:none}}
+/* ===== short.html (2026-11-13, 16 slides): classes start with sd- so index.html is untouched ===== */
+/* 1 title: the lecturer's name reads like a member's name */
+.dark .members .sd-lect{color:var(--text);font-weight:600}
+/* 2 Minh: persona card left, three friction cards right, the design test below */
+.sd-mrow{display:flex;gap:34px;align-items:stretch}
+.sd-mrow .fric{flex:1}
+.sd-pc{width:520px;flex:none;background:var(--panel);border:3px solid var(--cyan);border-radius:12px;padding:24px 30px;display:flex;flex-direction:column;gap:12px}
+.sd-pc svg{width:72px;height:60px;image-rendering:pixelated;filter:drop-shadow(2px 0 0 #1A2140) drop-shadow(-2px 0 0 #1A2140) drop-shadow(0 2px 0 #1A2140) drop-shadow(0 -2px 0 #1A2140)}
+.sd-pc .nm{font-family:var(--pixel);font-size:96px;line-height:.85;color:var(--cyan)}
+.sd-pc .who{font-size:30px;line-height:1.3}
+.sd-pc .tl{font-family:var(--pixel);font-size:40px;line-height:1.05}
+.sd-test{display:flex;gap:28px;align-items:baseline;border:3px dashed var(--orange);background:color-mix(in srgb,var(--orange) 7%,transparent);border-radius:10px;padding:18px 28px;font-size:30px;line-height:1.35}
+.sd-test .lab{font-family:var(--pixel);font-size:44px;line-height:1;color:var(--orange);white-space:nowrap}
+.sd-test b{color:var(--orange)}
+.fn.sd-fns{font-size:24px}
+/* 3 survey: Minh's three pain points in orange with a "Minh" tag */
+.sd-svb .bar{grid-template-columns:560px 1fr 130px}
+.sd-svb .bar.m b{color:var(--orange)}
+.sd-svb .bar.m .fill{background:var(--orange)}
+.sd-svb .bar.m .val{color:var(--orange)}
+.sd-tag{display:inline-block;font-style:normal;font-family:var(--pixel);font-size:24px;line-height:1;background:var(--orange);color:#fff;padding:3px 10px 4px;border-radius:4px;margin-left:12px;vertical-align:3px}
+.sd-mline{display:flex;align-items:center;gap:14px;font-size:28px;color:var(--muted)}
+.sd-mline .sd-tag{margin-left:0}
+/* 4 decisions: survey number, arrow, decision, then the decision in the real build; fixed columns so every row lines up;
+   rows appear click by click, the picture after the number */
+.sd-dec.dec{display:flex;flex-direction:column;align-items:stretch;gap:22px}
+.sd-drow{display:grid;grid-template-columns:330px 56px 528px 760px;justify-content:start;align-items:center;gap:0 18px}
+.sd-dec .pct{font-size:100px}
+.sd-dec .what{font-size:48px}
+.slide .sd-drow .sd-ev{opacity:0;transform:translateX(40px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.slide .sd-drow.f.on .sd-ev{opacity:1;transform:none;transition-delay:900ms}
+.sd-dec+.wrong{padding:18px 26px}
+/* 5 rivals: "Soon" in the Astro Clash column */
+.cmp .sd-soon{font-family:var(--body);font-size:30px;font-weight:700;color:var(--orange)}
+/* 9 bots: big 7 with its label, three level cards, the real settings screen with the BOTS row framed */
+.sd-seven{display:flex;align-items:center;gap:28px}
+.sd-seven .big{font-size:170px}
+.sd-seven .lbl{font-size:32px;line-height:1.25;color:var(--text)}
+.sd-lv3 .card{padding:18px 8px}
+.sd-lv3 .card b{font-size:56px}
+.sd-frame{position:relative}
+.sd-hit{position:absolute;border:4px solid var(--orange);border-radius:6px;box-shadow:0 0 0 4px rgba(255,255,255,.65)}
+/* 10 who runs the match: picture left and the vertical box drawing right, same top and bottom; one shot below */
+.sd-run2{display:grid;grid-template-columns:45fr 55fr;gap:40px;align-items:stretch}
+.sd-pic{display:flex;flex-direction:column}
+.sd-img{flex:1;position:relative;overflow:hidden;border-radius:8px;box-shadow:0 0 0 2px var(--border),0 10px 30px rgba(20,30,60,.18)}
+.sd-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:45% 50%;transform:scale(1.3);transform-origin:45% 50%}
+.sd-pic .cap{text-align:center}
+.arch.sd-varch{display:flex;flex-direction:column}
+.sd-varch .box{padding:12px 24px;font-size:28px;line-height:1.28}
+.sd-varch .box b{font-size:40px;margin-bottom:4px}
+.sd-varch .box.plan{border-color:var(--orange)}
+.sd-varch .box.plan b{color:var(--orange)}
+.sd-varch .wire{width:6px;height:24px;margin:0 auto}
+.sd-varch .wire.dash{background:repeating-linear-gradient(180deg,var(--orange) 0 8px,transparent 8px 14px)}
+.sd-oneshot .lab{font-family:var(--pixel);font-size:36px;color:var(--muted);line-height:1;margin-bottom:10px}
+.loop.sd-loop30{font-family:var(--body);font-size:30px;gap:10px 12px}
+.loop.sd-loop30 span{padding:4px 14px 6px}
+/* 12 MoSCoW: four horizontal bands, the word on the left and the requirements as cells on the right */
+.sd-band{display:grid;grid-template-columns:250px 1fr;gap:0 22px;align-items:center;padding:8px 22px}
+.sd-word{font-family:var(--pixel);white-space:nowrap;line-height:1}
+.sd-word .L{font-size:84px}
+.sd-word .r{font-size:44px}
+.sd-band.sm .sd-word .L{font-size:64px}
+.sd-band.sm .sd-word .r{font-size:36px}
+.sd-band .mean{font-size:23px;line-height:1.15;color:var(--muted);margin-top:2px}
+.sd-mg{display:grid;grid-template-columns:1fr 1fr 1.1fr 1fr;gap:10px}
+.sd-mg b{white-space:nowrap}
+.sd-mg>div{background:var(--panel2);border-radius:8px;padding:8px 14px;font-size:25px;line-height:1.22}
+.sd-mg b{display:block;font-family:var(--pixel);font-weight:400;font-size:28px;line-height:1.05;color:var(--cyan);margin-bottom:2px}
+.sd-cells{display:flex;flex-wrap:wrap;gap:10px}
+.sd-cells>div{background:var(--panel2);border-radius:8px;padding:8px 18px;font-size:28px;line-height:1.25}
+.sd-cells b{font-weight:700;margin-right:10px}
+/* 13 traceability: five equal-height nodes on top, the chapter 7 matrix rows below */
+.sd-tr{display:flex;align-items:stretch}
+.sd-tr .seg{display:flex;align-items:stretch;flex:1}
+.sd-tr .node{padding:22px 14px;display:flex;flex-direction:column;align-items:center}
+.sd-tr .node b{font-size:32px}
+.sd-tr .node span{font-size:44px}
+.sd-tr .node small{font-size:30px;color:var(--text);line-height:1.3}
+.slide.run .sd-tr .seg .link-ln{transform:scaleX(0)}
+.slide.run .sd-tr .seg.on .link-ln{transform:scaleX(1);transition-delay:0ms}
+.sd-tr2{height:320px}
+.sd-tr2 .seg{flex:none}
+.sd-tr2 .link-ln{width:30px;flex:none}
+.sd-tr2 .node{flex:1;padding:20px 12px;justify-content:flex-start}
+.sd-tr2 .node b{font-size:30px}
+.sd-tr2 .node span{font-size:44px;white-space:nowrap}
+.sd-tr2 .node small{font-size:28px}
+.sd-tr2 .node.sd-scr{padding:22px 10px;min-width:0}
+.sd-scr .crop{width:100%;margin-top:12px;flex:none}
+.sd-mxh{font-size:28px;color:var(--muted);margin-bottom:8px}
+.sd-mx{width:100%;border-collapse:collapse;font-size:28px;line-height:1.25}
+.sd-mx th{font-family:var(--pixel);font-weight:400;font-size:30px;color:var(--muted);text-align:left;padding:4px 14px;border-bottom:2px solid var(--border)}
+.sd-mx td{padding:8px 14px;border-bottom:1px solid var(--border)}
+.sd-mx tr.hl td{background:color-mix(in srgb,var(--cyan) 14%,transparent);font-weight:700}
+.sd-mx tr.hl td:first-child{box-shadow:inset 6px 0 0 var(--cyan)}
+/* 14 NFR */
+.sd-nfr .tile .d{font-size:28px}
+/* 15 in one slide: the line back to Minh, a picture on top of each card, then the status line and the progress bar */
+.sd-back{font-family:var(--pixel);font-size:36px;line-height:1;color:var(--orange);margin-top:14px}
+.sd-one .card{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.sd-one .crop{border-radius:0;box-shadow:none}
+.sd-one .crop.paper{padding:0;display:block}
+.sd-one .crop.paper img{max-width:none;max-height:none}
+.sd-one .txt{padding:16px 22px 20px}
+.sd-stat{display:flex;justify-content:space-between;align-items:baseline;gap:30px}
+.sd-stat .r{font-size:30px;color:var(--muted);text-align:right}
+.sd-one .pbar{height:46px}
+/* 16 thank you: names bigger and further from "Questions?" */
+.dark .end .lead.sd-names{font-size:44px;font-weight:600;color:var(--text);margin-top:60px}

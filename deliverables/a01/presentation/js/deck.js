@@ -52,6 +52,17 @@ function count(el,extra){
   var delay=(el.dataset.delay!=null?+el.dataset.delay:250)+(extra||0);
   if(reduce){finalNum(el);return}
   zeroNum(el);
+  /* data-step="180": a small number counts up one by one, one step every 180 ms (only numbers that ask for it) */
+  if(el.dataset.step){
+    var stepMs=+el.dataset.step, n=Math.round(to-from);
+    el.classList.remove('land');
+    for(var k=1;k<=n;k++)(function(k){timers.push(setTimeout(function(){
+      el.textContent=fmt(el,from+k);
+      if(k===n){void el.offsetWidth;el.classList.add('land')}
+    },delay+(k-1)*stepMs))})(k);
+    timers.push(setTimeout(function(){finalNum(el)},delay+n*stepMs+150));
+    return;
+  }
   /* the colour ramps with the count: from the muted grey to the number's own colour, then a short pop on landing */
   el.style.color=''; el.classList.remove('land');
   var endC=rgb(getComputedStyle(el).color); el.style.color='#AEB6CC';
