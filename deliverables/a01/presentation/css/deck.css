@@ -28,7 +28,7 @@ h2{font-family:var(--pixel);font-weight:400;font-size:44px;color:var(--cyan);lin
 .lead{font-size:30px;color:var(--muted);margin-top:14px}
 .big{font-family:var(--pixel);font-size:170px;line-height:.85;color:var(--cyan)}
 .mid{font-family:var(--pixel);font-size:96px;line-height:.9;color:var(--yellow);white-space:nowrap}
-.lbl{font-size:26px;color:var(--muted);line-height:1.3}
+.lbl{font-size:28px;color:var(--muted);line-height:1.3}
 .lbl b{color:var(--text);font-weight:600}
 .src{position:absolute;left:96px;bottom:84px;font-size:18px;color:var(--muted);opacity:.8}
 .c-cyan{color:var(--cyan)}.c-yellow{color:var(--yellow)}.c-orange{color:var(--orange)}.c-green{color:var(--green)}.c-red{color:var(--red)}.c-muted{color:var(--muted)}
@@ -82,7 +82,7 @@ h2{font-family:var(--pixel);font-weight:400;font-size:44px;color:var(--cyan);lin
 .prog span{flex:1;height:8px;border-radius:2px;background:var(--panel2);position:relative}
 .prog span.done{background:var(--border)}
 .prog span.now{background:var(--cyan)}
-.prog span i{position:absolute;top:-30px;left:0;font-style:normal;font-family:var(--pixel);font-size:24px;color:var(--muted)}
+.prog span i{position:absolute;top:-32px;left:0;font-style:normal;font-family:var(--pixel);font-size:28px;color:var(--muted)}
 .prog span.now i{color:var(--cyan)}
 .pgno{position:absolute;right:40px;bottom:22px;font-family:var(--pixel);font-size:30px;color:var(--muted)}
 .brand{position:absolute;left:96px;bottom:56px;font-size:0}
@@ -111,7 +111,7 @@ h2{font-family:var(--pixel);font-weight:400;font-size:44px;color:var(--cyan);lin
 @keyframes blink{50%{opacity:0}}
 .subt{font-family:var(--pixel);font-size:64px;color:var(--cyan);margin-top:26px}
 .members{display:flex;gap:48px;margin-top:70px;font-size:30px}
-.members div span{display:block;font-size:20px;color:var(--muted)}
+.members div span{display:block;font-size:28px;color:var(--muted)}
 .recoil{position:absolute;right:220px;top:240px;width:420px;height:160px}
 .recoil svg.ship{position:absolute;left:250px;top:40px;width:96px;height:80px;image-rendering:pixelated;animation:kick 3.2s var(--ease) infinite}
 .recoil .bullet{position:absolute;left:350px;top:76px;width:18px;height:8px;background:var(--yellow);box-shadow:0 0 12px var(--yellow);opacity:0;animation:shot 3.2s linear infinite}
@@ -127,7 +127,7 @@ h2{font-family:var(--pixel);font-weight:400;font-size:44px;color:var(--cyan);lin
 
 /* bars */
 .bars{display:flex;flex-direction:column;gap:22px}
-.bar{display:grid;grid-template-columns:380px 1fr 140px;align-items:center;gap:20px;font-size:26px}
+.bar{display:grid;grid-template-columns:420px 1fr 150px;align-items:center;gap:20px;font-size:30px}
 .bar .track{height:40px;background:var(--panel);border-radius:4px;overflow:hidden}
 .bar .fill{height:100%;width:calc(var(--v)*1%);background:var(--cyan);border-radius:4px}
 .bar .val{font-family:var(--pixel);font-size:48px;color:var(--cyan);text-align:right}
@@ -150,9 +150,9 @@ h2{font-family:var(--pixel);font-weight:400;font-size:44px;color:var(--cyan);lin
 
 /* 5 competitors */
 .cmp{display:grid;grid-template-columns:380px repeat(4,1fr);gap:10px;align-items:center}
-.cmp .hd{text-align:center;font-size:24px;font-weight:600}
+.cmp .hd{text-align:center;font-size:30px;font-weight:600}
 .cmp .hd .crop{margin-bottom:8px}
-.cmp .rl{font-size:24px}
+.cmp .rl{font-size:30px}
 .cmp .cell{height:64px;background:var(--panel);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--pixel);font-size:44px}
 .cmp .y{color:var(--green)}.cmp .n{color:var(--red)}.cmp .p{color:var(--yellow)}
 .cmp .us{background:#123048;box-shadow:inset 0 0 0 2px var(--cyan)}
@@ -228,7 +228,7 @@ h2{font-family:var(--pixel);font-weight:400;font-size:44px;color:var(--cyan);lin
 .node{flex:1;background:var(--panel);border:2px solid var(--border);border-radius:10px;padding:28px 16px;text-align:center}
 .node b{display:block;font-family:var(--pixel);font-weight:400;font-size:36px;color:var(--muted)}
 .node span{display:block;font-family:var(--pixel);font-size:50px;color:var(--cyan);line-height:1.05;margin-top:10px}
-.node small{display:block;font-size:23px;color:var(--muted);margin-top:10px}
+.node small{display:block;font-size:28px;color:var(--muted);margin-top:10px}
 .link-ln{width:46px;align-self:center;height:6px;background:var(--yellow);transform-origin:left;transform:scaleX(0);transition:transform .35s var(--ease);transition-delay:calc(var(--d,0)*130ms + 250ms)}
 .slide.run .link-ln{transform:scaleX(1)}
 .stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
@@ -239,7 +239,7 @@ h2{font-family:var(--pixel);font-weight:400;font-size:44px;color:var(--cyan);lin
 .pbar .ticks{position:absolute;inset:0;display:grid;grid-template-columns:repeat(29,1fr)}
 .pbar .ticks i{border-right:2px solid rgba(11,16,32,.55)}
 .todo{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.todo div{background:var(--panel);border-left:6px solid var(--orange);border-radius:4px;padding:16px 18px;font-size:26px}
+.todo div{background:var(--panel);border-left:6px solid var(--orange);border-radius:4px;padding:14px 18px;font-size:29px;line-height:1.25}
 .todo div b{font-family:var(--pixel);font-weight:400;font-size:36px;color:var(--orange);display:block;line-height:1}
 
 /* 19 end */
@@ -247,6 +247,101 @@ h2{font-family:var(--pixel);font-weight:400;font-size:44px;color:var(--cyan);lin
 .end .logo{font-size:200px}
 .flyby{position:absolute;left:-200px;top:180px;width:96px;height:80px;animation:fly 7s linear infinite}
 @keyframes fly{0%{transform:translateX(0)}100%{transform:translateX(2300px)}}
+
+/* --- story deck (main slides 1-16): kicker question above the title, text 28px or more --- */
+.slide>.kicker{font-size:32px;color:var(--cyan);margin-bottom:14px}
+.slide>.kicker+h1{font-size:64px;line-height:1.02}
+.fn{position:absolute;left:96px;right:240px;bottom:76px;font-size:28px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t30{font-size:30px;line-height:1.35}.t34{font-size:34px;line-height:1.3}
+.shot{display:block;width:100%;border-radius:8px;box-shadow:0 0 0 2px var(--border),0 18px 50px rgba(0,0,0,.45)}
+.cap{font-size:28px;color:var(--muted);margin-top:12px;line-height:1.3}
+.cap b{color:var(--text);font-weight:600}
+.st-run,.st-tgt{display:inline-block;font-family:var(--pixel);font-size:30px;line-height:1;padding:3px 12px 5px;border-radius:4px;color:var(--bg)}
+.st-run{background:var(--green)}.st-tgt{background:var(--yellow)}
+/* 2 persona and friction */
+.pcard{background:var(--panel);border:2px solid var(--cyan);border-radius:12px;padding:26px 32px;font-size:30px;line-height:1.35}
+.pcard b{font-family:var(--pixel);font-weight:400;font-size:64px;color:var(--cyan);display:block;line-height:1}
+.fric{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.fric .card{border-color:var(--orange);font-size:30px;line-height:1.3;min-height:250px;display:flex;flex-direction:column;gap:14px}
+.fric .card b{font-family:var(--pixel);font-weight:400;font-size:54px;line-height:1;color:var(--orange)}
+.fric .card svg{width:64px;height:64px}
+.chips2{display:flex;gap:18px;align-items:center;font-size:28px;color:var(--muted)}
+.chips2 span{padding:6px 18px;border:2px solid var(--border);border-radius:30px;color:var(--text)}
+/* 4 data -> decision */
+.dec{display:grid;grid-template-columns:330px 70px 1fr;align-items:center;gap:10px 18px}
+.dec .pct{font-family:var(--pixel);font-size:116px;line-height:.9;color:var(--cyan)}
+.dec .pct small{display:block;font-family:var(--body);font-size:28px;color:var(--muted);line-height:1.2}
+.dec .arr{font-family:var(--pixel);font-size:80px;color:var(--yellow);text-align:center}
+.dec .what{font-family:var(--pixel);font-size:56px;color:var(--text);line-height:1}
+.wrong{border-color:var(--orange);font-size:30px;line-height:1.35}
+.wrong b{color:var(--orange)}
+/* 6 the game */
+.loop{display:flex;flex-wrap:wrap;gap:12px 10px;align-items:center;font-family:var(--pixel);font-size:40px}
+.loop span{padding:2px 14px 4px;border:2px solid var(--cyan);border-radius:6px;color:var(--cyan)}
+.loop i{font-style:normal;color:var(--yellow)}
+.mode-grid.l{font-size:30px}.mode-grid.l .h{font-size:28px}
+.tap{font-family:var(--pixel);font-size:52px;color:var(--yellow);line-height:1}
+/* 7 demo */
+.watch{display:flex;flex-direction:column;gap:34px}
+.watch div{display:flex;gap:30px;align-items:center;font-size:46px;line-height:1.15}
+.watch b{font-family:var(--pixel);font-weight:400;font-size:120px;color:var(--orange);width:100px;text-align:center;line-height:.8;flex:none}
+.live{display:inline-block;font-family:var(--pixel);font-size:40px;color:#fff;background:var(--red);padding:2px 16px 4px;border-radius:4px;animation:blink 1.6s steps(1) infinite}
+/* 8, 9 how */
+.why3{display:flex;flex-direction:column;gap:22px}
+.why3 .card{font-size:30px;line-height:1.3}
+.why3 .card b{display:block;font-family:var(--pixel);font-weight:400;font-size:50px;color:var(--yellow);line-height:1;margin-bottom:6px}
+.arch{display:grid;grid-template-columns:1fr 160px 1fr;align-items:center}
+.arch .box{background:var(--panel);border:2px solid var(--cyan);border-radius:10px;padding:22px 26px;font-size:28px;line-height:1.3}
+.arch .box b{display:block;font-family:var(--pixel);font-weight:400;font-size:46px;color:var(--cyan);line-height:1;margin-bottom:6px}
+.arch .box.plan{border-style:dashed;border-color:var(--yellow)}
+.arch .box.plan b{color:var(--yellow)}
+.arch .wires{display:flex;flex-direction:column;justify-content:space-around;align-self:stretch}
+.arch .wire{height:6px;background:var(--cyan)}
+.arch .wire.dash{background:repeating-linear-gradient(90deg,var(--yellow) 0 14px,transparent 14px 24px)}
+.arch .stack2{display:flex;flex-direction:column;gap:30px}
+.tech3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.tech3 .card{font-size:28px;line-height:1.3;padding:20px 24px}
+.tech3 .card b{display:block;font-family:var(--pixel);font-weight:400;font-size:42px;color:var(--yellow);line-height:1;margin-bottom:6px}
+/* 10 bots */
+.lv3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.lv3 .card{text-align:center;font-size:28px;line-height:1.3}
+.lv3 .card b{display:block;font-family:var(--pixel);font-weight:400;font-size:76px;line-height:1}
+/* 11 failures */
+.fail3{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;align-items:start}
+.fail3 h2{font-size:44px;margin:16px 0 10px}
+.fail3 p{margin-top:8px}
+.air{aspect-ratio:1560/720;display:flex;align-items:center;justify-content:center;background:var(--panel);border-radius:8px;box-shadow:0 0 0 2px var(--border)}
+.air svg{width:150px;height:150px}
+/* 12 screens */
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px}
+.chk div{display:flex;gap:14px;align-items:center;font-size:30px;line-height:1.2}
+.chk i{font-style:normal;font-family:var(--pixel);font-size:52px;line-height:.8;width:34px;flex:none}
+/* 13 proof */
+.big4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.big4 .card{text-align:center;padding:22px 16px}
+.big4 .mid{font-size:120px}
+.chain.s .node{padding:18px 8px}
+.chain.s .node b{font-size:32px}
+.chain.s .node span{font-size:40px}
+.chain.s .link-ln{width:26px}
+.key{font-size:28px;color:var(--muted);line-height:1.35}
+.key b{color:var(--text);font-weight:600}
+/* 14 status */
+.prove{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.prove .card{border-color:var(--yellow);font-size:29px;line-height:1.3}
+.prove .card b{display:block;font-family:var(--pixel);font-weight:400;font-size:40px;color:var(--yellow);line-height:1;margin-bottom:6px}
+/* 15 back to Minh */
+.ans{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.ans .card{font-size:30px;line-height:1.3}
+.ans .card s{display:block;color:var(--orange);font-size:30px;margin-bottom:12px;text-decoration-thickness:3px}
+.ans .card b{display:block;font-family:var(--pixel);font-weight:400;font-size:52px;color:var(--green);line-height:1}
+.quote{font-family:var(--pixel);font-size:60px;color:var(--yellow);line-height:1.05;text-align:center}
+.quote small{display:block;font-family:var(--body);font-size:28px;color:var(--muted);margin-top:10px}
+/* B0 demo fallback */
+.vbox{position:relative;background:#000;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px var(--border)}
+.vbox video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.vbox .todo-v{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:40px;font-size:30px;color:var(--yellow);background:var(--panel)}
+.vbox.missing .todo-v{display:flex}
 
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{transition-duration:.01s!important;animation:none!important}

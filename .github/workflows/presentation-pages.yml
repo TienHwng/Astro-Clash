@@ -3,7 +3,7 @@
 #   https://<owner>.github.io/<repo>/a01/presentation/
 # The site keeps the repository layout of deliverables/a01 (presentation/ next to figures/), so the deck's
 # relative image paths (../figures/...) work the same online and on disk. Only the files the deck needs are
-# published: the presentation folder (minus generated PDFs) and the figure images (minus diagram sources).
+# published: the presentation folder (minus generated PDFs) and the figure images (minus diagram sources), and only the game screenshots the deck uses.
 # One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions, and
 # Settings > Environments > github-pages > Deployment branches: allow dev (main is allowed by default).
 name: Presentation (GitHub Pages)
@@ -43,9 +43,13 @@ jobs:
             --include '*/' --include '*.png' --include '*.jpg' --include '*.jpeg' --include '*.svg' --exclude '*' \
             deliverables/a01/figures/ _site/a01/figures/
           cp deliverables/site/index.html _site/index.html
-          # Fail early if an image the deck uses is missing from the site.
+          # screens/ holds about 20 MB of game screenshots: copy only the ones the deck uses.
+          # Then fail early if an image the deck uses is missing from the site.
           grep -o 'src="\.\./figures/[^"]*"' _site/a01/presentation/index.html | sed 's/src="\.\.\///;s/"$//' | sort -u |
-            while read -r f; do test -f "_site/a01/$f" || { echo "::error::missing $f"; exit 1; }; done
+            while read -r f; do
+              case "$f" in figures/screens/*) mkdir -p "_site/a01/$(dirname "$f")"; cp "deliverables/a01/$f" "_site/a01/$f" 2>/dev/null || true ;; esac
+              test -f "_site/a01/$f" || { echo "::error::missing $f"; exit 1; }
+            done
           du -sh _site
 
       - uses: actions/configure-pages@v6

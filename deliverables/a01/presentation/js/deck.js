@@ -4,24 +4,38 @@
 */
 (function(){
 'use strict';
-var SECS=['Intro','1.1','1.2','1.3','1.4','1.5','1.6','1.7','End'];
+/* stages of the story, shown as the progress bar; data-sec on each main slide is an index into SECS */
+var SECS=['Hook','Problem','Answer','Demo','How','Proof','Status'];
 var stage=document.getElementById('stage');
 var slides=[].slice.call(document.querySelectorAll('#stage > .slide'));
 var params=new URLSearchParams(location.search);
 var PRINT=params.has('print'), STILL=params.has('still');
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var mainCount=slides.filter(function(s){return !s.hasAttribute('data-backup')}).length;
+var endIdx=Math.max(0,slides.findIndex(function(s){return s.hasAttribute('data-end')}));
+var planTotal=slides.reduce(function(a,s){return a+(+s.dataset.time||0)},0);
 var cur=0, step=0, timers=[], pw=null, t0=null, slideT0=Date.now();
 
-/* per-slide chrome: speaker tag, progress over criteria 1.1–1.7, page number */
+/* per-slide chrome: speaker tag, progress over the story stages, page number (x / main slides).
+   Backup slides (data-backup="B3") show their backup ID instead and no progress bar. */
 slides.forEach(function(s,i){
-  var sec=+s.dataset.sec, who=s.dataset.who;
+  var sec=+s.dataset.sec, who=s.dataset.who, bk=s.dataset.backup;
   var c=document.createElement('div'); c.className='chrome';
-  var label=(sec>=1&&sec<=7?SECS[sec]+' · ':'')+who;
+  var label=bk?'Backup '+bk+' · '+who:(i>0&&!s.hasAttribute('data-end')?SECS[sec]+' · ':'')+who;
   var p='<div class="prog">';
-  for(var k=1;k<=7;k++) p+='<span class="'+(k<sec?'done':k===sec?'now':'')+'"><i>'+SECS[k]+'</i></span>';
+  for(var k=0;k<SECS.length;k++) p+='<span class="'+(k<sec?'done':k===sec?'now':'')+'"><i>'+SECS[k]+'</i></span>';
   p+='</div>';
-  c.innerHTML='<div class="tag who-'+who+'">'+label+'</div>'+(i>0&&i<slides.length-1?p:'')+'<div class="pgno">'+(i+1)+' / '+slides.length+'</div>';
+  var showProg=!bk&&i>0&&!s.hasAttribute('data-end');
+  c.innerHTML='<div class="tag who-'+who+'">'+label+'</div>'+(showProg?p:'')+'<div class="pgno">'+(bk?bk:(i+1)+' / '+mainCount)+'</div>';
   s.appendChild(c);
+});
+
+/* videos (demo fallback): pause on slide change, mark a missing file so the slide says what to record */
+var vids=[].slice.call(document.querySelectorAll('#stage video'));
+vids.forEach(function(v){
+  function chk(){if(v.error||v.networkState===3)v.parentNode.classList.add('missing')}
+  v.addEventListener('error',chk,true); v.addEventListener('loadeddata',function(){v.parentNode.classList.remove('missing')});
+  setTimeout(chk,1500);
 });
 
 function frags(s){return [].slice.call(s.querySelectorAll('.f'))}
@@ -68,6 +82,7 @@ function typeTitle(s,instant){
 function show(n,final){
   n=Math.max(0,Math.min(slides.length-1,n));
   clearTimers();
+  vids.forEach(function(v){v.pause()});
   slides.forEach(function(s,i){
     s.classList.toggle('past',i<n);
     if(i!==n){s.classList.remove('cur','run');}
@@ -180,7 +195,7 @@ function toggleOverview(){
     var w=Math.floor((innerWidth-80-24*3)/4);
     slides.forEach(function(_,i){
       var b=thumb(cloneFinal(i),w); if(i===cur)b.classList.add('now');
-      var lab=document.createElement('b'); lab.textContent=(i+1)+' · '+slides[i].dataset.who; b.appendChild(lab);
+      var lab=document.createElement('b'); lab.textContent=(slides[i].dataset.backup||(i+1))+' · '+slides[i].dataset.who; b.appendChild(lab);
       b.onclick=function(){ov.classList.remove('on');show(i,false)};
       ov.appendChild(b);
     });
@@ -225,7 +240,7 @@ function tickClock(){
   var c=pw.document.getElementById('clock'); if(!c)return;
   var el=t0?(Date.now()-t0)/1000:0, se=(Date.now()-slideT0)/1000, plan=+slides[cur].dataset.time;
   var pace=el-plannedBefore(cur)-Math.min(se,plan);
-  c.innerHTML='<span>'+mmss(el)+'<small>elapsed (plan 13:05)</small></span><span class="'+(se>plan?'behind':'')+'">'+mmss(se)+' / '+mmss(plan)+'<small>this slide</small></span><span class="'+(pace>5?'behind':'ahead')+'">'+(pace>=0?'+':'−')+mmss(Math.abs(pace))+'<small>'+(pace>5?'behind plan':'on or ahead of plan')+'</small></span><span>'+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'<small>clock</small></span>';
+  c.innerHTML='<span>'+mmss(el)+'<small>elapsed (plan '+mmss(planTotal)+')</small></span><span class="'+(se>plan?'behind':'')+'">'+mmss(se)+' / '+mmss(plan)+'<small>this slide</small></span><span class="'+(pace>5?'behind':'ahead')+'">'+(pace>=0?'+':'−')+mmss(Math.abs(pace))+'<small>'+(pace>5?'behind plan':'on or ahead of plan')+'</small></span><span>'+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'<small>clock</small></span>';
 }
 setInterval(tickClock,500);
 
@@ -240,7 +255,7 @@ function onKey(e){
     case 'ArrowRight':case 'PageDown':case ' ':case 'ArrowDown':case 'Enter': next();break;
     case 'ArrowLeft':case 'PageUp':case 'ArrowUp':case 'Backspace': prev();break;
     case 'Home': show(0,false);break;
-    case 'End': show(slides.length-1,true);break;
+    case 'End': show(endIdx,true);break;  /* the thank-you slide; backups follow it */
     case 'f':case 'F': if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();break;
     case 'o':case 'O': toggleOverview();break;
     case 'Escape': ov.classList.remove('on');break;
@@ -253,7 +268,7 @@ function onKey(e){
   e.preventDefault();
 }
 document.addEventListener('keydown',onKey);
-stage.addEventListener('click',function(e){if(e.target.closest('a'))return;next()});
+stage.addEventListener('click',function(e){if(e.target.closest('a,video'))return;next()});
 var tx=null;
 addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
 addEventListener('touchend',function(e){if(tx==null)return;var dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)(dx<0?next:prev)();tx=null});

@@ -13,6 +13,8 @@
   Keys: Right/PageDown/Space next, Left/PageUp back, Home/End, F fullscreen, O overview, B black screen,
   S presenter view, N inline notes, T reset timer. URL #/n opens slide n. ?print shows every slide in its
   final state for printing to PDF. Every number on a slide carries data-value and a source comment.
+  Story order (2026-11-12): 16 main slides (data-sec = stage in deck.js SECS: Hook, Problem, Answer, Demo, How,
+  Proof, Status), then backup slides B0–B13 (data-backup, not timed) for questions. End jumps to the thank-you slide.
 -->
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/deck.css">
@@ -20,8 +22,7 @@
 <body>
 <div id="viewport"><div id="stage">
 <canvas id="stars" width="1920" height="1080"></canvas>
-
-<!-- ============ 1 · Title · Hưng ============ -->
+<!-- ============ 1 · Title · Hưng · Hook ============ -->
 <section class="slide" data-who="Hưng" data-sec="0" data-time="15">
   <div class="title-wrap">
     <div class="kicker in">CO3043 Mobile Application Development · Semester 261 · Class CC01 · Group 12</div>
@@ -32,60 +33,55 @@
       <div>Nguyễn Tiến Hưng<span>2352441</span></div>
       <div>Phạm Ngọc Huy<span>2352404</span></div>
       <div>Phạm Lê Minh Khôi<span>2352622</span></div>
-      <div class="c-muted">Lecturer: Phan Trần Minh Khuê<span>Ho Chi Minh City University of Technology</span></div>
+      <div class="c-muted">Lecturer: Phan Trần Minh Khuê<span>HCMC University of Technology</span></div>
     </div>
   </div>
   <div class="recoil" aria-hidden="true"><svg class="ship" viewBox="0 0 12 10" shape-rendering="crispEdges"><use href="#ship"/></svg><div class="bullet"></div></div>
   <aside class="notes">
-    <p class="en">Good morning. We are group twelve: Nguyễn Tiến Hưng, Phạm Ngọc Huy and Phạm Lê Minh Khôi. This is Astro Clash, our specification for assignment A01. In about thirteen minutes we walk through all seven rubric criteria, in the same order as the report.</p>
-    <p class="vi">Chào cô và các bạn. Nhóm 12 gồm Nguyễn Tiến Hưng, Phạm Ngọc Huy và Phạm Lê Minh Khôi. Đây là Astro Clash, tài liệu đặc tả cho A01. Trong khoảng 13 phút, nhóm đi qua đủ 7 tiêu chí của rubric, theo đúng thứ tự của báo cáo.</p>
+    <p class="en">Good morning. We are group twelve: Nguyễn Tiến Hưng, Phạm Ngọc Huy and Phạm Lê Minh Khôi, and this is Astro Clash. Before we say anything about it, think of the last time you tried to start a game with your friends during a break.</p>
+    <p class="vi">Chào cô và các bạn. Nhóm 12 gồm Nguyễn Tiến Hưng, Phạm Ngọc Huy và Phạm Lê Minh Khôi, và đây là Astro Clash. Trước khi nói về game, mọi người thử nhớ lại lần gần nhất rủ bạn bè chơi game trong giờ giải lao.</p>
   </aside>
 </section>
 
-<!-- ============ 2 · The game · Hưng ============ -->
-<section class="slide" data-who="Hưng" data-sec="0" data-time="45">
-  <h1>One rule changes everything: <em>every shot pushes you back</em></h1>
-  <div class="body row" style="top:230px">
-    <div class="col" style="width:1080px">
-      <div class="paper in kb" style="padding:0;background:#000"><img src="../figures/slide-gameplay.png" alt="Four gameplay screenshots"></div>
-      <div class="lbl in" style="--d:1">Recoil is the only way to move, plus a dash. No movement buttons.</div>
-    </div>
-    <div class="col" style="flex:1;gap:30px">
-      <div class="row" style="gap:46px">
-        <!-- ch2 FR-07 (2–8 players), FR-23 (players + bots ≤ 8) -->
-        <div class="in" style="--d:1"><div class="mid">2–<span class="num" data-value="8">8</span></div><div class="lbl">ships per match</div></div>
-        <!-- ch2 FR-10: Quick Match 30/60/90/120 s -->
-        <div class="in" style="--d:2"><div class="mid">30–<span class="num" data-value="120">120</span><span style="font-size:56px"> s</span></div><div class="lbl">Quick Match length</div></div>
-        <!-- ch2 FR-22: Easy, Normal, Hard -->
-        <div class="in" style="--d:3"><div class="mid"><span class="num" data-value="3">3</span></div><div class="lbl">bot levels</div></div>
+<!-- ============ 2 · Minh's break · Hưng · Hook ============ -->
+<section class="slide" data-who="Hưng" data-sec="0" data-time="50">
+  <div class="kicker">Ever tried to start a game with friends in a break?</div>
+  <h1>Minh has one break and three friends. <em>Then the game gets in the way.</em></h1>
+  <div class="body col" style="top:300px;gap:34px">
+    <div class="row" style="gap:34px;align-items:stretch">
+      <!-- ch1 Table 1.16, persona PA "Minh, the break-time player": demographics, tagline, design test -->
+      <div class="pcard in" style="width:560px"><b>Minh</b>20, engineering student, Android phone. "One match before the next class."</div>
+      <!-- ch1 Table 1.16, pain points of PA; each is a Q11 option (results.md:120–122) -->
+      <div class="fric" style="flex:1">
+        <div class="card in" style="--d:1"><b>"Make an account first"</b>One friend always has to sign up before anyone can play.</div>
+        <div class="card in" style="--d:2"><b>"Still downloading"</b>A big game takes the whole break to load and update.</div>
+        <div class="card in" style="--d:3"><b>"Still searching"</b>Matchmaking takes longer than the match.</div>
       </div>
-      <div class="mode-grid">
-        <div class="h"></div><div class="h">Offline vs Bot</div><div class="h">LAN</div><div class="h">Online</div>
-        <div class="r">Quick Match</div><div><span class="ok pop" style="--d:4">✓</span></div><div><span class="ok pop" style="--d:5">✓</span></div><div><span class="ok pop" style="--d:6">✓</span></div>
-        <div class="r">Classic</div><div><span class="ok pop" style="--d:7">✓</span></div><div><span class="ok pop" style="--d:8">✓</span></div><div><span class="ok pop" style="--d:9">✓</span></div>
-      </div>
-      <div class="lbl in" style="--d:6">2 rule sets × 3 connection methods, for Android</div>
     </div>
+    <!-- ch1 Tables 1.17 and 1.18 -->
+    <div class="chips2 f">Also in our story: <span>Lan, plays on the bus with a weak signal</span><span>Khang, the friend who hosts the room</span></div>
   </div>
+  <div class="fn">Personas built from our survey answers; interviews will check the rest (chapter 1, Tables 1.16–1.18).</div>
   <aside class="notes">
-    <p class="en">Astro Clash is a 2D pixel-art PvP space shooter for Android, and one rule makes it different: every shot pushes your ship backwards, so shooting is also how you move. A match holds two to eight ships, and a Quick Match lasts thirty to a hundred and twenty seconds. Bots at three levels fill any empty seat. There are two rule sets, Quick Match and Classic, and each works over three connections: offline against bots, on the same Wi-Fi, and online with a room code.<br><b>Handover:</b> "Huy will now show what the survey told us."</p>
-    <p class="vi">Astro Clash là game bắn tàu vũ trụ PvP 2D pixel art cho Android, khác biệt ở một luật: mỗi phát bắn đẩy tàu lùi lại, nên bắn cũng là cách di chuyển. Một trận có 2 đến 8 tàu, Quick Match dài 30 đến 120 giây. Bot với 3 mức độ lấp mọi chỗ trống. Có 2 bộ luật là Quick Match và Classic, mỗi bộ chạy được trên 3 cách kết nối: offline đấu bot, cùng Wi-Fi, và online bằng mã phòng.<br><b>Chuyển:</b> "Huy sẽ trình bày khảo sát cho thấy điều gì."</p>
+    <p class="en">Meet Minh. He is a persona we built from our survey: a twenty-year-old engineering student with an Android phone, one break, and three friends at the same table. They all want to play. Then the game gets in the way. One friend has to make an account first. Another is still downloading an update. And finding a match takes longer than the match itself. <i>[click]</i> Minh is not alone in our story: Lan plays on the bus with a weak signal, and Khang is the friend who always hosts. But personas are only our guess. Huy asked real players whether Minh's problem is real.</p>
+    <p class="vi">Đây là Minh, một persona nhóm dựng từ khảo sát: sinh viên kỹ thuật 20 tuổi, dùng điện thoại Android, có một giờ giải lao và ba người bạn ngồi cùng bàn. Cả nhóm đều muốn chơi, rồi chính game lại cản đường. Một bạn phải tạo tài khoản trước. Một bạn còn đang tải bản cập nhật. Còn tìm trận thì lâu hơn cả một trận đấu. <i>[bấm]</i> Câu chuyện còn có Lan, chơi trên xe buýt với sóng yếu, và Khang, người luôn là chủ phòng. Nhưng persona chỉ là phỏng đoán của nhóm. Huy đã hỏi người chơi thật xem vấn đề của Minh có thật không.</p>
   </aside>
 </section>
 
-<!-- ============ 3 · Survey · Huy ============ -->
-<section class="slide" data-who="Huy" data-sec="1" data-time="50">
+<!-- ============ 3 · Survey · Huy · Problem ============ -->
+<section class="slide" data-who="Huy" data-sec="1" data-time="60">
+  <div class="kicker">Is it just Minh?</div>
   <h1>Friction, not interest, <em>stops group play</em></h1>
-  <div class="body row" style="gap:80px">
+  <div class="body row" style="gap:80px;top:240px">
     <div class="col" style="width:520px;gap:40px">
       <!-- results.md:11 n = 35; :12 dates -->
-      <div class="in"><div class="big"><span class="num" data-value="35">35</span></div><div class="lbl">survey responses<br>Google Forms, 4–5 Nov 2026</div></div>
-      <!-- results.md:128 and ch1:65 (H-3): 29 of 35 = 82.9% -->
+      <div class="in"><div class="big"><span class="num" data-value="35">35</span></div><div class="lbl">players answered our survey [1]</div></div>
+      <!-- results.md:128 and ch1 Table 1.3 (H-3): 29 of 35 = 82.9% -->
       <div class="f card" style="border-color:var(--orange)"><div class="mid c-orange"><span class="num" data-value="82.9" data-dec="1">82.9</span>%</div><div class="lbl">ticked at least one of <b>account, slow matchmaking, lag, heavy download</b> (29 of 35)</div></div>
     </div>
     <div class="col" style="flex:1">
-      <h2 class="in">What annoys you when you invite friends? <span class="c-muted" style="font-size:30px">(Q11, several allowed)</span></h2>
-      <!-- results.md:118–122 -->
+      <h2 class="in">What annoys you when you invite friends?</h2>
+      <!-- results.md:118–122 (Q11) -->
       <div class="bars" style="margin-top:20px">
         <div class="bar top in" style="--d:1"><span>Lag, weak network</span><div class="track"><div class="fill g" style="--v:65.7;--d:1"></div></div><span class="val"><span class="num" data-value="65.7" data-dec="1" data-delay="330">65.7</span>%</span></div>
         <div class="bar in" style="--d:2"><span>Must pay to be strong</span><div class="track"><div class="fill g" style="--v:45.7;--d:2"></div></div><span class="val"><span class="num" data-value="45.7" data-dec="1" data-delay="460">45.7</span>%</span></div>
@@ -93,17 +89,371 @@
         <div class="bar in" style="--d:4"><span>Slow matchmaking</span><div class="track"><div class="fill g" style="--v:37.1;--d:4"></div></div><span class="val"><span class="num" data-value="37.1" data-dec="1" data-delay="720">37.1</span>%</span></div>
         <div class="bar in" style="--d:5"><span>Heavy game, long download</span><div class="track"><div class="fill g" style="--v:37.1;--d:5"></div></div><span class="val"><span class="num" data-value="37.1" data-dec="1" data-delay="850">37.1</span>%</span></div>
       </div>
-      <div class="lbl in" style="--d:6;margin-top:10px">Percent of all 35 respondents. Full results: Appendix E.</div>
     </div>
   </div>
+  <div class="fn">[1] Team survey on Google Forms, 4–5 Nov 2026, n = 35; several answers allowed; % of all 35 (report, Appendix E).</div>
   <aside class="notes">
-    <p class="en">Before writing any requirement, we asked players. Thirty-five people answered our Google Form on the fourth and fifth of November. The clearest result: friction, not interest, stops group play. Lag and weak networks annoy two players in three, sixty-five point seven percent. Pay-to-win comes next at forty-five point seven, and accounts, slow matchmaking and heavy downloads each reach thirty-seven point one. <i>[click]</i> Overall, eighty-two point nine percent ticked at least one of account, slow matchmaking, lag or heavy download. That is twenty-nine of thirty-five, and it confirms hypothesis H-3, so the problem statement is written around these reasons.</p>
-    <p class="vi">Trước khi viết yêu cầu, nhóm hỏi người chơi. 35 người trả lời Google Form trong hai ngày 4 và 5 tháng 11. Kết quả rõ nhất: cái cản trở chơi nhóm là sự phiền phức, không phải thiếu hứng thú. Lag và mạng yếu làm 2/3 người chơi khó chịu (65,7%). Tiếp theo là pay-to-win 45,7%, còn tài khoản, ghép trận chậm và game nặng mỗi mục 37,1%. <i>[bấm]</i> Tổng cộng 82,9% chọn ít nhất một trong 4 lý do tài khoản, ghép trận chậm, lag, tải nặng, tức 29/35. Kết quả này xác nhận giả thuyết H-3, nên problem statement được viết quanh các lý do đó.</p>
+    <p class="en">Thanks, Hưng. To check whether Minh is real, we ran a survey on the fourth and fifth of November, and thirty-five players answered. One question asked: what annoys you when you invite friends? Lag and weak networks lead, at sixty-five point seven percent. Paying to be strong comes next. And Minh's three problems, an account, slow matchmaking and a heavy download, each reach thirty-seven point one percent. <i>[click]</i> Put together, twenty-nine of thirty-five players, eighty-two point nine percent, ticked at least one of these four. So people do want to play together; the friction stops them. That tells us what to remove, but not what to build. So we asked what would make them say yes.</p>
+    <p class="vi">Cảm ơn Hưng. Để kiểm tra Minh có thật không, nhóm làm khảo sát trong hai ngày 4 và 5 tháng 11, có 35 người chơi trả lời. Một câu hỏi là: điều gì làm bạn khó chịu khi rủ bạn bè chơi? Lag và mạng yếu đứng đầu với 65,7%. Tiếp theo là phải nạp tiền mới mạnh. Còn ba vấn đề của Minh là tài khoản, ghép trận chậm và game nặng, mỗi mục 37,1%. <i>[bấm]</i> Gộp lại, 29 trên 35 người, tức 82,9%, chọn ít nhất một trong bốn lý do này. Vậy người chơi vẫn muốn chơi chung; chính sự phiền phức cản họ. Điều đó cho biết phải bỏ cái gì, nhưng chưa cho biết phải làm cái gì. Nên nhóm hỏi tiếp: điều gì sẽ khiến họ đồng ý chơi.</p>
   </aside>
 </section>
 
-<!-- ============ 4 · Hypotheses · Huy ============ -->
+<!-- ============ 4 · Data to decision · Huy · Problem ============ -->
+<section class="slide" data-who="Huy" data-sec="1" data-time="65">
+  <div class="kicker">So what would make friends say yes?</div>
+  <h1>Players asked for <em>a code, not an account</em></h1>
+  <div class="body col" style="top:250px;gap:30px">
+    <div class="dec">
+      <!-- results.md:138, Q12 room code: 31 of 35 rate 4–5 -->
+      <div class="pct in"><span class="num" data-value="88.6" data-dec="1">88.6</span>%<small>want to join with a room code [1]</small></div><div class="arr in">→</div><div class="what in">Friends join with a room code</div>
+      <!-- results.md:135, Q12 no login: 26 of 35; ch1 Table 1.3 H-3 → FR-03 anonymous sign-in -->
+      <div class="pct in" style="--d:2"><span class="num" data-value="74.3" data-dec="1" data-delay="400">74.3</span>%<small>want to play without logging in [1]</small></div><div class="arr in" style="--d:2">→</div><div class="what in" style="--d:2">No sign-up: a pilot name is enough</div>
+      <!-- results.md:139, Q12 bots: 21 of 35; ch1 Table 1.3 H-5 → FR-21–FR-23 -->
+      <div class="pct in" style="--d:4"><span class="num" data-value="60.0" data-dec="1" data-delay="650">60.0</span>%<small>welcome bots when friends are missing [1]</small></div><div class="arr in" style="--d:4">→</div><div class="what in" style="--d:4">Bots fill the empty seats</div>
+    </div>
+    <!-- ch1 Table 1.3: H-1 and H-4 refuted, and what changed -->
+    <div class="card wrong f"><b>We guessed wrong twice, and changed the design.</b> Sessions are longer than we thought, so a match stays short but you can play several; and playing with no network is not what players ask for, so it left our pitch.</div>
+  </div>
+  <div class="fn">[1] Same survey: share of all 35 players who rated the feature 4 or 5 out of 5.</div>
+  <aside class="notes">
+    <p class="en">We asked them that too, rating each feature from one to five. A room code was the top request: eighty-eight point six percent rated it four or five, so friends join with a code. Seventy-four point three percent want to play without logging in, so there is no sign-up: a pilot name is enough. And sixty percent welcome bots when friends are missing, so bots fill the empty seats. <i>[click]</i> Before reading any answer, we had written down eight guesses with a pass mark each. Two failed. Sessions are longer than we thought, so a match still lasts at most two minutes, but the game is built for playing several in a row. And playing with no network is not what players ask for, so it left our pitch. A code, no account, bots: big games have some of this already. So why would anyone need another game?</p>
+    <p class="vi">Nhóm hỏi luôn câu đó, cho người chơi chấm từng tính năng từ 1 đến 5. Mã phòng được mong muốn nhất: 88,6% chấm 4 hoặc 5, nên bạn bè vào phòng bằng mã. 74,3% muốn chơi không cần đăng nhập, nên không có bước đăng ký: chỉ cần một tên phi công. 60% thích có bot khi thiếu người, nên bot lấp chỗ trống. <i>[bấm]</i> Trước khi đọc câu trả lời nào, nhóm đã viết sẵn 8 giả thuyết, mỗi cái có ngưỡng đạt. Hai cái sai. Phiên chơi dài hơn nhóm nghĩ, nên một trận vẫn tối đa 2 phút, nhưng game được làm để chơi nhiều trận liền. Và chơi không cần mạng không phải điều người chơi đòi, nên nó bị bỏ khỏi lời giới thiệu sản phẩm. Mã phòng, không tài khoản, có bot: game lớn cũng đã có một phần. Vậy tại sao cần thêm một game nữa?</p>
+  </aside>
+</section>
+
+<!-- ============ 5 · Competitors · Huy · Problem ============ -->
 <section class="slide" data-who="Huy" data-sec="1" data-time="55">
+  <div class="kicker">Don't existing games already do this?</div>
+  <h1>Each rival solves one part. <em>None solves all four.</em></h1>
+  <div class="body col" style="gap:26px;top:225px">
+    <!-- ch1 Table 1.20 -->
+    <div class="cmp">
+      <div></div>
+      <div class="hd in"><div class="crop" style="--w:1190;--h:540;--x:1205;--y:565;--iw:2400"><img src="../figures/slide-gameplay.png" alt=""></div>Astro Clash</div>
+      <div class="hd in" style="--d:1"><div class="crop" style="--w:1252;--h:568;--x:0;--y:70;--iw:1252"><img src="../figures/competitors/competitor-astro-party-hud.png" alt=""></div>Astro Party</div>
+      <div class="hd in" style="--d:2"><div class="crop" style="--w:1136;--h:515;--x:0;--y:64;--iw:1136"><img src="../figures/competitors/competitor-mini-militia-hud.png" alt=""></div>Mini Militia</div>
+      <div class="hd in" style="--d:3"><div class="crop" style="--w:16;--h:7.26;--x:0;--y:0;--iw:16"><img src="../figures/competitors/competitor-brawl-stars-hud.jpeg" alt=""></div>Brawl Stars</div>
+      <div class="rl in" style="--d:3">Each friend on their own phone</div>
+      <div class="cell us"><span class="pop y" style="--d:4">✓</span></div><div class="cell"><span class="pop n" style="--d:4">✗</span></div><div class="cell"><span class="pop y" style="--d:4">✓</span></div><div class="cell"><span class="pop y" style="--d:4">✓</span></div>
+      <div class="rl in" style="--d:5">Same Wi-Fi, no Internet</div>
+      <div class="cell us"><span class="pop y" style="--d:6">✓</span></div><div class="cell"><span class="pop p" style="--d:6">½</span></div><div class="cell"><span class="pop p" style="--d:6">½</span></div><div class="cell"><span class="pop n" style="--d:6">✗</span></div>
+      <div class="rl in" style="--d:7">Online with friends elsewhere</div>
+      <div class="cell us"><span class="pop y" style="--d:8">✓</span></div><div class="cell"><span class="pop n" style="--d:8">✗</span></div><div class="cell"><span class="pop y" style="--d:8">✓</span></div><div class="cell"><span class="pop y" style="--d:8">✓</span></div>
+      <div class="rl in" style="--d:9">Full match offline vs bots</div>
+      <div class="cell us"><span class="pop y" style="--d:10">✓</span></div><div class="cell"><span class="pop n" style="--d:10">✗</span></div><div class="cell"><span class="pop p" style="--d:10">½</span></div><div class="cell"><span class="pop n" style="--d:10">✗</span></div>
+    </div>
+    <div class="row f" style="gap:30px;align-items:center">
+      <!-- ch1 Table 1.1, Gamota 2025 -->
+      <div class="mid" style="font-size:110px"><span class="num" data-value="54">54</span>M</div>
+      <div class="t34">people in Vietnam already play mobile games [1].<br><span class="c-muted">They have games installed. We must win on what those games miss.</span></div>
+    </div>
+  </div>
+  <div class="fn">[1] Gamota, Vietnam Mobile Gaming Year-in-review 2025 · ✓ yes ½ partly ✗ no (store listings, 4 Nov 2026)</div>
+  <aside class="notes">
+    <p class="en">We compared the three games our players already know, and each one solves a different part. Astro Party is great fun, but every player shares one device. Mini Militia moved local play into a separate app. Brawl Stars plays only online, on its own servers. None of them says yes to all four rows: your own phone, the same Wi-Fi without Internet, online with friends elsewhere, and a full match against bots with no network. <i>[click]</i> And the market is not small: about fifty-four million people in Vietnam play mobile games. They already have games installed, so a new game has to win on exactly what the others miss. Khôi will show what Astro Clash does there.</p>
+    <p class="vi">Nhóm so sánh với 3 game mà người chơi đã biết, và mỗi game giải quyết một phần khác nhau. Astro Party rất vui nhưng mọi người chơi chung một máy. Mini Militia tách chơi cùng Wi-Fi sang một app riêng. Brawl Stars chỉ chơi online trên server của họ. Không game nào đạt đủ 4 hàng: mỗi người một máy, cùng Wi-Fi không cần Internet, online với bạn ở xa, và trận đầy đủ với bot khi không có mạng. <i>[bấm]</i> Thị trường cũng không nhỏ: khoảng 54 triệu người Việt Nam chơi game mobile. Họ đã cài sẵn game khác, nên game mới phải thắng đúng ở chỗ các game kia bỏ trống. Khôi sẽ cho thấy Astro Clash làm gì ở chỗ đó.</p>
+  </aside>
+</section>
+
+<!-- ============ 6 · The game · Khôi · Answer ============ -->
+<section class="slide" data-who="Khôi" data-sec="2" data-time="55">
+  <div class="kicker">So what is Astro Clash, exactly?</div>
+  <h1>Every shot is <em>also your move</em></h1>
+  <div class="body row" style="top:230px;gap:50px">
+    <div class="col" style="width:1000px;gap:14px">
+      <div class="paper in kb" style="padding:0;background:#000"><img src="../figures/slide-gameplay.png" alt="Four gameplay screenshots"></div>
+      <div class="cap in" style="--d:1">Real build. <b>No move button:</b> recoil from your own shots, plus a dash.</div>
+    </div>
+    <div class="col" style="flex:1;gap:30px">
+      <!-- ch6 section 6.2 main flow; FR-05–FR-11, FR-18, FR-19 -->
+      <div class="loop in" style="--d:2"><span>Host</span><i>→</i><span>Code or Wi-Fi</span><i>→</i><span>Join</span><i>→</i><span>Fight</span><i>→</i><span>Result</span><i>→</i><span>Rematch</span></div>
+      <!-- ch2 FR-04–FR-09, FR-15, FR-16: 2 rule sets × 3 connection methods -->
+      <div class="mode-grid l f">
+        <div class="h"></div><div class="h">vs Bots</div><div class="h">LAN</div><div class="h">Online</div>
+        <div class="r">Quick Match</div><div><span class="ok">✓</span></div><div><span class="ok">✓</span></div><div><span class="ok">✓</span></div>
+        <div class="r">Classic</div><div><span class="ok">✓</span></div><div><span class="ok">✓</span></div><div><span class="ok">✓</span></div>
+      </div>
+      <!-- ch6:141 "two taps" from the title screen; designed flow, not yet timed (ch1 Table 1.14, T2) -->
+      <div class="f"><div class="tap">Two taps to a match. No account.</div><div class="cap">Designed flow; timing it with players comes next.</div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p class="en">Thanks, Huy. Astro Clash is a pixel-art space shooter for Android with one rule the others do not have: every shot pushes your ship backwards. There is no move button, so shooting is also how you move, and every shot is a decision: attack, or escape. The loop is short: someone hosts, friends join with a code or on the same Wi-Fi, you fight, see the result and tap rematch. <i>[click]</i> Two rule sets, Quick Match and Classic, each work three ways: against bots, on the same Wi-Fi, and online. <i>[click]</i> We designed it so you reach a match in two taps, without an account; timing that with real players is the next step. But a rule like "your shot is your move" is easier to show than to explain.</p>
+    <p class="vi">Cảm ơn Huy. Astro Clash là game bắn tàu vũ trụ pixel art cho Android, có một luật mà các game kia không có: mỗi phát bắn đẩy tàu lùi lại. Không có nút di chuyển, nên bắn cũng là cách di chuyển, và mỗi phát bắn là một lựa chọn: tấn công hay thoát thân. Vòng chơi rất ngắn: một người tạo phòng, bạn bè vào bằng mã hoặc cùng Wi-Fi, đánh, xem kết quả rồi bấm chơi lại. <i>[bấm]</i> Có 2 bộ luật là Quick Match và Classic, mỗi bộ chơi được 3 cách: với bot, cùng Wi-Fi và online. <i>[bấm]</i> Nhóm thiết kế để vào trận chỉ sau 2 lần chạm, không cần tài khoản; đo thời gian thật với người chơi là bước tiếp theo. Nhưng một luật như "bắn là di chuyển" thì xem dễ hiểu hơn nghe.</p>
+  </aside>
+</section>
+
+<!-- ============ 7 · Demo · Khôi (+ Huy on phone B) · Demo ============ -->
+<section class="slide" data-who="Khôi" data-sec="3" data-time="210">
+  <div class="kicker">Does it actually run?</div>
+  <h1>Live: <em>two phones, one room</em></h1>
+  <div class="body row" style="top:240px;gap:70px">
+    <div class="watch" style="flex:1">
+      <div class="in" style="--d:1"><b>1</b><span>A shot pushes the ship <span class="c-orange">back</span></span></div>
+      <div class="in" style="--d:2"><b>2</b><span>How few steps a friend needs to <span class="c-orange">join</span></span></div>
+      <div class="in" style="--d:3"><b>3</b><span>Bots taking the <span class="c-orange">empty seats</span></span></div>
+    </div>
+    <div class="col" style="width:760px;gap:16px">
+      <div class="in" style="--d:4"><span class="live">● LIVE</span></div>
+      <img class="shot in" style="--d:4" src="../figures/screens/scr-19-lan-room-host-two-players.png" alt="LAN room with two players, real build">
+      <div class="cap in" style="--d:5">Build from our <b>dev</b> branch · two Android phones · same Wi-Fi</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p class="en">This is the build from our dev branch, on two Android phones on the same Wi-Fi; I drive phone A on the screen, Huy holds phone B. While we play, watch three things: one, a shot pushes the ship back; two, how few steps Huy needs to join my room; three, bots taking the empty seats. <i>[switch the projector to phone A]</i><br>
+    <b>Demo script, 3:00.</b> 0:00–0:20 A: LAN → Host. "No account, no sign-up. Two taps and I have a room." · 0:20–0:45 B (Huy): LAN → the room appears → Join. "Huy's phone finds my room on the same Wi-Fi." · 0:45–1:00 A: Change → add 2 bots, pick a short Quick Match → Start. "Two friends are missing, so two bots take their seats." · 1:00–2:00 Play: fire right, the ship flies left; dash; pick up an item; point at the kill feed; respawn after 3 seconds. · 2:00–2:30 Result screen → Rematch. "Results, and one tap to play again." · 2:30–3:00 Only with Internet: Online → create a room, show the code. "Friends elsewhere join with this code." Without Internet, skip it. Switch back to the deck and press → for slide 8.<br>
+    <b>If it fails:</b> (1) B cannot see the room within 20 s: continue on phone A alone with bots. (2) The app or the projection fails: press End, then → to backup B0 and play the 60-second video (or show its screenshots). (3) Say one calm sentence: "This is the same build, recorded yesterday."</p>
+    <p class="vi">Đây là bản build trên nhánh dev, chạy trên 2 điện thoại Android cùng một Wi-Fi; Khôi điều khiển máy A đang chiếu, Huy cầm máy B. Trong lúc chơi, mọi người để ý 3 điều: một, bắn là tàu lùi lại; hai, Huy cần bao nhiêu bước để vào phòng; ba, bot lấp chỗ trống. <i>[chuyển máy chiếu sang máy A]</i><br>
+    <b>Kịch bản demo, 3:00.</b> 0:00–0:20 Máy A: LAN → Host. "Không tài khoản, không đăng ký. Hai lần chạm là có phòng." · 0:20–0:45 Máy B (Huy): LAN → phòng hiện ra → Join. "Máy của Huy tự tìm thấy phòng trên cùng Wi-Fi." · 0:45–1:00 Máy A: Change → thêm 2 bot, chọn Quick Match ngắn → Start. "Thiếu hai bạn nên hai bot vào thay." · 1:00–2:00 Chơi: bắn sang phải, tàu bay sang trái; dash; nhặt vật phẩm; chỉ vào kill feed; hồi sinh sau 3 giây. · 2:00–2:30 Màn hình kết quả → Rematch. "Kết quả, và một lần chạm để chơi lại." · 2:30–3:00 Chỉ khi có Internet: Online → tạo phòng, cho xem mã. "Bạn ở xa vào bằng mã này." Không có Internet thì bỏ. Chuyển về slide, bấm → sang slide 8.<br>
+    <b>Nếu lỗi:</b> (1) Máy B không thấy phòng sau 20 giây: chơi tiếp một mình trên máy A với bot. (2) App hoặc máy chiếu lỗi: bấm End rồi → sang backup B0, phát video 60 giây (hoặc ảnh chụp). (3) Nói bình tĩnh một câu: "Đây là cùng bản build, quay hôm qua."</p>
+  </aside>
+</section>
+
+<!-- ============ 8 · Host is the server · Khôi · How ============ -->
+<section class="slide" data-who="Khôi" data-sec="4" data-time="60" data-dim>
+  <div class="kicker">So who runs the match?</div>
+  <h1>The host's phone is the server, <em>so a hit is never disputed</em></h1>
+  <div class="body row" style="top:250px;gap:50px">
+    <div class="paper in" style="width:1010px;height:560px"><img src="../figures/fig-4-3-host-authoritative-network-model.png" alt="Host-authoritative network model"></div>
+    <!-- ch4 section 4.2, "Why host-authoritative" (ch4:135) -->
+    <div class="why3" style="flex:1">
+      <div class="card f"><b>Same hit on every phone</b>One phone decides every rule, so no two phones disagree.</div>
+      <div class="card f"><b>No server bill</b>No dedicated server to rent or keep running.</div>
+      <div class="card f"><b>One code path</b>Same Wi-Fi or online: only the address changes.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p class="en">What you just saw had no game server in it: my phone was the server. Every phone sends its input, my phone runs the match and tells everyone what happened. <i>[click]</i> Because one phone decides every rule, all phones agree on every hit; nobody argues about who shot first. <i>[click]</i> Because there is no dedicated server, there is no hosting bill and nothing to keep running after class. <i>[click]</i> And because only the address changes, the same code plays on the same Wi-Fi and online. The price is that a host could cheat and a client sees its own shot one round trip late; among friends, we accept that. But a phone on mobile data cannot accept connections from outside. So how do friends far away reach it?</p>
+    <p class="vi">Trong phần vừa xem không hề có server game: điện thoại của Khôi chính là server. Mỗi máy gửi thao tác, máy host chạy trận đấu rồi báo kết quả cho mọi người. <i>[bấm]</i> Vì chỉ một máy quyết định mọi luật, mọi máy đều thấy cùng một phát trúng; không ai cãi ai bắn trước. <i>[bấm]</i> Vì không có server riêng, nhóm không tốn tiền thuê server và không phải duy trì gì sau giờ học. <i>[bấm]</i> Và vì chỉ đổi địa chỉ, cùng một đoạn code chạy được cả cùng Wi-Fi lẫn online. Cái giá là host có thể gian lận và client thấy phát bắn của mình trễ một vòng mạng; giữa bạn bè với nhau, nhóm chấp nhận điều đó. Nhưng điện thoại dùng 4G thì không nhận được kết nối từ ngoài vào. Vậy bạn ở xa vào phòng bằng cách nào?</p>
+  </aside>
+</section>
+
+<!-- ============ 9 · Behind the phone · Khôi · How ============ -->
+<section class="slide" data-who="Khôi" data-sec="4" data-time="55" data-dim>
+  <div class="kicker">And what runs behind the phone?</div>
+  <h1>Two cloud services carry the rest, <em>and we run no server</em></h1>
+  <div class="body col" style="top:250px;gap:34px">
+    <!-- ch4 Table 4.1 (containers) and Figure 4.2, simplified -->
+    <div class="arch in">
+      <div class="box"><b>Phones</b>The Astro Clash app on every phone. The host also runs the match and the bots.</div>
+      <div class="wires"><div class="wire"></div><div class="wire dash"></div></div>
+      <div class="stack2">
+        <div class="box"><b>Unity Lobby + Relay</b>Rooms and codes; forwards packets, so nobody opens a port. <span class="st-run">RUNS TODAY</span></div>
+        <div class="box plan"><b>Supabase</b>Profiles and match history. <span class="st-tgt">PLANNED</span></div>
+      </div>
+    </div>
+    <!-- ch4 Table 4.5, technology choices -->
+    <div class="tech3 f">
+      <div class="card"><b>Unity 6, not Godot</b>Godot has no first-party lobby or relay for phones behind NAT.</div>
+      <div class="card"><b>NGO, not Photon</b>Photon would split same Wi-Fi and online into two code paths.</div>
+      <div class="card"><b>Supabase, not Firebase</b>Relational tables, anonymous sign-in, nothing to host.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p class="en">They meet through two cloud services, and neither is a server we run. Unity Lobby keeps the rooms and their codes, and Unity Relay forwards the packets between phones on different networks, so nobody opens a port; both run today. Supabase will keep profiles and match history; that part is planned for A02. <i>[click]</i> Each choice beat an alternative. Unity 6 over Godot, because Godot has no first-party lobby or relay. Netcode for GameObjects, NGO on the slide, over Photon, because Photon would split same-Wi-Fi play and online play into two code paths. Supabase over Firebase, for relational tables, anonymous sign-in and nothing to host. Still, a room with only two friends is not much of a fight. Who fills it?</p>
+    <p class="vi">Các máy gặp nhau qua hai dịch vụ đám mây, và không cái nào là server nhóm phải chạy. Unity Lobby giữ danh sách phòng và mã phòng, Unity Relay chuyển gói tin giữa các máy ở mạng khác nhau, nên không ai phải mở port; cả hai đã chạy. Supabase sẽ lưu hồ sơ và lịch sử trận; phần này dự kiến làm ở A02. <i>[bấm]</i> Mỗi lựa chọn đều được so với phương án khác. Unity 6 thay vì Godot, vì Godot không có lobby và relay chính chủ. Netcode for GameObjects, ghi là NGO trên slide, thay vì Photon, vì Photon sẽ tách chơi cùng Wi-Fi và chơi online thành hai nhánh code. Supabase thay vì Firebase, vì có bảng quan hệ, đăng nhập ẩn danh và không phải tự host. Nhưng phòng chỉ có hai người thì đánh không vui. Ai lấp chỗ trống?</p>
+  </aside>
+</section>
+
+<!-- ============ 10 · Bots · Khôi · How ============ -->
+<section class="slide" data-who="Khôi" data-sec="4" data-time="50">
+  <div class="kicker">And if only two friends show up?</div>
+  <h1>Bots <em>fill the seats</em></h1>
+  <div class="body row" style="top:240px;gap:70px">
+    <div class="col" style="width:520px;gap:10px">
+      <!-- current-state.md:59 "Up to 7 bots" -->
+      <div class="in"><div class="lbl">up to</div><div class="big"><span class="num" data-value="7">7</span></div><div class="lbl">bots in one room, run by the host's phone</div></div>
+    </div>
+    <div class="col" style="flex:1;gap:30px">
+      <!-- current-state.md:59: 3 levels Easy / Normal / Hard (BotProfile) -->
+      <div class="lv3 in" style="--d:1">
+        <div class="card" style="border-color:var(--green)"><b class="c-green">Easy</b>runs today</div>
+        <div class="card" style="border-color:var(--orange)"><b class="c-orange">Normal</b>runs today</div>
+        <div class="card" style="border-color:var(--red)"><b class="c-red">Hard</b>runs today</div>
+      </div>
+      <!-- current-state.md:56–59; ai-features.md:16 -->
+      <div class="t34 in" style="--d:2">Same rules as you: recoil, ammo, dash, items. A bot sees only what a player could see, so it cannot cheat. Levels change reaction time, aim error and how far ahead it aims.</div>
+      <!-- ch7 Table 7.4, W-04 -->
+      <div class="t30 c-muted in" style="--d:3"><span class="st-tgt">NEXT</span>&nbsp; a six-state bot with a real Evade, before A02.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p class="en">Bots. The host can add up to seven of them to any room, and they run on the host's phone like any other player, so they reach every phone the same way. They fly by the same rules as you: recoil, ammo, dash and items. And a bot sees only what a player could see, so it cannot cheat. Three levels run today, Easy, Normal and Hard; a level changes reaction time, aim error and how far ahead the bot aims, never the rules. Next, before A02, the bot becomes a six-state machine with a real Evade state. So far everything worked. Huy will show what happens when something does not.</p>
+    <p class="vi">Là bot. Host có thể thêm tối đa 7 bot vào bất kỳ phòng nào, và bot chạy trên máy host như một người chơi, nên hiện ra trên mọi máy giống hệt người thật. Bot bay theo đúng luật như người: recoil, đạn, dash và vật phẩm. Bot chỉ thấy những gì người chơi thấy, nên không gian lận được. Hiện đã chạy 3 mức Easy, Normal và Hard; mỗi mức chỉ đổi thời gian phản ứng, độ lệch khi ngắm và độ đón đầu, không bao giờ đổi luật. Bước tiếp theo, trước A02, bot sẽ thành máy trạng thái 6 trạng thái với trạng thái Evade thật sự. Tới giờ mọi thứ đều chạy tốt. Huy sẽ cho thấy chuyện gì xảy ra khi có sự cố.</p>
+  </aside>
+</section>
+
+<!-- ============ 11 · Failures · Huy · How ============ -->
+<section class="slide" data-who="Huy" data-sec="4" data-time="55">
+  <div class="kicker">And if something breaks?</div>
+  <h1>Every failure <em>has a screen</em></h1>
+  <div class="body fail3" style="top:230px">
+    <div class="f">
+      <img class="shot" src="../figures/screens/scr-06-lan-looking-for-rooms.png" alt="LAN screen looking for rooms, real build">
+      <h2>No room on the Wi-Fi</h2>
+      <!-- current-state.md:52 LAN discovery, join by address as fallback -->
+      <div class="t30"><span class="st-run">RUNS TODAY</span><p>The finder keeps looking; you can still join by address.</p></div>
+    </div>
+    <div class="f">
+      <img class="shot" src="../figures/screens/scr-13-host-left.png" alt="Host left panel, real build">
+      <h2>Host lost, or a call</h2>
+      <!-- ch3 NFR-22; ch7 Table 7.2 and W-01 (30 s → 5 s) -->
+      <div class="t30"><span class="st-run">RUNS TODAY</span><p>A panel, then back to the lobby.</p><span class="st-tgt">TARGET</span><p>Noticed in 5&nbsp;s (today 30&nbsp;s); back within 3&nbsp;s, still in the match.</p></div>
+    </div>
+    <div class="f">
+      <div class="air"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="var(--cyan)"><rect x="7" y="1" width="2" height="14"/><rect x="2" y="7" width="12" height="2"/><rect x="3" y="6" width="3" height="1"/><rect x="10" y="6" width="3" height="1"/><rect x="5" y="13" width="6" height="2"/></svg></div>
+      <h2>No network at all</h2>
+      <!-- ch3 NFR-05; current-state.md:51 not yet verified fully offline; ch7 FR-25 Planned (W-07) -->
+      <div class="t30"><span class="st-tgt">TARGET</span><p>Practice vs bots with zero network requests; results saved on the phone, uploaded later.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p class="en">Thanks, Khôi. Phones fail in ways a desktop game never sees, so every failure we know of has a screen. <i>[click]</i> No room on the Wi-Fi? The finder keeps looking, and you can still join by typing the host's address; that runs today. <i>[click]</i> Lost the host, or took a phone call? Everyone gets this panel and goes back to the lobby without a crash. Our target is to notice a lost connection within five seconds; today it takes thirty, and the fix is planned. A player who comes back within three seconds should still be in the match. <i>[click]</i> No network at all? Practice against bots is designed to make zero network requests, and finished matches are saved on the phone first and uploaded later. We have not tested a fully offline phone yet, so these are targets, and we mark them that way. Hưng will show how the screens hold up in your hands.</p>
+    <p class="vi">Cảm ơn Khôi. Điện thoại hỏng theo những kiểu mà game máy tính không gặp, nên mỗi lỗi nhóm biết đều có màn hình riêng. <i>[bấm]</i> Không thấy phòng trên Wi-Fi? Bộ tìm phòng vẫn tiếp tục tìm, và vẫn vào được bằng cách gõ địa chỉ của host; phần này đã chạy. <i>[bấm]</i> Mất host, hoặc có cuộc gọi đến? Mọi người thấy bảng thông báo này rồi về lobby, không bị crash. Mục tiêu là phát hiện mất kết nối trong 5 giây; hiện tại mất 30 giây, và việc sửa đã có kế hoạch. Người chơi quay lại trong 3 giây thì vẫn còn trong trận. <i>[bấm]</i> Hoàn toàn không có mạng? Chế độ đấu bot được thiết kế để không gửi request mạng nào, và trận xong được lưu trên máy trước rồi upload sau. Nhóm chưa thử với máy tắt hẳn mạng, nên đây là mục tiêu, và trên slide ghi rõ như vậy. Hưng sẽ trình bày các màn hình khi cầm trên tay.</p>
+  </aside>
+</section>
+
+<!-- ============ 12 · Screens · Hưng · Proof ============ -->
+<section class="slide" data-who="Hưng" data-sec="5" data-time="45">
+  <div class="kicker">How do the screens hold up?</div>
+  <h1>Built for two thumbs; <em>the menu buttons still fall short</em></h1>
+  <div class="body col" style="top:240px;gap:26px">
+    <div class="row" style="gap:36px;align-items:flex-start">
+      <div class="in" style="width:960px"><img class="shot" src="../figures/screens/scr-10-left-handed-130.png" alt="Match HUD, left-handed layout, buttons at 130%, real build"><div class="cap">Real build: left-handed layout, buttons at 130%</div></div>
+      <div class="in" style="--d:1;flex:1"><div class="paper" style="height:440px"><img src="../figures/fig-6-7-design-system-sheet.png" alt="Design system sheet"></div><div class="cap">Design system: colours, type and sizes for every screen</div></div>
+    </div>
+    <!-- ch6 Table 6.? accessibility checks A1, A6, A7 (ch6:496, 501, 502); A3 touch targets (ch6:468, 498) -->
+    <div class="chk in" style="--d:2">
+      <div><i class="c-green">✓</i>Text contrast ≥&nbsp;4.5:1 on every text colour</div>
+      <div><i class="c-green">✓</i>Left-handed layout; any control can be dragged</div>
+      <div><i class="c-green">✓</i>Match buttons from 80% to 130%</div>
+      <div class="f"><i class="c-orange">!</i>Menu buttons 21–37 dp, under 48 dp: fixed in A02</div>
+    </div>
+  </div>
+  <div class="fn">Clickable prototype: visionary-froyo-b11846.netlify.app (also offline in the submission, mockups/prototype.html).</div>
+  <aside class="notes">
+    <p class="en">Thanks, Huy. A game is held in two thumbs, in landscape, so every screen is designed for that. This is the real build with the left-handed layout and the buttons at a hundred and thirty percent, and any control can also be dragged. Every text colour passes the four point five to one contrast rule, and the design system on the right fixes colours, type and sizes for all nineteen screens. <i>[click]</i> One gap we state openly: our menu buttons are twenty-one to thirty-seven dp tall, under the forty-eight dp guideline, and they are fixed in A02. The clickable prototype at the bottom lets you try every flow yourself. Screens are what you can see. But is the whole design written down well enough that someone could accept it, or reject it?</p>
+    <p class="vi">Cảm ơn Huy. Game được cầm bằng hai ngón cái, xoay ngang, nên mọi màn hình đều thiết kế cho cách cầm đó. Đây là bản build thật với bố cục tay trái và nút phóng to 130%, và mọi nút điều khiển đều kéo đổi chỗ được. Mọi màu chữ đều đạt tỉ lệ tương phản 4,5:1, và design system bên phải cố định màu, chữ và kích thước cho cả 19 màn hình. <i>[bấm]</i> Có một điểm chưa đạt nhóm nói thẳng: nút trong menu chỉ cao 21 đến 37 dp, dưới mức 48 dp khuyến nghị, và sẽ sửa ở A02. Prototype bấm được ở dưới cùng cho phép mọi người tự thử các luồng. Màn hình là phần nhìn thấy được. Nhưng toàn bộ thiết kế đã được viết đủ rõ để người khác nghiệm thu, hoặc bác bỏ, chưa?</p>
+  </aside>
+</section>
+
+<!-- ============ 13 · Spec · Hưng · Proof ============ -->
+<section class="slide" data-who="Hưng" data-sec="5" data-time="50">
+  <div class="kicker">Is it specified well enough to accept?</div>
+  <h1>Every requirement can be <em>tested and traced</em></h1>
+  <div class="body col" style="top:235px;gap:28px">
+    <div class="big4">
+      <!-- ch2: UC-01–UC-18 --><div class="card in"><div class="mid c-cyan"><span class="num" data-value="18">18</span></div><div class="lbl">use cases</div></div>
+      <!-- ch2: FR-01–FR-33 --><div class="card in" style="--d:1"><div class="mid c-cyan"><span class="num" data-value="33">33</span></div><div class="lbl">functional requirements</div></div>
+      <!-- ch2 AC tables; sum of the AC column of ch7 Table 7.1 --><div class="card in" style="--d:2"><div class="mid c-yellow"><span class="num" data-value="132">132</span></div><div class="lbl">acceptance criteria, Given / When / Then</div></div>
+      <!-- ch3: NFR-01–NFR-22 --><div class="card in" style="--d:3"><div class="mid c-cyan"><span class="num" data-value="22">22</span></div><div class="lbl">non-functional, each with a number</div></div>
+    </div>
+    <!-- ch7 Table 7.1, row FR-15 -->
+    <div class="chain s f">
+      <div class="node"><b>Requirement</b><span>FR-15</span><small>Quick Match rules</small></div><div class="link-ln"></div>
+      <div class="node"><b>Use case</b><span>UC-09</span><small>play a match</small></div><div class="link-ln"></div>
+      <div class="node"><b>Tests</b><span>AC-15.1–6</span><small>6 criteria</small></div><div class="link-ln"></div>
+      <div class="node"><b>Screens</b><span>SCR-10, 12</span><small>match, result</small></div><div class="link-ln"></div>
+      <div class="node"><b>Code</b><span>CMP-04, 08, 12</span><small>components</small></div><div class="link-ln"></div>
+      <div class="node"><b>Messages</b><span>API-20, 21, 27, 29</span><small>between phones</small></div>
+    </div>
+    <div class="key f"><b>API-20 and up</b> are messages the phones send each other during a match; they are not the 11 REST endpoints of the backend.</div>
+  </div>
+  <aside class="notes">
+    <p class="en">That is the job of the specification. It has eighteen use cases, thirty-three functional requirements, a hundred and thirty-two acceptance criteria written as Given, When, Then, and twenty-two non-functional requirements, each with a number and a way to measure it. <i>[click]</i> And every requirement can be followed end to end. Take FR-15, the Quick Match rules. It comes from use case nine, playing a match; six acceptance criteria test it; it appears on the match and result screens; three components build it; and it uses four in-match messages. <i>[click]</i> Those API numbers from twenty up are messages the phones send each other during a match, not the eleven REST endpoints of our backend. Chapter seven gives this chain for every requirement. But a specification is a promise. How much of it actually runs today?</p>
+    <p class="vi">Đó là việc của tài liệu đặc tả. Có 18 use case, 33 yêu cầu chức năng, 132 acceptance criteria viết theo dạng Given, When, Then, và 22 yêu cầu phi chức năng, mỗi cái có một con số và cách đo. <i>[bấm]</i> Và mỗi yêu cầu đều lần theo được từ đầu đến cuối. Lấy FR-15 là luật Quick Match: nó đến từ use case 9, chơi một trận; 6 acceptance criteria kiểm tra nó; nó hiện ở màn hình trận đấu và kết quả; 3 component hiện thực nó; và nó dùng 4 message trong trận. <i>[bấm]</i> Các mã API từ 20 trở lên là message các máy gửi cho nhau trong trận, khác với 11 endpoint REST của backend. Chương 7 có chuỗi này cho mọi yêu cầu. Nhưng đặc tả chỉ là lời hứa. Hôm nay thực sự chạy được bao nhiêu?</p>
+  </aside>
+</section>
+
+<!-- ============ 14 · Status · Hưng · Status ============ -->
+<section class="slide" data-who="Hưng" data-sec="6" data-time="55">
+  <div class="kicker">How much of this is real today?</div>
+  <h1><em>21 of 29</em> must-haves already run</h1>
+  <div class="body col" style="top:225px;gap:26px">
+    <!-- ch7 section 7.1.2 "Status": 21 of 29 Musts Built; 21/29 = 72.4% -->
+    <div class="in">
+      <div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:10px"><div class="mid c-green" style="font-size:84px"><span class="num" data-value="21">21</span><span class="c-muted" style="font-size:52px"> / 29 run on the dev branch</span></div><div class="mid c-muted" style="font-size:56px"><span class="num" data-value="72.4" data-dec="1">72.4</span>%</div></div>
+      <div class="pbar"><div class="fill g" style="--v:72.41"></div><div class="ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    </div>
+    <!-- ch7: the 8 Partial or Planned Musts FR-03, FR-04, FR-21, FR-22, FR-24, FR-25, FR-26, FR-33; 28 work items W-01–W-28 (Table 7.4) -->
+    <div class="todo in" style="--d:1">
+      <div>Anonymous sign-in to our backend</div><div>Practice fully offline</div><div>Six-state bot with Evade</div><div>Bot levels in data files</div>
+      <div>Lost connection seen in 5 s</div><div>Save and upload results</div><div>Match history and totals</div><div>Delete my online data</div>
+    </div>
+    <div class="t30 in" style="--d:2">Each gap is a sized work item: <b class="c-orange"><span class="num" data-value="28" data-delay="600">28</span></b> in total, committed before A02.</div>
+    <div class="prove f">
+      <!-- ch1 Table 1.14 T2 TODO; ch3/ch7 baselines COL-09 TODO; ch1 section 1.6 interviews COL-03 TODO -->
+      <div class="card"><b>Still to prove</b>"In a match within a minute": designed, not yet timed.</div>
+      <div class="card"><b>Still to prove</b>Speed, size, battery: targets set, not yet measured.</div>
+      <div class="card"><b>Still to prove</b>Five playtest interviews: not done yet.</div>
+    </div>
+  </div>
+  <div class="fn">Source: chapter 7, section 7.1.2 and Table 7.4.</div>
+  <aside class="notes">
+    <p class="en">Twenty-one of our twenty-nine must-haves already run on the dev branch, seventy-two point four percent. The other eight are here in plain words, from anonymous sign-in to deleting your online data. Each gap is a work item with a size, twenty-eight in total, and we commit to them before A02. <i>[click]</i> We are also honest about what is still a claim. "In a match within a minute" is designed, not yet timed. Speed, size and battery have targets but no measurements yet. And the five playtest interviews are not done. Those three are what A02 must prove. So, back to Minh and his break.</p>
+    <p class="vi">21 trên 29 tính năng bắt buộc đã chạy trên nhánh dev, tức 72,4%. 8 cái còn lại ghi ở đây bằng lời thường, từ đăng nhập ẩn danh đến xóa dữ liệu online. Mỗi khoảng trống là một work item có ước lượng, tổng cộng 28 việc, nhóm cam kết làm xong trước A02. <i>[bấm]</i> Nhóm cũng nói thẳng cái gì vẫn chỉ là lời hứa. "Vào trận trong một phút" mới là thiết kế, chưa đo. Tốc độ, dung lượng và pin có mục tiêu nhưng chưa đo. Và 5 buổi phỏng vấn kèm chơi thử chưa làm. Ba điều đó là thứ A02 phải chứng minh. Giờ quay lại với Minh và giờ giải lao của bạn ấy.</p>
+  </aside>
+</section>
+
+<!-- ============ 15 · Back to Minh · Hưng · Status ============ -->
+<section class="slide" data-who="Hưng" data-sec="6" data-time="35">
+  <div class="kicker">Back to Minh's break</div>
+  <h1>Send a code. Everyone's in. <em>Every shot is a move.</em></h1>
+  <div class="body col" style="top:240px;gap:46px">
+    <!-- answers to the three cards of slide 2: FR-01 pilot name, no account; NFR-03 size target; FR-05–FR-09 rooms (ch6:141 two taps) -->
+    <div class="ans">
+      <div class="card in"><s>"Make an account first"</s><b>A pilot name is enough</b>No sign-up before the first match.</div>
+      <div class="card in" style="--d:1"><s>"Still downloading"</s><b>Built to stay small</b>A size target set from the survey.</div>
+      <div class="card in" style="--d:2"><s>"Still searching"</s><b>Host, share, start</b>A code online, or the same Wi-Fi.</div>
+    </div>
+    <!-- results.md:185, Q17 open answer (translated) -->
+    <div class="quote f">"Send the room code over Zalo and your friend is in straight away."<small>a survey respondent [1]</small></div>
+  </div>
+  <div class="fn">[1] Survey question 17, open answer, translated from Vietnamese (report, Appendix E).</div>
+  <aside class="notes">
+    <p class="en">Remember Minh, with one break and three friends. Nobody makes an account: a pilot name is enough. Nobody waits for a heavy download: the game has a size target taken from the survey. And nobody waits for matchmaking: Minh hosts, shares a code or the same Wi-Fi, and starts. <i>[click]</i> One of our respondents said it better than we can: "Send the room code over Zalo and your friend is in straight away." That is Astro Clash: everyone is in, and every shot is a move.</p>
+    <p class="vi">Nhớ lại Minh với một giờ giải lao và ba người bạn. Không ai phải tạo tài khoản: chỉ cần tên phi công. Không ai phải chờ tải game nặng: game có mục tiêu dung lượng lấy từ khảo sát. Và không ai phải chờ ghép trận: Minh tạo phòng, gửi mã hoặc dùng chung Wi-Fi, rồi bấm bắt đầu. <i>[bấm]</i> Một người trả lời khảo sát đã nói hay hơn nhóm: "Gửi mã phòng qua Zalo là bạn vào ngay." Đó là Astro Clash: ai cũng vào được, và mỗi phát bắn là một bước đi.</p>
+  </aside>
+</section>
+
+<!-- ============ 16 · Thanks · Hưng ============ -->
+<section class="slide" data-who="Hưng" data-sec="6" data-time="10" data-end>
+  <svg class="flyby" viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true"><use href="#ship"/></svg>
+  <div class="end">
+    <div class="logo pop">THANK YOU</div>
+    <div class="subt in" style="--d:3">Questions?</div>
+    <div class="lead in" style="--d:4">Nguyễn Tiến Hưng · Phạm Ngọc Huy · Phạm Lê Minh Khôi</div>
+  </div>
+  <aside class="notes">
+    <p class="en">Thank you for listening. We are happy to take your questions; the details of every chapter are in the backup slides after this one.</p>
+    <p class="vi">Cảm ơn cô và các bạn đã lắng nghe. Nhóm sẵn sàng trả lời câu hỏi; chi tiết từng chương nằm ở các slide backup sau slide này.</p>
+  </aside>
+</section>
+
+<!-- ======================= BACKUP (after the thank-you slide; not timed, opened during Q&A) ======================= -->
+
+<!-- ============ B0 · Demo fallback · Khôi ============ -->
+<section class="slide" data-who="Khôi" data-backup="B0" data-time="0">
+  <h1>Demo fallback: <em>the same build, recorded</em></h1>
+  <div class="body row" style="top:200px;gap:40px;align-items:flex-start">
+    <div class="vbox" style="width:1150px;height:647px;flex:none">
+      <video src="assets/demo-fallback.mp4" controls preload="metadata" playsinline></video>
+      <div class="todo-v">TODO(team): record about 60 s from the real build (join, fight, result, rematch) and save it as presentation/assets/demo-fallback.mp4, under 15 MB.</div>
+    </div>
+    <div class="col" style="flex:none;width:520px;gap:18px">
+      <img class="shot" src="../figures/screens/scr-19-lan-room-host-two-players.png" alt="LAN room, two players">
+      <img class="shot" src="../figures/screens/scr-10-fight.png" alt="Match start">
+      <img class="shot" src="../figures/screens/scr-12-quick-win-host.png" alt="Quick Match result">
+    </div>
+  </div>
+  <aside class="notes">
+    <p class="en">Use this only if the live demo fails. Play the video and narrate it with the same three points: a shot pushes the ship back, a friend joins in a few steps, bots fill the empty seats. If the video does not play, walk through the three screenshots: the LAN room with two players, the start of a match, and the result screen. Then press O and click slide 8.</p>
+    <p class="vi">Chỉ dùng khi demo trực tiếp lỗi. Phát video và nói theo đúng 3 ý: bắn là tàu lùi, bạn vào phòng sau vài bước, bot lấp chỗ trống. Nếu video không chạy, đi qua 3 ảnh: phòng LAN có 2 người, lúc bắt đầu trận, và màn hình kết quả. Sau đó bấm O rồi chọn slide 8.</p>
+  </aside>
+</section>
+
+<!-- ============ B1 · Hypotheses (was slide 4) ============ -->
+<section class="slide" data-who="Huy" data-backup="B1" data-time="0">
   <h1>8 hypotheses tested first. <em>Two failed; the design changed.</em></h1>
   <div class="body col" style="gap:34px;top:250px">
     <!-- ch1:63–70 Table 1.3, results.md -->
@@ -140,46 +490,8 @@
   </aside>
 </section>
 
-<!-- ============ 5 · Competitors · Huy ============ -->
-<section class="slide" data-who="Huy" data-sec="1" data-time="55">
-  <h1>No competitor does all four. <em>Astro Clash is built to.</em></h1>
-  <div class="body col" style="gap:30px;top:205px">
-    <!-- ch1 Table 1.20 (lines 377–381) -->
-    <div class="cmp">
-      <div></div>
-      <div class="hd in"><div class="crop" style="--w:1190;--h:540;--x:1205;--y:565;--iw:2400"><img src="../figures/slide-gameplay.png" alt=""></div>Astro Clash</div>
-      <div class="hd in" style="--d:1"><div class="crop" style="--w:1252;--h:568;--x:0;--y:70;--iw:1252"><img src="../figures/competitors/competitor-astro-party-hud.png" alt=""></div>Astro Party</div>
-      <div class="hd in" style="--d:2"><div class="crop" style="--w:1136;--h:515;--x:0;--y:64;--iw:1136"><img src="../figures/competitors/competitor-mini-militia-hud.png" alt=""></div>Mini Militia</div>
-      <div class="hd in" style="--d:3"><div class="crop" style="--w:16;--h:7.26;--x:0;--y:0;--iw:16"><img src="../figures/competitors/competitor-brawl-stars-hud.jpeg" alt=""></div>Brawl Stars</div>
-
-      <div class="rl in" style="--d:3">Each player on their own phone</div>
-      <div class="cell us"><span class="pop y" style="--d:4">✓</span></div><div class="cell"><span class="pop n" style="--d:4">✗</span></div><div class="cell"><span class="pop y" style="--d:4">✓</span></div><div class="cell"><span class="pop y" style="--d:4">✓</span></div>
-      <div class="rl in" style="--d:5">Same Wi-Fi, no Internet</div>
-      <div class="cell us"><span class="pop y" style="--d:6">✓</span></div><div class="cell"><span class="pop p" style="--d:6">½</span></div><div class="cell"><span class="pop p" style="--d:6">½</span></div><div class="cell"><span class="pop n" style="--d:6">✗</span></div>
-      <div class="rl in" style="--d:7">Online with friends elsewhere</div>
-      <div class="cell us"><span class="pop y" style="--d:8">✓</span></div><div class="cell"><span class="pop n" style="--d:8">✗</span></div><div class="cell"><span class="pop y" style="--d:8">✓</span></div><div class="cell"><span class="pop y" style="--d:8">✓</span></div>
-      <div class="rl in" style="--d:9">Full match offline vs bots</div>
-      <div class="cell us"><span class="pop y" style="--d:10">✓</span></div><div class="cell"><span class="pop n" style="--d:10">✗</span></div><div class="cell"><span class="pop p" style="--d:10">½</span></div><div class="cell"><span class="pop n" style="--d:10">✗</span></div>
-    </div>
-    <div class="usp f">
-      <div class="card" style="border-color:var(--yellow)"><q>“Every shot is also your move.”</q><div class="lbl" style="margin-top:8px">Friends on their own phones in under a minute. No account, no ads, no pay-to-win.</div></div>
-      <!-- ch1:26 Gamota 2025 -->
-      <div class="card"><div class="mid" style="font-size:80px"><span class="num" data-value="54">54</span>M</div><div class="lbl">mobile gamers in Vietnam</div></div>
-      <!-- results.md:138 31/35 -->
-      <div class="card"><div class="mid c-cyan" style="font-size:80px"><span class="num" data-value="88.6" data-dec="1">88.6</span>%</div><div class="lbl">rate a room code 4–5</div></div>
-      <!-- results.md:135 26/35 -->
-      <div class="card"><div class="mid c-cyan" style="font-size:80px"><span class="num" data-value="74.3" data-dec="1">74.3</span>%</div><div class="lbl">rate no login 4–5</div></div>
-    </div>
-  </div>
-  <div class="src">✓ yes · ½ partly (one shared device; LAN only in a separate app; offline training only) · ✗ no. Store listings read 2026-11-04.</div>
-  <aside class="notes">
-    <p class="en">We compared three competitors, each covering a different part of the problem. Astro Party puts every player on one device. Mini Militia moved LAN play into a separate app. Brawl Stars runs every match on its servers. None of them says yes to all four rows: own phone, same Wi-Fi without Internet, online with friends, and a full offline match against bots. Astro Clash is designed to. <i>[click]</i> The market is large, about fifty-four million mobile gamers in Vietnam. From the winning zone we derived our USP: every shot is also your move, and your friends are in a match in under a minute. Room codes got the highest rating in the survey, eighty-eight point six percent.<br><b>Handover:</b> "Hưng continues with the requirements."</p>
-    <p class="vi">Nhóm so sánh với 3 đối thủ, mỗi game phủ một phần khác của vấn đề. Astro Party cho mọi người chơi chung một máy. Mini Militia đã tách chơi LAN sang một app riêng. Brawl Stars chạy mọi trận trên server của họ. Không game nào đạt đủ 4 hàng: mỗi người một máy, cùng Wi-Fi không cần Internet, online với bạn bè, và trận offline đầy đủ với bot. Astro Clash được thiết kế để đạt cả 4. <i>[bấm]</i> Thị trường lớn, khoảng 54 triệu người chơi game mobile ở Việt Nam. Từ vùng thắng, nhóm rút ra USP: mỗi phát bắn cũng là một bước di chuyển, và bạn bè vào trận trong chưa đầy một phút. Mã phòng được chấm cao nhất trong khảo sát, 88,6%.<br><b>Chuyển:</b> "Hưng sẽ trình bày phần yêu cầu."</p>
-  </aside>
-</section>
-
-<!-- ============ 6 · Use cases · Hưng ============ -->
-<section class="slide" data-who="Hưng" data-sec="2" data-time="25" data-dim>
+<!-- ============ B2 · Use cases (was slide 6) ============ -->
+<section class="slide" data-who="Hưng" data-backup="B2" data-time="0" data-dim>
   <h1><em>18 use cases</em> cover every path, from app start to rematch</h1>
   <div class="body row" style="gap:70px;top:205px">
     <div class="paper in" style="width:760px;height:745px"><img class="kb" src="../figures/fig-2-1-use-case-diagram.png" alt="Use case diagram"></div>
@@ -196,8 +508,8 @@
   </aside>
 </section>
 
-<!-- ============ 7 · FR + AC · Hưng ============ -->
-<section class="slide" data-who="Hưng" data-sec="2" data-time="45">
+<!-- ============ B3 · FR, AC, MoSCoW (was slide 7) ============ -->
+<section class="slide" data-who="Hưng" data-backup="B3" data-time="0">
   <h1><em>33 requirements, 132 acceptance criteria</em>, all testable</h1>
   <div class="body row" style="gap:70px">
     <div class="col" style="width:820px;gap:40px">
@@ -226,13 +538,13 @@
     </div>
   </div>
   <aside class="notes">
-    <p class="en">From the use cases we wrote thirty-three functional requirements. MoSCoW gives twenty-nine Musts, three Shoulds and one Could. The AI Coach with a language model and a machine-learning bot are Won't for this version, with the reasons written down. Every requirement has acceptance criteria in Given, When, Then form with real numbers, one hundred and thirty-two in total. <i>[click]</i> Here is one: in Quick Match, when B destroys ship A, B's kills rise by one on every device and A respawns after three seconds with three health. <i>[click]</i> Some criteria are unit tests, like the recoil formula.<br><b>Handover:</b> "Huy will explain how well the game must run."</p>
-    <p class="vi">Từ các use case, nhóm viết 33 yêu cầu chức năng. Theo MoSCoW có 29 Must, 3 Should và 1 Could. AI Coach dùng LLM và bot học máy được xếp Won't cho phiên bản này, có ghi lý do. Mọi yêu cầu đều có acceptance criteria dạng Given/When/Then với số cụ thể, tổng cộng 132 tiêu chí. <i>[bấm]</i> Ví dụ: trong Quick Match, khi B hạ tàu A, số kill của B tăng 1 trên mọi máy và A hồi sinh sau 3 giây với 3 máu. <i>[bấm]</i> Một số tiêu chí là unit test, như công thức recoil.<br><b>Chuyển:</b> "Huy sẽ trình bày game phải chạy tốt đến mức nào."</p>
+    <p class="en">From the use cases we wrote thirty-three functional requirements. MoSCoW gives twenty-nine Musts, three Shoulds and one Could. The AI Coach with a language model and a machine-learning bot are Won't for this version, with the reasons written down. Every requirement has acceptance criteria in Given, When, Then form with real numbers, one hundred and thirty-two in total. <i>[click]</i> Here is one: in Quick Match, when B destroys ship A, B's kills rise by one on every device and A respawns after three seconds with three health. <i>[click]</i> Some criteria are unit tests, like the recoil formula.</p>
+    <p class="vi">Từ các use case, nhóm viết 33 yêu cầu chức năng. Theo MoSCoW có 29 Must, 3 Should và 1 Could. AI Coach dùng LLM và bot học máy được xếp Won't cho phiên bản này, có ghi lý do. Mọi yêu cầu đều có acceptance criteria dạng Given/When/Then với số cụ thể, tổng cộng 132 tiêu chí. <i>[bấm]</i> Ví dụ: trong Quick Match, khi B hạ tàu A, số kill của B tăng 1 trên mọi máy và A hồi sinh sau 3 giây với 3 máu. <i>[bấm]</i> Một số tiêu chí là unit test, như công thức recoil.</p>
   </aside>
 </section>
 
-<!-- ============ 8 · NFR · Huy ============ -->
-<section class="slide" data-who="Huy" data-sec="3" data-time="60">
+<!-- ============ B4 · NFR (was slide 8) ============ -->
+<section class="slide" data-who="Huy" data-backup="B4" data-time="0">
   <h1><em>22 NFRs</em>, each with a number and a way to measure it</h1>
   <div class="body col" style="gap:28px;top:200px">
     <div class="lbl in" style="font-size:26px"><span class="target">TARGETS</span>&nbsp; Baselines on the test devices DEV-01 to DEV-05 are measured before A02.</div>
@@ -255,8 +567,8 @@
   </aside>
 </section>
 
-<!-- ============ 9 · Mobile constraints · Huy ============ -->
-<section class="slide" data-who="Huy" data-sec="3" data-time="35">
+<!-- ============ B5 · Mobile constraints (was slide 9) ============ -->
+<section class="slide" data-who="Huy" data-backup="B5" data-time="0">
   <h1>Built for phones: <em>airplane mode, calls, Android 8 to 16</em></h1>
   <div class="body cons" style="top:240px">
     <div class="card f">
@@ -279,13 +591,13 @@
     </div>
   </div>
   <aside class="notes">
-    <p class="en">Phones bring constraints a desktop game does not have. <i>[click]</i> In airplane mode, an Offline versus Bot match starts, plays and ends with no network request. <i>[click]</i> If a call interrupts a client and it returns within three seconds, it stays in the match; if the host is away for more than five seconds, every client is told within five seconds. <i>[click]</i> We support Android 8, API level 26, up to API 36, the target Google Play requires since August 2026.<br><b>Handover:</b> "Khôi will now present the architecture."</p>
-    <p class="vi">Điện thoại có những ràng buộc mà game máy tính không có. <i>[bấm]</i> Ở chế độ máy bay, trận Offline vs Bot vẫn bắt đầu, chơi và kết thúc mà không gửi request mạng nào. <i>[bấm]</i> Nếu có cuộc gọi chen ngang và người chơi quay lại trong 3 giây thì vẫn ở trong trận; nếu host rời đi quá 5 giây, mọi client được báo trong vòng 5 giây. <i>[bấm]</i> Game hỗ trợ từ Android 8 (API 26) đến API 36, mức target mà Google Play yêu cầu từ tháng 8/2026.<br><b>Chuyển:</b> "Khôi sẽ trình bày kiến trúc."</p>
+    <p class="en">Phones bring constraints a desktop game does not have. <i>[click]</i> In airplane mode, an Offline versus Bot match starts, plays and ends with no network request. <i>[click]</i> If a call interrupts a client and it returns within three seconds, it stays in the match; if the host is away for more than five seconds, every client is told within five seconds. <i>[click]</i> We support Android 8, API level 26, up to API 36, the target Google Play requires since August 2026.</p>
+    <p class="vi">Điện thoại có những ràng buộc mà game máy tính không có. <i>[bấm]</i> Ở chế độ máy bay, trận Offline vs Bot vẫn bắt đầu, chơi và kết thúc mà không gửi request mạng nào. <i>[bấm]</i> Nếu có cuộc gọi chen ngang và người chơi quay lại trong 3 giây thì vẫn ở trong trận; nếu host rời đi quá 5 giây, mọi client được báo trong vòng 5 giây. <i>[bấm]</i> Game hỗ trợ từ Android 8 (API 26) đến API 36, mức target mà Google Play yêu cầu từ tháng 8/2026.</p>
   </aside>
 </section>
 
-<!-- ============ 10 · C4 · Khôi ============ -->
-<section class="slide" data-who="Khôi" data-sec="4" data-time="60" data-dim>
+<!-- ============ B6 · C4, three levels (was slide 10) ============ -->
+<section class="slide" data-who="Khôi" data-backup="B6" data-time="0" data-dim>
   <h1>The host's phone is the server: <em>no hosting bill, no ports</em></h1>
   <div class="body row" style="gap:50px;top:200px">
     <div class="paper layers in" style="width:1340px;height:760px">
@@ -306,8 +618,8 @@
   </aside>
 </section>
 
-<!-- ============ 11 · Network + tech · Khôi ============ -->
-<section class="slide" data-who="Khôi" data-sec="4" data-time="55" data-dim>
+<!-- ============ B7 · Network model and sequence diagram (was slide 11) ============ -->
+<section class="slide" data-who="Khôi" data-backup="B7" data-time="0" data-dim>
   <h1>One simulation on the host, <em>same code on LAN and online</em></h1>
   <div class="body row" style="gap:44px;top:200px">
     <div class="layers in" style="width:1100px;height:760px">
@@ -332,34 +644,8 @@
   </aside>
 </section>
 
-<!-- ============ 12 · Bots · Khôi ============ -->
-<section class="slide" data-who="Khôi" data-sec="4" data-time="40" data-dim>
-  <h1>Bots play by a player's rules: <em>6 states, 3 levels</em></h1>
-  <div class="body row" style="gap:60px;top:200px">
-    <div class="paper in" style="width:740px;height:760px"><img src="../figures/fig-4-11-st-1-bot-finite.png" alt="Bot finite state machine"></div>
-    <div class="col" style="flex:1;gap:28px">
-      <!-- ch2 FR-21 -->
-      <div class="states in" style="--d:1"><span>Roam</span><span>Chase</span><span>Attack</span><span>Evade</span><span>Collect</span><span>Reload</span></div>
-      <div class="lbl in" style="--d:2">Sees only what a player sees, uses the same server calls: it cannot cheat.</div>
-      <!-- ch2:632–635 Table 2.28 -->
-      <div class="lv in" style="--d:3">
-        <div></div><div class="lvh"><span class="c-green">Easy</span><span class="c-yellow">Normal</span><span class="c-red">Hard</span></div>
-        <div>Aim error</div><div class="trio"><div class="e"><i class="g" style="--v:100;--d:3"></i><span>±<span class="num" data-value="15" data-delay="590">15</span>°</span></div><div class="m"><i class="g" style="--v:46.7;--d:4"></i><span>±<span class="num" data-value="7" data-delay="720">7</span>°</span></div><div class="h"><i class="g" style="--v:13.3;--d:5"></i><span>±<span class="num" data-value="2" data-delay="850">2</span>°</span></div></div>
-        <div>Dodge chance</div><div class="trio"><div class="e"><i class="g" style="--v:20;--d:4"></i><span><span class="num" data-value="20" data-delay="720">20</span>%</span></div><div class="m"><i class="g" style="--v:50;--d:5"></i><span><span class="num" data-value="50" data-delay="850">50</span>%</span></div><div class="h"><i class="g" style="--v:85;--d:6"></i><span><span class="num" data-value="85" data-delay="980">85</span>%</span></div></div>
-        <div>Reaction time</div><div class="trio"><div class="e"><i class="g" style="--v:100;--d:5"></i><span><span class="num" data-value="0.6" data-dec="1" data-delay="850">0.6</span> s</span></div><div class="m"><i class="g" style="--v:58.3;--d:6"></i><span><span class="num" data-value="0.35" data-dec="2" data-delay="980">0.35</span> s</span></div><div class="h"><i class="g" style="--v:25;--d:7"></i><span><span class="num" data-value="0.15" data-dec="2" data-delay="1110">0.15</span> s</span></div></div>
-        <div>Decision cycle</div><div class="trio"><div class="e"><i class="g" style="--v:100;--d:6"></i><span>0.3 s</span></div><div class="m"><i class="g" style="--v:66.7;--d:7"></i><span>0.2 s</span></div><div class="h"><i class="g" style="--v:33.3;--d:8"></i><span>0.1 s</span></div></div>
-      </div>
-      <div class="lbl in" style="--d:5">Values live in a ScriptableObject (<span class="mono">BotProfileSO</span>), tuned without code.</div>
-    </div>
-  </div>
-  <aside class="notes">
-    <p class="en">The AI feature is the bot. Each bot is a finite state machine with six states: Roam, Chase, Attack, Evade, Collect and Reload. It sees only what a player can see and uses the same server calls as a player, so it cannot cheat. The three levels change only parameters. Easy aims with fifteen degrees of error and dodges one bullet in five; Hard aims within two degrees and dodges eighty-five percent. The values live in a ScriptableObject, so they are tuned without touching code.<br><b>Handover:</b> "Hưng will now cover data and the API."</p>
-    <p class="vi">Tính năng AI là bot. Mỗi bot là một máy trạng thái hữu hạn với 6 trạng thái: Roam, Chase, Attack, Evade, Collect và Reload. Bot chỉ thấy những gì người chơi thấy và dùng cùng các lời gọi server như người chơi, nên không gian lận được. 3 mức độ chỉ khác nhau ở tham số: Easy ngắm lệch 15 độ và né 1 trong 5 viên đạn, Hard lệch trong 2 độ và né 85%. Các giá trị nằm trong ScriptableObject nên chỉnh được mà không sửa code.<br><b>Chuyển:</b> "Hưng sẽ trình bày dữ liệu và API."</p>
-  </aside>
-</section>
-
-<!-- ============ 13 · Data · Hưng ============ -->
-<section class="slide" data-who="Hưng" data-sec="5" data-time="35" data-dim>
+<!-- ============ B8 · Data and ERD (was slide 13) ============ -->
+<section class="slide" data-who="Hưng" data-backup="B8" data-time="0" data-dim>
   <h1>Offline-first: <em>matches are saved on the phone, then synced</em></h1>
   <div class="body row" style="gap:40px;top:200px;align-items:stretch">
     <div class="col" style="width:440px">
@@ -382,8 +668,8 @@
   </aside>
 </section>
 
-<!-- ============ 14 · API · Hưng ============ -->
-<section class="slide" data-who="Hưng" data-sec="5" data-time="30" data-dim>
+<!-- ============ B9 · REST endpoints and in-match messages (was slide 14) ============ -->
+<section class="slide" data-who="Hưng" data-backup="B9" data-time="0" data-dim>
   <h1><em>11 REST endpoints</em>, and a result is never stored twice</h1>
   <div class="body row" style="gap:50px;top:200px">
     <!-- ch5:267–277 -->
@@ -403,17 +689,18 @@
     <div class="col" style="flex:1;gap:24px">
       <div class="paper in" style="--d:3;height:520px"><img src="../figures/fig-5-3-upload-states-match-record.png" alt="Upload states of a match record"></div>
       <!-- ch5:230 -->
+      <div class="lbl in" style="--d:4">During a match, phones talk through named messages and RPCs (API-20 to API-29), not through REST.</div>
       <div class="card f" style="font-size:26px;line-height:1.4;border-color:var(--green)"><b class="c-green">First writer wins.</b> Later uploads of the same match ID leave the row as it is (<span class="mono">on conflict do nothing</span>).</div>
     </div>
   </div>
   <aside class="notes">
-    <p class="en">The API has eleven REST endpoints, each mapped onto Supabase, with requests, responses and error codes in chapter five. Uploading is safe to repeat. <i>[click]</i> The first upload of a match creates the shared match row, and later uploads with the same match ID leave it as it is. So a match result is never stored twice, even when the network drops halfway.<br><b>Handover:</b> "Khôi will show the screens."</p>
-    <p class="vi">API có 11 endpoint REST, mỗi endpoint ánh xạ sang Supabase, kèm request, response và mã lỗi ở chương 5. Upload lặp lại vẫn an toàn. <i>[bấm]</i> Lần upload đầu tiên của một trận tạo dòng match dùng chung, các lần upload sau với cùng match ID giữ nguyên dòng đó. Nhờ vậy kết quả trận không bao giờ bị lưu hai lần, kể cả khi mất mạng giữa chừng.<br><b>Chuyển:</b> "Khôi sẽ trình bày các màn hình."</p>
+    <p class="en">The API has eleven REST endpoints, each mapped onto Supabase, with requests, responses and error codes in chapter five. Uploading is safe to repeat. <i>[click]</i> The first upload of a match creates the shared match row, and later uploads with the same match ID leave it as it is. So a match result is never stored twice, even when the network drops halfway.</p>
+    <p class="vi">API có 11 endpoint REST, mỗi endpoint ánh xạ sang Supabase, kèm request, response và mã lỗi ở chương 5. Upload lặp lại vẫn an toàn. <i>[bấm]</i> Lần upload đầu tiên của một trận tạo dòng match dùng chung, các lần upload sau với cùng match ID giữ nguyên dòng đó. Nhờ vậy kết quả trận không bao giờ bị lưu hai lần, kể cả khi mất mạng giữa chừng.</p>
   </aside>
 </section>
 
-<!-- ============ 15 · Navigation · Khôi ============ -->
-<section class="slide" data-who="Khôi" data-sec="6" data-time="40" data-dim>
+<!-- ============ B10 · Navigation map (was slide 15) ============ -->
+<section class="slide" data-who="Khôi" data-backup="B10" data-time="0" data-dim>
   <h1><em>19 screens</em> on one navigation map</h1>
   <div class="body row" style="gap:40px;top:190px">
     <div class="paper" style="width:930px;height:770px"><img class="wipe" src="../figures/fig-6-1-navigation-map-screens.png" alt="Navigation map of the screens"></div>
@@ -432,8 +719,8 @@
   </aside>
 </section>
 
-<!-- ============ 16 · Mockups · Khôi ============ -->
-<section class="slide" data-who="Khôi" data-sec="6" data-time="45">
+<!-- ============ B11 · Mockups, prototype, accessibility (was slide 16) ============ -->
+<section class="slide" data-who="Khôi" data-backup="B11" data-time="0">
   <h1>Hi-fi mockups and a <em>clickable prototype</em>, ready today</h1>
   <div class="body col" style="gap:60px;top:190px">
     <div class="fan">
@@ -453,13 +740,13 @@
     </div>
   </div>
   <aside class="notes">
-    <p class="en">These are hi-fi mockups in the game's real style: the lobby, the match HUD and the result screen. Every colour, size and label was read from our UI code. The clickable prototype is online at this link; it walks through six flows, P-1 to P-6, including states the build cannot show on demand. <i>[click]</i> We also checked accessibility. Every text colour passes the 4.5 to 1 contrast rule. One gap we state openly: menu buttons are 21 to 37 dp tall, below the 48 dp guideline, and they are fixed in A02.<br><b>Handover:</b> "Hưng will close with traceability."</p>
-    <p class="vi">Đây là các mockup hi-fi theo đúng phong cách của game: lobby, HUD trong trận và màn hình kết quả. Mọi màu, kích thước và nhãn đều lấy từ code UI. Prototype bấm được đang online ở link này, đi qua 6 luồng P-1 đến P-6, gồm cả những trạng thái mà bản build không gọi ra được theo ý muốn. <i>[bấm]</i> Nhóm cũng kiểm tra accessibility. Mọi màu chữ đều đạt tỉ lệ tương phản 4,5:1. Có một điểm chưa đạt mà nhóm nói thẳng: nút trong menu chỉ cao 21 đến 37 dp, dưới mức 48 dp khuyến nghị, và sẽ được sửa ở A02.<br><b>Chuyển:</b> "Hưng sẽ kết thúc với phần truy vết."</p>
+    <p class="en">These are hi-fi mockups in the game's real style: the lobby, the match HUD and the result screen. Every colour, size and label was read from our UI code. The clickable prototype is online at this link; it walks through six flows, P-1 to P-6, including states the build cannot show on demand. <i>[click]</i> We also checked accessibility. Every text colour passes the 4.5 to 1 contrast rule. One gap we state openly: menu buttons are 21 to 37 dp tall, below the 48 dp guideline, and they are fixed in A02.</p>
+    <p class="vi">Đây là các mockup hi-fi theo đúng phong cách của game: lobby, HUD trong trận và màn hình kết quả. Mọi màu, kích thước và nhãn đều lấy từ code UI. Prototype bấm được đang online ở link này, đi qua 6 luồng P-1 đến P-6, gồm cả những trạng thái mà bản build không gọi ra được theo ý muốn. <i>[bấm]</i> Nhóm cũng kiểm tra accessibility. Mọi màu chữ đều đạt tỉ lệ tương phản 4,5:1. Có một điểm chưa đạt mà nhóm nói thẳng: nút trong menu chỉ cao 21 đến 37 dp, dưới mức 48 dp khuyến nghị, và sẽ được sửa ở A02.</p>
   </aside>
 </section>
 
-<!-- ============ 17 · Traceability · Hưng ============ -->
-<section class="slide" data-who="Hưng" data-sec="7" data-time="45">
+<!-- ============ B12 · Traceability chain (was slide 17) ============ -->
+<section class="slide" data-who="Hưng" data-backup="B12" data-time="0">
   <h1>Every FR traces to <em>a use case, a screen and a component</em></h1>
   <div class="body col" style="gap:70px;top:260px">
     <!-- ch7:41 FR-15 row -->
@@ -484,48 +771,29 @@
   </aside>
 </section>
 
-<!-- ============ 18 · Road to A02 · Hưng ============ -->
-<section class="slide" data-who="Hưng" data-sec="7" data-time="40">
-  <h1><em>21 of 29 Musts</em> already run; 28 work items close the rest</h1>
-  <div class="body col" style="gap:40px;top:240px">
-    <!-- ch7:65 -->
-    <div class="in">
-      <div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:12px"><div class="mid c-green"><span class="num" data-value="21">21</span><span class="c-muted" style="font-size:60px"> / 29 Musts built on dev</span></div><div class="mid c-muted" style="font-size:60px"><span class="num" data-value="72.4" data-dec="1">72.4</span>%</div></div>
-      <div class="pbar"><div class="fill g" style="--v:72.41"></div><div class="ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    </div>
-    <div class="todo">
-      <div class="pop" style="--d:3"><b>FR-03</b>anonymous sign-in</div>
-      <div class="pop" style="--d:4"><b>FR-04</b>Practice setup offline</div>
-      <div class="pop" style="--d:5"><b>FR-21</b>6-state bot with Evade</div>
-      <div class="pop" style="--d:6"><b>FR-22</b>bot levels in ScriptableObject</div>
-      <div class="pop" style="--d:7"><b>FR-24</b>disconnect seen in 5 s</div>
-      <div class="pop" style="--d:8"><b>FR-25</b>save and upload matches</div>
-      <div class="pop" style="--d:9"><b>FR-26</b>history and totals</div>
-      <div class="pop" style="--d:10"><b>FR-33</b>delete online data</div>
-    </div>
-    <div class="row f" style="gap:24px">
-      <!-- ch7 Table 7.4: W-01..W-28 -->
-      <div class="card" style="flex:1"><div class="mid c-orange"><span class="num" data-value="28">28</span></div><div class="lbl">work items with a size, committed before A02 (Table 7.4)</div></div>
-      <div class="card" style="flex:1.4"><div class="lbl" style="font-size:28px"><b>If time allows</b>, the Shoulds:<br>FR-27 leaderboard · FR-31 ricochet bullets · FR-32 level per bot</div></div>
+<!-- ============ B13 · Bot design (designed values) (was slide 12) ============ -->
+<section class="slide" data-who="Khôi" data-backup="B13" data-time="0" data-dim>
+  <h1>Bot design: <em>6 states, 3 levels</em> (designed values)</h1>
+  <div class="body row" style="gap:60px;top:200px">
+    <div class="paper in" style="width:740px;height:760px"><img src="../figures/fig-4-11-st-1-bot-finite.png" alt="Bot finite state machine"></div>
+    <div class="col" style="flex:1;gap:28px">
+      <!-- ch2 FR-21 -->
+      <div class="states in" style="--d:1"><span>Roam</span><span>Chase</span><span>Attack</span><span>Evade</span><span>Collect</span><span>Reload</span></div>
+      <div class="lbl in" style="--d:2">Sees only what a player sees, uses the same server calls: it cannot cheat.</div>
+      <!-- ch2:632–635 Table 2.28 -->
+      <div class="lv in" style="--d:3">
+        <div></div><div class="lvh"><span class="c-green">Easy</span><span class="c-yellow">Normal</span><span class="c-red">Hard</span></div>
+        <div>Aim error</div><div class="trio"><div class="e"><i class="g" style="--v:100;--d:3"></i><span>±<span class="num" data-value="15" data-delay="590">15</span>°</span></div><div class="m"><i class="g" style="--v:46.7;--d:4"></i><span>±<span class="num" data-value="7" data-delay="720">7</span>°</span></div><div class="h"><i class="g" style="--v:13.3;--d:5"></i><span>±<span class="num" data-value="2" data-delay="850">2</span>°</span></div></div>
+        <div>Dodge chance</div><div class="trio"><div class="e"><i class="g" style="--v:20;--d:4"></i><span><span class="num" data-value="20" data-delay="720">20</span>%</span></div><div class="m"><i class="g" style="--v:50;--d:5"></i><span><span class="num" data-value="50" data-delay="850">50</span>%</span></div><div class="h"><i class="g" style="--v:85;--d:6"></i><span><span class="num" data-value="85" data-delay="980">85</span>%</span></div></div>
+        <div>Reaction time</div><div class="trio"><div class="e"><i class="g" style="--v:100;--d:5"></i><span><span class="num" data-value="0.6" data-dec="1" data-delay="850">0.6</span> s</span></div><div class="m"><i class="g" style="--v:58.3;--d:6"></i><span><span class="num" data-value="0.35" data-dec="2" data-delay="980">0.35</span> s</span></div><div class="h"><i class="g" style="--v:25;--d:7"></i><span><span class="num" data-value="0.15" data-dec="2" data-delay="1110">0.15</span> s</span></div></div>
+        <div>Decision cycle</div><div class="trio"><div class="e"><i class="g" style="--v:100;--d:6"></i><span>0.3 s</span></div><div class="m"><i class="g" style="--v:66.7;--d:7"></i><span>0.2 s</span></div><div class="h"><i class="g" style="--v:33.3;--d:8"></i><span>0.1 s</span></div></div>
+      </div>
+      <div class="lbl in" style="--d:5">Designed values (chapter 2, Table 2.28). Today's bot uses a priority list; the six-state version is planned (W-04).</div>
     </div>
   </div>
   <aside class="notes">
-    <p class="en">Where are we today? Of the twenty-nine Musts, twenty-one already work on the dev branch. The other eight are partial or planned, such as anonymous sign-in, detecting a lost connection in five seconds, the six-state bot and match upload. <i>[click]</i> Chapter seven turns every gap into a work item with a size: twenty-eight items we commit to before A02. If time allows, we add the three Shoulds: the leaderboard, ricochet bullets and a level per bot.</p>
-    <p class="vi">Hiện tại thế nào? Trong 29 Must, 21 đã chạy trên nhánh dev. 8 Must còn lại đang làm dở hoặc mới lên kế hoạch, như đăng nhập ẩn danh, phát hiện mất kết nối trong 5 giây, bot 6 trạng thái và upload trận. <i>[bấm]</i> Chương 7 biến mỗi khoảng trống thành một work item có ước lượng kích thước: tổng cộng 28 việc nhóm cam kết làm xong trước A02. Nếu kịp, nhóm thêm 3 Should: bảng xếp hạng, đạn nảy tường và chọn mức độ cho từng bot.</p>
-  </aside>
-</section>
-
-<!-- ============ 19 · Thanks · Hưng ============ -->
-<section class="slide" data-who="Hưng" data-sec="8" data-time="10">
-  <svg class="flyby" viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true"><use href="#ship"/></svg>
-  <div class="end">
-    <div class="logo pop">THANK YOU</div>
-    <div class="subt in" style="--d:3">Questions?</div>
-    <div class="lead in" style="--d:4">Nguyễn Tiến Hưng · Phạm Ngọc Huy · Phạm Lê Minh Khôi</div>
-  </div>
-  <aside class="notes">
-    <p class="en">Thank you for listening. We are happy to take your questions.</p>
-    <p class="vi">Cảm ơn cô và các bạn đã lắng nghe. Nhóm sẵn sàng trả lời câu hỏi.</p>
+    <p class="en">The AI feature is the bot. Each bot is a finite state machine with six states: Roam, Chase, Attack, Evade, Collect and Reload. It sees only what a player can see and uses the same server calls as a player, so it cannot cheat. The three levels change only parameters. Easy aims with fifteen degrees of error and dodges one bullet in five; Hard aims within two degrees and dodges eighty-five percent. The values live in a ScriptableObject, so they are tuned without touching code.</p>
+    <p class="vi">Tính năng AI là bot. Mỗi bot là một máy trạng thái hữu hạn với 6 trạng thái: Roam, Chase, Attack, Evade, Collect và Reload. Bot chỉ thấy những gì người chơi thấy và dùng cùng các lời gọi server như người chơi, nên không gian lận được. 3 mức độ chỉ khác nhau ở tham số: Easy ngắm lệch 15 độ và né 1 trong 5 viên đạn, Hard lệch trong 2 độ và né 85%. Các giá trị nằm trong ScriptableObject nên chỉnh được mà không sửa code.</p>
   </aside>
 </section>
 
