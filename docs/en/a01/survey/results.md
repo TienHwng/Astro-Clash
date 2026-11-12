@@ -116,8 +116,8 @@ Other answers: role-playing (1), racing (1), strategy (1).
 | Option | n | % of 35 |
 | --- | --- | --- |
 | Lag, weak network | 23 | 65.7% |
-| Must pay to be strong | 16 | 45.7% |
-| Creating an account, logging in | 13 | 37.1% |
+| Must pay to be strong | 17 | 48.6% |
+| Creating an account, logging in | 16 | 45.7% |
 | Slow matchmaking | 13 | 37.1% |
 | Heavy game, long download | 13 | 37.1% |
 | Not enough players | 10 | 28.6% |
