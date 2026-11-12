@@ -44,24 +44,32 @@ function frags(s){return [].slice.call(s.querySelectorAll('.f'))}
 function nums(root){return [].slice.call(root.querySelectorAll('.num'))}
 function inFrag(el,s){var f=el.closest('.f');return f&&s.contains(f)?f:null}
 function fmt(el,v){var d=+(el.dataset.dec||0);return v.toFixed(d)}
-function finalNum(el){el.textContent=fmt(el,+el.dataset.value)}
+function finalNum(el){el.textContent=fmt(el,+el.dataset.value);el.style.color='';el.style.textShadow=''}
+function rgb(c){var m=c.match(/[\d.]+/g)||[0,0,0];return [+m[0],+m[1],+m[2]]}
 function zeroNum(el){el.textContent=fmt(el,+(el.dataset.from||0))}
 function count(el,extra){
-  var to=+el.dataset.value, from=+(el.dataset.from||0), dur=1200;
+  var to=+el.dataset.value, from=+(el.dataset.from||0), dur=1500;
   var delay=(el.dataset.delay!=null?+el.dataset.delay:250)+(extra||0);
   if(reduce){finalNum(el);return}
   zeroNum(el);
+  /* the colour ramps with the count: from the muted grey to the number's own colour, then a short pop on landing */
+  el.style.color=''; el.classList.remove('land');
+  var endC=rgb(getComputedStyle(el).color); el.style.color='#AEB6CC';
+  var startC=rgb(getComputedStyle(el).color); el.style.textShadow='none';
   var id=setTimeout(function(){
     var st=performance.now();
     (function tick(now){
       var p=Math.min(1,(now-st)/dur), e=1-Math.pow(1-p,3);
       el.textContent=fmt(el,from+(to-from)*e);
+      var ce=e*e; /* the colour follows the count: grey while it is far from the value, almost full when close */
+      el.style.color='rgb('+[0,1,2].map(function(k){return Math.round(startC[k]+(endC[k]-startC[k])*ce)}).join(',')+')';
       if(p<1) el._raf=requestAnimationFrame(tick);
+      else{el.style.color='';el.style.textShadow='';void el.offsetWidth;el.classList.add('land')}
     })(st);
   },delay);
   timers.push(id);
   /* backstop: the final value always lands, even if the browser throttles animation frames */
-  timers.push(setTimeout(function(){if(el._raf)cancelAnimationFrame(el._raf);finalNum(el)},delay+dur+150));
+  timers.push(setTimeout(function(){if(el._raf)cancelAnimationFrame(el._raf);finalNum(el);el.style.color=''},delay+dur+150));
 }
 function clearTimers(){timers.forEach(clearTimeout);timers=[];nums(stage).forEach(function(n){if(n._raf)cancelAnimationFrame(n._raf)})}
 

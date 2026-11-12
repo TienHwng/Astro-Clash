@@ -8,6 +8,7 @@
 ## What Changed
 - `deliverables/a01/presentation/`: slides 2–15 and the backups use a light theme (pale background, dark text); the title and thank-you slides keep the dark theme (`data-theme="dark"`) with larger, brighter text.
 - The starfield runs on both themes. Moving between a dark and a light slide plays a warp: a circle of the new background grows (from the ship on the title slide) while the stars streak.
+- Numbers on light slides: pixel shadow in their own colour, highlighted numbers in orange (54M, 132, 28 were navy). The count-up ramps the colour from grey to the final colour as the number nears its value, then pops.
 - Theme colours are CSS variables on `.light` and `.dark` in `css/deck.css`; the presenter window uses the dark theme.
 
 ## Decisions

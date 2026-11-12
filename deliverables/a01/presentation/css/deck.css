@@ -394,3 +394,11 @@ html:has(body.print){overflow:visible}
 .dark .members{flex-wrap:wrap;gap:34px 64px}
 .dark .members div{white-space:nowrap}
 .dark .members div.c-muted{flex-basis:100%;font-weight:400;color:var(--muted)}
+/* numbers on light slides: highlight colour is orange (yellow is the title ink there), a chunky pixel shadow in the
+   number's own colour, and a short pop when the count-up lands */
+.light .mid:not([class*="c-"]),.light .c-yellow:not(h1){color:var(--orange)}
+.light .big,.light .mid{text-shadow:5px 5px 0 color-mix(in srgb,currentColor 20%,transparent)}
+.light .bar .val,.light .pct{text-shadow:3px 3px 0 color-mix(in srgb,currentColor 18%,transparent)}
+.num{display:inline-block}
+.num.land{animation:land .42s cubic-bezier(.34,1.56,.64,1)}
+@keyframes land{0%{transform:scale(1.2);filter:brightness(1.25)}100%{transform:scale(1);filter:none}}
