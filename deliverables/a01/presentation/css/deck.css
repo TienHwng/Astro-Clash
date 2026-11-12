@@ -458,3 +458,39 @@ html:has(body.print){overflow:visible}
 .dark .end .lead.sd-names{font-size:44px;font-weight:600;color:var(--text);margin-top:60px}
 .sd-nfr .tile .d{font-size:28px}
 .sd-tr .seg.w15{flex:1.35}
+/* ===== short.html, 15 slides (2026-11-13) ===== */
+/* 2 survey: Minh in one line above the chart */
+.sd-minh{font-size:30px;line-height:1.3;border-left:6px solid var(--orange);padding:4px 0 4px 20px}
+.sd-minh b{color:var(--orange)}
+/* 3 decisions: survey number, arrow, decision, then the decision in the real build; rows appear click by click, the picture after the number */
+.sd-dec.dec{display:flex;flex-direction:column;align-items:stretch;gap:22px}
+.sd-drow{display:grid;grid-template-columns:330px 56px 1fr 760px;align-items:center;gap:0 18px}
+.sd-dec .pct{font-size:100px}
+.sd-dec .what{font-size:48px}
+.slide .sd-drow .sd-ev{opacity:0;transform:translateX(40px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.slide .sd-drow.f.on .sd-ev{opacity:1;transform:none;transition-delay:900ms}
+.sd-dec+.wrong{padding:18px 26px}
+/* 11 MoSCoW: four columns, every FR inside its column; Must is the widest and splits in two */
+.sd-mosc2{display:grid;grid-template-columns:880px 248px 230px 322px;gap:16px;align-items:stretch}
+.sd-mosc2 .card{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.sd-mosc2 .sd-word .r{font-size:38px}
+.sd-mosc2 .mean{font-size:28px;line-height:1.25;color:var(--muted)}
+.sd-mfr{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;font-size:26px;line-height:1.28}
+.sd-mfr>div{display:flex;flex-direction:column;gap:14px}
+.sd-it{font-size:28px;line-height:1.25;padding-top:12px;border-top:2px solid var(--border)}
+.sd-it b{display:block;font-weight:700}
+/* 12 traceability: five equal-height nodes on top, the chapter 7 matrix rows below */
+.sd-tr2{height:320px}
+.sd-tr2 .seg{flex:none}
+.sd-tr2 .link-ln{width:30px;flex:none}
+.sd-tr2 .node{flex:1;padding:20px 12px;justify-content:flex-start}
+.sd-tr2 .node b{font-size:30px}
+.sd-tr2 .node span{font-size:44px;white-space:nowrap}
+.sd-tr2 .node small{font-size:28px}
+.sd-tr2 .node .shot{width:340px;margin-top:14px}
+.sd-mxh{font-size:28px;color:var(--muted);margin-bottom:8px}
+.sd-mx{width:100%;border-collapse:collapse;font-size:26px;line-height:1.25}
+.sd-mx th{font-family:var(--pixel);font-weight:400;font-size:30px;color:var(--muted);text-align:left;padding:4px 14px;border-bottom:2px solid var(--border)}
+.sd-mx td{padding:8px 14px;border-bottom:1px solid var(--border)}
+.sd-mx tr.hl td{background:color-mix(in srgb,var(--cyan) 14%,transparent);font-weight:700}
+.sd-mx tr.hl td:first-child{box-shadow:inset 6px 0 0 var(--cyan)}
