@@ -138,7 +138,7 @@ The form closed with 35 responses, above the target of 30. Appendix E records ho
 | Item | Value |
 | --- | --- |
 | Responses (n) | 35 |
-| Collection period | First answer 2026-11-04 19:18, last answer 2026-11-05 10:01 |
+| Collection period | First answer 2026-11-04 03:17, last answer 2026-11-05 23:48 (Google Forms export `COL-02_cau_tra_loi_real.csv`) |
 | Channels and date shared | `TODO(team)`: Huy adds one line per group or chat |
 | Responses removed and why | 0 removed |
 
@@ -247,7 +247,7 @@ The form closed with 35 responses, above the target of 30. Appendix E records ho
 
 **Figure 1.1 — Survey results for the key questions**
 
-![Survey charts from the COL-02 export, one per key question (Q3, Q6, Q10, Q11, Q12, Q13, Q15), task DRW-01](../../report/a01/figures/fig-1-1-survey-results-key-questions.png)
+![Survey charts from the COL-02 export, one per key question (Q3, Q6, Q10, Q11, Q12, Q13, Q15), task DRW-01](../../../deliverables/a01/figures/fig-1-1-survey-results-key-questions.png)
 
 **Findings from the survey.** Table 1.27 traces each finding to its requirements.
 
@@ -328,7 +328,7 @@ Each persona must match at least 15% of respondents: PA 22.9% (14.3% if limited 
 | Design test | *Can Minh and three classmates be fighting each other within one minute, on the canteen Wi-Fi, without anyone signing up?* | Tasks T2, T7 |
 | Requirements | FR-05, FR-06, FR-10, FR-15, FR-19, NFR-02, NFR-03 | |
 
-**Table 1.17 — Persona PB "Lan, the offline commuter"** (hypothesis; survey checked, interviews pending)
+**Table 1.17 — Persona PB "Lan, the bus commuter"** (hypothesis; survey checked, interviews pending)
 
 | Part | Content | Evidence |
 | --- | --- | --- |
@@ -377,21 +377,23 @@ Table 1.20 compares the four products on the points of the problem statement, th
 | Criterion | Astro Clash | Astro Party | Mini Militia | Brawl Stars |
 | --- | --- | --- | --- | --- |
 | Each player on their own phone | Yes | No: up to four players on one device | Yes | Yes |
-| Same-room play without Internet (local Wi-Fi) | Yes: LAN rooms found automatically (FR-05, FR-06) | Partly: on one shared device only | Partly: in the separate Mini Militia Classic app (12 players, LAN); main app † | No: online only † |
-| Online with friends elsewhere | Yes: room code, room list, quick join | No: not mentioned in the listing | Yes: up to 6 players online | Yes: online with friends |
-| Full match with no network, against bots | Yes (FR-04, NFR-05) | No (no bots mentioned; needs 2+ players) | Partly: offline survival mode | No † |
-| Bots fill missing players in a room | Yes (FR-23) | No | No (not mentioned) † | Yes: in friendly rooms † |
+| Same-room play without Internet (local Wi-Fi) | Yes: LAN rooms found automatically (FR-05, FR-06) | Partly: on one shared device only | Partly: LAN was removed from the main app; the separate Mini Militia Classic app brings it back | No: every match runs on Supercell's servers † |
+| Online with friends elsewhere | Yes: room code, room list, quick join | No: not mentioned in the listing † | Yes: up to 6 players online, custom rooms with a password, no room code † | Yes: room code, team code or QR code |
+| Full match with no network, against bots | Yes (FR-04, NFR-05) | No: no bots mentioned; needs 2+ players † | Partly: offline Training and Survival against robots | No |
+| Bots fill missing players in a room | Yes (FR-23) | No † | No: bots only in the offline modes † | Yes: empty seats of a Friendly Game are filled with bots |
 | Account needed to start | No: anonymous, automatic (FR-03) | No | Partly: guest, or Facebook/Apple sign-in † | Partly: guest; Supercell ID for friends † |
 | Match length | 30–120 s (Quick Match); a few minutes (Classic) | short rounds † | † | under 3 minutes (listing) |
-| Players in one match | Up to 8 ships, players and bots | Up to 4 | Online up to 6; local Wi-Fi up to 12 (Wikipedia) † | Team modes † |
-| Download size (iOS listing) | target ≤ 150 MB (NFR-03); measured `TODO(team)` (COL-09) | 111.1 MB | 72.2 MB (Classic 87.5 MB) | 2.2 GB |
-| Monetisation | Free, no ads, no purchases | Free; ads; one purchase (US$3.99) unlocks a ship and removes ads | Free; ads with rewards; purchases including random items and a battle pass | Free; gems, passes and bundles; random loot boxes removed on 2022-12-12 |
-| Vietnamese interface | Yes (NFR-15) | † | No: English only (listing) | † |
+| Players in one match | Up to 8 ships, players and bots | Up to 4 | Online up to 6 | 3v3 and 5v5; a Friendly Game holds up to 10 |
+| Platforms | Android and iOS (iOS is Could, NFR-08) | iOS only: the Android version was removed from Google Play on 2020-06-14 | Android and iOS | Android and iOS; may not be listed in the Vietnamese stores † |
+| Download size (iOS listing) | target ≤ 150 MB (NFR-03); measured `TODO(team)` (COL-09) | 111.1–143.2 MB | 72.2 MB (Classic 87.5 MB) | 1.1–1.5 GB |
+| Monetisation | Free, no ads, no purchases | Free; ads; one purchase (US$3.99) unlocks a ship and removes ads | Free; ads after matches; purchases including random items and a battle pass | Free, no ads since 2018; gems, passes and bundles; the listing still includes random items |
+| Vietnamese interface | Yes (NFR-15) | † | No: English only (listing) | Yes: one of 22 languages |
 | Data linked to the user (privacy label) | Pilot name, anonymous ID, match statistics (NFR-16) | † | Purchases, coarse location, contact info, identifiers, usage, diagnostics; some used for tracking | Purchases, coarse location, email, user content, identifiers, usage, diagnostics; usage data used for tracking |
-| Movement model | Recoil from shooting plus dash; no movement buttons | Two-button controls † | Free movement with a jetpack | Free movement with a joystick |
+| Movement model | Recoil from shooting plus dash; no movement buttons | Two buttons; the ship only turns right | Free movement with a jetpack, two virtual sticks | Free movement with a joystick, or tap to move |
+| Buttons can be moved and resized | Yes: size 80–130%, drag to move (FR-28) | † | † | Yes: Edit Controls |
 | Store rating (US App Store) | — | 4.6 (about 15 thousand ratings) | 4.5 (about 37 thousand) | 4.7 (about 3.1 million) |
 
-The desk research of task COL-04 agrees with the store facts above and adds the player counts and the loot-box change (see References). Its table leaves bots, accounts, offline play, controls and match length unverified, so the † cells stay open until the play sessions. No competitor has a "Yes" on all of the first four rows; Astro Clash is designed to. That gap is the opening the USP takes (section 1.10). The comparison also shows where Astro Clash is weaker: it has far less content than Brawl Stars and no player base yet (SWOT, section 1.9).
+The desk research of task COL-04 (the workbook `evidence/thong_ke_4_game_mobile.xlsx`, updated on 2026-11-12, 49 numbered sources) agrees with the store facts above and adds the platforms, room codes, bots, languages and controls. It marks each fact as sourced, inferred, conflicting or unverified; † marks the cells that are inferred or unverified and are checked on a phone in the play sessions (section 1.8.3). The workbook also covers **Astro Party EX** (Wild Rooster, 2026-01-27), the sequel of Astro Party: iOS, Mac, Steam and Switch, up to four players on one device, online play confirmed only on Steam. It does not change any row, so it is not a separate column. No competitor has a "Yes" on all of the first four rows; Astro Clash is designed to. That gap is the opening the USP takes (section 1.10). The comparison also shows where Astro Clash is weaker: it has far less content than Brawl Stars and no player base yet (SWOT, section 1.9).
 
 ### 1.8.2 What players complain about
 
@@ -410,7 +412,7 @@ Store reviews show the problems real players meet. The reviews shown on each com
 
 ### 1.8.3 Timed play sessions
 
-`TODO(team)`: the desk research of COL-04 is done, but its document states that the play sessions are not. Huy plays each competitor and today's Astro Clash build for 30 minutes on the same Android test phone (task COL-04), starting from a fresh install, and fills Table 1.22. Time is measured with a stopwatch from the tap on the app icon to the first moment the player controls a character in a match. Reference screenshots from the COL-04 document are in `docs/report/a01/figures/competitors/`; Huy confirms where each came from or replaces it with one from the session, and they go into Figure 1.2. If a competitor is not on Google Play in Vietnam (Astro Party had no current listing found on 2026-11-04), play the iOS version and say so.
+`TODO(team)`: the desk research of COL-04 is done, but its document states that the play sessions are not. Huy plays each competitor and today's Astro Clash build for 30 minutes on the same Android test phone (task COL-04), starting from a fresh install, and fills Table 1.22. Time is measured with a stopwatch from the tap on the app icon to the first moment the player controls a character in a match. Reference screenshots from the COL-04 document are in `deliverables/a01/figures/competitors/`; Huy confirms where each came from or replaces it with one from the session, and they go into Figure 1.2. If a competitor is not on Google Play in Vietnam (Astro Party's Android version was removed in 2020, and Brawl Stars may not be listed in Vietnam), play the iOS version and say so.
 
 **Table 1.22 — First-session benchmark** (fresh install, same Android phone)
 
@@ -427,7 +429,7 @@ Store reviews show the problems real players meet. The reviews shown on each com
 
 **Figure 1.2 — Competitor screens from the play sessions**
 
-![Screenshots of each competitor's first menu, room screen and in-match HUD, with Astro Clash's for comparison, from the COL-04 sessions (tasks COL-04, DRW-03)](../../report/a01/figures/fig-1-2-competitor-screens-from-play.png)
+![Screenshots of each competitor's first menu, room screen and in-match HUD, with Astro Clash's for comparison, from the COL-04 sessions (tasks COL-04, DRW-03)](../../../deliverables/a01/figures/fig-1-2-competitor-screens-from-play.png)
 
 ---
 
@@ -487,7 +489,7 @@ Every requirement in chapters 2 and 3 must come from somewhere. Table 1.26 trace
 | --- | --- | --- | --- |
 | F-01 | The closest party shooter puts every player on one device | Astro Party listing (Table 1.20) | Each player on their own phone: FR-05–FR-09 are Must |
 | F-02 | Local network play was moved to a separate app, and players complained when they could no longer play together without Internet | Mini Militia listings and reviews (Tables 1.20, 1.21) | FR-05, FR-06 Must, with rooms found automatically; NFR-07 (no extra permission for LAN on Android) |
-| F-03 | The leading short-match PvP game is a 2.2 GB download | Brawl Stars listing | NFR-03 (APK ≤ 150 MB) |
+| F-03 | The leading short-match PvP game is a 1.1–1.5 GB download | Brawl Stars listing | NFR-03 (APK ≤ 150 MB) |
 | F-04 | Battles under three minutes are a proven format on phones | Brawl Stars listing | FR-10 (Quick Match 30–120 s), FR-15, FR-17 (3 s countdown) |
 | F-05 | Paying for power and random items is a top complaint | Mini Militia reviews | Vision: free, no ads, no pay-to-win; FR-02 skins are cosmetic only |
 | F-06 | Cheaters with modified clients spoil matches | Mini Militia reviews | Host-authoritative model (chapter 4, section 4.2): clients send inputs (API-24–API-26), the host decides hits and scores |

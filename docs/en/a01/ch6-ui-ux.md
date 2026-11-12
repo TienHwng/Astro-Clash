@@ -316,9 +316,9 @@ The lecture's hand-off list asks for every component in its Default, Pressed, Di
 
 **Figure 6.7 — Design system sheet** (task DRW-18: colour tokens of Table 6.2 and every state of Table 6.3, drawn with the same UI kit as the mockups)
 
-![Design system sheet (task DRW-18, Khôi)](../../report/a01/figures/fig-6-7-design-system-sheet.png)
+![Design system sheet (task DRW-18, Khôi)](../../../deliverables/a01/figures/fig-6-7-design-system-sheet.png)
 
-The sheet and every mockup are drawn by one small UI kit (`docs/report/a01/mockups/astro-ui.js`) that copies `PixelUI` and reads the pixel font, the item icons and the map previews straight from the game code (`PixelFont.cs`, `ItemIcons.cs`, `MapCatalog.cs`). A token is defined once there, so changing it changes every mockup, and the mockups cannot drift from the build.
+The sheet and every mockup are drawn by one small UI kit (`deliverables/a01/mockups/astro-ui.js`) that copies `PixelUI` and reads the pixel font, the item icons and the map previews straight from the game code (`PixelFont.cs`, `ItemIcons.cs`, `MapCatalog.cs`). A token is defined once there, so changing it changes every mockup, and the mockups cannot drift from the build.
 
 ---
 
@@ -373,79 +373,79 @@ The hi-fi mockups show every frame of a screen on one board, one frame per state
 
 **Figure 6.8 — Mockup of SCR-01 title screen** (default, first-launch welcome, Planned HISTORY / LEADERBOARD row)
 
-![Mockup frames of SCR-01 (task DRW-19)](../../report/a01/figures/fig-6-8-mockup-scr-01-title.png)
+![Mockup frames of SCR-01 (task DRW-19)](../../../deliverables/a01/figures/fig-6-8-mockup-scr-01-title.png)
 
 **Figure 6.9 — Mockup of SCR-02 lobby room list** (connecting, list, empty, filter empty, offline, error status)
 
-![Mockup frames of SCR-02 (task DRW-19)](../../report/a01/figures/fig-6-9-mockup-scr-02-lobby.png)
+![Mockup frames of SCR-02 (task DRW-19)](../../../deliverables/a01/figures/fig-6-9-mockup-scr-02-lobby.png)
 
 **Figure 6.10 — Mockup of SCR-03 create room dialog** (default, private, creating)
 
-![Mockup frames of SCR-03 (task DRW-19)](../../report/a01/figures/fig-6-10-mockup-scr-03-create.png)
+![Mockup frames of SCR-03 (task DRW-19)](../../../deliverables/a01/figures/fig-6-10-mockup-scr-03-create.png)
 
 **Figure 6.11 — Mockup of SCR-04 room waiting room** (host with players and bots, host alone, guest view, error)
 
-![Mockup frames of SCR-04 (task DRW-19)](../../report/a01/figures/fig-6-11-mockup-scr-04-room.png)
+![Mockup frames of SCR-04 (task DRW-19)](../../../deliverables/a01/figures/fig-6-11-mockup-scr-04-room.png)
 
 **Figure 6.12 — Mockup of SCR-05 match settings panel** (room host, guest read-only, Classic, Practice with START)
 
-![Mockup frames of SCR-05 (task DRW-19)](../../report/a01/figures/fig-6-12-mockup-scr-05-match.png)
+![Mockup frames of SCR-05 (task DRW-19)](../../../deliverables/a01/figures/fig-6-12-mockup-scr-05-match.png)
 
 **Figure 6.13 — Mockup of SCR-06 LAN play dialog** (rooms found, looking for rooms, join by address, error messages)
 
-![Mockup frames of SCR-06 (task DRW-19)](../../report/a01/figures/fig-6-13-mockup-scr-06-lan.png)
+![Mockup frames of SCR-06 (task DRW-19)](../../../deliverables/a01/figures/fig-6-13-mockup-scr-06-lan.png)
 
 **Figure 6.14 — Mockup of SCR-07 ship skin picker**
 
-![Mockup frames of SCR-07 (task DRW-19)](../../report/a01/figures/fig-6-14-mockup-scr-07-ship.png)
+![Mockup frames of SCR-07 (task DRW-19)](../../../deliverables/a01/figures/fig-6-14-mockup-scr-07-ship.png)
 
 **Figure 6.15 — Mockup of SCR-08 map picker** (host, guest)
 
-![Mockup frames of SCR-08 (task DRW-19)](../../report/a01/figures/fig-6-15-mockup-scr-08-map.png)
+![Mockup frames of SCR-08 (task DRW-19)](../../../deliverables/a01/figures/fig-6-15-mockup-scr-08-map.png)
 
 **Figure 6.16 — Mockup of SCR-09 launch screen** (launching, connecting, practice)
 
-![Mockup frames of SCR-09 (task DRW-19)](../../report/a01/figures/fig-6-16-mockup-scr-09-launch.png)
+![Mockup frames of SCR-09 (task DRW-19)](../../../deliverables/a01/figures/fig-6-16-mockup-scr-09-launch.png)
 
 **Figure 6.17 — Mockup of SCR-10 match HUD and touch controls** (countdown, playing, left-handed 130%, low ammo, last life, respawning, eliminated, toast, 19.5:9 and 4:3)
 
-![Mockup frames of SCR-10 (task DRW-19)](../../report/a01/figures/fig-6-17-mockup-scr-10-match.png)
+![Mockup frames of SCR-10 (task DRW-19)](../../../deliverables/a01/figures/fig-6-17-mockup-scr-10-match.png)
 
 **Figure 6.18 — Mockup of SCR-11 pause menu** (online, practice paused, controls layout)
 
-![Mockup frames of SCR-11 (task DRW-19)](../../report/a01/figures/fig-6-18-mockup-scr-11-pause.png)
+![Mockup frames of SCR-11 (task DRW-19)](../../../deliverables/a01/figures/fig-6-18-mockup-scr-11-pause.png)
 
 **Figure 6.19 — Mockup of SCR-12 result screen** (win host, lose client waiting, draw, Classic round, sync line)
 
-![Mockup frames of SCR-12 (task DRW-19)](../../report/a01/figures/fig-6-19-mockup-scr-12-result.png)
+![Mockup frames of SCR-12 (task DRW-19)](../../../deliverables/a01/figures/fig-6-19-mockup-scr-12-result.png)
 
 **Figure 6.20 — Mockup of SCR-13 connection-lost panel**
 
-![Mockup frames of SCR-13 (task DRW-19)](../../report/a01/figures/fig-6-20-mockup-scr-13-connection.png)
+![Mockup frames of SCR-13 (task DRW-19)](../../../deliverables/a01/figures/fig-6-20-mockup-scr-13-connection.png)
 
 **Figure 6.21 — Mockup of SCR-14 settings** (default, delete disabled, confirmation, deleting, deleted, error)
 
-![Mockup frames of SCR-14 (task DRW-19)](../../report/a01/figures/fig-6-21-mockup-scr-14-settings.png)
+![Mockup frames of SCR-14 (task DRW-19)](../../../deliverables/a01/figures/fig-6-21-mockup-scr-14-settings.png)
 
 **Figure 6.22 — Mockup of SCR-15 tutorial and control hints**
 
-![Mockup frames of SCR-15 (task DRW-19)](../../report/a01/figures/fig-6-22-mockup-scr-15-tutorial.png)
+![Mockup frames of SCR-15 (task DRW-19)](../../../deliverables/a01/figures/fig-6-22-mockup-scr-15-tutorial.png)
 
 **Figure 6.23 — Mockup of SCR-16 power-up guide**
 
-![Mockup frames of SCR-16 (task DRW-19)](../../report/a01/figures/fig-6-23-mockup-scr-16-power.png)
+![Mockup frames of SCR-16 (task DRW-19)](../../../deliverables/a01/figures/fig-6-23-mockup-scr-16-power.png)
 
 **Figure 6.24 — Mockup of SCR-17 match history** (loading, list with totals, empty, offline banner, not-synced row)
 
-![Mockup frames of SCR-17 (task DRW-19)](../../report/a01/figures/fig-6-24-mockup-scr-17-match.png)
+![Mockup frames of SCR-17 (task DRW-19)](../../../deliverables/a01/figures/fig-6-24-mockup-scr-17-match.png)
 
 **Figure 6.25 — Mockup of SCR-18 leaderboard** (loading, list, own row pinned, empty, offline)
 
-![Mockup frames of SCR-18 (task DRW-19)](../../report/a01/figures/fig-6-25-mockup-scr-18-leaderboard.png)
+![Mockup frames of SCR-18 (task DRW-19)](../../../deliverables/a01/figures/fig-6-25-mockup-scr-18-leaderboard.png)
 
 **Figure 6.26 — Mockup of SCR-19 LAN room** (host alone, host with players and bots, guest connecting, guest waiting, launching, address copied)
 
-![Mockup frames of SCR-19 (task DRW-19)](../../report/a01/figures/fig-6-26-mockup-scr-19-lan-room.png)
+![Mockup frames of SCR-19 (task DRW-19)](../../../deliverables/a01/figures/fig-6-26-mockup-scr-19-lan-room.png)
 
 ---
 

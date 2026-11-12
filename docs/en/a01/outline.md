@@ -11,7 +11,7 @@
 | Setting | Value |
 | --- | --- |
 | Language | **English** (decided 2026-11-02). Survey forms for respondents are in Vietnamese, with an English copy in the appendix. |
-| Format | `TODO(team)`: ask the lecturer for file type, page limit, template and where to submit (see "Gaps to Verify" in the rubric file). Until then: one Markdown file per chapter in `docs/en/a01/`, converted by `docs/report/a01/tools/build.mjs` and assembled into one PDF by `docs/report/a01/main.tex` (the PDF is the assembled A01; no separate `A01-full.md`). |
+| Format | `TODO(team)`: ask the lecturer for file type, page limit, template and where to submit (see "Gaps to Verify" in the rubric file). Until then: one Markdown file per chapter in `docs/en/a01/`, converted by `deliverables/a01/report/tools/build.mjs` and assembled into one PDF by `deliverables/a01/report/main.tex` (the PDF is the assembled A01; no separate `A01-full.md`). |
 | Mode names | **Quick Match** and **Classic** (decided 2026-11-02). In code they are `MatchMode.QuickMatch` and `MatchMode.Classic` (renamed from `Deathmatch` / `Rounds` on 2026-11-02). |
 | Diagrams | PlantUML for the use case diagram; Mermaid for sequence, state, flow, ER and architecture diagrams. Source kept in the chapter file. |
 | Numbering | Figures `Figure <chapter>.<n>`, tables `Table <chapter>.<n>`. |
@@ -372,7 +372,7 @@ Game depth: frame budget 16.6 ms, fixed timestep for physics, object pooling and
 | 7.2 Consistency check | Names, numbers and IDs checked across chapters | Consistent, professional presentation |
 | 7.3 Glossary | Game and technical terms (recoil, host, Relay, FSM, NGO...) | Professional presentation |
 | 7.4 Work committed before A02 | Every Must that is Partial or Planned, with its FR, size and owner (from section 7 of this outline); chapter 2 refers to it as "section 7.4" | A02 acceptance scope |
-| Report rule | The report is LaTeX in `docs/report/a01/`, generated from the chapter Markdown by `tools/build.mjs`; chapters refer to appendices and sections, never to repo files such as `decisions.md` | Professional presentation |
+| Report rule | The report is LaTeX in `deliverables/a01/report/`, generated from the chapter Markdown by `tools/build.mjs`; chapters refer to appendices and sections, never to repo files such as `decisions.md` | Professional presentation |
 | Front matter | Title page, team and roles, revision history, table of contents, list of figures and tables | Professional presentation |
 | Appendix A | AI usage declaration from `docs/en/ai-usage-log.md` | (course rule) |
 | Appendix B | Change log from `docs/en/decisions.md` | (course rule) |

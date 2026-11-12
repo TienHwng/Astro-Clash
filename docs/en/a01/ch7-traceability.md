@@ -2,7 +2,7 @@
 
 > A01 specification, criterion 1.7 (10 points). Written with `/a01-chapter 7` on 2026-11-04 after chapters 1–6, on branch `feat/a01-outline`.
 > The LAN commit `60f1dfa` was found already merged into `dev` (PR #5, merge commit `e92f092`, 2026-11-04), so section 7.3 lists it as done; the decision log row was updated.
-> The PDF built from `docs/report/a01/main.tex` is the assembled A01; no separate `A01-full.md` is kept, so that the report has one source.
+> The PDF built from `deliverables/a01/report/main.tex` is the assembled A01; no separate `A01-full.md` is kept, so that the report has one source.
 
 This chapter shows that the specification holds together.
 

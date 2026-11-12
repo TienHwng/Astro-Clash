@@ -1,0 +1,424 @@
+% A01 presentation, CO3043: the static PDF backup of presentation/index.html (the animated deck shown in class).
+% Both have the same 19 slides in the same order, the same speakers and the same figures; numbers here are the final values
+% of the HTML count-ups. Change both together. Speaker notes (EN + VI) live in presentation/index.html.
+% Compile with pdfLaTeX (on Overleaf: Menu > Main document > slides.tex). "Presenter:" comments give the speaker and planned time.
+% Diagrams already in the report use their figures/fig-<chapter>-<n>-<slug> file (no copies); only slide-only images are named slide-<slug>.png.
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese,english]{babel}
+\AtBeginDocument{\gdef\latinencoding{T5}} % else leaving Vietnamese switches to OT1, which cannot print Vietnamese names in English text
+\usepackage{booktabs,array}
+\usepackage{amsmath,amssymb}
+
+\input{astro-macros}
+
+% Dark theme in the game's own palette.
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=acBackground}
+\setbeamercolor{normal text}{fg=acText}
+\setbeamercolor{structure}{fg=acCyan}
+\setbeamercolor{frametitle}{fg=acYellow}
+\setbeamercolor{title}{fg=acOrange}
+\setbeamercolor{subtitle}{fg=acCyan}
+\setbeamercolor{alerted text}{fg=acOrange}
+\setbeamercolor{block title}{fg=acBackground,bg=acCyan}
+\setbeamercolor{block body}{fg=acText,bg=acPanel}
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamertemplate{itemize items}[square]
+\renewcommand{\arraystretch}{1.2}
+
+% Speaker tag and criterion in the footer, like the HTML deck.
+\newcommand{\speaker}{}
+\newcommand{\crit}{}
+\setbeamertemplate{footline}{%
+  \hspace{1em}\usebeamercolor[fg]{structure}\scriptsize Astro Clash --- A01\hfill
+  \textcolor{acYellow}{\crit\ifx\crit\empty\else\ \textperiodcentered\ \fi\speaker}\quad\insertframenumber/\inserttotalframenumber\hspace{1em}\vspace{0.6em}}
+\newcommand{\who}[2]{\renewcommand{\crit}{#1}\renewcommand{\speaker}{\foreignlanguage{vietnamese}{#2}}}
+\newcommand{\bignum}[2]{{\LARGE\bfseries\color{#1}#2}}
+\newcommand{\acyes}{\textcolor{acGreen}{$\checkmark$}}
+\newcommand{\acno}{\textcolor{acRed}{$\times$}}
+\newcommand{\acpart}{\textcolor{acYellow}{$\sim$}}
+
+\title{ASTRO CLASH}
+\subtitle{Every shot is also your move}
+\author{\foreignlanguage{vietnamese}{Nguyễn Tiến Hưng (2352441) \quad Phạm Ngọc Huy (2352404) \quad Phạm Lê Minh Khôi (2352622)}}
+\institute{A01 --- Comprehensive Specification Document \\ CO3043 Mobile Application Development, semester 261, class CC01, group 12 \\ Lecturer: \foreignlanguage{vietnamese}{Phan Trần Minh Khuê} \\ Ho Chi Minh City University of Technology}
+\date{November 2026}
+
+\begin{document}
+
+% 1 -- Presenter: Hưng, 0:15
+\who{}{Hưng}
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% 2 -- Presenter: Hưng, 0:45
+\who{}{Hưng}
+\begin{frame}{One rule changes everything: every shot pushes you back}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
+    \astroimage[\linewidth]{slide-gameplay}{gameplay screenshot}
+    \par\footnotesize Recoil is the only way to move, plus a dash. No movement buttons.
+    \column{0.42\textwidth}
+    \begin{tabular}{@{}ccc@{}}
+      \bignum{acYellow}{2--8} & \bignum{acYellow}{30--120\,s} & \bignum{acYellow}{3} \\
+      \footnotesize ships & \footnotesize Quick Match & \footnotesize bot levels
+    \end{tabular}
+    \par\vspace{10pt}\footnotesize
+    \resizebox{\linewidth}{!}{\begin{tabular}{@{}lccc@{}}
+      \toprule
+      & \textbf{Offline vs Bot} & \textbf{LAN} & \textbf{Online} \\
+      \midrule
+      \textbf{Quick Match} & \acyes & \acyes & \acyes \\
+      \textbf{Classic} & \acyes & \acyes & \acyes \\
+      \bottomrule
+    \end{tabular}}
+    \par\vspace{4pt} 2 rule sets $\times$ 3 connection methods, for Android
+  \end{columns}
+\end{frame}
+
+\section{Problem and users}
+
+% 3 -- Presenter: Huy, 0:50
+\who{1.1}{Huy}
+\begin{frame}{Friction, not interest, stops group play}
+  \begin{columns}[c]
+    \column{0.3\textwidth}
+    \bignum{acCyan}{35}\\ \footnotesize survey responses, Google Forms, 4--5 Nov 2026
+    \par\vspace{12pt}
+    \bignum{acOrange}{82.9\%}\\ \footnotesize ticked at least one of account, slow matchmaking, lag, heavy download (29 of 35)
+    \column{0.66\textwidth}
+    \textcolor{acCyan}{\textbf{What annoys you when you invite friends?}} \footnotesize (Q11, several allowed)\par\vspace{6pt}
+    \small
+    \begin{tabular}{@{}l l r@{}}
+      Lag, weak network & \textcolor{acOrange}{\rule{3.6cm}{8pt}} & \textcolor{acOrange}{65.7\%} \\
+      Must pay to be strong & \textcolor{acCyan}{\rule{2.5cm}{8pt}} & 45.7\% \\
+      Creating an account & \textcolor{acCyan}{\rule{2.03cm}{8pt}} & 37.1\% \\
+      Slow matchmaking & \textcolor{acCyan}{\rule{2.03cm}{8pt}} & 37.1\% \\
+      Heavy game, long download & \textcolor{acCyan}{\rule{2.03cm}{8pt}} & 37.1\% \\
+    \end{tabular}
+    \par\vspace{4pt}\scriptsize Percent of all 35 respondents. Full results: Appendix E.
+  \end{columns}
+\end{frame}
+
+% 4 -- Presenter: Huy, 0:55
+\who{1.1}{Huy}
+\begin{frame}{8 hypotheses tested first. Two failed; the design changed.}
+  \footnotesize\centering
+  \begin{tabular}{@{}cccccccc@{}}
+    \toprule
+    H-1 & H-2 & H-3 & H-4 & H-5 & H-6 & H-7 & H-8 \\
+    short sessions & same place & friction & no network & bots & recoil (mean) & 150 MB ok & Android \\
+    \midrule
+    \acno\ 45.7\% & \acyes\ 45.7\% & \acyes\ 82.9\% & \acno\ 42.9\% & \acyes\ 60.0\% & \acyes\ 3.71 & \acyes\ 91.4\% & \acyes\ 68.6\% \\
+    \bottomrule
+  \end{tabular}
+  \par\vspace{10pt}\raggedright
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{block}{H-1 Most sessions are short (pass mark 50\%)}
+      Only \alert{45.7\%} of sessions last under 15 min (16 of 35).\\
+      \textbf{Changed:} promise matches of at most 2 minutes; Quick Match defaults to 120 s; tutorial promotes Classic (W-28).
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{H-4 Playing with no network matters (pass mark 50\%)}
+      Only \alert{42.9\%} rate it 4--5 (15 of 35).\\
+      \textbf{Changed:} offline play leaves the USP; FR-04 stays Must (course AI requirement).
+    \end{block}
+  \end{columns}
+\end{frame}
+
+% 5 -- Presenter: Huy, 0:55
+\who{1.1}{Huy}
+\begin{frame}{No competitor does all four. Astro Clash is built to.}
+  \small\centering
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    & \textbf{Astro Clash} & \textbf{Astro Party} & \textbf{Mini Militia} & \textbf{Brawl Stars} \\
+    \midrule
+    Each player on their own phone & \acyes & \acno & \acyes & \acyes \\
+    Same Wi-Fi, no Internet & \acyes & \acpart & \acpart & \acno \\
+    Online with friends elsewhere & \acyes & \acno & \acyes & \acyes \\
+    Full match offline vs bots & \acyes & \acno & \acpart & \acno \\
+    \bottomrule
+  \end{tabular}
+  \par\vspace{8pt}\raggedright
+  \begin{columns}[T]
+    \column{0.46\textwidth}
+    \begin{block}{USP}
+      \textbf{``Every shot is also your move.''} Friends on their own phones in under a minute. No account, no ads, no pay-to-win.
+    \end{block}
+    \column{0.16\textwidth}\centering \bignum{acYellow}{54M}\\ \scriptsize mobile gamers in Vietnam
+    \column{0.16\textwidth}\centering \bignum{acCyan}{88.6\%}\\ \scriptsize rate a room code 4--5
+    \column{0.16\textwidth}\centering \bignum{acCyan}{74.3\%}\\ \scriptsize rate no login 4--5
+  \end{columns}
+  \par\vspace{4pt}\tiny \acyes\ yes \quad \acpart\ partly (one shared device; LAN only in a separate app; offline training only) \quad \acno\ no. Store listings read 2026-11-04.
+\end{frame}
+
+\section{Functional requirements}
+
+% 6 -- Presenter: Hưng, 0:25
+\who{1.2}{Hưng}
+\begin{frame}{18 use cases cover every path, from app start to rematch}
+  \begin{columns}[c]
+    \column{0.5\textwidth}\centering
+    \astroimage[\linewidth]{fig-2-1-use-case-diagram}{Figure 2.1, use case diagram}
+    \column{0.46\textwidth}
+    \bignum{acCyan}{18}\\ \footnotesize use cases, UC-01 to UC-18
+    \par\vspace{10pt}\small Each one has a \textbf{main flow}, \textbf{alternative flows} and \textbf{error flows}.
+    \par\vspace{6pt} The \textcolor{acCyan}{\textbf{AI Bot}} is a system actor: it plays through the same calls as a player.
+  \end{columns}
+\end{frame}
+
+% 7 -- Presenter: Hưng, 0:45
+\who{1.2}{Hưng}
+\begin{frame}{33 requirements, 132 acceptance criteria, all testable}
+  \begin{columns}[c]
+    \column{0.45\textwidth}
+    \bignum{acCyan}{33} \hspace{1.2em} \bignum{acYellow}{132}\\
+    \footnotesize functional requirements \hspace{1em} Given / When / Then criteria
+    \par\vspace{12pt}
+    \textcolor{acCyan}{\textbf{MoSCoW}}\par\vspace{3pt}
+    \textcolor{acCyan}{\rule{5.8cm}{14pt}}\textcolor{acYellow}{\rule{0.6cm}{14pt}}\textcolor{acOrange}{\rule{0.2cm}{14pt}}\\
+    \footnotesize \textcolor{acCyan}{29 Must} \textperiodcentered\ \textcolor{acYellow}{3 Should} \textperiodcentered\ \textcolor{acOrange}{1 Could} \textperiodcentered\ Won't, with reasons: AI Coach (LLM), ML bot
+    \column{0.52\textwidth}
+    \begin{block}{AC-15.2 \textperiodcentered\ Quick Match}
+      \small\textbf{Given} ship A is destroyed by B\\
+      \textbf{Then} B's kills +1 on every device, the kill feed shows B $\rightarrow$ A, and A respawns after \alert{3.0 s} with \alert{3} health
+    \end{block}
+    \begin{block}{AC-12.2 \textperiodcentered\ unit test}
+      \small One shot along $\hat{d}$ gives $v' = v - \hat{d}\,F/m$, with $F = 8$, within 1\%
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\section{Non-functional requirements}
+
+% 8 -- Presenter: Huy, 1:00
+\who{1.3}{Huy}
+\begin{frame}{22 NFRs, each with a number and a way to measure it}
+  \footnotesize \colorbox{acYellow}{\textcolor{acBackground}{\textbf{TARGETS}}}\ Baselines on the test devices DEV-01 to DEV-05 are measured before A02.
+  \par\vspace{8pt}\centering
+  \resizebox{\linewidth}{!}{\begin{tabular}{@{}ccc@{}}
+    \bignum{acCyan}{$\ge$55 FPS} & \bignum{acCyan}{$<$5 s} & \bignum{acCyan}{$\le$150 MB} \\
+    \scriptsize NFR-01: 8 ships, 4 GB phone, 2-min match & \scriptsize NFR-02: cold start, icon to first display & \scriptsize NFR-03: installed APK, ARM64 \\[14pt]
+    \bignum{acCyan}{$\le$150 ms} & \bignum{acCyan}{$\le$8\%} & \bignum{acCyan}{$\le$800 ms} \\
+    \scriptsize NFR-04: round trip, 2\% loss, still playable & \scriptsize NFR-10: battery per 15 min at 60 FPS & \scriptsize NFR-13: p95 of every backend call \\
+  \end{tabular}}
+  \par\vspace{12pt}\raggedright\small
+  \alert{60.0\%} have quit a game over heat or battery $\rightarrow$ NFR-10\\ \alert{91.4\%} accept a 50--150 MB download or more $\rightarrow$ NFR-03
+\end{frame}
+
+% 9 -- Presenter: Huy, 0:35
+\who{1.3}{Huy}
+\begin{frame}{Built for phones: airplane mode, calls, Android 8 to 16}
+  \begin{columns}[T]
+    \column{0.31\textwidth}
+    \begin{block}{NFR-05 \textperiodcentered\ Airplane mode}
+      An Offline vs Bot match starts, plays and ends with \alert{no network request} and no error message.
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{NFR-22 \textperiodcentered\ A phone call}
+      A client back within \alert{3 s} stays in the match. Host away $>$ 5 s: every client is told within \alert{5 s}.
+    \end{block}
+    \column{0.31\textwidth}
+    \begin{block}{NFR-08 \textperiodcentered\ Android}
+      API \alert{26 $\rightarrow$ 36}: Android 8.0 to the target Google Play requires, ARM64, landscape.
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\section{Architecture}
+
+% 10 -- Presenter: Khôi, 1:00
+\who{1.4}{Khôi}
+\begin{frame}{The host's phone is the server: no hosting bill, no ports}
+  \begin{columns}[c]
+    \column{0.36\textwidth}\centering
+    \includegraphics[width=\linewidth,height=0.2\textheight,keepaspectratio]{../figures/fig-4-1-c4-system-context-diagram}
+    \par\vspace{6pt}
+    \includegraphics[width=\linewidth,height=0.45\textheight,keepaspectratio]{../figures/fig-4-4-c4-component-diagram-app}
+    \column{0.36\textwidth}\centering
+    \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{../figures/fig-4-2-c4-container-diagram}
+    \column{0.24\textwidth}
+    \footnotesize\textcolor{acCyan}{Context $\rightarrow$ Container $\rightarrow$ Component}
+    \par\vspace{6pt} The host runs the \textbf{authoritative simulation and the bots}. Unity Relay links phones on different networks.
+    \par\vspace{8pt}\bignum{acCyan}{26}\\ components in the app
+  \end{columns}
+\end{frame}
+
+% 11 -- Presenter: Khôi, 0:55
+\who{1.4}{Khôi}
+\begin{frame}{One simulation on the host, same code on LAN and online}
+  \begin{columns}[c]
+    \column{0.3\textwidth}\centering
+    \astroimage[\linewidth]{fig-4-3-host-authoritative-network-model}{Figure 4.3, network model}
+    \column{0.3\textwidth}\centering
+    \astroimage[\linewidth]{fig-4-6-sd-2-one-shot}{Figure 4.6, SD-2 one shot}
+    \column{0.36\textwidth}\footnotesize
+    \textcolor{acYellow}{\textbf{Unity 6, URP 2D}}\\ not Godot: no first-party lobby or relay for phones behind NAT\par\vspace{4pt}
+    \textcolor{acYellow}{\textbf{Netcode for GameObjects}}\\ not Photon: LAN and Relay would be two code paths\par\vspace{4pt}
+    \textcolor{acYellow}{\textbf{Unity Relay + Lobby}}\\ not port forwarding: phones behind NAT cannot accept connections\par\vspace{4pt}
+    \textcolor{acYellow}{\textbf{Supabase}}\\ not Firebase: relational tables, anonymous sign-in, row-level security\par\vspace{6pt}
+    \textcolor{acCyan}{\textbf{6}} sequence diagrams for the main flows
+  \end{columns}
+\end{frame}
+
+% 12 -- Presenter: Khôi, 0:40
+\who{1.4}{Khôi}
+\begin{frame}{Bots play by a player's rules: 6 states, 3 levels}
+  \begin{columns}[c]
+    \column{0.4\textwidth}\centering
+    \astroimage[\linewidth]{fig-4-11-st-1-bot-finite}{Figure 4.11, bot state machine}
+    \column{0.56\textwidth}
+    \small Roam \textperiodcentered\ Chase \textperiodcentered\ Attack \textperiodcentered\ Evade \textperiodcentered\ Collect \textperiodcentered\ Reload\par
+    \footnotesize Sees only what a player sees, uses the same server calls: it cannot cheat.\par\vspace{8pt}
+    \small
+    \begin{tabular}{@{}lccc@{}}
+      \toprule
+      & \textcolor{acGreen}{\textbf{Easy}} & \textcolor{acYellow}{\textbf{Normal}} & \textcolor{acRed}{\textbf{Hard}} \\
+      \midrule
+      Aim error & $\pm15^\circ$ & $\pm7^\circ$ & $\pm2^\circ$ \\
+      Dodge chance & 20\% & 50\% & 85\% \\
+      Reaction time & 0.6 s & 0.35 s & 0.15 s \\
+      Decision cycle & 0.3 s & 0.2 s & 0.1 s \\
+      \bottomrule
+    \end{tabular}
+    \par\vspace{6pt}\footnotesize Values live in a ScriptableObject (\texttt{BotProfileSO}), tuned without code.
+  \end{columns}
+\end{frame}
+
+\section{Data and API}
+
+% 13 -- Presenter: Hưng, 0:35
+\who{1.5}{Hưng}
+\begin{frame}{Offline-first: matches are saved on the phone, then synced}
+  \begin{columns}[c]
+    \column{0.22\textwidth}\centering
+    \astroimage[\linewidth]{fig-5-1-erd-backend-database}{Figure 5.1, ERD}
+    \par\scriptsize Server: Supabase
+    \column{0.3\textwidth}
+    \bignum{acCyan}{4}\\ \footnotesize tables of our own: profiles, ship skins, matches, match participants
+    \par\vspace{10pt}
+    \begin{block}{}
+      \footnotesize $\leftarrow$ upload when the network returns. The history file \textbf{is} the upload queue, so a restart loses nothing.
+    \end{block}
+    \column{0.42\textwidth}\centering
+    \astroimage[\linewidth]{fig-5-2-data-model-phone}{Figure 5.2, data on the phone}
+    \par\scriptsize Phone: PlayerPrefs + one JSON file
+  \end{columns}
+\end{frame}
+
+% 14 -- Presenter: Hưng, 0:30
+\who{1.5}{Hưng}
+\begin{frame}{11 REST endpoints, and a result is never stored twice}
+  \begin{columns}[c]
+    \column{0.42\textwidth}
+    \scriptsize
+    \begin{tabular}{@{}lll@{}}
+      \toprule
+      API-01 & POST & \texttt{/auth/anonymous} \\
+      API-10 & POST & \texttt{/auth/refresh} \\
+      API-02 & GET & \texttt{/profiles/me} \\
+      API-03 & PUT & \texttt{/profiles/me} \\
+      API-04 & POST & \texttt{/matches} \\
+      API-05 & GET & \texttt{/matches} \\
+      API-11 & GET & \texttt{/profiles/me/totals} \\
+      API-06 & GET & \texttt{/leaderboard} \\
+      API-09 & DELETE & \texttt{/profiles/me} \\
+      API-07 & POST & \texttt{/auth/link-email} (Could) \\
+      API-08 & POST & \texttt{/coach/analyze} (Future) \\
+      \bottomrule
+    \end{tabular}
+    \column{0.54\textwidth}\centering
+    \astroimage[\linewidth]{fig-5-3-upload-states-match-record}{Figure 5.3, upload states}
+    \par\vspace{6pt}\raggedright
+    \begin{block}{First writer wins}
+      \footnotesize Later uploads of the same match ID leave the row as it is (\texttt{on conflict do nothing}).
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\section{UI/UX}
+
+% 15 -- Presenter: Khôi, 0:40
+\who{1.6}{Khôi}
+\begin{frame}{19 screens on one navigation map}
+  \begin{columns}[c]
+    \column{0.5\textwidth}\centering
+    \astroimage[\linewidth]{fig-6-1-navigation-map-screens}{Figure 6.1, navigation map}
+    \column{0.46\textwidth}
+    \bignum{acCyan}{19} \footnotesize screens, SCR-01 to SCR-19; loading, empty and error states for every screen (Table 6.5)
+    \par\vspace{6pt}\centering
+    \astroimage[0.85\linewidth]{fig-6-2-main-user-flow-from}{Figure 6.2, main user flow}
+  \end{columns}
+\end{frame}
+
+% 16 -- Presenter: Khôi, 0:45
+\who{1.6}{Khôi}
+\begin{frame}{Hi-fi mockups and a clickable prototype, ready today}
+  \begin{columns}[c]
+    \column{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{../figures/fig-6-9-mockup-scr-02-lobby}
+    \column{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{../figures/fig-6-17-mockup-scr-10-match}
+    \column{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{../figures/fig-6-19-mockup-scr-12-result}
+  \end{columns}
+  \vspace{6pt}
+  \centering\small\textcolor{acCyan}{\url{https://visionary-froyo-b11846.netlify.app}} \textperiodcentered\ flows P-1 to P-6
+  \par\vspace{4pt}\footnotesize
+  \acyes\ Text contrast $\ge$ 4.5:1, met by every text token \qquad \textcolor{acOrange}{!} Menu buttons 21--37 dp $\rightarrow$ $\ge$ 48 dp in A02 (O-16)
+\end{frame}
+
+\section{Traceability}
+
+% 17 -- Presenter: Hưng, 0:45
+\who{1.7}{Hưng}
+\begin{frame}{Every FR traces to a use case, a screen and a component}
+  \centering\footnotesize
+  \resizebox{\linewidth}{!}{\begin{tabular}{@{}cccccc@{}}
+    \toprule
+    \textbf{Requirement} & \textbf{Use case} & \textbf{Criteria} & \textbf{Screens} & \textbf{Components} & \textbf{Messages} \\
+    \midrule
+    \textcolor{acCyan}{FR-15} & \textcolor{acCyan}{UC-09} & \textcolor{acCyan}{AC-15.1--15.6} & \textcolor{acCyan}{SCR-10, 12} & \textcolor{acCyan}{CMP-04, 08, 12} & \textcolor{acCyan}{API-20, 21, 27, 29} \\
+    \scriptsize Quick Match rules & \scriptsize Play a Quick Match & \scriptsize 6 testable checks & \scriptsize match, result & \scriptsize in the app & \scriptsize host $\leftrightarrow$ clients \\
+    \bottomrule
+  \end{tabular}}
+  \par\vspace{18pt}
+  \begin{tabular}{@{}ccc@{}}
+    \bignum{acCyan}{33} & \bignum{acCyan}{22} & \bignum{acYellow}{32} \\
+    \footnotesize FRs traced, chapter 7 & \footnotesize NFRs traced to a component and a test & \footnotesize inconsistencies found and fixed \\
+  \end{tabular}
+\end{frame}
+
+% 18 -- Presenter: Hưng, 0:40
+\who{1.7}{Hưng}
+\begin{frame}{21 of 29 Musts already run; 28 work items close the rest}
+  \bignum{acGreen}{21} {\Large\color{acMuted} / 29 Musts built on dev (72.4\%)}\par\vspace{4pt}
+  \textcolor{acGreen}{\rule{0.7241\linewidth}{12pt}}\textcolor{acPanelLight}{\rule{0.2759\linewidth}{12pt}}
+  \par\vspace{10pt}\scriptsize
+  \resizebox{\linewidth}{!}{\begin{tabular}{@{}llll@{}}
+    \textcolor{acOrange}{FR-03} anonymous sign-in & \textcolor{acOrange}{FR-04} Practice setup offline & \textcolor{acOrange}{FR-21} 6-state bot with Evade & \textcolor{acOrange}{FR-22} bot levels in ScriptableObject \\
+    \textcolor{acOrange}{FR-24} disconnect seen in 5 s & \textcolor{acOrange}{FR-25} save and upload matches & \textcolor{acOrange}{FR-26} history and totals & \textcolor{acOrange}{FR-33} delete online data \\
+  \end{tabular}}
+  \par\vspace{12pt}\small
+  \bignum{acOrange}{28} work items with a size, committed before A02 (Table 7.4)\par\vspace{6pt}
+  \textbf{If time allows}, the Shoulds: FR-27 leaderboard \textperiodcentered\ FR-31 ricochet bullets \textperiodcentered\ FR-32 level per bot
+\end{frame}
+
+% 19 -- Presenter: Hưng, 0:10
+\who{}{Hưng}
+\begin{frame}
+  \begin{center}
+    {\Huge\bfseries\color{acOrange} Thank you}\\[10pt]
+    {\Large\color{acCyan} Questions?}\\[16pt]
+    \small\foreignlanguage{vietnamese}{Nguyễn Tiến Hưng \textperiodcentered\ Phạm Ngọc Huy \textperiodcentered\ Phạm Lê Minh Khôi}
+  \end{center}
+\end{frame}
+
+\end{document}

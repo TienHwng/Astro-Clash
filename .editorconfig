@@ -1,37 +1,60 @@
-# Đây là file cấu hình gốc
+# Astro Clash: editor settings (https://editorconfig.org).
+#   1. C# scripts                     whitespace, braces, naming
+#   2. Web files of the deliverables  presentation and GitHub Pages site
+# Files that match no section keep the editor's own defaults.
+
 root = true
 
-# Áp dụng cho tất cả các file C#
+
+# =====================================================================
+# 1. C# scripts
+# =====================================================================
+
 [*.cs]
-# Thụt lề bằng Space (khoảng trắng) - Chuẩn chung của Unity
+
+# Whitespace: tabs shown 4 wide, LF line endings, one newline at the end
 indent_style = tab
 indent_size = 4
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
 
-# Đưa dấu ngoặc nhọn lên cùng một dòng cho Method
+# Braces on the same line as the method or the control statement (if, else, for, try, ...)
 csharp_new_line_before_open_brace = none
-# Đưa dấu ngoặc nhọn lên cùng một dòng cho các cấu trúc điều khiển (if, else, for, ...)
 csharp_new_line_before_else = false
 csharp_new_line_before_catch = false
 csharp_new_line_before_finally = false
 
-# Cấu hình chi tiết cho từng loại block
-dotnet_diagnostic.IDE0055.severity = warning
+# Formatting
 csharp_space_between_parentheses = false
+dotnet_diagnostic.IDE0055.severity = warning   # report code that breaks the rules above
 
-# Quy tắc về dòng mới
-insert_final_newline = true
-trim_trailing_whitespace = true
-end_of_line = lf
-
-# [QUY TẮC ĐẶT TÊN - NAMING CONVENTIONS]
-# Interface phải bắt đầu bằng chữ I (ví dụ: IDamageable)
-dotnet_naming_rule.interface_should_be_begotten_with_i.severity = suggestion
-dotnet_naming_rule.interface_should_be_begotten_with_i.symbols = interface_symbols
+# Naming: interfaces start with I (IDamageable)
+dotnet_naming_rule.interfaces_begin_with_i.severity = suggestion
+dotnet_naming_rule.interfaces_begin_with_i.symbols = interface_symbols
+dotnet_naming_rule.interfaces_begin_with_i.style = begins_with_i
 dotnet_naming_symbols.interface_symbols.applicable_kinds = interface
-dotnet_naming_symbols.interface_symbols.required_prefix = I
+dotnet_naming_style.begins_with_i.required_prefix = I
+dotnet_naming_style.begins_with_i.capitalization = pascal_case
 
-# Property và Method nên viết hoa chữ cái đầu (PascalCase)
-dotnet_naming_rule.types_and_methods_should_be_pascal_case.severity = suggestion
-dotnet_naming_rule.types_and_methods_should_be_pascal_case.symbols = types_and_methods
+# Naming: types, methods and properties in PascalCase
+dotnet_naming_rule.types_and_methods_are_pascal_case.severity = suggestion
+dotnet_naming_rule.types_and_methods_are_pascal_case.symbols = types_and_methods
+dotnet_naming_rule.types_and_methods_are_pascal_case.style = pascal_case
 dotnet_naming_symbols.types_and_methods.applicable_kinds = method, property, class, struct
 dotnet_naming_style.pascal_case.capitalization = pascal_case
+
+
+# =====================================================================
+# 2. Web files of the deliverables
+# =====================================================================
+# The HTML presentation and the GitHub Pages root. Other .js/.mjs in the repo
+# (report tools, mockups) keep their own style.
+
+[deliverables/{a01/presentation,site}/**.{html,css,js}]
+indent_style = space
+indent_size = 2
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true

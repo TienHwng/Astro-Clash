@@ -2,7 +2,7 @@
 
 > Mục lục và thứ tự đọc cho thư mục `docs/`, dành cho thành viên nhóm và AI agent.
 >
-> **Cấu trúc thư mục:** `docs/en/` chứa tài liệu tiếng Anh (bản agent làm theo, gồm cả mục lục gốc); `docs/vi/` chứa bản tiếng Việt cùng tên file; `docs/worklog/` là nhật ký chung của nhóm (không theo ngôn ngữ, hook SessionStart đọc thư mục này); `docs/report/` chứa các báo cáo LaTeX (`report/a01/` cho A01). Các file gốc `game-design.md`, `README_Install_And_Play.md` và `maps/` tạm để ở `docs/`.
+> **Cấu trúc thư mục:** `docs/en/` chứa tài liệu tiếng Anh (bản agent làm theo, gồm cả mục lục gốc); `docs/vi/` chứa bản tiếng Việt cùng tên file; `docs/worklog/` là nhật ký chung của nhóm (không theo ngôn ngữ, hook SessionStart đọc thư mục này); mọi thứ nộp để chấm nằm ngoài `docs/`, trong `deliverables/` ở gốc repo (`deliverables/a01/` cho A01: `report/`, `figures/`, `mockups/`, `presentation/`). Các file gốc `game-design.md`, `README_Install_And_Play.md` và `maps/` tạm để ở `docs/`.
 > `AGENTS.md` ở gốc repo (được `CLAUDE.md` import) trỏ tới đây. Nếu hai tài liệu mâu thuẫn, `PROJECT_BRIEF.md` thắng; chỉ dẫn trực tiếp của người dùng thắng cả hai, và khi đó phải cập nhật tài liệu.
 
 ## Thứ tự đọc cho agent
@@ -26,7 +26,7 @@ Sau đó chỉ đọc những gì việc đang làm cần, theo bảng dưới.
 | [`decisions.md`](decisions.md) | Nhật ký quyết định và các đề xuất còn mở | Luôn luôn; thêm một dòng cho mỗi quyết định mới |
 | [`a01-plan.md`](a01-plan.md) | Checklist viết A01 theo từng chương | Khi viết tài liệu đặc tả |
 | [`a01/`](../en/a01/outline.md) | Bản thân tài liệu A01 (tiếng Anh): dàn ý và bảng ID gốc (`outline.md`), mỗi chương một file, công cụ khảo sát trong `a01/survey/`, dữ liệu gốc ở `a01/evidence/`, bảng chia việc `../vi/a01/task-split.md`, máy test `../vi/a01/test-devices.md` | Khi viết bất kỳ chương A01 nào (`/a01-chapter N`) |
-| [`report/a01/`](../report/a01/README.md) | Báo cáo LaTeX và slide A01, sinh từ Markdown của các chương bằng `tools/build.mjs` | Khi build hoặc nộp báo cáo |
+| [`deliverables/`](../../deliverables/README.md) | Bài nộp: mỗi bài tập lớn một thư mục (`a01/`, sau này `a02/`) gồm báo cáo LaTeX và slide Beamer (`report/`, sinh từ Markdown của các chương bằng `report/tools/build.mjs`), ảnh dùng chung (`figures/`), mockup HTML và prototype (`mockups/`), bài thuyết trình HTML (`presentation/`); `site/` là trang gốc GitHub Pages | Khi build, thuyết trình hoặc nộp A01/A02 |
 | [`ai-features.md`](ai-features.md) | Đặc tả bot AI (FSM, mức độ khó) và AI Coach | Khi làm bot hoặc AI Coach |
 | [`game-design.md`](../game-design.md) | GDD 1.0: luật Classic chi tiết (`MatchMode.Classic` trong code; cũ hơn đặc tả A01); chưa có bản tiếng Việt, link tới bản gốc | Khi làm luật Classic, tàu, power-up |
 | [`README_Install_And_Play.md`](README_Install_And_Play.md) | Luật Quick Match (`MatchMode.QuickMatch` trong code), cách build, điều khiển, known issues | Khi build, test, làm Quick Match |

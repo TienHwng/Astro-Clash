@@ -19,7 +19,7 @@ The lecture lists the characteristics that make a mobile app different from a de
 
 | Constraint (lecture) | What it means for Astro Clash | Requirements |
 | --- | --- | --- |
-| Short, interrupted sessions | Players open the game in a break of 2–5 minutes, so the game must start fast and a match must fit the break. A phone call or a notification can send the app to the background at any moment. | NFR-02, NFR-22; FR-10 (Quick Match 30–120 s) |
+| Short, interrupted sessions | Sessions are often in a break (48.6% of respondents) and 45.7% last under 15 minutes (chapter 1, Table 1.8), so the game must start fast and a match of at most two minutes must fit a break and be easy to repeat. A phone call or a notification can send the app to the background at any moment. | NFR-02, NFR-22; FR-10 (Quick Match 30–120 s) |
 | Unstable, data-limited networks | Mobile data and campus Wi-Fi drop, add delay and cost money. A PvP match must stay playable at normal delay, show a lost connection quickly, keep working with no network at all in Offline vs Bot, and use little data. | NFR-04, NFR-05, NFR-12, NFR-13, NFR-14 |
 | Battery and heat | A 60 FPS game keeps the GPU busy; a hot phone throttles and the frame rate drops. The game must cap its frame rate and let the player lower it. | NFR-01, NFR-10 |
 | Hardware range | Android phones range from 3 GB to 12 GB of RAM and from 60 Hz to 120 Hz screens; the game must run well on a mid-range phone, not only on the team's. | NFR-01, NFR-03, NFR-17, section 3.3 |
@@ -57,7 +57,7 @@ Table 3.2 is the full list, grouped by category. "Source" names the outside stan
 | NFR-16 | Privacy | Only the pilot name, anonymous IDs, the chosen skin and match statistics are stored off the device; no real name, contacts, location or advertising ID, and no email address unless the player chooses to link one (FR-30, Could, opt-in) | MASVS-PRIVACY-1 (data minimisation) | FR-01–FR-03, FR-25–FR-27, FR-30, FR-33 |
 | NFR-17 | Reliability | 10 matches in a row with no crash or ANR, and memory growth ≤ 50 MB from match 1 to match 10; release target below the Android vitals bad-behaviour thresholds (user-perceived crash rate 1.09%, ANR rate 0.47%) | Android vitals core quality thresholds; 50 MB over 10 matches (5 MB per match) is above the few megabytes the heap varies between matches, and below what a scene or texture set that is never released adds in one match, so it separates a leak from noise | All |
 | NFR-18 | Input latency | Touch to visible shot ≤ 100 ms on the host; ≤ RTT + 100 ms on a client | 100 ms instant-response limit; the host-authoritative model (chapter 4) adds one round trip for clients | FR-12–FR-14 |
-| NFR-19 | Store compliance | Every data type that leaves the device (Unity Authentication, Lobby and Relay; the backend) appears in the Google Play Data safety table of section 3.5 with its purpose, and nothing outside that table leaves the device | Google Play Data safety section (required for every app on Google Play) | FR-03, FR-05–FR-11, FR-25–FR-27, FR-30, FR-33 |
+| NFR-19 | Store compliance | Every data type that leaves the device (Unity Authentication, Lobby and Relay; the backend) appears in the Google Play Data safety table of section 3.5.2 (Table 3.6) with its purpose, and nothing outside that table leaves the device | Google Play Data safety section (required for every app on Google Play) | FR-03, FR-05–FR-11, FR-25–FR-27, FR-30, FR-33 |
 | NFR-20 | Maintainability | 100% of the balance values (marked † in chapter 2) are read from ScriptableObjects, not constants in scripts; every acceptance criterion marked "unit test" has a passing EditMode test in the Unity Test Runner | Decision O-6 and the project rule that balance numbers live in ScriptableObjects; ISO/IEC 25010 modifiability and testability | FR-12, FR-13, FR-15, FR-16, FR-21, FR-22, FR-31, FR-32 |
 | NFR-21 | Safety | No effect flashes more than 3 times in any 1-second period over more than a quarter of the screen (explosions, Shockwave, Black Hole, damage flash) | WCAG 2.2 SC 2.3.1 Three Flashes or Below Threshold (photosensitive seizures) | FR-12, FR-14 |
 | NFR-22 | Interruptions | When the app goes to the background (call, notification, app switch): a client back within 3 s stays in the match; after longer it sees the connection-lost panel on return and reaches the lobby without a crash; when the host is in the background for more than 5 s, every client sees the connection-lost panel ≤ 5 s later. Offline vs Bot pauses and resumes where it was | Short, interrupted sessions (Table 3.1); the 5 s limit of NFR-04 | FR-04, FR-20, FR-24 |
@@ -95,7 +95,7 @@ Astro Clash needs no permission that Android shows to the player: every permissi
 | Android | `VIBRATE` | Normal, install time | Short vibrations on hit, kill and dash (FR-28, can be turned off) | Granted at install; added by Unity because the code calls `Handheld.Vibrate` as a fallback |
 | iOS | Local Network (`NSLocalNetworkUsageDescription`) | User prompt | Finding and joining a host on the same Wi-Fi (LAN, FR-05, FR-06) | Shown by iOS the first time the player opens LAN PLAY (the room finder sends its first probe) or hosts a LAN room, not at launch; the text "Astro Clash uses the local network for multiplayer games" is set by the post-build script. If the player refuses, LAN shows an error and Practice and Online still work |
 
-**Why so few.** The lecture asks for *transparent* permissions: each one explained and requested only when needed. A game that asks for nothing at install and explains its one iOS prompt at the moment of use meets that bar, and also keeps the Data safety table of section 3.5 short.
+**Why so few.** The lecture asks for *transparent* permissions: each one explained and requested only when needed. A game that asks for nothing at install and explains its one iOS prompt at the moment of use meets that bar, and also keeps the Data safety table of section 3.5.2 short.
 
 ---
 
@@ -118,18 +118,34 @@ Astro Clash holds no payment data and no real identity, so the risks are small b
 | MASVS-CODE-1, CODE-2 | Up-to-date platform and libraries | Target API 36 (NFR-08); Unity 6000.3 and current package versions | Met in Player Settings (minimum API 26, target API 36); the build is checked with `aapt dump badging` (Table 7.2) |
 | MASVS-CODE-4 (input validation) | Everything typed or received is checked | Pilot name filtered to allowed characters (AC-01.2); room code and IP validated before use; the host validates every client input against the rules before applying it (host-authoritative, chapter 4) | Built |
 | MASVS-PRIVACY-1 (data minimisation) | Only the data of NFR-16 leaves the device | Data model in chapter 5 | Planned (backend) |
-| MASVS-PRIVACY-2, PRIVACY-3 | No tracking across apps; the player knows what is collected | No advertising or analytics SDK; Data safety table below | Met by design (check the Unity settings in 3.9) |
+| MASVS-PRIVACY-2, PRIVACY-3 | No tracking across apps; the player knows what is collected | No advertising or analytics SDK; Data safety table in section 3.5.2 | Met by design (Unity's engine diagnostics checked in W-13, section 7.3) |
 | MASVS-PRIVACY-4 (user control over their data) | The player can delete what the backend stores about them | DELETE ONLINE DATA in Settings (FR-33, API-09) | Planned |
 
 **Secrets.** The Supabase *anon* key is a publishable key, meant to be in the app: what protects the data is Row Level Security, not the key. The *service role* key, which bypasses Row Level Security, never enters the app or the repository; anything that needs more rights than a player, such as the leaderboard, is done inside the database (chapter 5), so the app never needs it. The Unity project ID in Project Settings is an identifier, not a secret.
 
 **LAN traffic.** LAN matches run over plain UDP on the local network. They carry only game inputs, positions and pilot names, never a token, and the players are in the same room; encrypting them would add latency for no real gain. This is a stated decision, not an oversight. The same holds for the LAN room finder (API-31): a phone with LAN PLAY open sends an 18-byte probe to each of the 254 addresses of its /24 network every 2.5 s on UDP port 47777, and a hosting phone answers anyone who asks with the host's pilot name, player and bot counts and the match settings. Anyone on that Wi-Fi can therefore see that a room exists and who hosts it, which is the purpose of the finder; nothing else is exposed, and replies are parsed defensively (wrong prefix or too few fields are ignored). Unicast is used instead of broadcast because iOS allows broadcast only with a special Apple entitlement. The probes stop when the dialog closes or the phone enters a room, so they cost about 12 KB every 2.5 s only while the player is choosing a room, which does not affect NFR-10.
 
+### 3.5.2 Google Play Data safety
+
+Google Play requires every app to declare what data it collects and shares. Table 3.6 is the draft declaration that NFR-19 checks the build against. The rows for the app's own data come from the code and chapter 5. The rows for what Unity's SDKs send by themselves are confirmed against Unity's Data safety guidance and the network capture of NFR-06 in work item W-13 (section 7.3) before the store release.
+
+**Table 3.6 — Google Play Data safety declaration (draft)**
+
+| Data type (Google Play category) | What exactly | Sent to | Purpose | Optional? | Shared with a third party? |
+| --- | --- | --- | --- | --- | --- |
+| Personal info: Name | The pilot name (a nickname; a random `Player####` by default) | Unity Lobby (visible to players browsing or in the room), backend (profile) | App functionality | No, but any nickname is allowed | No (Unity and Supabase act as service providers) |
+| Personal info: User IDs | Unity player ID (anonymous); backend user ID (anonymous) | Unity Authentication, backend | App functionality | No | No |
+| App activity: Other actions | Match results: mode, score, kills, deaths, accuracy, favourite power-up | Backend | App functionality (history, leaderboard) | No | No |
+| Device or other IDs | The installation ID Unity Authentication creates for anonymous sign-in; the IP address Lobby and Relay need to route packets | Unity | App functionality | No (only when Online is used; Practice and LAN send nothing to Unity after decision O-5) | No |
+| App info and performance | None: Unity's hardware statistics and engine diagnostics are turned off in the Player Settings (W-13). If one cannot be turned off, this row lists it before release | — | — | — | — |
+
+Declared for every row: data is **encrypted in transit** (once NFR-06 is met) and the player can **delete it**: DELETE ONLINE DATA in Settings removes the anonymous backend account, the profile and every uploaded result (FR-33, endpoint API-09 in chapter 5, decision O-14). The data Unity's services keep is deleted through Unity's own process, which the declaration links to. If the email link (FR-30, Could) is built, a row "Personal info: Email address" (optional, account management, deleted with the account) is added before release.
+
 ## 3.6 Offline and Network Behaviour
 
-The three connection methods behave differently when the network is missing, poor or lost. Table 3.6 states the required behaviour for each case; the error panels are specified as screen states in chapter 6.
+The three connection methods behave differently when the network is missing, poor or lost. Table 3.7 states the required behaviour for each case; the error panels are specified as screen states in chapter 6.
 
-**Table 3.6 — Behaviour per connection method and network condition** (NFR-04, NFR-05, NFR-13, NFR-14, NFR-22)
+**Table 3.7 — Behaviour per connection method and network condition** (NFR-04, NFR-05, NFR-13, NFR-14, NFR-22)
 
 | Condition | Offline vs Bot | LAN (same Wi-Fi) | Online (Lobby + Relay) | Backend (profile, history) |
 | --- | --- | --- | --- | --- |

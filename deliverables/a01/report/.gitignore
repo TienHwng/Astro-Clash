@@ -1,0 +1,22 @@
+# A01 report: what latexmk writes. Settings in .latexmkrc.
+
+# Auxiliary files (latexmk puts them in build/; the patterns also catch a plain pdflatex run in this folder)
+build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+
+# Output next to the sources: the PDFs (built by CI, attached to releases) and their SyncTeX files
+main.pdf
+slides.pdf
+*.synctex.gz

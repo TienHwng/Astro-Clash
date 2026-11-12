@@ -1,6 +1,6 @@
 # Survey Results
 
-> Appendix E of A01 (task COL-02). Generated on 2026-11-10 from `evidence/survey-responses-2026-11-05.csv`. Chapter 1, section 1.5 copies its figures from here. Percentages use all 35 responses, including for optional questions, and have one decimal.
+> Appendix E of A01 (task COL-02). Generated on 2026-11-10 and checked again on 2026-11-12 against the export `evidence/COL-02_cau_tra_loi_real.csv` (Google Forms, 35 rows; every figure below matches it). Chapter 1, section 1.5 copies its figures from here. Percentages use all 35 responses, including for optional questions, and have one decimal.
 
 This appendix records how the answers to the form in Appendix C were collected; the result tables are in section 1.5. The stored export has no contact field (Q18) and no name, email address or phone number.
 
@@ -9,7 +9,7 @@ This appendix records how the answers to the form in Appendix C were collected; 
 | Item | Value |
 | --- | --- |
 | Responses (n) | 35 |
-| First and last answer | 2026-11-04 19:18 and 2026-11-05 10:01 |
+| First and last answer | 2026-11-04 03:17 and 2026-11-05 23:48 |
 | Responses removed | 0 |
 
 ## A. About the Respondent
