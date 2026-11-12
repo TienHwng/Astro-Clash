@@ -9,8 +9,9 @@
   Short version of the A01 deck, centred on the game (index.html is the full version with backups B0–B13; it is unchanged).
   Same engine and theme: css/fonts.css, css/deck.css, js/deck.js. 13 slides: 10:00 of talk plus a 3:00 live demo = 13:00.
   Order: problem in two slides (2–3), the game (4–8: what it is, demo, a match, bots, architecture),
-  then the specification (9 FR with the use case diagram, 10 NFR), status and close.
+  then the specification (9 use cases, 10 FR with MoSCoW, 11 NFR), a one-slide summary and thanks.
   Diagrams are kept to the use case diagram (slide 9); the architecture is a simple box drawing (slide 8).
+  No chapter references and no plans for A02 on the slides; "phones", not "Android" (the build also runs on iPhone).
   Survey, spec and status numbers are copied from index.html, which gives the source of each one in a comment.
   Game numbers on slide 6 come from the code on dev: ItemSystem.cs (7 spawned power-ups, Repair becomes Shield in Classic),
   ShipArcDash.DashesInFullBar = 3, MatchRules.cs (Quick Match 30–120 s, 3 health, respawn 3 s; Classic 1 hull,
@@ -233,48 +234,64 @@
   </aside>
 </section>
 
-<!-- ============ 9 · Use cases and FR · Hưng · Proof ============ -->
-<section class="slide" data-who="Hưng" data-sec="5" data-time="75" data-dim>
+<!-- ============ 9 · Use cases · Hưng · Proof ============ -->
+<section class="slide" data-who="Hưng" data-sec="5" data-time="55" data-dim>
   <div class="kicker">What exactly must it do?</div>
-  <h1><em>18 use cases, 33 requirements</em>, each one testable</h1>
+  <h1><em>18 use cases</em> cover every path</h1>
   <div class="body row" style="gap:50px;top:200px">
     <!-- ch2 Figure 2.1. Click 1 zooms into the "Get into a match" group (UC-02 to UC-07, Host, Player, Unity Lobby/Relay) -->
     <div class="layers in" style="width:980px;height:770px">
       <div class="layer paper" style="padding:8px"><img src="../figures/fig-2-1-use-case-diagram.png" alt="Use case diagram"></div>
       <div class="layer paper f" style="padding:0"><div class="crop" style="width:100%;box-shadow:none;border-radius:0;--w:2600;--h:1060;--x:0;--y:70;--iw:2600"><img style="max-height:none" src="../figures/fig-2-1-use-case-diagram.png" alt="Use case diagram, Get into a match group"></div></div>
     </div>
-    <div class="col" style="flex:1;gap:30px">
-      <div class="in" style="--d:1">
-        <h2 style="margin-bottom:14px">MoSCoW</h2>
-        <!-- ch2: 29 Must, 3 Should, 1 Could -->
-        <div class="stack">
-          <div style="flex:29;background:var(--cyan)">29 Must</div>
-          <div style="flex:3;background:var(--yellow)">3</div>
-          <div style="flex:1;background:var(--orange)">1</div>
-        </div>
-        <div class="lbl" style="margin-top:10px"><span class="c-yellow">3 Should</span> · <span class="c-orange">1 Could</span></div>
-      </div>
-      <!-- ch2 AC-15.2 -->
-      <div class="card f ac"><div class="k">AC-15.2 · Quick Match</div><b>Given</b> ship A is destroyed by B<br><b>Then</b> B's kills +1 on every phone, and A respawns after <span class="c-cyan">3.0 s</span> with <span class="c-cyan">3</span> health</div>
-      <div class="lbl f"><b class="c-yellow">132</b> criteria like this, in Given / When / Then.</div>
+    <!-- groups of Figure 2.1: UC-02–07; UC-08, 09, 10, 12, 13, 18; UC-11, 14, 15; UC-01, 16, 17 -->
+    <div class="col" style="flex:1;gap:18px">
+      <div class="card in" style="--d:1;font-size:30px"><b class="c-cyan" style="font-family:var(--pixel);font-weight:400;font-size:48px">6</b>&nbsp; Get into a match</div>
+      <div class="card in" style="--d:2;font-size:30px"><b class="c-cyan" style="font-family:var(--pixel);font-weight:400;font-size:48px">6</b>&nbsp; In the match</div>
+      <div class="card in" style="--d:3;font-size:30px"><b class="c-cyan" style="font-family:var(--pixel);font-weight:400;font-size:48px">3</b>&nbsp; After the match</div>
+      <div class="card in" style="--d:4;font-size:30px"><b class="c-cyan" style="font-family:var(--pixel);font-weight:400;font-size:48px">3</b>&nbsp; Profile and help</div>
+      <div class="lbl in" style="--d:5">Actors: Player, Host, AI Bot, Unity Lobby/Relay, Backend</div>
     </div>
   </div>
   <aside class="notes">
-    <p class="en">Thanks, Khôi. Everything you saw is written down, starting from this use case diagram: the player, the host, the AI bot as a system actor, and two outside services. Eighteen use cases in four groups cover every path, from setting up a pilot to the rematch. <i>[click: zoom]</i> The first group is the demo you just saw: the host creates a LAN or online room and friends join. From the use cases come thirty-three functional requirements, twenty-nine of them Must. <i>[click]</i> Each one has acceptance criteria with real numbers, like this one: when B destroys A, B's kills rise by one on every phone and A respawns after three seconds with three health. <i>[click]</i> There are a hundred and thirty-two of these, so every requirement can be tested.</p>
-    <p class="vi">Cảm ơn Khôi. Mọi thứ vừa thấy đều được đặc tả, bắt đầu từ sơ đồ use case này: người chơi, host, bot AI là system actor, và hai dịch vụ bên ngoài. 18 use case chia 4 nhóm, phủ mọi đường đi từ tạo phi công đến chơi lại. <i>[bấm: phóng to]</i> Nhóm đầu chính là phần demo vừa rồi: host tạo phòng LAN hoặc online, bạn bè vào phòng. Từ các use case có 33 yêu cầu chức năng, 29 cái là Must. <i>[bấm]</i> Mỗi yêu cầu có acceptance criteria với số cụ thể, ví dụ: khi B hạ A, kill của B tăng 1 trên mọi máy và A hồi sinh sau 3 giây với 3 máu. <i>[bấm]</i> Có 132 tiêu chí như vậy, nên yêu cầu nào cũng kiểm thử được.</p>
+    <p class="en">Thanks, Khôi. Everything you saw is written down, starting from this use case diagram. The actors are the player, the host, the AI bot as a system actor, and two outside services. Eighteen use cases in four groups cover every path: getting into a match, playing it, the result and history after it, and the profile, settings and tutorial. <i>[click: zoom]</i> The first group is the demo you just saw: the host creates a LAN or online room, friends join, and a match against bots includes configuring it. Each use case has a main flow, alternative flows and error flows.</p>
+    <p class="vi">Cảm ơn Khôi. Mọi thứ vừa thấy đều được đặc tả, bắt đầu từ sơ đồ use case này. Actor gồm người chơi, host, bot AI là system actor, và hai dịch vụ bên ngoài. 18 use case chia 4 nhóm phủ mọi đường đi: vào trận, chơi trận, kết quả và lịch sử sau trận, và hồ sơ, cài đặt, hướng dẫn. <i>[bấm: phóng to]</i> Nhóm đầu chính là phần demo vừa rồi: host tạo phòng LAN hoặc online, bạn bè vào phòng, và chơi với bot thì có bước cấu hình trận. Mỗi use case có luồng chính, luồng thay thế và luồng lỗi.</p>
   </aside>
 </section>
 
-<!-- ============ 10 · NFR · Huy · Proof ============ -->
-<section class="slide" data-who="Huy" data-sec="5" data-time="60">
-  <div class="kicker">How fast, how small, how long?</div>
-  <h1><em>22 quality targets</em>, each with a number</h1>
-  <div class="body col" style="gap:30px;top:240px">
-    <div class="tiles" style="grid-template-columns:repeat(4,1fr)">
-      <!-- ch3 NFR-01 --><div class="tile in"><div class="id">NFR-01 · frame rate</div><div class="n"><span class="sym">≥</span><span class="num" data-value="55" data-delay="330">55</span><small> FPS</small></div><div class="d">8 ships, 4 GB phone</div></div>
-      <!-- ch3 NFR-02 --><div class="tile in" style="--d:1"><div class="id">NFR-02 · start</div><div class="n">&lt;<span class="num" data-value="5" data-delay="460">5</span><small> s</small></div><div class="d">icon tap to first screen</div></div>
+<!-- ============ 10 · FR and MoSCoW · Hưng · Proof ============ -->
+<section class="slide" data-who="Hưng" data-sec="5" data-time="70">
+  <div class="kicker">Which features come first?</div>
+  <h1><em>33 functional requirements</em>, sorted with MoSCoW</h1>
+  <!-- ch2 FR table: 29 Must; Should FR-27, FR-31, FR-32; Could FR-30; Won't table (AI-04, AI-05, team/spectator modes) -->
+  <div class="body col" style="top:230px;gap:30px">
+    <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:22px;align-items:stretch">
+      <div class="card in" style="border-color:var(--cyan);font-size:27px;line-height:1.45"><div class="mid c-cyan" style="font-size:64px">29 Must</div>Rooms by code, LAN or vs bots<br>Recoil shooting, dash, 7 power-ups<br>Quick Match and Classic<br>Bots at 3 levels<br>Settings and tutorial</div>
+      <div class="card in" style="--d:1;border-color:var(--yellow);font-size:27px;line-height:1.45"><div class="mid c-yellow" style="font-size:64px">3 Should</div>Leaderboard<br>Bullets bounce off walls<br>A level for each bot</div>
+      <div class="card in" style="--d:2;border-color:var(--orange);font-size:27px;line-height:1.45"><div class="mid c-orange" style="font-size:64px">1 Could</div>Keep your profile on a new phone with an email</div>
+      <div class="card in" style="--d:3;font-size:27px;line-height:1.45"><div class="mid c-muted" style="font-size:64px">Won't</div>AI Coach with a language model<br>Machine-learning bot<br>Team and spectator modes</div>
+    </div>
+    <!-- ch2 AC-15.2 -->
+    <div class="card f ac" style="font-size:28px"><span class="k">Every requirement is testable · AC-15.2</span>&nbsp; <b>Given</b> ship A is destroyed by B, <b>then</b> B's kills +1 on every phone and A respawns after <span class="c-cyan">3 s</span> with <span class="c-cyan">3</span> health.</div>
+  </div>
+  <aside class="notes">
+    <p class="en">From the use cases come thirty-three functional requirements, and we sorted them with MoSCoW. Twenty-nine are Must: the game is not acceptable without them, from rooms and LAN play to recoil, dash, power-ups, both rule sets, bots, settings and the tutorial. Three are Should: a leaderboard, bullets that bounce off walls, and a separate level for each bot. One is Could: keeping your profile on a new phone through an email. And some ideas are Won't for this version, with the reason written down, like an AI coach using a language model or a machine-learning bot. <i>[click]</i> Every requirement has acceptance criteria with real numbers, like this one: when B destroys A, B's kills rise by one on every phone and A respawns after three seconds with three health.</p>
+    <p class="vi">Từ các use case có 33 yêu cầu chức năng, nhóm xếp ưu tiên theo MoSCoW. 29 cái là Must, thiếu là game không đạt: từ phòng chơi, chơi LAN đến recoil, dash, power-up, hai bộ luật, bot, cài đặt và hướng dẫn. 3 cái là Should: bảng xếp hạng, đạn nảy khi chạm tường, và chỉnh mức riêng cho từng bot. 1 cái là Could: giữ hồ sơ khi đổi điện thoại bằng email. Một số ý tưởng là Won't cho phiên bản này, có ghi lý do, như AI Coach dùng mô hình ngôn ngữ hay bot học máy. <i>[bấm]</i> Mỗi yêu cầu đều có acceptance criteria với số cụ thể, ví dụ: khi B hạ A, kill của B tăng 1 trên mọi máy và A hồi sinh sau 3 giây với 3 máu.</p>
+  </aside>
+</section>
+
+<!-- ============ 11 · NFR · Huy · Proof ============ -->
+<section class="slide" data-who="Huy" data-sec="5" data-time="75">
+  <div class="kicker">How fast, how small, how reliable?</div>
+  <h1><em>22 non-functional requirements</em>, each with a number</h1>
+  <div class="body col" style="gap:26px;top:225px">
+    <div class="tiles">
+      <!-- ch3 NFR-01 --><div class="tile in"><div class="id">NFR-01 · frame rate</div><div class="n"><span class="sym">≥</span><span class="num" data-value="55" data-delay="330">55</span><small> FPS</small></div><div class="d">8 ships on a 4 GB phone</div></div>
+      <!-- ch3 NFR-02 --><div class="tile in" style="--d:1"><div class="id">NFR-02 · start</div><div class="n">&lt;<span class="num" data-value="5" data-delay="460">5</span><small> s</small></div><div class="d">from icon tap to the first screen</div></div>
       <!-- ch3 NFR-03 --><div class="tile in" style="--d:2"><div class="id">NFR-03 · size</div><div class="n"><span class="sym">≤</span><span class="num" data-value="150" data-delay="590">150</span><small> MB</small></div><div class="d">app size</div></div>
-      <!-- ch3 NFR-10 --><div class="tile in" style="--d:3"><div class="id">NFR-10 · battery</div><div class="n"><span class="sym">≤</span><span class="num" data-value="8" data-delay="720">8</span><small> %</small></div><div class="d">per 15 min of play</div></div>
+      <!-- ch3 NFR-04 --><div class="tile in" style="--d:3"><div class="id">NFR-04 · network</div><div class="n"><span class="sym">≤</span><span class="num" data-value="150" data-delay="720">150</span><small> ms</small></div><div class="d">lag at which a match still plays well</div></div>
+      <!-- ch3 NFR-10 --><div class="tile in" style="--d:4"><div class="id">NFR-10 · battery</div><div class="n"><span class="sym">≤</span><span class="num" data-value="8" data-delay="850">8</span><small> %</small></div><div class="d">per 15 minutes of play</div></div>
+      <!-- ch3 NFR-22 --><div class="tile in" style="--d:5"><div class="id">NFR-22 · a phone call</div><div class="n">≤<span class="num" data-value="3" data-delay="980">3</span><small> s</small></div><div class="d">away and still in the match</div></div>
     </div>
     <div class="row f" style="gap:24px">
       <!-- results.md:175 21/35 --><div class="card" style="flex:1;font-size:28px"><b class="c-orange" style="font-family:var(--pixel);font-size:48px;font-weight:400">60.0%</b> have quit a game over heat or battery → NFR-10</div>
@@ -282,50 +299,25 @@
     </div>
   </div>
   <aside class="notes">
-    <p class="en">Thanks, Hưng. Besides what the game must do, we set twenty-two quality targets, each with a number and a way to measure it. Here are four: at least fifty-five frames per second with eight ships on a four-gigabyte phone, a start in under five seconds, an app under a hundred and fifty megabytes, and at most eight percent battery per fifteen minutes. <i>[click]</i> Several come from the survey: sixty percent have quit a game over heat or battery, and ninety-one point four percent accept a download of fifty to a hundred and fifty megabytes.</p>
-    <p class="vi">Cảm ơn Hưng. Ngoài việc game phải làm gì, nhóm đặt 22 mục tiêu chất lượng, mỗi cái có con số và cách đo. Đây là bốn mục tiêu: ít nhất 55 FPS với 8 tàu trên máy 4 GB RAM, mở app dưới 5 giây, app không quá 150 MB, và tối đa 8% pin cho 15 phút chơi. <i>[bấm]</i> Nhiều mục tiêu lấy từ khảo sát: 60% từng bỏ game vì máy nóng hoặc hao pin, và 91,4% chấp nhận tải game 50 đến 150 MB.</p>
+    <p class="en">Thanks, Hưng. Besides what the game must do, we wrote twenty-two non-functional requirements about how well it must do it, each with a number and a way to measure it. Six of them: at least fifty-five frames per second with eight ships on a four-gigabyte phone; a start in under five seconds; an app under a hundred and fifty megabytes; a match that still plays well at a hundred and fifty milliseconds of lag; at most eight percent battery for fifteen minutes; and a player who takes a phone call and comes back within three seconds stays in the match. <i>[click]</i> Several numbers come from the survey: sixty percent have quit a game over heat or battery, and ninety-one point four percent accept a download of fifty to a hundred and fifty megabytes.</p>
+    <p class="vi">Cảm ơn Hưng. Ngoài việc game phải làm gì, nhóm viết 22 yêu cầu phi chức năng về việc game phải làm tốt đến đâu, mỗi cái có con số và cách đo. Sáu ví dụ: ít nhất 55 FPS với 8 tàu trên máy 4 GB RAM; mở app dưới 5 giây; app không quá 150 MB; trận vẫn chơi tốt khi độ trễ 150 ms; tối đa 8% pin cho 15 phút chơi; và người chơi nghe điện thoại rồi quay lại trong 3 giây vẫn còn trong trận. <i>[bấm]</i> Nhiều con số lấy từ khảo sát: 60% từng bỏ game vì máy nóng hoặc hao pin, và 91,4% chấp nhận tải game 50 đến 150 MB.</p>
   </aside>
 </section>
 
-<!-- ============ 11 · Status · Huy · Status ============ -->
-<section class="slide" data-who="Huy" data-sec="6" data-time="55">
-  <div class="kicker">How much of this is real today?</div>
-  <h1><em>21 of 29</em> must-haves already run</h1>
-  <div class="body col" style="top:240px;gap:30px">
-    <!-- ch7 section 7.1.2: 21 of 29 Musts Built -->
-    <div class="in">
-      <div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:10px"><div class="mid c-green" style="font-size:84px"><span class="num" data-value="21">21</span><span class="c-muted" style="font-size:52px"> / 29 run on the dev branch</span></div><div class="mid c-muted" style="font-size:56px"><span class="num" data-value="72.4" data-dec="1">72.4</span>%</div></div>
-      <div class="pbar"><div class="fill g" style="--v:72.41"></div><div class="ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    </div>
-    <!-- ch7: the 8 Partial or Planned Musts; 28 work items W-01–W-28 (Table 7.4) -->
-    <div class="todo in" style="--d:1">
-      <div>Anonymous sign-in to our backend</div><div>Practice fully offline</div><div>Six-state bot with Evade</div><div>Bot levels in data files</div>
-      <div>Lost connection seen in 5 s</div><div>Save and upload results</div><div>Match history and totals</div><div>Delete my online data</div>
-    </div>
-  </div>
-  <aside class="notes">
-    <p class="en">So how much runs today? Twenty-one of our twenty-nine must-haves already run on the dev branch, seventy-two point four percent. The other eight are here in plain words, from anonymous sign-in to deleting your online data.  Hưng will close.</p>
-    <p class="vi">Vậy hôm nay chạy được bao nhiêu? 21 trên 29 tính năng bắt buộc đã chạy trên nhánh dev, tức 72,4%. 8 cái còn lại ghi ở đây bằng lời thường, từ đăng nhập ẩn danh đến xóa dữ liệu online.  Hưng sẽ kết thúc phần trình bày.</p>
-  </aside>
-</section>
-
-<!-- ============ 12 · Back to Minh · Hưng · Status ============ -->
-<section class="slide" data-who="Hưng" data-sec="6" data-time="30">
-  <div class="kicker">Back to Minh's break</div>
-  <h1>Send a code. Everyone's in. <em>Every shot is a move.</em></h1>
-  <div class="body col" style="top:240px;gap:46px">
+<!-- ============ 12 · Summary · Hưng · Status ============ -->
+<section class="slide" data-who="Hưng" data-sec="6" data-time="20">
+  <div class="kicker">In one slide</div>
+  <h1>Astro Clash: <em>every shot is also your move</em></h1>
+  <div class="body col" style="top:280px">
     <div class="ans">
-      <div class="card in"><s>"Make an account first"</s><b>A pilot name is enough</b>No sign-up before the first match.</div>
-      <div class="card in" style="--d:1"><s>"Still downloading"</s><b>Built to stay small</b>A size target set from the survey.</div>
-      <div class="card in" style="--d:2"><s>"Still searching"</s><b>Host, share, start</b>A code online, or the same Wi-Fi.</div>
+      <div class="card in"><b>Play</b>Shoot to move, dash, 7 power-ups, Quick Match and Classic.</div>
+      <div class="card in" style="--d:1"><b>Together</b>Same Wi-Fi, a room code online, or bots when friends are missing.</div>
+      <div class="card in" style="--d:2"><b>Specified</b>18 use cases, 33 functional and 22 non-functional requirements, 132 acceptance criteria.</div>
     </div>
-    <!-- results.md:185, Q17 open answer (translated) -->
-    <div class="quote f">"Send the room code over Zalo and your friend is in straight away."<small>a survey respondent [1]</small></div>
   </div>
-  <div class="fn">[1] Survey question 17, open answer, translated from Vietnamese.</div>
   <aside class="notes">
-    <p class="en">Thanks, Huy. Back to Minh's break. Nobody makes an account: a pilot name is enough. The game is built to stay small. And there is no matchmaking: Minh hosts, shares a code or the same Wi-Fi, and starts. <i>[click]</i> One respondent said it best: "Send the room code over Zalo and your friend is in straight away." That is Astro Clash.</p>
-    <p class="vi">Cảm ơn Huy. Quay lại giờ giải lao của Minh. Không ai phải tạo tài khoản: chỉ cần tên phi công. Game được làm để nhẹ. Và không phải chờ ghép trận: Minh tạo phòng, gửi mã hoặc dùng chung Wi-Fi, rồi bắt đầu. <i>[bấm]</i> Một người trả lời khảo sát nói hay nhất: "Gửi mã phòng qua Zalo là bạn vào ngay." Đó là Astro Clash.</p>
+    <p class="en">To sum up: Astro Clash is a game where shooting is how you move, with dash, power-ups and two rule sets. Friends play it on the same Wi-Fi, online with a room code, or against bots. And it is fully specified: eighteen use cases, thirty-three functional and twenty-two non-functional requirements, and a hundred and thirty-two acceptance criteria.</p>
+    <p class="vi">Tóm lại: Astro Clash là game mà bắn chính là di chuyển, có dash, power-up và hai bộ luật. Bạn bè chơi cùng Wi-Fi, online bằng mã phòng, hoặc đấu với bot. Và game được đặc tả đầy đủ: 18 use case, 33 yêu cầu chức năng, 22 yêu cầu phi chức năng và 132 acceptance criteria.</p>
   </aside>
 </section>
 
