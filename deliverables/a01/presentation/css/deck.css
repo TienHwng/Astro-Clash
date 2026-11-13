@@ -427,13 +427,12 @@ html:has(body.print){overflow:visible}
 .sd-mline .sd-tag{margin-left:0}
 /* 4 decisions: survey number, arrow, decision, then the decision in the real build; fixed columns so every row lines up;
    rows appear click by click, the picture after the number */
-.sd-dec.dec{display:flex;flex-direction:column;align-items:stretch;gap:22px}
+.sd-dec.dec{display:flex;flex-direction:column;align-items:stretch;gap:56px}
 .sd-drow{display:grid;grid-template-columns:330px 56px 528px 760px;justify-content:start;align-items:center;gap:0 18px}
 .sd-dec .pct{font-size:100px}
 .sd-dec .what{font-size:48px}
 .slide .sd-drow .sd-ev{opacity:0;transform:translateX(40px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .slide .sd-drow.f.on .sd-ev{opacity:1;transform:none;transition-delay:900ms}
-.sd-dec+.wrong{padding:18px 26px}
 /* 5 rivals: "Soon" in the Astro Clash column */
 .cmp .sd-soon{font-family:var(--body);font-size:30px;font-weight:700;color:var(--orange)}
 /* 9 bots: big 7 with its label, three level cards, the real settings screen with the BOTS row framed */
