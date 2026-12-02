@@ -27,7 +27,7 @@ public class GameSessionManager : MonoBehaviour
         if (!LobbyManager.Instance || !LobbyManager.Instance.IsHost()) return;
 
         string joinCode = await RelayManager.Instance.CreateRelay(LobbyManager.MAX_PLAYERS);
-        if (joinCode == "0") return;
+        if (joinCode == "0") return; // RelayManager already reported the reason to the lobby screen.
 
         // The map comes from the lobby (picked by the host); fall back to this player's own choice.
         string mapScene = LobbyManager.GetLobbyMap(LobbyManager.Instance.GetJoinedLobby());
@@ -37,7 +37,13 @@ public class GameSessionManager : MonoBehaviour
         Bots.Level = LobbyManager.GetLobbyBotLevel(LobbyManager.Instance.GetJoinedLobby());
         if (MapCatalog.FindByScene(mapScene) == null) mapScene = MapCatalog.Selected.sceneName;
 
-        await LobbyManager.Instance.SetRelayCode(joinCode);
+        // Members can only join once the code is published. If publishing fails, nobody can join, so the match does not start.
+        if (!await LobbyManager.Instance.SetRelayCode(joinCode))
+        {
+            LobbyManager.Instance.ReportStartFailure("Could not start the match. Try again.");
+            NetworkManager.Singleton.Shutdown();
+            return;
+        }
         IsInGame = true;
 
         NetworkManager.Singleton.SceneManager.LoadScene(mapScene, LoadSceneMode.Single);

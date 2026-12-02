@@ -1,13 +1,19 @@
+using System;
 using System.Threading.Tasks;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
-using Unity.Networking.Transport.Relay;
 using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using UnityEngine;
 
+// Opens and joins the Relay side of an online match. Relay carries the traffic between phones on different networks,
+// so the players do not need the same Wi-Fi or any open port. Traffic is encrypted with DTLS (isSecure = true).
+// Every failure is reported through LobbyManager.ReportStartFailure, so the player sees why the match did not start.
 public class RelayManager : MonoBehaviour
 {
+    // Unity Transport's secure mode for Relay. Turned on for every online match (NFR-06, no data in clear text).
+    private const bool SecureRelay = true;
+
     public static RelayManager Instance { get; private set; }
 
     private void Awake()
@@ -23,11 +29,12 @@ public class RelayManager : MonoBehaviour
         }
     }
 
+    // Host: asks Relay for a room with maxPlayers - 1 guest slots and starts the host. Returns the join code, or "0" on failure.
     public async Task<string> CreateRelay(int maxPlayers)
     {
         if (NetworkManager.Singleton.IsClient || NetworkManager.Singleton.IsHost || maxPlayers < 1)
         {
-            Debug.LogWarning("Already connected, ignoring JoinRelay");
+            Debug.LogWarning("Already connected, ignoring CreateRelay");
             return "0";
         }
 
@@ -42,21 +49,25 @@ public class RelayManager : MonoBehaviour
                 (ushort)allocation.RelayServer.Port,
                 allocation.AllocationIdBytes,
                 allocation.Key,
-                allocation.ConnectionData
+                allocation.ConnectionData,
+                null,
+                SecureRelay
             );
 
             NetworkManager.Singleton.StartHost();
 
             return joinCode;
         }
-        catch (RelayServiceException e)
+        catch (Exception e)
         {
-            Debug.LogError("Relay Service Exception in RelayManager");
-            Debug.LogError(e);
+            // Catches Relay errors and also "no Internet" or "services not started", so the host never waits forever.
+            Debug.LogWarning($"[Relay] Could not open the room: {e.GetType().Name}: {e.Message}");
+            LobbyManager.Instance?.ReportStartFailure("Could not open an online room. Check your connection and try again.");
         }
         return "0";
     }
 
+    // Client: joins the host's Relay room with the code the lobby published, then starts the client.
     public async void JoinRelay(string joinCode)
     {
         if (NetworkManager.Singleton.IsClient || NetworkManager.Singleton.IsHost)
@@ -75,15 +86,16 @@ public class RelayManager : MonoBehaviour
                 joinAllocation.AllocationIdBytes,
                 joinAllocation.Key,
                 joinAllocation.ConnectionData,
-                joinAllocation.HostConnectionData
+                joinAllocation.HostConnectionData,
+                SecureRelay
             );
 
             NetworkManager.Singleton.StartClient();
-        } 
-        catch (RelayServiceException e)
+        }
+        catch (Exception e)
         {
-            Debug.LogError("Relay Service Exception in RelayManager");
-            Debug.LogError(e);
+            Debug.LogWarning($"[Relay] Could not join the host's room: {e.GetType().Name}: {e.Message}");
+            LobbyManager.Instance?.ReportStartFailure("Could not join the match. The host may have closed the room.");
         }
     }
 }

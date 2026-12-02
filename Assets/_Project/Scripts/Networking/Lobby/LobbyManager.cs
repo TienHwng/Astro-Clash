@@ -606,23 +606,37 @@ public class LobbyManager : MonoBehaviour
         }
     }
 
-    public async Task SetRelayCode(string joinCode)
+    // Host only: publish the Relay join code to the members and lock the lobby, so Quick Join and code search no
+    // longer offer a room whose match has started. Returns false when the code could not be published; the match must then not start.
+    public async Task<bool> SetRelayCode(string joinCode)
     {
-        if (hostLobby == null || !IsHost()) return;
+        if (hostLobby == null || !IsHost()) return false;
         try
         {
-            await LobbyService.Instance.UpdateLobbyAsync(hostLobby.Id, new UpdateLobbyOptions
+            hostLobby = await LobbyService.Instance.UpdateLobbyAsync(hostLobby.Id, new UpdateLobbyOptions
             {
+                IsLocked = true,
                 Data = new Dictionary<string, DataObject>
                 {
                     { KEY_STARTED_GAME, new DataObject(DataObject.VisibilityOptions.Member, joinCode) }
                 }
             });
+            return true;
         }
         catch (LobbyServiceException e)
         {
             Report("Could not tell the lobby that the game started.", e);
+            return false;
         }
+    }
+
+    // Shown to the player when a start (host Relay or client join) fails. Listeners hide the launch screen.
+    public event Action<string> OnStartFailed;
+
+    public void ReportStartFailure(string message)
+    {
+        Debug.LogWarning($"[Lobby] Start failed: {message}");
+        OnStartFailed?.Invoke(message);
     }
 
     private void PrintPlayers(Lobby lobby)

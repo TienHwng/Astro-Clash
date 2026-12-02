@@ -168,6 +168,7 @@ public class LobbyScreen : MonoBehaviour {
 			LobbyManager.Instance.OnLobbyListChanged += HandleLobbyList;
 			LobbyManager.Instance.OnGameStarted += HandleGameStarted;
 			LobbyManager.Instance.OnLobbyMessage += ShowStatus;
+			LobbyManager.Instance.OnStartFailed += HandleStartFailed;
 
 			// Back from a match while still in a lobby: show the room straight away.
 			Lobby joined = LobbyManager.Instance.GetJoinedLobby();
@@ -191,6 +192,7 @@ public class LobbyScreen : MonoBehaviour {
 			LobbyManager.Instance.OnLobbyListChanged -= HandleLobbyList;
 			LobbyManager.Instance.OnGameStarted -= HandleGameStarted;
 			LobbyManager.Instance.OnLobbyMessage -= ShowStatus;
+			LobbyManager.Instance.OnStartFailed -= HandleStartFailed;
 			LobbyManager.Instance.AutoRefreshLobbyList = false;
 		}
 		if (PlayerProfile.Instance != null) PlayerProfile.Instance.OnPlayerNameChanged -= HandleNameChanged;
@@ -1127,5 +1129,11 @@ public class LobbyScreen : MonoBehaviour {
 
 	private void HandleGameStarted(object sender, System.EventArgs e) {
 		ShowLaunch("LAUNCHING...");
+	}
+
+	// The match did not start (Relay or lobby error): close the launch screen and tell the player why.
+	private void HandleStartFailed(string message) {
+		launchOverlay.SetActive(false);
+		ShowStatus(message);
 	}
 }
