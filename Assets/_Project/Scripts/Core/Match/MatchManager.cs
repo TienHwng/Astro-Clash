@@ -83,6 +83,38 @@ public class MatchManager : MonoBehaviour {
 	// Ships wait this long at the start of every match and round: they can aim, but not shoot, dash or use items.
 	public const float CountdownSeconds = 3f;
 
+	// Online, the host loads the map first and the others arrive a few seconds later through Relay. The match waits
+	// until this many human players have their ship, or until WaitForPlayersSeconds pass (someone failed to join).
+	// Set by the host before loading the map; 0 or 1 means no wait (Practice, LAN, where everyone is already connected).
+	public static int ExpectedHumans { get; set; }
+	public const float WaitForPlayersSeconds = 15f;
+	private float waitingSince = -1f;
+
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void ResetExpectedHumans() {
+		ExpectedHumans = 0;
+	}
+
+	private int RegisteredHumans() {
+		int humans = 0;
+		foreach (ulong id in players.Keys) if (!Bots.IsBot(id)) humans++;
+		return humans;
+	}
+
+	// Server: start the first countdown once everyone expected is in, or after the wait runs out.
+	private void TryStartMatch() {
+		if (phase != MatchPhase.Waiting || players.Count == 0) return;
+		if (waitingSince < 0f) waitingSince = Time.time;
+
+		bool everyoneIn = RegisteredHumans() >= ExpectedHumans;
+		bool waitedTooLong = Time.time - waitingSince >= WaitForPlayersSeconds;
+		if (!everyoneIn && !waitedTooLong) return;
+
+		if (!everyoneIn) Debug.LogWarning($"[Match] Started without everyone: {RegisteredHumans()} of {ExpectedHumans} players joined.");
+		ExpectedHumans = 0; // the next match (rematch) starts with whoever is here
+		StartMatch();
+	}
+
 	private int playerCount = 0;
 	private Dictionary<ulong, ShipNetwork> players = new Dictionary<ulong, ShipNetwork>();
 	private Dictionary<ulong, PlayerMatchData> playerMatchData = new Dictionary<ulong, PlayerMatchData>();
@@ -104,7 +136,8 @@ public class MatchManager : MonoBehaviour {
 	private float nextKeepAliveAt;
 
 	public int PlayerCount => playerCount;
-	public bool IsCountingDown => phase == MatchPhase.Playing && Time.time < countdownEndsAt;
+	// Also true while waiting for the other players: ships can aim but not shoot or dash before FIGHT!
+	public bool IsCountingDown => phase == MatchPhase.Waiting || (phase == MatchPhase.Playing && Time.time < countdownEndsAt);
 	public bool IsPlaying => phase == MatchPhase.Playing && !IsCountingDown;
 
 	private void Awake() {
@@ -143,6 +176,7 @@ public class MatchManager : MonoBehaviour {
 
 		EnsureHandlerRegistered(nm);
 
+		if (nm.IsServer && phase == MatchPhase.Waiting) TryStartMatch();
 		if (!nm.IsServer || phase != MatchPhase.Playing) return;
 
 		// Hold everything until the countdown is over, then tell everyone the fight is on.
@@ -185,7 +219,7 @@ public class MatchManager : MonoBehaviour {
 
 		Debug.Log($"Registered player {playerId}");
 
-		if (phase == MatchPhase.Waiting) StartMatch();
+		if (phase == MatchPhase.Waiting) TryStartMatch();
 	}
 
 	public void OnPlayerDied(ulong playerId, ulong killerId) {

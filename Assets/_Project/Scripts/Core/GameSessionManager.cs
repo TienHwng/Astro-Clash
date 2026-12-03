@@ -46,6 +46,10 @@ public class GameSessionManager : MonoBehaviour
         }
         IsInGame = true;
 
+        // Everyone in the lobby is coming; the match waits for their ships before the countdown (MatchManager).
+        var lobby = LobbyManager.Instance.GetJoinedLobby();
+        MatchManager.ExpectedHumans = lobby != null && lobby.Players != null ? lobby.Players.Count : 1;
+
         NetworkManager.Singleton.SceneManager.LoadScene(mapScene, LoadSceneMode.Single);
     }
 
