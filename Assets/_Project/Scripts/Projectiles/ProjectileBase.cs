@@ -95,6 +95,10 @@ public class ProjectileBase : NetworkBehaviour, IProjectile {
 
 	protected virtual void HandleHit(Collider2D collider) {
 		if (IsShooter(collider)) return; // in case a collider was added after the shot (the pilot's hitbox resize)
+		// A ship also carries a trigger sensor for dash collisions (AbilityCollisionDetector), as large as its body but
+		// without Health. A bullet that touched the sensor first used to vanish there without damage, while the same
+		// physics step still pushed the ship: "the shot hit but only knocked me back". Only the body takes the hit.
+		if (collider.isTrigger && !collider.TryGetComponent<IDamageable>(out _) && collider.GetComponentInParent<ShipNetwork>() != null) return;
 		// Protected (just spawned) ships let bullets fly straight through.
 		if (collider.TryGetComponent<IDamageable>(out var protectedTarget) && protectedTarget is Health health && health.IsProtected) return;
 
