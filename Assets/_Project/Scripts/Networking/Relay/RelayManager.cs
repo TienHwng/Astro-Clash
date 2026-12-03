@@ -7,12 +7,14 @@ using Unity.Services.Relay.Models;
 using UnityEngine;
 
 // Opens and joins the Relay side of an online match. Relay carries the traffic between phones on different networks,
-// so the players do not need the same Wi-Fi or any open port. Traffic is encrypted with DTLS (isSecure = true).
+// so the players do not need the same Wi-Fi or any open port. Traffic is encrypted with DTLS.
 // Every failure is reported through LobbyManager.ReportStartFailure, so the player sees why the match did not start.
 public class RelayManager : MonoBehaviour
 {
-    // Unity Transport's secure mode for Relay. Turned on for every online match (NFR-06, no data in clear text).
-    private const bool SecureRelay = true;
+    // Relay endpoint type. "dtls" encrypts every packet (NFR-06). Each allocation lists one endpoint per type, each on
+    // its own port: the plain RelayServer field is the UDP one, so turning on secure mode with it made the host start
+    // while clients never finished the handshake. ToRelayServerData picks the endpoint that matches the type.
+    private const string RelayConnectionType = "dtls";
 
     public static RelayManager Instance { get; private set; }
 
@@ -45,14 +47,7 @@ public class RelayManager : MonoBehaviour
             string joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
 
             NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(
-                allocation.RelayServer.IpV4,
-                (ushort)allocation.RelayServer.Port,
-                allocation.AllocationIdBytes,
-                allocation.Key,
-                allocation.ConnectionData,
-                null,
-                SecureRelay
-            );
+                allocation.ToRelayServerData(RelayConnectionType));
 
             NetworkManager.Singleton.StartHost();
 
@@ -80,15 +75,8 @@ public class RelayManager : MonoBehaviour
         {
             JoinAllocation joinAllocation = await RelayService.Instance.JoinAllocationAsync(joinCode);
 
-            NetworkManager.Singleton.GetComponent<UnityTransport>().SetClientRelayData(
-                joinAllocation.RelayServer.IpV4,
-                (ushort)joinAllocation.RelayServer.Port,
-                joinAllocation.AllocationIdBytes,
-                joinAllocation.Key,
-                joinAllocation.ConnectionData,
-                joinAllocation.HostConnectionData,
-                SecureRelay
-            );
+            NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(
+                joinAllocation.ToRelayServerData(RelayConnectionType));
 
             NetworkManager.Singleton.StartClient();
         }
