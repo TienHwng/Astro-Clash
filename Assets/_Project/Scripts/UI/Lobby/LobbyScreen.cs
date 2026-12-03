@@ -254,8 +254,10 @@ public class LobbyScreen : MonoBehaviour {
 		Image pilot = PixelUI.PixelText(screen, "PILOT", 4f, PixelUI.Muted);
 		PixelUI.Place(pilot.rectTransform, new Vector2(0f, 1f), new Vector2(370f, -48f), pilot.rectTransform.sizeDelta);
 
+		// The name field starts after the label, which is wider in Vietnamese ("PHI CÔNG") than in English ("PILOT").
+		float nameX = Mathf.Max(510f, 370f + pilot.rectTransform.sizeDelta.x + 24f);
 		nameInput = PixelUI.InputField(screen, new Vector2(460f, 80f), "Your name", string.Empty, PlayerProfile.MaxNameLength);
-		PixelUI.Place((RectTransform)nameInput.transform, new Vector2(0f, 1f), new Vector2(510f, -26f), new Vector2(460f, 80f));
+		PixelUI.Place((RectTransform)nameInput.transform, new Vector2(0f, 1f), new Vector2(nameX, -26f), new Vector2(460f, 80f));
 		nameInput.onEndEdit.AddListener(CommitName);
 
 		PixelButton back = PixelUI.Button(screen, "BACK", new Vector2(220f, 80f), PixelUI.Red, Back);
