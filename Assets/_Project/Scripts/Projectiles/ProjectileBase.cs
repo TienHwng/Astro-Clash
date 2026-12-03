@@ -19,6 +19,8 @@ public class ProjectileBase : NetworkBehaviour, IProjectile {
 
 	// The player id of whoever fired it (a client id, or a Bots id).
 	public ulong OwnerId => ownerId;
+	// Current velocity, read by bots to see whether a shot is coming at them.
+	public Vector2 Velocity => rb != null ? rb.linearVelocity : Vector2.zero;
 
 	protected virtual void Awake() {
 		rb = GetComponent<Rigidbody2D>();

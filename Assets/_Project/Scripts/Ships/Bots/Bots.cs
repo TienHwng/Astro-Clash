@@ -16,6 +16,7 @@ public struct BotProfile {
 	public float engageRange;
 	public float dashChance;    // per decision while an enemy is close
 	public float itemDelay;
+	public float dodgeChance; // chance to evade a bullet that would hit (FR-21 Evade, chapter 2 Table 2.28)
 }
 
 // Shared rules for AI pilots. Bots are ships the host spawns and flies itself. They are owned by the host, so
@@ -57,13 +58,13 @@ public static class Bots {
 		switch (level) {
 			case BotLevel.Easy:
 				return new BotProfile { thinkInterval = 0.25f, aimError = 15f, leadFactor = 0.2f, shotDelayMin = 0.8f, shotDelayMax = 1.3f,
-					engageRange = 16f, dashChance = 0.08f, itemDelay = 3f };
+					engageRange = 16f, dashChance = 0.08f, itemDelay = 3f, dodgeChance = 0.2f };
 			case BotLevel.Hard:
 				return new BotProfile { thinkInterval = 0.07f, aimError = 3f, leadFactor = 0.95f, shotDelayMin = 0.28f, shotDelayMax = 0.5f,
-					engageRange = 26f, dashChance = 0.4f, itemDelay = 0.6f };
+					engageRange = 26f, dashChance = 0.4f, itemDelay = 0.6f, dodgeChance = 0.85f };
 			default:
 				return new BotProfile { thinkInterval = 0.12f, aimError = 7f, leadFactor = 0.7f, shotDelayMin = 0.4f, shotDelayMax = 0.8f,
-					engageRange = 22f, dashChance = 0.25f, itemDelay = 1.2f };
+					engageRange = 22f, dashChance = 0.25f, itemDelay = 1.2f, dodgeChance = 0.5f };
 		}
 	}
 

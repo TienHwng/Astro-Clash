@@ -15,12 +15,14 @@ public class ShipNameTag : MonoBehaviour {
 	private ShipController controller;
 	private SpriteRenderer label;
 	private SpriteRenderer pips;
+	private BotBrain brain; // only on the host, where bots think
 	private string shownText;
 	private int shownPips = -1;
 
 	private void Awake() {
 		ship = GetComponent<ShipNetwork>();
 		controller = GetComponent<ShipController>();
+		brain = GetComponent<BotBrain>();
 
 		label = CreateRenderer("NameTag");
 		pips = CreateRenderer("HealthPips");
@@ -44,6 +46,12 @@ public class ShipNameTag : MonoBehaviour {
 		pips.transform.SetPositionAndRotation(above + Vector3.down * PipsBelowName, Quaternion.identity);
 
 		string text = ship.PlayerName;
+		// Development builds and the editor show each bot's current state on the host (FR-21 state overlay),
+		// so the AI can be explained during the demo: ROAM, CHASE, ATTACK, EVADE, COLLECT, RELOAD.
+		if (BotBrain.ShowStates && ship.IsBot) {
+			if (brain == null) brain = GetComponent<BotBrain>();
+			if (brain != null) text = $"{text} {brain.State.ToString().ToUpperInvariant()}";
+		}
 		if (text != shownText) {
 			shownText = text;
 			// White text, tinted per player below (the dark outline stays dark when tinted).

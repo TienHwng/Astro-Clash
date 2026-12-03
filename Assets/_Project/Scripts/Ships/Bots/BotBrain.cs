@@ -4,8 +4,16 @@ using UnityEngine;
 // Flies an AI pilot on the host. It drives the ship through the same server calls a player's input uses
 // (look direction, shoot, ArcDash, use item), so bots follow every rule of the game. Ships only move by recoil,
 // so a bot moves by shooting away from where it wants to go, and brakes by shooting toward walls it is about to hit.
+// What the bot is doing, chosen anew at every decision (FR-21, state diagram ST-1). The states share one decision
+// function, checked in this order: Evade (a bullet is about to hit) > Reload (no ammo) > Attack (enemy in sight and
+// range) > Collect (empty hand and a pickup on the map) > Chase (head for the nearest enemy) > Roam (nothing to do).
+public enum BotState : byte { Roam, Chase, Attack, Evade, Collect, Reload }
+
 public class BotBrain : MonoBehaviour {
 	private const float DashRange = 7f;
+	private const float DangerTime = 0.6f;      // seconds ahead a bot looks at incoming bullets
+	private const float DangerRadius = 1.2f;    // a bullet passing closer than this would hit
+	private const float DodgeDistance = 6f;
 	private const float BulletSpeed = 20f;
 	private const float AimTolerance = 14f;     // degrees between the ship's nose and the shot direction
 	private const float WallLookAhead = 3f;
@@ -31,6 +39,14 @@ public class BotBrain : MonoBehaviour {
 	private bool hasPendingShot;
 	private Vector2 pendingShotTarget;
 	private Vector2 lookDirection = Vector2.up;
+
+	// Every bullet is judged once: the bot either notices it (dodge chance of its level) or not.
+	private readonly System.Collections.Generic.HashSet<ProjectileBase> judgedBullets = new System.Collections.Generic.HashSet<ProjectileBase>();
+
+	public BotState State { get; private set; } = BotState.Roam;
+
+	// Bot states written under their names on the host. On in the editor and in development builds.
+	public static bool ShowStates => Debug.isDebugBuild;
 
 	private void Awake() {
 		self = GetComponent<ShipNetwork>();
@@ -75,6 +91,12 @@ public class BotBrain : MonoBehaviour {
 
 		aimError = Random.Range(-profile.aimError, profile.aimError);
 
+		// Evade: a bullet the bot noticed is about to hit, so get out of its path first.
+		if (!ship.health.IsPilot.Value && TryEvade(position, ammo)) {
+			State = BotState.Evade;
+			return;
+		}
+
 		// Classic mode: as a pilot, just run. FIRE pushes a pilot toward where it aims, so aim away from the threat.
 		if (ship.health.IsPilot.Value) {
 			Vector2 away = enemy != null ? (position - (Vector2)enemy.transform.position).normalized : Random.insideUnitCircle.normalized;
@@ -85,16 +107,19 @@ public class BotBrain : MonoBehaviour {
 
 		// 1. About to hit a wall: shoot at it, the recoil pushes the ship away.
 		if (velocity.magnitude > 3f && WallAhead(position, velocity.normalized, WallLookAhead) && ammo > 0) {
+			State = BotState.Roam;
 			Aim(position + velocity.normalized * 4f, true);
 		}
 		// 2. Enemy in sight and in range: lead the target and fire.
 		else if (canSee && distance < profile.engageRange) {
 			Vector2 target = LeadTarget(enemy, position, distance);
+			State = ammo > 0 ? BotState.Attack : BotState.Reload;
 			Aim(target, ammo > 0 && Time.time >= nextShotAt);
 		}
 		// 3. Otherwise travel: toward an item if the hand is empty, else toward the nearest enemy.
 		else {
-			Vector2 goal = PickGoal(position, enemy);
+			Vector2 goal = PickGoal(position, enemy, out bool goingForItem);
+			State = ammo == 0 ? BotState.Reload : goingForItem ? BotState.Collect : enemy != null ? BotState.Chase : BotState.Roam;
 			Vector2 toGoal = Steer(position, goal);
 			bool slow = Vector2.Dot(velocity, toGoal) < 4f;
 
@@ -202,12 +227,57 @@ public class BotBrain : MonoBehaviour {
 		return target;
 	}
 
-	private Vector2 PickGoal(Vector2 position, ShipNetwork enemy) {
+	private Vector2 PickGoal(Vector2 position, ShipNetwork enemy, out bool goingForItem) {
+		goingForItem = false;
 		if (inventory != null && inventory.Held == PowerUpType.None && ItemSystem.Instance != null
 			&& ItemSystem.Instance.TryGetNearestPickup(position, out Vector2 pickup)) {
+			goingForItem = true;
 			return pickup;
 		}
 		return enemy != null ? (Vector2)enemy.transform.position : Vector2.zero;
+	}
+
+	// ---- Evade ------------------------------------------------------------------------------------------------
+
+	// Looks for an enemy bullet that will pass within DangerRadius in the next DangerTime seconds. A bullet is noticed
+	// with the level's dodge chance (Easy 20%, Normal 50%, Hard 85%), decided once per bullet. When one is noticed,
+	// the bot moves sideways out of its path: a dash if it has stamina, otherwise a shot the other way (recoil).
+	private bool TryEvade(Vector2 position, int ammo) {
+		judgedBullets.RemoveWhere(b => b == null || !b.IsSpawned);
+
+		foreach (ProjectileBase bullet in ProjectileBase.Active) {
+			if (bullet == null || !bullet.IsSpawned || bullet.OwnerId == self.PlayerId) continue;
+
+			Vector2 velocity = bullet.Velocity;
+			float speedSq = velocity.sqrMagnitude;
+			if (speedSq < 1f) continue;
+
+			Vector2 toMe = position - (Vector2)bullet.transform.position;
+			float t = Vector2.Dot(toMe, velocity) / speedSq;          // time of closest approach
+			if (t < 0f || t > DangerTime) continue;
+			Vector2 miss = toMe - velocity * t;                          // where the bullet passes, seen from the bot
+			if (miss.magnitude > DangerRadius) continue;
+
+			if (!judgedBullets.Add(bullet)) continue;                    // already judged: noticed or missed once
+			if (Random.value > profile.dodgeChance) continue;
+
+			// Step to the side the bullet is already passing on; if that side is walled, take the other one.
+			Vector2 side = miss.sqrMagnitude > 0.0001f ? miss.normalized : Rotate(velocity.normalized, 90f);
+			if (WallAhead(position, side, DodgeDistance * 0.5f)) side = -side;
+
+			ShipArcDash arcDash = ship.abilities.arcDash;
+			if (!dashing && !arcDash.IsActive && arcDash.CanStart) {
+				arcDash.ServerTryActivateServerRpc(new ArcDashAbilityArgs(position + side * DodgeDistance, ArcDashDirection.CounterClockwise));
+				dashing = true;
+				dashEndsAt = Time.time + 0.5f;
+				return true;
+			}
+			if (ammo > 0) {
+				Aim(position - side * 4f, true); // the recoil of a shot away from the side pushes the ship toward it
+				return true;
+			}
+		}
+		return false;
 	}
 
 	// Heads straight for the goal when the way is clear, otherwise tries a few angles around the wall.
