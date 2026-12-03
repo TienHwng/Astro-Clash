@@ -60,7 +60,9 @@ public class NetworkBootstrap : MonoBehaviour
                 signedInHooked = true;
                 AuthenticationService.Instance.SignedIn += () =>
                 {
-                    Debug.Log($"Player signed in anonymously with PlayerID: {AuthenticationService.Instance.PlayerId}");
+                    // NFR-06: the player ID is personal data, so release builds do not write it to the device log.
+                    if (Debug.isDebugBuild) Debug.Log($"Player signed in anonymously with PlayerID: {AuthenticationService.Instance.PlayerId}");
+                    else Debug.Log("Player signed in anonymously.");
                 };
             }
 
