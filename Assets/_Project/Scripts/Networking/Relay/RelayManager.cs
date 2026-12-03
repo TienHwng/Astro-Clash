@@ -42,7 +42,10 @@ public class RelayManager : MonoBehaviour
 
         try
         {
+            // No region given: Relay picks the one with the best latency from the host (QoS). The log says which,
+            // so the team can check ping against it (Singapore is usually the closest to Vietnam).
             Allocation allocation = await RelayService.Instance.CreateAllocationAsync(maxPlayers - 1);
+            Debug.Log($"[Relay] Room opened in region {allocation.Region}, server {allocation.RelayServer.IpV4}");
 
             string joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
 
@@ -74,6 +77,7 @@ public class RelayManager : MonoBehaviour
         try
         {
             JoinAllocation joinAllocation = await RelayService.Instance.JoinAllocationAsync(joinCode);
+            Debug.Log($"[Relay] Joined a room in region {joinAllocation.Region}, server {joinAllocation.RelayServer.IpV4}");
 
             NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(
                 joinAllocation.ToRelayServerData(RelayConnectionType));
