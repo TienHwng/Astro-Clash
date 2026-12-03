@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
@@ -124,7 +125,20 @@ public class MatchStatsTracker : MonoBehaviour {
 		MatchManager.StateChanged -= OnStateChanged;
 	}
 
+	private static bool lastMatchOver;
+
+	// The editor keeps static values between Play sessions in this project (domain reload is off).
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void ResetStatics() {
+		lastMatchOver = false;
+		lastPhase = null;
+	}
+
 	private static void OnStateChanged(MatchSnapshot snapshot) {
+		// The match just ended on this device: keep this player's result in the local history (FR-25).
+		if (snapshot.matchOver && !lastMatchOver) RecordResult(snapshot);
+		lastMatchOver = snapshot.matchOver;
+
 		// A new match starts: Quick Match every time, Classic only on round 1 (later rounds keep adding up).
 		bool starting = snapshot.phase == MatchPhase.Playing && lastPhase != MatchPhase.Playing;
 		if (starting && (snapshot.mode == MatchMode.QuickMatch || snapshot.round <= 1)) MatchStats.Reset();
@@ -138,6 +152,38 @@ public class MatchStatsTracker : MonoBehaviour {
 
 		if (lastHeld != PowerUpType.None && held == PowerUpType.None && LocalShipAlive()) MatchStats.ItemUsed(lastHeld);
 		lastHeld = held;
+	}
+
+	private static void RecordResult(MatchSnapshot snapshot) {
+		NetworkManager nm = NetworkManager.Singleton;
+		if (nm == null || !nm.IsListening) return;
+		ulong me = nm.LocalClientId;
+
+		int score = snapshot.ScoreOf(me);
+		int placement = 1, humans = 0;
+		for (int i = 0; i < snapshot.playerIds.Length; i++) {
+			if (!Bots.IsBot(snapshot.playerIds[i])) humans++;
+			if (snapshot.playerIds[i] != me && i < snapshot.kills.Length && snapshot.kills[i] > score) placement++;
+		}
+
+		bool online = LobbyManager.Instance != null && LobbyManager.Instance.GetJoinedLobby() != null;
+		MapCatalog.MapInfo map = MapCatalog.FindByScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+
+		MatchHistory.Add(new MatchHistory.Record {
+			matchId = Guid.NewGuid().ToString(),
+			playedAtUtc = DateTime.UtcNow.ToString("o"),
+			mode = snapshot.mode.ToString(),
+			map = map != null ? map.displayName : UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
+			connection = online ? "ONLINE" : humans > 1 ? "LAN" : "VS BOTS",
+			players = snapshot.playerIds.Length,
+			placement = placement,
+			won = snapshot.winnerId == me,
+			score = score,
+			kills = MatchStats.Kills,
+			deaths = MatchStats.Deaths,
+			accuracy = Mathf.RoundToInt(MatchStats.Accuracy * 100f),
+			uploaded = false
+		});
 	}
 
 	private static bool LocalShipAlive() {

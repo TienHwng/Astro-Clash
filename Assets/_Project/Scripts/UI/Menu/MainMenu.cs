@@ -218,6 +218,10 @@ public class MainMenu : MonoBehaviour {
 		PixelUI.Place(settings.Rect, new Vector2(0.5f, 0.5f), new Vector2((HalfWidth + RowGap) / 2f, -310f), new Vector2(HalfWidth, 88f));
 		settings.Rect.pivot = new Vector2(0.5f, 0.5f);
 
+		// Match history (SCR-17), top-right, across from the pilot name.
+		PixelButton history = PixelUI.Button(screen, "HISTORY", new Vector2(320f, 80f), PixelUI.PanelLight, HistoryPanel.Show, 5f);
+		PixelUI.Place(history.Rect, new Vector2(1f, 1f), new Vector2(-40f, -90f), new Vector2(320f, 80f));
+
 		BuildWelcome(canvas);
 
 		TextMeshProUGUI footer = PixelUI.Label(screen, $"v{Application.version}  -  Mobile Application Development", 24f, PixelUI.Muted,

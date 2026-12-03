@@ -66,6 +66,8 @@ public static class Loc {
 		{ "PRACTICE", "LUYỆN TẬP" },
 		{ "TUTORIAL", "HƯỚNG DẪN" },
 		{ "SETTINGS", "CÀI ĐẶT" },
+		{ "HISTORY", "LỊCH SỬ" },
+		{ "MATCH HISTORY", "LỊCH SỬ TRẬN" },
 		{ "QUIT", "THOÁT" },
 		{ "PILOT", "PHI CÔNG" },
 		{ "Your name", "Tên của bạn" },
